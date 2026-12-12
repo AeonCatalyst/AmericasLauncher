@@ -134,6 +134,9 @@ public sealed class AppConfig
     /// <summary>SumoNoir Achievements: runner key ("Vodka", "Community", "AMD", "MiniXS") -> installed release tag.</summary>
     public Dictionary<string, string> AchievementsInstalled { get; set; } = new();
 
+    /// <summary>GTA6 Custom Radio: runner key -> installed release tag.</summary>
+    public Dictionary<string, string> RadioInstalled { get; set; } = new();
+
     /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
     public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
 }
