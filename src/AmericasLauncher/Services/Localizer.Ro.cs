@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RoData = """
-Phone photos ||| Poze din telefon
-Export PNG ||| Exportă PNG
-No phone photos found. Choose the game's storage folder. ||| Nu s-au găsit poze. Alege dosarul storage al jocului.
-Cannot read this folder. Choose the game's storage folder. ||| Dosarul nu poate fi citit. Alege dosarul storage al jocului.
-Cannot read this photo. Try another file or refresh. ||| Poza nu poate fi citită. Încearcă alt fișier sau reîmprospătează lista.
-Could not export. Choose a new PNG file name. ||| Exportul a eșuat. Alege un nume nou pentru fișierul PNG.
 - New Update available ||| - Este disponibilă o actualizare nouă
 Minimize ||| Minimizează
 Maximize / Restore ||| Maximizează / Restabilește
@@ -1103,6 +1097,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Nu s-a g�
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Folderul de salvări Original CNF
 Larpcity (Community) save folder ||| Folderul de salvări Larpcity (Community)
+Phone photos ||| Poze din telefon
+Export PNG ||| Exportă PNG
+No phone photos found. Choose the game's storage folder. ||| Nu s-au găsit poze. Alege dosarul storage al jocului.
+Cannot read this folder. Choose the game's storage folder. ||| Dosarul nu poate fi citit. Alege dosarul storage al jocului.
+Cannot read this photo. Try another file or refresh. ||| Poza nu poate fi citită. Încearcă alt fișier sau reîmprospătează lista.
+Could not export. Choose a new PNG file name. ||| Exportul a eșuat. Alege un nume nou pentru fișierul PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Jocul poate ignora fișierele din al doilea folder saves. Fă o copie de siguranță a ambelor foldere înainte de a face modificări.
+Gimzzy save folder ||| Folderul de salvări Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Nu a fost găsit încă. Porniți Gimzzy o dată, ca să se creeze folderul data\TITLE_ID\saves, apoi apăsați „Reîmprospătează”.
+Achievements ||| Realizări
+Only IDs and progress recorded on this PC are available. ||| Sunt disponibile doar ID-urile și progresul înregistrate pe acest PC.
+Recorded {0} · Completed {1} ||| Înregistrate {0} · Finalizate {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Nu există încă progres local. LarpCity v1.3.1 și versiunile anterioare nu înregistrează realizări.
+Some records could not be read. Check the data folder and refresh. ||| Unele înregistrări nu au putut fi citite. Verifică folderul de date și reîmprospătează lista.
+Choose data folder ||| Alege folderul de date
 Larp-AMD save folder ||| Folderul de salvări Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Găsit automat în folderul CNF-Larp-Community: data\<TITLE_ID>\saves. ID-ul titlului este diferit pe fiecare computer, așa că launcherul îl caută pentru dumneavoastră. Folderul nu poate fi modificat aici.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Găsit automat în folderul CNF-Larp-AMD: data\<TITLE_ID>\saves. ID-ul titlului este diferit pe fiecare computer, așa că launcherul îl caută pentru dumneavoastră. Folderul nu poate fi modificat aici.

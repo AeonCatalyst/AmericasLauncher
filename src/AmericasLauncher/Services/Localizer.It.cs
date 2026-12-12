@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ItData = """
-Phone photos ||| Foto del telefono
-Export PNG ||| Esporta PNG
-No phone photos found. Choose the game's storage folder. ||| Nessuna foto trovata. Scegli la cartella storage del gioco.
-Cannot read this folder. Choose the game's storage folder. ||| Cartella illeggibile. Scegli la cartella storage del gioco.
-Cannot read this photo. Try another file or refresh. ||| Foto illeggibile. Prova un altro file o aggiorna l’elenco.
-Could not export. Choose a new PNG file name. ||| Esportazione non riuscita. Scegli un nuovo nome per il file PNG.
 # ---- sidebar and window
 - New Update available ||| - Nuovo aggiornamento disponibile
 Minimize ||| Riduci a icona
@@ -1173,6 +1167,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Nessuna r
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Cartella dei salvataggi di CNF originale
 Larpcity (Community) save folder ||| Cartella dei salvataggi di CNF-Larp della community
+Phone photos ||| Foto del telefono
+Export PNG ||| Esporta PNG
+No phone photos found. Choose the game's storage folder. ||| Nessuna foto trovata. Scegli la cartella storage del gioco.
+Cannot read this folder. Choose the game's storage folder. ||| Cartella illeggibile. Scegli la cartella storage del gioco.
+Cannot read this photo. Try another file or refresh. ||| Foto illeggibile. Prova un altro file o aggiorna l’elenco.
+Could not export. Choose a new PNG file name. ||| Esportazione non riuscita. Scegli un nuovo nome per il file PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Il gioco potrebbe ignorare i file nella seconda cartella saves. Fai una copia di entrambe le cartelle prima di apportare modifiche.
+Gimzzy save folder ||| Cartella dei salvataggi di Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Non ancora trovata. Avvia Gimzzy una volta così viene creata la cartella data\TITLE_ID\saves, poi premi Refresh.
+Achievements ||| Obiettivi
+Only IDs and progress recorded on this PC are available. ||| Sono disponibili solo gli ID e i progressi registrati su questo PC.
+Recorded {0} · Completed {1} ||| Registrati {0} · Completati {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Nessun progresso locale. LarpCity v1.3.1 e le versioni precedenti non registrano gli obiettivi.
+Some records could not be read. Check the data folder and refresh. ||| Impossibile leggere alcune voci. Controlla la cartella dei dati e aggiorna l’elenco.
+Choose data folder ||| Scegli cartella dati
 Larp-AMD save folder ||| Cartella dei salvataggi di Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trovata automaticamente nella cartella CNF-Larp-Community: data\<TITLE_ID>\saves. L'ID del titolo cambia su ogni computer, quindi il launcher lo cerca per te. La cartella non può essere modificata qui.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trovata automaticamente nella cartella CNF-Larp-AMD: data\<TITLE_ID>\saves. L'ID del titolo cambia su ogni computer, quindi il launcher lo cerca per te. La cartella non può essere modificata qui.

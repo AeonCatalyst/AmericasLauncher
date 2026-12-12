@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ThData = """
-Phone photos ||| รูปจากโทรศัพท์
-Export PNG ||| ส่งออก PNG
-No phone photos found. Choose the game's storage folder. ||| ไม่พบรูปภาพ โปรดเลือกโฟลเดอร์ storage ของเกม
-Cannot read this folder. Choose the game's storage folder. ||| อ่านโฟลเดอร์นี้ไม่ได้ โปรดเลือกโฟลเดอร์ storage ของเกม
-Cannot read this photo. Try another file or refresh. ||| อ่านรูปนี้ไม่ได้ ลองเลือกไฟล์อื่นหรือรีเฟรช
-Could not export. Choose a new PNG file name. ||| ส่งออกไม่ได้ เลือกชื่อไฟล์ PNG ใหม่
 - New Update available ||| - มีอัปเดตใหม่
 Minimize ||| ย่อหน้าต่าง
 Maximize / Restore ||| ขยาย / คืนขนาด
@@ -1190,6 +1184,21 @@ ultra ||| สูงสุด (ultra)
 ■  Stop Game ||| ■  หยุดเกม
 Original CNF save folder ||| โฟลเดอร์เซฟของ CNF ดั้งเดิม
 Larpcity (Community) save folder ||| โฟลเดอร์เซฟของ CNF-Larp ของชุมชน
+Phone photos ||| รูปจากโทรศัพท์
+Export PNG ||| ส่งออก PNG
+No phone photos found. Choose the game's storage folder. ||| ไม่พบรูปภาพ โปรดเลือกโฟลเดอร์ storage ของเกม
+Cannot read this folder. Choose the game's storage folder. ||| อ่านโฟลเดอร์นี้ไม่ได้ โปรดเลือกโฟลเดอร์ storage ของเกม
+Cannot read this photo. Try another file or refresh. ||| อ่านรูปนี้ไม่ได้ ลองเลือกไฟล์อื่นหรือรีเฟรช
+Could not export. Choose a new PNG file name. ||| ส่งออกไม่ได้ เลือกชื่อไฟล์ PNG ใหม่
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| เกมอาจไม่อ่านไฟล์ในโฟลเดอร์ saves ที่ซ้อนอยู่ โปรดสำรองข้อมูลทั้งสองโฟลเดอร์ก่อนทำการเปลี่ยนแปลง
+Gimzzy save folder ||| โฟลเดอร์เซฟของ Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| ยังไม่พบ เปิด Gimzzy หนึ่งครั้งเพื่อสร้างโฟลเดอร์ data\TITLE_ID\saves แล้วกดรีเฟรช
+Achievements ||| ความสำเร็จ
+Only IDs and progress recorded on this PC are available. ||| แสดงเฉพาะรหัสและความคืบหน้าที่บันทึกไว้ในพีซีเครื่องนี้
+Recorded {0} · Completed {1} ||| บันทึกแล้ว {0} · สำเร็จแล้ว {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| ยังไม่มีความคืบหน้าในเครื่อง LarpCity เวอร์ชัน 1.3.1 และเก่ากว่าไม่บันทึกความสำเร็จ
+Some records could not be read. Check the data folder and refresh. ||| อ่านบางรายการไม่ได้ ตรวจสอบโฟลเดอร์ข้อมูลแล้วรีเฟรชรายการ
+Choose data folder ||| เลือกโฟลเดอร์ข้อมูล
 Larp-AMD save folder ||| โฟลเดอร์เซฟของ Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp-Community: data\<TITLE_ID>\saves รหัสเกมต่างกันในแต่ละคอมพิวเตอร์ ตัวเรียกใช้จึงค้นหาให้ คุณเปลี่ยนโฟลเดอร์นี้ที่นี่ไม่ได้
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp-AMD: data\<TITLE_ID>\saves รหัสเกมต่างกันในแต่ละคอมพิวเตอร์ ตัวเรียกใช้จึงค้นหาให้ คุณเปลี่ยนโฟลเดอร์นี้ที่นี่ไม่ได้

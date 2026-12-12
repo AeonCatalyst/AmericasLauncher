@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FrData = """
-Phone photos ||| Photos du téléphone
-Export PNG ||| Exporter en PNG
-No phone photos found. Choose the game's storage folder. ||| Aucune photo trouvée. Choisissez le dossier storage du jeu.
-Cannot read this folder. Choose the game's storage folder. ||| Dossier illisible. Choisissez le dossier storage du jeu.
-Cannot read this photo. Try another file or refresh. ||| Photo illisible. Essayez un autre fichier ou actualisez la liste.
-Could not export. Choose a new PNG file name. ||| Échec de l’exportation. Choisissez un nouveau nom de fichier PNG.
 # ---- sidebar and window
 - New Update available ||| - Mise à jour disponible
 Minimize ||| Réduire
@@ -1173,6 +1167,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Aucune ve
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Dossier des sauvegardes de CNF original
 Larpcity (Community) save folder ||| Dossier des sauvegardes de CNF-Larp communautaire
+Phone photos ||| Photos du téléphone
+Export PNG ||| Exporter en PNG
+No phone photos found. Choose the game's storage folder. ||| Aucune photo trouvée. Choisissez le dossier storage du jeu.
+Cannot read this folder. Choose the game's storage folder. ||| Dossier illisible. Choisissez le dossier storage du jeu.
+Cannot read this photo. Try another file or refresh. ||| Photo illisible. Essayez un autre fichier ou actualisez la liste.
+Could not export. Choose a new PNG file name. ||| Échec de l’exportation. Choisissez un nouveau nom de fichier PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Le jeu risque d’ignorer les fichiers du second dossier saves. Sauvegardez les deux dossiers avant toute modification.
+Gimzzy save folder ||| Dossier des sauvegardes de Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Pas encore trouvé. Lancez Gimzzy une fois pour créer le dossier data\TITLE_ID\saves, puis cliquez sur Refresh.
+Achievements ||| Succès
+Only IDs and progress recorded on this PC are available. ||| Seuls les identifiants et la progression enregistrés sur ce PC sont disponibles.
+Recorded {0} · Completed {1} ||| Enregistrés {0} · Terminés {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Aucune progression locale pour le moment. LarpCity v1.3.1 et les versions antérieures n’enregistrent pas les succès.
+Some records could not be read. Check the data folder and refresh. ||| Certaines données sont illisibles. Vérifiez le dossier de données et actualisez la liste.
+Choose data folder ||| Choisir le dossier de données
 Larp-AMD save folder ||| Dossier des sauvegardes de Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp-Community : data\<TITLE_ID>\saves. L'ID du titre diffère selon l'ordinateur, le launcher le recherche donc pour vous. Le dossier ne peut pas être modifié ici.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trouvé automatiquement dans le dossier CNF-Larp-AMD : data\<TITLE_ID>\saves. L'ID du titre diffère selon l'ordinateur, le launcher le recherche donc pour vous. Le dossier ne peut pas être modifié ici.

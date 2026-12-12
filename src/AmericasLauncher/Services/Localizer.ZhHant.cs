@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhHantData = """
-Phone photos ||| 手機相片
-Export PNG ||| 匯出 PNG
-No phone photos found. Choose the game's storage folder. ||| 找不到手機相片。請選擇遊戲的 storage 資料夾。
-Cannot read this folder. Choose the game's storage folder. ||| 無法讀取此資料夾。請選擇遊戲的 storage 資料夾。
-Cannot read this photo. Try another file or refresh. ||| 無法讀取此相片。請嘗試其他檔案或重新整理。
-Could not export. Choose a new PNG file name. ||| 無法匯出。請為 PNG 檔案選擇新名稱。
 - New Update available ||| - 有新版本可用
 Minimize ||| 最小化
 Maximize / Restore ||| 最大化 / 還原
@@ -1129,6 +1123,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| 未找到
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| 原版 CNF 存檔資料夾
 Larpcity (Community) save folder ||| 社群 CNF-Larp 存檔資料夾
+Phone photos ||| 手機相片
+Export PNG ||| 匯出 PNG
+No phone photos found. Choose the game's storage folder. ||| 找不到手機相片。請選擇遊戲的 storage 資料夾。
+Cannot read this folder. Choose the game's storage folder. ||| 無法讀取此資料夾。請選擇遊戲的 storage 資料夾。
+Cannot read this photo. Try another file or refresh. ||| 無法讀取此相片。請嘗試其他檔案或重新整理。
+Could not export. Choose a new PNG file name. ||| 無法匯出。請為 PNG 檔案選擇新名稱。
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| 遊戲可能會忽略第二個 saves 資料夾中的檔案。變更前請先備份這兩個資料夾。
+Gimzzy save folder ||| Gimzzy 存檔資料夾
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| 尚未找到。請先啟動一次 Gimzzy 以建立 data\TITLE_ID\saves 資料夾，然後點選 Refresh。
+Achievements ||| 成就
+Only IDs and progress recorded on this PC are available. ||| 僅顯示這台電腦上記錄的 ID 和進度。
+Recorded {0} · Completed {1} ||| 已記錄 {0} 項 · 已完成 {1} 項
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| 尚無本機進度。LarpCity v1.3.1 及更早版本不會記錄成就。
+Some records could not be read. Check the data folder and refresh. ||| 無法讀取部分記錄。請檢查資料夾並重新整理。
+Choose data folder ||| 選擇資料夾
 Larp-AMD save folder ||| Larp-AMD 存檔資料夾
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動位於 CNF-Larp-Community 資料夾中：data\<TITLE_ID>\saves。每臺電腦的標題 ID 都不同，因此啟動器會為您查詢。此處無法更改該資料夾。
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動位於 CNF-Larp-AMD 資料夾中：data\<TITLE_ID>\saves。每臺電腦的標題 ID 都不同，因此啟動器會為您查詢。此處無法更改該資料夾。

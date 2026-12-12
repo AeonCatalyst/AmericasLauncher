@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FaData = """
-Phone photos ||| عکس‌های گوشی
-Export PNG ||| خروجی PNG
-No phone photos found. Choose the game's storage folder. ||| عکسی یافت نشد. پوشهٔ storage بازی را انتخاب کنید.
-Cannot read this folder. Choose the game's storage folder. ||| خواندن پوشه ممکن نیست. پوشهٔ storage بازی را انتخاب کنید.
-Cannot read this photo. Try another file or refresh. ||| عکس خوانده نشد. فایل دیگری را امتحان یا فهرست را تازه کنید.
-Could not export. Choose a new PNG file name. ||| خروجی ذخیره نشد. نام جدیدی برای فایل PNG انتخاب کنید.
 # Sidebar, launch and home
 - New Update available ||| - به‌روزرسانی جدید در دسترس است
 Minimize ||| کوچک‌کردن پنجره
@@ -1167,6 +1161,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| نسخه�
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| پوشهٔ ذخیرهٔ CNF اصلی
 Larpcity (Community) save folder ||| پوشهٔ ذخیرهٔ CNF-Larp جامعه
+Phone photos ||| عکس‌های گوشی
+Export PNG ||| خروجی PNG
+No phone photos found. Choose the game's storage folder. ||| عکسی یافت نشد. پوشهٔ storage بازی را انتخاب کنید.
+Cannot read this folder. Choose the game's storage folder. ||| خواندن پوشه ممکن نیست. پوشهٔ storage بازی را انتخاب کنید.
+Cannot read this photo. Try another file or refresh. ||| عکس خوانده نشد. فایل دیگری را امتحان یا فهرست را تازه کنید.
+Could not export. Choose a new PNG file name. ||| خروجی ذخیره نشد. نام جدیدی برای فایل PNG انتخاب کنید.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| ممکن است بازی فایل‌های پوشهٔ دوم saves را نادیده بگیرد. پیش از هر تغییری از هر دو پوشه نسخهٔ پشتیبان بگیرید.
+Gimzzy save folder ||| پوشهٔ ذخیرهٔ Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| هنوز پیدا نشده است. Gimzzy را یک بار اجرا کنید تا پوشهٔ data\TITLE_ID\saves ساخته شود، سپس «تازه‌سازی» را بزنید.
+Achievements ||| دستاوردها
+Only IDs and progress recorded on this PC are available. ||| فقط شناسه‌ها و میزان پیشرفت ثبت‌شده در این رایانه در دسترس است.
+Recorded {0} · Completed {1} ||| ثبت‌شده {0} · تکمیل‌شده {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| هنوز پیشرفتی در این رایانه ثبت نشده است. نسخهٔ 1.3.1 و نسخه‌های قدیمی‌تر LarpCity دستاوردها را ثبت نمی‌کنند.
+Some records could not be read. Check the data folder and refresh. ||| خواندن برخی رکوردها ممکن نبود. پوشهٔ داده‌ها را بررسی و فهرست را تازه کنید.
+Choose data folder ||| انتخاب پوشهٔ داده‌ها
 Larp-AMD save folder ||| پوشهٔ ذخیرهٔ Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| به‌طور خودکار در پوشهٔ CNF-Larp-Community پیدا می‌شود: data\<TITLE_ID>\saves. شناسهٔ بازی روی هر رایانه متفاوت است، بنابراین لانچر آن را برای شما پیدا می‌کند. پوشه را اینجا نمی‌توان تغییر داد.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| به‌طور خودکار در پوشهٔ CNF-Larp-AMD پیدا می‌شود: data\<TITLE_ID>\saves. شناسهٔ بازی روی هر رایانه متفاوت است، بنابراین لانچر آن را برای شما پیدا می‌کند. پوشه را اینجا نمی‌توان تغییر داد.

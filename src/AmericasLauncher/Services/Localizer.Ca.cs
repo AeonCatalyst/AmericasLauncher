@@ -5,12 +5,6 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string CaData = """
-Phone photos ||| Fotos del telèfon
-Export PNG ||| Exporta en PNG
-No phone photos found. Choose the game's storage folder. ||| No s’han trobat fotos. Tria la carpeta storage del joc.
-Cannot read this folder. Choose the game's storage folder. ||| No es pot llegir aquesta carpeta. Tria la carpeta storage del joc.
-Cannot read this photo. Try another file or refresh. ||| No es pot llegir la foto. Prova un altre fitxer o actualitza la llista.
-Could not export. Choose a new PNG file name. ||| No s’ha pogut exportar. Tria un nom de fitxer PNG nou.
 - New Update available ||| - Actualització disponible
 Minimize ||| Minimitzar
 Maximize / Restore ||| Maximitzar / Restaurar
@@ -1129,6 +1123,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| No es va 
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Carpeta de guardats de CNF original
 Larpcity (Community) save folder ||| Carpeta de guardats de CNF-Larp de la comunitat
+Phone photos ||| Fotos del telèfon
+Export PNG ||| Exporta en PNG
+No phone photos found. Choose the game's storage folder. ||| No s’han trobat fotos. Tria la carpeta storage del joc.
+Cannot read this folder. Choose the game's storage folder. ||| No es pot llegir aquesta carpeta. Tria la carpeta storage del joc.
+Cannot read this photo. Try another file or refresh. ||| No es pot llegir la foto. Prova un altre fitxer o actualitza la llista.
+Could not export. Choose a new PNG file name. ||| No s’ha pogut exportar. Tria un nom de fitxer PNG nou.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| El joc pot ignorar els fitxers de la segona carpeta saves. Fes una còpia de seguretat de totes dues abans de fer canvis.
+Gimzzy save folder ||| Carpeta de guardats de Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Encara no es troba. Inicia Gimzzy una vegada perquè es creï la carpeta data\TITLE_ID\saves i després prem Refresh.
+Achievements ||| Assoliments
+Only IDs and progress recorded on this PC are available. ||| Només es mostren els identificadors i el progrés registrats en aquest ordinador.
+Recorded {0} · Completed {1} ||| Registrats {0} · Completats {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Encara no hi ha progrés local. LarpCity v1.3.1 i les versions anteriors no registren assoliments.
+Some records could not be read. Check the data folder and refresh. ||| No s’han pogut llegir alguns registres. Comprova la carpeta de dades i actualitza la llista.
+Choose data folder ||| Tria la carpeta de dades
 Larp-AMD save folder ||| Carpeta de guardats de Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Es troba automàticament en la carpeta CNF-Larp-Community: data\<TITLE_ID>\saves. El ID del títol és diferent en cada equip, així que el llançador el busca per tu. La carpeta no es pot canviar aquí.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Es troba automàticament en la carpeta CNF-Larp-AMD: data\<TITLE_ID>\saves. El ID del títol és diferent en cada equip, així que el llançador el busca per tu. La carpeta no es pot canviar aquí.

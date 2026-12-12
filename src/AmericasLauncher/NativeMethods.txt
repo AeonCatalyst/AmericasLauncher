@@ -13,3 +13,8 @@ GetWindowRect
 MonitorFromWindow
 GetMonitorInfoW
 SetWindowPos
+GetFileInformationByHandle
+SetFileInformationByHandle
+CreateFileW
+FILE_DISPOSITION_INFO
+FILE_ACCESS_RIGHTS
