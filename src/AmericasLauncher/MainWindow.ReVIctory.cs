@@ -160,8 +160,9 @@ public partial class MainWindow
             return;
         }
 
-        var target = Path.Combine(_config.GameFolder, ReVIctoryExeName);
-        var part = target + ".part";
+        var folder = _config.GameFolder;
+        var target = Path.Combine(folder, ReVIctoryExeName);
+        var previous = (_config.ReVIctoryFolder, _config.ReVIctoryTag);
         _reviBusy = true;
         _reviNote = "Downloading victory.exe...";
         UpdateReVIctoryState();
@@ -171,19 +172,19 @@ public partial class MainWindow
             if (releaseTag == null || downloadUrl == null) (tag, url) = await GetLatestReVIctoryAsync();
             else (tag, url) = (releaseTag, downloadUrl);
 
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output);
-            }
-            if (File.Exists(target)) File.Delete(target);
-            File.Move(part, target);
-
-            _config.ReVIctoryFolder = _config.GameFolder;
-            _config.ReVIctoryTag = tag;
-            _configService.Save(_config);
+            await RunnerExecutable.InstallAsync(NvidiaHttp, url, target,
+                () => folder == _config.GameFolder && previous == (_config.ReVIctoryFolder, _config.ReVIctoryTag)
+                    && !_reviRunning && IsRunnerDestination(target),
+                () =>
+                {
+                    (_config.ReVIctoryFolder, _config.ReVIctoryTag) = (folder, tag);
+                    try { _configService.SaveOrThrow(_config); }
+                    catch
+                    {
+                        (_config.ReVIctoryFolder, _config.ReVIctoryTag) = previous;
+                        throw;
+                    }
+                });
             _reviNote = null;
         }
         catch (Exception ex)
@@ -192,7 +193,6 @@ public partial class MainWindow
         }
         finally
         {
-            try { if (File.Exists(part)) File.Delete(part); } catch (IOException) { }
             _reviBusy = false;
             UpdateReVIctoryState();
         }

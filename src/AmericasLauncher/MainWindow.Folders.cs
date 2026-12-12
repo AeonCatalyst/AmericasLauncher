@@ -62,8 +62,9 @@ public partial class MainWindow
         AddFolderSection("FoxHound", FoxHoundRoot, null,
             () =>
             {
+                if (_foxBusy) return;
                 var picked = PickFolder("Choose the folder for FoxHound", FoxHoundRoot);
-                if (picked == null) return;
+                if (picked == null || _foxBusy) return;
                 FoxHoundFolderOverride = picked;
                 _config.FoxHoundFolder = picked;
                 _configService.Save(_config);
@@ -113,7 +114,7 @@ public partial class MainWindow
     }
 
     private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
-        Action? reset = null)
+        Action? reset = null, bool moveWhenMissing = false)
     {
         var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
 
@@ -159,7 +160,7 @@ public partial class MainWindow
         }
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));
-        actions.Children.Add(DockButton("Move folder", "\uE8DE", exists && move != null, move));
+        actions.Children.Add(DockButton("Move folder", "\uE8DE", (exists || moveWhenMissing) && move != null, move));
         actions.Children.Add(DockButton("Open folder", "\uE838", exists, () =>
         {
             // The folder may have been deleted since this page was drawn: check again, never start a missing path.
@@ -311,7 +312,7 @@ public partial class MainWindow
         });
 
         string? error = null;
-        var leftovers = new List<string>();   // what CnfMoveTree said about old folders it copied but could not fully remove
+        var leftovers = new List<string>();   // what the transfer reported about old folders it copied but could not fully remove
         var inNewPlace = new List<string>();  // parts whose copy in the new place is complete
         var keepThere = new HashSet<string>();   // of those, the ones whose old folder is still partly there
 
@@ -321,7 +322,7 @@ public partial class MainWindow
             string? current = null;
             try
             {
-                var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => CnfFolderBytes(Path.Combine(root, name))));
+                var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => FolderTransfer.Measure(Path.Combine(root, name))));
                 var total = sizes.Values.Sum();
                 long before = 0;
                 Directory.CreateDirectory(picked);
@@ -332,9 +333,8 @@ public partial class MainWindow
                     var to = Path.Combine(picked, name);
                     var offset = before;
                     var partProgress = new Progress<(long Done, long Total)>(p => progress.Report((offset + p.Done, total)));
-                    if (Directory.Exists(to)) Directory.Delete(to);   // empty: checked above
-                    try { await Task.Run(() => CnfMoveTree(from, to, partProgress, sizes[name])); }
-                    catch (CnfLeftoverException ex)
+                    try { await Task.Run(() => FolderTransfer.Move(from, to, partProgress, sizes[name], allowEmpty: true)); }
+                    catch (FolderTransfer.LeftoverException ex)
                     {
                         leftovers.Add(ex.Message);
                         keepThere.Add(name);
@@ -357,7 +357,7 @@ public partial class MainWindow
                     {
                         var from = Path.Combine(picked, name);
                         var to = Path.Combine(root, name);
-                        await Task.Run(() => CnfMoveTree(from, to, new Progress<(long Done, long Total)>(), 0));
+                        await Task.Run(() => FolderTransfer.Move(from, to, new Progress<(long Done, long Total)>(), 0));
                     }
                     catch (Exception) { stuck.Add(Path.Combine(picked, name)); }
                 }

@@ -705,6 +705,8 @@ Closest effort to playable ||| نزدیک‌ترین تلاش به نسخهٔ ق
 Deletes the victory.exe in the game folder. ||| فایل victory.exe را در پوشهٔ بازی حذف می‌کند.
 Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache, saves). ||| فایل victory.exe و پوشهٔ revictory را در %LOCALAPPDATA% حذف می‌کند (تنظیمات، کش و ذخیره‌های بازی).
 Downloads the newest larp.zip. ||| جدیدترین larp.zip را دریافت می‌کند.
+Different build ||| بیلد متفاوت
+Installed build: {0}. Use Install to switch to {1}. ||| بیلد نصب‌شده: {0}. برای تغییر به {1}، «نصب» را بزنید.
 Downloads the newest leila.exe into the folder you choose. ||| جدیدترین leila.exe را در پوشهٔ انتخابی شما دریافت می‌کند.
 Downloads the newest victory.exe. ||| جدیدترین victory.exe را دریافت می‌کند.
 F9 shows the performance panel (frame rate and time, memory); F10 the settings menu: the upscaler (DLSS or FSR) with its mode and sharpening, frame generation (by DLSS or FSR) and Reflex, kept for the next launch. ||| F9 پنل عملکرد را نشان می‌دهد (نرخ و زمان فریم و حافظه)؛ F10 منوی تنظیمات را باز می‌کند: افزایش وضوح (DLSS یا FSR) با حالت و وضوح‌بخشی آن، تولید فریم (با DLSS یا FSR) و Reflex. تنظیمات برای اجرای بعدی حفظ می‌شوند.
@@ -1123,7 +1125,7 @@ Pipeline / shared cache for Larpcity ||| Pipeline / کش مشترک Larpcity
 Pipeline / shared cache for Larp-AMD ||| Pipeline / کش مشترک Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| وقتی لانچر باز است، وضعیت Americas Launcher را در Discord نشان بده.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| هنگام اجرای بازی، نام نسخه فعال را در Discord نشان بده. برای نمایش فقط GTA VI این گزینه را خاموش کنید.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| فایل Original CNF به‌اشتباه (false positive) ویروس تشخیص داده شده است. در واقع این فایل امن است. مسدودسازی آن را از طریق Defender به‌صورت دستی برطرف کنید.
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| اگر امنیت Windows دربارهٔ Original CNF هشدار داد، فایل را مسدود نگه دارید. منبع دانلود را بررسی کنید و پیش از اجرا از نگه‌دارندگان اجراکننده بخواهید هشدار را بررسی کنند.
 Which runner's saves do you want to bring back? ||| ذخیره‌های کدام runner را می‌خواهید برگردانید؟
 Wait until CNF has finished. ||| صبر کنید تا CNF تمام شود.
 %LocalAppData%\CNF-Larp\cache ||| %LocalAppData%\CNF-Larp\cache

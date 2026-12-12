@@ -972,7 +972,7 @@ Pipeline / shared cache for Larpcity ||| Cache comun de pipeline pentru Larpcity
 Pipeline / shared cache for Larp-AMD ||| Cache comun de pipeline pentru Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| Afișează starea dumneavoastră Americas Launcher pe Discord cât timp launcherul este deschis.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Afișează numele versiunii active pe Discord cât timp rulează un joc. Dezactivați pentru a afișa doar GTA VI.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Fișierul CNF original este semnalat ca virus dintr-o alarmă falsă. În realitate este sigur, dar trebuie să eliminați manual blocarea din Windows Defender
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| Dacă Securitate Windows afișează o alertă pentru Original CNF, lasă fișierul blocat. Verifică sursa descărcării și cere echipei runnerului să analizeze alerta înainte de a-l rula.
 Mods for CNF may not work yet. This has not been tested. ||| Modurile pentru CNF pot să nu funcționeze încă. Nu a fost testat.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Launcherul îl creează dacă lipsește. Folderul nu poate fi modificat aici.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Găsit automat: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. ID-ul titlului este diferit pe fiecare computer, așa că launcherul îl caută pentru dumneavoastră. Folderul nu poate fi modificat aici.
@@ -994,6 +994,8 @@ Wait until CNF has finished. ||| Așteptați până când CNF termină.
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Setați mai întâi Folderul jocului în Setări. Cu el se scrie game-dir.txt.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| „Instalează” descarcă larp.zip, îl dezarhivează și scrie game-dir.txt cu Folderul jocului. „Joacă” rulează series-s.cmd sau series-x.cmd.
 Downloads the newest larp.zip. ||| Descarcă cel mai nou larp.zip.
+Different build ||| Altă versiune
+Installed build: {0}. Use Install to switch to {1}. ||| Versiune instalată: {0}. Apasă Instalează pentru a trece la {1}.
 Install save ||| Instalează salvarea
 (applied) ||| (aplicat)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| Se va șterge victory.exe și întregul folder {0}, inclusiv setările, cache-ul și salvările sale. Continuați?

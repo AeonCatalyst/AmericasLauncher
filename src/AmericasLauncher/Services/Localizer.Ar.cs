@@ -972,7 +972,7 @@ Pipeline / shared cache for Larpcity ||| كاش البايبلاين / الكا�
 Pipeline / shared cache for Larp-AMD ||| كاش البايبلاين / الكاش المشترك لـ Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| اعرض حالتك في Americas Launcher على Discord أثناء فتح اللانشر.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| اعرض اسم البناء النشط على Discord أثناء تشغيل اللعبة. أوقف هذا الخيار لعرض GTA VI فقط.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| ملف CNF الأصلي يُصنَّف كفيروس بسبب إنذار كاذب. هو آمن فعليًا، لكن عليك إزالة الحظر يدويًا من Windows Defender
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| إذا ظهر تحذير من أمن Windows بشأن Original CNF، فأبقِ الملف محظورًا. تحقق من مصدر التنزيل واطلب من القائمين على المشغّل مراجعة التحذير قبل تشغيله.
 Mods for CNF may not work yet. This has not been tested. ||| قد لا تعمل مودات CNF بعد. لم يتم اختبار ذلك.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| ‎%LOCALAPPDATA%\CNF-Larp\mods‎. ينشئه اللانشر إذا لم يكن موجودًا. لا يمكن تغيير المجلد من هنا.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| يُعثر عليه تلقائيًا: ‎%LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves‎. يختلف معرّف اللعبة (Title ID) من جهاز لآخر، لذلك يبحث عنه اللانشر نيابةً عنك. لا يمكن تغيير المجلد من هنا.
@@ -994,6 +994,8 @@ Wait until CNF has finished. ||| انتظر حتى ينتهي CNF.
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| حدد مجلد اللعبة في الإعدادات أولًا. تُكتب game-dir.txt به.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| زر التثبيت ينزّل larp.zip ويفك ضغطه ويكتب game-dir.txt بمجلد اللعبة الخاص بك. زر اللعب يشغّل series-s.cmd أو series-x.cmd.
 Downloads the newest larp.zip. ||| ينزّل أحدث larp.zip.
+Different build ||| إصدار مختلف
+Installed build: {0}. Use Install to switch to {1}. ||| الإصدار المثبّت: {0}. اضغط «تثبيت» للتبديل إلى {1}.
 Install save ||| تثبيت الحفظ
 (applied) ||| (مطبّق)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| سيؤدي هذا إلى حذف victory.exe والمجلد {0} بالكامل، بما فيه إعداداته والكاش وملفات الحفظ. هل تريد المتابعة؟
