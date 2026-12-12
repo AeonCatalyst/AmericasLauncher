@@ -136,26 +136,41 @@ public partial class MainWindow
         }
     }
 
-    private string? _bannerArtFile;
+    private (string File, DateTime Modified, long Length) _splashFile;
+    private System.Windows.Media.Imaging.BitmapImage? _splashImage;
+    private ImageSource? _bannerArt;
     private bool _bannerArtApplied;
 
-    /// <summary>Reads a picture from the Game Folder (the launcher ships no game art), or null when it is not there.</summary>
-    private System.Windows.Media.Imaging.BitmapImage? LoadGameImage(string fileName)
+    /// <summary>Prefer the existing root layout. Some installations keep the image under game instead.</summary>
+    private System.Windows.Media.Imaging.BitmapImage? LoadGameSplash(out bool found)
     {
-        if (string.IsNullOrEmpty(_config.GameFolder)) return null;
-        var file = Path.Combine(_config.GameFolder, fileName);
-        if (!File.Exists(file)) return null;
-        try
+        found = false;
+        if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Path.IsPathFullyQualified(_config.GameFolder))
+            return _splashImage = null;
+        foreach (var name in new[] { "xbs_splash.png", @"game\xbs_splash.png" })
         {
-            var bmp = new System.Windows.Media.Imaging.BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;   // the file is not locked
-            bmp.UriSource = new Uri(file, UriKind.Absolute);
-            bmp.EndInit();
-            bmp.Freeze();
-            return bmp;
+            try
+            {
+                var file = new FileInfo(Path.Combine(_config.GameFolder, name));
+                if (!file.Exists) continue;
+                found = true;
+                var stamp = (file.FullName, file.LastWriteTimeUtc, file.Length);
+                if (_splashImage != null && stamp == _splashFile) return _splashImage;
+
+                // Avoid WPF's URI cache when the game replaces an image at the same path.
+                using var stream = file.OpenRead();
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.StreamSource = stream;
+                bmp.EndInit();
+                bmp.Freeze();
+                _splashFile = stamp;
+                return _splashImage = bmp;
+            }
+            catch (Exception) { /* An unreadable root image must not hide a working nested one. */ }
         }
-        catch (Exception) { return null; }
+        return _splashImage = null;
     }
 
     /// <summary>The cover art the launcher was built with (assets\covers\cover.png or .jpg), or null when there is none.</summary>
@@ -184,22 +199,21 @@ public partial class MainWindow
 
     /// <summary>Launch, CNF and the runner pages show the cover art, else the game's own splash (xbs_splash.png in the Game
     /// Folder). Without either the banners are a plain dark surface.</summary>
-    private void UpdateBannerArt()
+    private void UpdateBannerArt(ImageSource? art)
     {
         if (LaunchBannerArt == null || CnfBannerArt == null) return;
-        string? file = string.IsNullOrEmpty(_config.GameFolder) ? null : Path.Combine(_config.GameFolder, "xbs_splash.png");
-        if (_bannerArtApplied && file == _bannerArtFile) return;
+        if (_bannerArtApplied && ReferenceEquals(art, _bannerArt)) return;
         _bannerArtApplied = true;
-        _bannerArtFile = file;
+        _bannerArt = art;
 
         if (LoadCoverArt() is { } cover)
         {
             ApplyKeyArt(cover);
             return;
         }
-        var art = LoadGameImage("xbs_splash.png");
         if (art == null)
         {
+            LaunchBannerArt.ImageSource = CnfBannerArt.ImageSource = NvidiaBannerArt.ImageSource = null;
             LaunchBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
             CnfBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
             NvidiaBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
@@ -253,37 +267,29 @@ public partial class MainWindow
     /// <summary>The game picture (xbs_splash.png in the Game Folder): fills the Home banner once Quick Play is set up.</summary>
     private void UpdateQuickPlayImage()
     {
-        UpdateBannerArt();
-        if (QuickPlayImage == null) return;
         var setupDone = OneClickProfile != null || OneClickCnf != null;
-        string? file = null;
+        var cover = LoadCoverArt();
+        bool found = false;
+        var bmp = cover == null || (GameSetupDone && setupDone) ? LoadGameSplash(out found) : null;
+        UpdateBannerArt(cover ?? bmp);
+        if (QuickPlayImage == null) return;
         string hint;
         if (!GameSetupDone)
             hint = "Choose the Game Folder and the Game Executable in Settings. The game picture will show here once Quick Play is set up.";
         else if (!setupDone)
             hint = "The game picture will show here after the Quick Play setup.";
-        else
+        else if (bmp != null)
         {
-            file = Path.Combine(_config.GameFolder, "xbs_splash.png");
-            if (!File.Exists(file)) { file = null; hint = "xbs_splash.png was not found in the Game Folder."; }
-            else hint = "";
+            // Cut from the picture's exact centre (ApplyQuickPlayCrop), not from the top left.
+            QuickPlayImage.Fill = new System.Windows.Media.ImageBrush(bmp);
+            QuickPlayImage.SizeChanged -= QuickPlayImage_SizeChanged;
+            QuickPlayImage.SizeChanged += QuickPlayImage_SizeChanged;
+            ApplyQuickPlayCrop();
+            QuickPlayImage.Visibility = Visibility.Visible;
+            QuickPlayImageHint.Visibility = Visibility.Collapsed;
+            return;
         }
-        if (file != null)
-        {
-            var bmp = LoadGameImage("xbs_splash.png");
-            if (bmp != null)
-            {
-                // Cut from the picture's exact centre (ApplyQuickPlayCrop), not from the top left.
-                QuickPlayImage.Fill = new System.Windows.Media.ImageBrush(bmp);
-                QuickPlayImage.SizeChanged -= QuickPlayImage_SizeChanged;
-                QuickPlayImage.SizeChanged += QuickPlayImage_SizeChanged;
-                ApplyQuickPlayCrop();
-                QuickPlayImage.Visibility = Visibility.Visible;
-                QuickPlayImageHint.Visibility = Visibility.Collapsed;
-                return;
-            }
-            hint = "xbs_splash.png could not be read.";
-        }
+        else hint = found ? "xbs_splash.png could not be read." : "xbs_splash.png was not found in the Game Folder.";
         QuickPlayImage.Fill = null;
         QuickPlayImage.Visibility = Visibility.Collapsed;
         QuickPlayImageHint.Text = hint;

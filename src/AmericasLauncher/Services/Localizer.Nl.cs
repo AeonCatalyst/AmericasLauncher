@@ -101,6 +101,33 @@ Planned / Future Updates ||| Geplande / toekomstige updates
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  De Kelvaroq-runner wordt toegevoegd. Die wordt nog gebouwd door de eigen ontwikkelaar en wordt hier toegevoegd zodra hij is gepubliceerd.
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Runner-updates worden ondersteund, en de launcher wordt daarmee up-to-date gehouden.
 Release Notes ||| Releaseopmerkingen
+Record run ||| Meting starten
+Frame count ||| Aantal frames
+Slowest {0} · FPS ||| Traagste {0} · FPS
+Measure performance ||| Prestaties meten
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Gebruik dezelfde route en instellingen. FPS is gebaseerd op de intervallen van PresentMon.
+Import CSV ||| CSV importeren
+Copy report ||| Rapport kopiëren
+Export JSON ||| JSON exporteren
+Clear results ||| Resultaten wissen
+Average FPS ||| Gemiddelde FPS
+Duration (s) ||| Duur (s)
+Swap chains ||| Wisselketens
+Start a game or import a PresentMon CSV. ||| Start een spel of importeer een CSV van PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Deze PresentMon-console uitvoeren? De opname start na 5 seconden.
+Reports include measurements only. ||| Rapporten bevatten alleen meetwaarden.
+Capture failed. Check the game and PresentMon. ||| Opname mislukt. Controleer het spel en PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Kies een CSV voor één proces met MsBetweenPresents.
+Report copied. ||| Rapport gekopieerd.
+Copy or save log ||| Logboek kopiëren of opslaan
+Copy log ||| Logboek kopiëren
+Save log ||| Logboek opslaan
+Log copied. ||| Logboek gekopieerd.
+Common paths are hidden. Remove any remaining personal details before sharing. ||| Veelgebruikte paden zijn verborgen. Verwijder andere persoonlijke informatie voordat je het logboek deelt.
+Apply ||| Toepassen
+Vodka in Larp Based ||| Vodka onder Larp Based
+Gimzzy in Larp Based ||| Gimzzy onder Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| Voor het spel zijn niet alle runtimecomponenten vereist. Download alleen wat je nodig hebt.
 Buy me a coffee ||| Trakteer me op een koffie
 Runner: {0}. Check Update, Build, then Play. ||| Runner: {0}. Controleer op update, bouw en speel dan.
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Eenmalig instellen: kies een runner en de instellingen. Daarna is het alleen nog Controleren op update, Bouwen en Spelen.

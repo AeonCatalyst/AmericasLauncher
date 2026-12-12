@@ -1124,7 +1124,6 @@ public partial class MainWindow : Window
             var dlss = Get("DARNER_MENU_DLSS", "quality");
             NvSelectTag(NvDlssBox, dlss, "quality");
             NvSelectTag(NvXInputBox, dlss, "quality");
-            NvSelectTag(NvXInputBox, dlss, "quality");
             var fg = Get("DARNER_MENU_FRAMEGEN", "0");
             NvSelectTag(NvFramegenBox, fg == "1" ? "2" : fg, "0");   // "1" is from an older file: 2x
             NvSelectTag(NvFgTypeBox, Get("DARNER_MENU_FG_TYPE", "auto"), "auto");
@@ -1436,7 +1435,7 @@ public partial class MainWindow : Window
     private async void Nav_Checked(object sender, RoutedEventArgs e)
     {
         UpdateTitleSection(sender as RadioButton);
-        Dispatcher.BeginInvoke(PlacePageConsoles);   // Darner's console: back on its page, or on Launch
+        _ = Dispatcher.BeginInvoke(PlacePageConsoles);   // Darner's console: back on its page, or on Launch
         if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null || FoldersView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

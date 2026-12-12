@@ -100,6 +100,33 @@ Planned / Future Updates ||| Actualizacións planificadas / futuras
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  Engadirase o executor Kelvaroq. O seu desenvolvedor aínda o está creando e engadirase aquí cando se publique.
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Admitiranse as actualizacións dos executores, e o iniciador manterase ao día con elas.
 Release Notes ||| Notas da versión
+Record run ||| Gravar proba
+Frame count ||| Fotogramas
+Slowest {0} · FPS ||| {0} máis lento · FPS
+Measure performance ||| Medir o rendemento
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Usa a mesma ruta e configuración. Os FPS calcúlanse cos intervalos de PresentMon.
+Import CSV ||| Importar CSV
+Copy report ||| Copiar informe
+Export JSON ||| Exportar JSON
+Clear results ||| Borrar resultados
+Average FPS ||| FPS medios
+Duration (s) ||| Duración (s)
+Swap chains ||| Cadeas de intercambio
+Start a game or import a PresentMon CSV. ||| Inicia un xogo ou importa un CSV de PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Executar esta consola de PresentMon? A captura comeza en 5 segundos.
+Reports include measurements only. ||| Os informes só inclúen medicións.
+Capture failed. Check the game and PresentMon. ||| Fallou a captura. Comproba o xogo e PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Escolle un CSV dun só proceso con MsBetweenPresents.
+Report copied. ||| Informe copiado.
+Copy or save log ||| Copiar ou gardar o rexistro
+Copy log ||| Copiar rexistro
+Save log ||| Gardar rexistro
+Log copied. ||| Rexistro copiado.
+Common paths are hidden. Remove any remaining personal details before sharing. ||| Ocultáronse as rutas habituais. Elimina os demais datos persoais antes de compartilo.
+Apply ||| Aplicar
+Vodka in Larp Based ||| Vodka en Larp Based
+Gimzzy in Larp Based ||| Gimzzy en Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| O xogo non precisa todos os compoñentes de execución. Descarga só os que necesites.
 Buy me a coffee ||| Convídame a un café
 Runner: {0}. Check Update, Build, then Play. ||| Executor: {0}. Buscar actualización, Compilar e logo Xogar.
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configúrao unha vez: elixe un executor e os seus axustes. Despois só queda Buscar actualización, Compilar e Xogar.

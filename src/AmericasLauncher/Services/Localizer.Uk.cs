@@ -81,6 +81,32 @@ Planned / Future Updates ||| Заплановані / майбутні онов�
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  Буде додано ранер Kelvaroq. Його ще створює власний розробник, і його буде додано сюди після публікації.
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Буде підтримуватися оновлення ранерів, і лаунчер оновлюватиметься разом із ними.
 Release Notes ||| Нотатки до випуску
+Record run ||| Почати вимір
+Frame count ||| Кількість кадрів
+Slowest {0} · FPS ||| Найповільніші {0} · FPS
+Measure performance ||| Виміряти продуктивність
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Використовуйте однаковий маршрут і налаштування. FPS обчислюється за інтервалами PresentMon.
+Import CSV ||| Імпорт CSV
+Copy report ||| Копіювати звіт
+Export JSON ||| Експорт JSON
+Clear results ||| Очистити результати
+Average FPS ||| Середній FPS
+Duration (s) ||| Тривалість (с)
+Swap chains ||| Ланцюжки обміну
+Start a game or import a PresentMon CSV. ||| Запустіть гру або імпортуйте CSV з PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Запустити цю консоль PresentMon? Запис почнеться через 5 секунд.
+Reports include measurements only. ||| Звіти містять тільки результати вимірювань.
+Capture failed. Check the game and PresentMon. ||| Помилка запису. Перевірте гру й PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Виберіть CSV для одного процесу зі стовпцем MsBetweenPresents.
+Report copied. ||| Звіт скопійовано.
+Copy or save log ||| Скопіювати або зберегти журнал
+Copy log ||| Копіювати журнал
+Save log ||| Зберегти журнал
+Log copied. ||| Журнал скопійовано.
+Common paths are hidden. Remove any remaining personal details before sharing. ||| Стандартні шляхи приховано. Вилучіть решту особистих даних перед поширенням.
+Vodka in Larp Based ||| Vodka у розділі Larp Based
+Gimzzy in Larp Based ||| Gimzzy у розділі Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| Для запуску гри потрібні не всі компоненти середовища виконання. Завантажте лише потрібні.
 Buy me a coffee ||| Купіть мені каву
 Runner: {0}. Check Update, Build, then Play. ||| Ранер: {0}. «Перевірити оновлення», «Зібрати», потім «Грати».
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Налаштуйте один раз: виберіть ранер і його налаштування. Після цього лише «Перевірити оновлення», «Зібрати» і «Грати».

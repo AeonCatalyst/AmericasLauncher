@@ -161,7 +161,7 @@ public partial class MainWindow
             var line = new DockPanel();
             var box = new TextBox { Padding = new Thickness(8, 4, 8, 4), VerticalContentAlignment = VerticalAlignment.Center };
             LabelCnfInput(box, caption);
-            var save = new Button { Content = "Save" };
+            var save = new Button { Content = "Apply" };
             var auto = new Button { Content = "Auto", ToolTip = "Use the current display value" };
             foreach (var button in new[] { auto, save })
             {
@@ -421,7 +421,7 @@ public partial class MainWindow
     {
         var (row, caption) = CnfLabel(parent, label, hint);
         var line = new DockPanel();
-        var button = new Button { Content = "Save", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(7, 2, 7, 2) };
+        var button = new Button { Content = "Apply", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(7, 2, 7, 2) };
         NameCnfButton(button, caption);
         DockPanel.SetDock(button, Dock.Right);
         line.Children.Add(button);

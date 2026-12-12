@@ -100,6 +100,33 @@ Planned / Future Updates ||| Actualitzacions planificades / futures
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  S'afegirà l’executor Kelvaroq. El seu desenvolupador encara l'està creant i s'afegirà aquí quan es publiqui.
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  S'admetran les actualitzacions dels executors, i el llançador es mantindrà al dia amb elles.
 Release Notes ||| Notes de la versió
+Record run ||| Enregistra
+Frame count ||| Nombre de fotogrames
+Slowest {0} · FPS ||| {0} més lent · FPS
+Measure performance ||| Mesura el rendiment
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Utilitza la mateixa ruta i configuració. Els FPS es calculen amb els intervals de PresentMon.
+Import CSV ||| Importa CSV
+Copy report ||| Copia l’informe
+Export JSON ||| Exporta JSON
+Clear results ||| Esborra els resultats
+Average FPS ||| FPS mitjans
+Duration (s) ||| Durada (s)
+Swap chains ||| Cadenes d’intercanvi
+Start a game or import a PresentMon CSV. ||| Inicia un joc o importa un CSV de PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Vols executar aquesta consola de PresentMon? La captura comença en 5 segons.
+Reports include measurements only. ||| Els informes només inclouen les mesures.
+Capture failed. Check the game and PresentMon. ||| La captura ha fallat. Comprova el joc i PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Tria un CSV d’un sol procés amb MsBetweenPresents.
+Report copied. ||| S’ha copiat l’informe.
+Copy or save log ||| Copia o desa el registre
+Copy log ||| Copia el registre
+Save log ||| Desa el registre
+Log copied. ||| S’ha copiat el registre.
+Common paths are hidden. Remove any remaining personal details before sharing. ||| S’han amagat els camins habituals. Suprimeix les altres dades personals abans de compartir-lo.
+Apply ||| Aplica
+Vodka in Larp Based ||| Vodka a Larp Based
+Gimzzy in Larp Based ||| Gimzzy a Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| No calen tots els components per executar el joc. Descarrega només els que necessitis.
 Buy me a coffee ||| Convida'm a un cafè
 Runner: {0}. Check Update, Build, then Play. ||| Executor: {0}. Buscar actualització, Compilar i després Jugar.
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configura-ho una vegada: tria un executor i els seus ajustos. Després només queda Buscar actualització, Compilar i Jugar.

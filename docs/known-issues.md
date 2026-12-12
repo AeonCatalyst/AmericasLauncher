@@ -4,6 +4,17 @@ The questions that are asked most, with their answers. Please read this before y
 
 If your problem is here, add what you know to the linked thread instead of opening a new one.
 
+## Performance
+
+**How can I compare two runners?**
+On **Home → Play time → Measure performance**, import one [PresentMon console](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) CSV for A and another for B. Use one game process per file with `ProcessID`, `SwapChainAddress` and `MsBetweenPresents` columns. The launcher uses the swap chain with the most intervals. It rejects mixed processes and tied chains.
+
+For a timed run, start a game through the launcher, return to Home, select its process and duration, then choose **Record run**. Select your own trusted PresentMon console executable. After confirmation you have five seconds to return to the game. The launcher does not download PresentMon or request administrator rights. If the game cannot be identified or capture permissions are missing, import a CSV instead.
+
+Use the same save, route, camera, settings and warm-up each time. Repeat each run. The launcher does not move the player, load a save or close the game. FPS counts intervals between Present calls. Frame generation, dropped frames and the display can change what you see. The 1% and 0.1% lows use the slowest fraction of intervals and require at least 100 and 1,000 samples. The plots show peak interval times on the same scale, in frame order. The three hitch counts overlap.
+
+The two results and their labels last until the launcher closes or you clear them. **Copy report** and **Export JSON** include numbers only, so add your settings and runner version separately when sharing. ([#518](https://github.com/isaac-btw/AmericasLauncher/discussions/518), [#586](https://github.com/isaac-btw/AmericasLauncher/issues/586))
+
 ## Saves
 
 **Where are the Vodka saves?**
