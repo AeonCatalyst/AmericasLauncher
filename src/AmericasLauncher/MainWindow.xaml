@@ -3100,11 +3100,11 @@
                                                     </DockPanel>
                                                 </StackPanel>
                                             </Border>
-                                            <!-- GTA6 Custom Radio: test install into the runner's mods folder, same card layout as World Smith Trainer VI -->
+                                            <!-- GTA6 Custom Radio: the author's installer, same card layout as World Smith Trainer VI -->
                                             <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="GTA6 Custom Radio" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Installs into each chosen runner's mods folder (a test install; the author's own installer uses the plugins folder). Music and settings are kept on Delete." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
                                                     <WrapPanel Margin="0,10,0,0">
                                                         <Button x:Name="RadioCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="RadioCheck_Click"/>
                                                         <Button x:Name="RadioGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="RadioGitHub_Click"/>
@@ -3115,7 +3115,7 @@
                                                         <Popup x:Name="RadioInstallMenu" PlacementTarget="{Binding ElementName=RadioInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                             <Border Style="{StaticResource MenuSurface}">
                                                                 <StackPanel MinWidth="170">
-                                                                    <Button Style="{StaticResource MenuItemButton}" Content="Install" ToolTip="Downloads the newest GTA6-Custom-Radio.zip." Click="RadioInstallLatest_Click"/>
+                                                                    <Button Style="{StaticResource MenuItemButton}" Content="Install" ToolTip="Downloads the newest release and runs its installer." Click="RadioInstallLatest_Click"/>
                                                                     <Button Style="{StaticResource MenuItemButton}" Content="Install old" ToolTip="Pick any release." Click="RadioInstallOld_Click"/>
                                                                 </StackPanel>
                                                             </Border>
