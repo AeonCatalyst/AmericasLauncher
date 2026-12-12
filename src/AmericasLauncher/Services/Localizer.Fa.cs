@@ -101,6 +101,33 @@ Planned / Future Updates ||| برنامه‌ها / به‌روزرسانی‌ه�
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  اجراکنندهٔ Kelvaroq اضافه خواهد شد. توسعه‌دهندهٔ آن هنوز مشغول ساختش است و پس از انتشار به اینجا اضافه می‌شود.
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  از به‌روزرسانی اجراکننده‌ها پشتیبانی خواهد شد و لانچر نیز با آن‌ها به‌روز نگه داشته می‌شود.
 Release Notes ||| یادداشت‌های انتشار
+Record run ||| ثبت اجرا
+Frame count ||| تعداد فریم‌ها
+Slowest {0} · FPS ||| کندترین {0} · FPS
+Measure performance ||| سنجش عملکرد
+Use the same route and settings. FPS is based on PresentMon intervals. ||| از مسیر و تنظیمات یکسان استفاده کنید. نرخ فریم از فاصله‌های PresentMon به دست می‌آید.
+Import CSV ||| ورود CSV
+Copy report ||| کپی گزارش
+Export JSON ||| خروجی JSON
+Clear results ||| پاک کردن نتایج
+Average FPS ||| میانگین نرخ فریم
+Duration (s) ||| مدت (ثانیه)
+Swap chains ||| زنجیره‌های نمایش
+Start a game or import a PresentMon CSV. ||| بازی را شروع کنید یا فایل CSV از PresentMon وارد کنید.
+Run this PresentMon console? Capture starts after 5 seconds. ||| این کنسول PresentMon اجرا شود؟ ثبت پس از ۵ ثانیه آغاز می‌شود.
+Reports include measurements only. ||| گزارش‌ها فقط شامل اندازه‌گیری‌ها هستند.
+Capture failed. Check the game and PresentMon. ||| ثبت ناموفق بود. بازی و PresentMon را بررسی کنید.
+Choose a CSV for one process with MsBetweenPresents. ||| یک CSV برای یک فرایند با ستون MsBetweenPresents انتخاب کنید.
+Report copied. ||| گزارش کپی شد.
+Copy or save log ||| کپی یا ذخیرهٔ گزارش
+Copy log ||| کپی گزارش
+Save log ||| ذخیرهٔ گزارش
+Log copied. ||| گزارش کپی شد.
+Common paths are hidden. Remove any remaining personal details before sharing. ||| مسیرهای رایج پنهان شده‌اند. پیش از اشتراک‌گذاری، سایر اطلاعات شخصی را حذف کنید.
+Apply ||| اعمال
+Vodka in Larp Based ||| Vodka در Larp Based
+Gimzzy in Larp Based ||| Gimzzy در Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| برای اجرای بازی به همهٔ مؤلفه‌ها نیاز ندارید. فقط موارد موردنیاز را دانلود کنید.
 Buy me a coffee ||| مهمانم کنید به یک قهوه
 Runner: {0}. Check Update, Build, then Play. ||| اجراکننده: {0}. ابتدا به‌روزرسانی را بررسی کنید، سپس بسازید و بازی کنید.
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| یک بار اجراکننده و تنظیماتش را انتخاب کنید؛ پس از آن کافی است به‌روزرسانی را بررسی کنید، بسازید و بازی کنید.

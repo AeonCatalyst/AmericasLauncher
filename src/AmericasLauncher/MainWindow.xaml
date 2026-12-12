@@ -263,6 +263,15 @@
             </Setter>
         </Style>
 
+        <Style x:Key="LogExportAction" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="FontFamily" Value="{DynamicResource Font.Icon}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Content" Value="&#xE8A5;"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}, TargetNullValue=''}"/>
+        </Style>
+
         <Style x:Key="SidebarIconButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}"/>
             <Setter Property="Width" Value="36"/>
@@ -425,7 +434,7 @@
                      Port Status / Settings out of view (#241). The MinHeight below keeps the pinned-to-bottom
                      layout on tall windows, while a short sidebar can be scrolled instead. -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid MinHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}, Path=ViewportHeight}">
+                    <Grid x:Name="SidebarContent" MinHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}, Path=ViewportHeight}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="33"/>
@@ -493,6 +502,10 @@
                         </DockPanel>
                         <!-- Launch, with a chevron on its trailing edge that folds its runner pages away -->
                         <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
                             <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
                                          Style="{StaticResource NavRadioStyle}"
                                          HorizontalContentAlignment="Stretch"
@@ -507,7 +520,7 @@
                                     </StackPanel>
                                 </DockPanel>
                             </RadioButton>
-                            <Button x:Name="LaunchGroupToggle" Style="{StaticResource SidebarIconButton}" Width="28" Height="28"
+                            <Button x:Name="LaunchGroupToggle" Grid.Column="1" Style="{StaticResource SidebarIconButton}" Width="28" Height="28"
                                     HorizontalAlignment="Right" Margin="0,0,3,0" Click="LaunchGroupToggle_Click"
                                     ToolTip="Hide runner pages" AutomationProperties.Name="Hide runner pages">
                                 <TextBlock Text="&#xE70D;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="12" RenderTransformOrigin="0.5,0.5">
@@ -626,11 +639,13 @@
                                 </Grid>
                                 <TextBlock x:Name="SettingsNavLabel" Text="Settings" VerticalAlignment="Center"/>
                                 <!-- Update badge: the same pill as "New", but just the download arrow, so it stays small in every language -->
-                                <Border x:Name="SettingsUpdateDot" Background="{DynamicResource Badge.AttentionSurface}" CornerRadius="4" Padding="7,3" Margin="8,0,4,0"
-                                        HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
-                                        ToolTip="A new launcher update is available" AutomationProperties.Name="A new launcher update is available">
-                                    <TextBlock Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Foreground="{DynamicResource Status.AttentionStrong}"/>
-                                </Border>
+                                <Grid>
+                                    <Border x:Name="SettingsUpdateDot" Background="{DynamicResource Badge.AttentionSurface}" CornerRadius="4" Padding="7,3" Margin="8,0,4,0"
+                                            HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
+                                            ToolTip="A new launcher update is available" AutomationProperties.Name="A new launcher update is available">
+                                        <TextBlock Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Foreground="{DynamicResource Status.AttentionStrong}"/>
+                                    </Border>
+                                </Grid>
                             </DockPanel>
                         </RadioButton>
                         <!-- Support: a compact gold-tinted button under the More group -->
@@ -894,16 +909,19 @@
                     </ScrollViewer>
 
                     <!-- Selected runner -->
-                    <!-- The detail scrolls when the window is short (high Windows scaling): nothing is cut off, such as the Vodka buttons. -->
-                    <ScrollViewer x:Name="LaunchDetailScroll" Grid.Column="2" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid x:Name="LaunchDetailPanel">
+                    <Grid x:Name="LaunchDetailPanel" Grid.Column="2" SizeChanged="LaunchDetailPanel_SizeChanged">
                         <Grid.RowDefinitions>
-                            <!-- In a short window the banner keeps room for a release runner's two button rows and its
-                                 version line (FoxHound, ReVIctory, Darner); the log gives up that height. -->
-                            <RowDefinition Height="3*" MinHeight="380"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Let long translations and the first-launch notice scroll without taking the log with them. -->
+                        <ScrollViewer x:Name="LaunchSummary" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid>
+                        <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="2*" MinHeight="140"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <!-- Key-art panel: name, state, actions -->
@@ -913,7 +931,7 @@
                             </Border.Background>
                             <Border CornerRadius="16">
                             <Border CornerRadius="16" Background="{DynamicResource Surface.BannerContent}">
-                                <Grid Margin="32,20,20,24">
+                                <Grid Margin="20,12,16,12">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" MinHeight="36"/>
                                         <RowDefinition Height="*"/>
@@ -1015,18 +1033,22 @@
                                         </TextBlock>
 
                                         <!-- Vodka only: the console and resolution it starts with -->
-                                        <StackPanel x:Name="VodkaConsolePanel" Visibility="Collapsed" Orientation="Horizontal" Margin="0,14,0,0">
-                                            <StackPanel Margin="0,0,20,0">
+                                        <Grid x:Name="VodkaConsolePanel" Visibility="Collapsed" Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*" MaxWidth="270"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,12,0">
                                                 <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
                                                 <StackPanel Orientation="Horizontal">
                                                     <RadioButton x:Name="VodkaSeriesSButton" GroupName="VodkaConsole" Content="Series S" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
                                                     <RadioButton x:Name="VodkaSeriesXButton" GroupName="VodkaConsole" Content="Series X" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
                                                 </StackPanel>
                                             </StackPanel>
-                                            <StackPanel>
+                                            <StackPanel Grid.Column="1">
                                                 <TextBlock Text="Resolution" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                                <ComboBox x:Name="VodkaResolutionBox" Style="{StaticResource ModernComboBox}" HorizontalAlignment="Left" Width="270" SelectionChanged="VodkaResolution_Changed">
-                                                    <ComboBoxItem Content="Default (the game's saved setting)" Tag="default"/>
+                                                <ComboBox x:Name="VodkaResolutionBox" Style="{StaticResource ModernComboBox}" SelectionChanged="VodkaResolution_Changed">
+                                                    <ComboBoxItem Content="Default" ToolTip="Default (the game's saved setting)" Tag="default"/>
                                                     <ComboBoxItem Content="3840x2160" Tag="3840x2160"/>
                                                     <ComboBoxItem Content="2560x1440" Tag="2560x1440"/>
                                                     <ComboBoxItem Content="1920x1080" Tag="1920x1080"/>
@@ -1034,7 +1056,7 @@
                                                     <ComboBoxItem Content="1280x720" Tag="1280x720"/>
                                                 </ComboBox>
                                             </StackPanel>
-                                        </StackPanel>
+                                        </Grid>
                                         <!-- Vodka only: two short notes -->
                                         <Border x:Name="VodkaNoteBorder" Visibility="Collapsed" MaxWidth="470" HorizontalAlignment="Left" Margin="0,14,0,0">
                                             <StackPanel>
@@ -1054,7 +1076,7 @@
                                         </Border>
 
                                         <!-- Launch is the primary action; the source actions sit beside it -->
-                                        <WrapPanel Margin="0,20,0,0">
+                                        <WrapPanel Margin="0,12,0,0">
                                             <Button x:Name="LaunchButton"
                                                     Style="{StaticResource PatriotRedButton}"
                                                     Content="▶  Launch Game"
@@ -1353,18 +1375,20 @@
                                 Padding="16,12"
                                 Margin="0,12,0,0"
                                 Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
+                            <DockPanel>
                                 <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.DangerText}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings."
                                            FontSize="{StaticResource Type.Body}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Status.DangerText}"
                                            VerticalAlignment="Center"/>
-                            </StackPanel>
+                            </DockPanel>
                         </Border>
+                        </Grid>
+                        </ScrollViewer>
 
                         <!-- Console: a terminal panel; progress runs along its top edge, the input is a prompt line under a divider -->
-                        <Border Grid.Row="3"
+                        <Border Grid.Row="1"
                                 Margin="0,12,0,0"
                                 Background="{DynamicResource Surface.Console}"
                                 CornerRadius="12">
@@ -1415,13 +1439,17 @@
                                              VerticalContentAlignment="Center"
                                              Padding="0,6"
                                              KeyDown="LogInputBox_KeyDown"/>
-                                    <Button Grid.Column="2"
-                                            Content="Send"
-                                            Style="{StaticResource SecondaryButton}"
-                                            FontSize="{StaticResource Type.Small}"
-                                            Padding="14,6"
-                                            Margin="8,0,0,0"
-                                            Click="LogInputSend_Click"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button
+                                                Content="Send"
+                                                Style="{StaticResource SecondaryButton}"
+                                                FontSize="{StaticResource Type.Small}"
+                                                Padding="14,6"
+                                                Margin="8,0,0,0"
+                                                Click="LogInputSend_Click"/>
+                                        <Button x:Name="LogBoxExport" Tag="{Binding ElementName=LogBox}" Style="{StaticResource LogExportAction}"
+                                                ToolTip="Copy or save log" Click="ExportLog_Click"/>
+                                    </StackPanel>
                                 </Grid>
                                 <!-- Darner: its page's own console (log and input) is moved in here while it is selected on Launch,
                                      and moved back when its page opens (MainWindow.RunnerList.cs) -->
@@ -1451,8 +1479,12 @@
                                             <TextBox x:Name="ReVIctoryInputBox" FlowDirection="LeftToRight" Grid.Column="1" Background="Transparent" Foreground="{DynamicResource Text.Heading}" CaretBrush="{DynamicResource Accent.Light}"
                                                      BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="{StaticResource Type.Small}" VerticalContentAlignment="Center" Padding="0,6"
                                                      KeyDown="ReVIctoryInputBox_KeyDown"/>
-                                            <Button Grid.Column="2" Content="Send" Style="{StaticResource SecondaryButton}" FontSize="{StaticResource Type.Small}" Padding="14,6"
-                                                    Margin="8,0,0,0" Click="ReVIctorySend_Click"/>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                <Button Content="Send" Style="{StaticResource SecondaryButton}" FontSize="{StaticResource Type.Small}" Padding="14,6"
+                                                        Margin="8,0,0,0" Click="ReVIctorySend_Click"/>
+                                                <Button x:Name="ReVIctoryLogBoxExport" Tag="{Binding ElementName=ReVIctoryLogBox}" Style="{StaticResource LogExportAction}"
+                                                        ToolTip="Copy or save log" Click="ExportLog_Click"/>
+                                            </StackPanel>
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -1469,7 +1501,6 @@
                             </Grid>
                         </Border>
                     </Grid>
-                    </ScrollViewer>
                 </Grid>
 
                 <!-- VIEW: HOME
@@ -1594,10 +1625,10 @@
                                             <TextBlock Text="NVIDIA" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                         </StackPanel>
                                         <WrapPanel Grid.Column="1">
-                                                                                        <Border Style="{StaticResource HomeRunnerChipLink}" Tag="vodka" Cursor="Hand" MouseLeftButtonUp="HomeRunnerChip_Click"><TextBlock Text="Vodka in Larp Based"/></Border>
-                                            <Border Style="{StaticResource HomeRunnerChipLink}" Tag="community" Cursor="Hand" MouseLeftButtonUp="HomeRunnerChip_Click"><TextBlock Text="Larpcity in Larp Based"/></Border>
-                                            <Border Style="{StaticResource HomeRunnerChipLink}" Tag="original" Cursor="Hand" MouseLeftButtonUp="HomeRunnerChip_Click"><TextBlock Text="Original CNF in Larp Based"/></Border>
-                                            <Border Style="{StaticResource HomeRunnerChipLink}" Tag="gimzzy" Cursor="Hand" MouseLeftButtonUp="HomeRunnerChip_Click"><TextBlock Text="Gimzzy in Larp Based"/></Border>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="vodka" Content="Vodka in Larp Based" Click="HomeRunnerChip_Click"/>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity in Larp Based" Click="HomeRunnerChip_Click"/>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="original" Content="Original CNF in Larp Based" Click="HomeRunnerChip_Click"/>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="gimzzy" Content="Gimzzy in Larp Based" Click="HomeRunnerChip_Click"/>
                                             <Border Style="{StaticResource HomeRunnerChip}"><TextBlock Text="MiniXS"/></Border>
                                         </WrapPanel>
                                     </Grid>
@@ -1612,8 +1643,8 @@
                                             <TextBlock Text="AMD" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                         </StackPanel>
                                         <WrapPanel Grid.Column="1">
-                                                                                        <Border Style="{StaticResource HomeRunnerChipLink}" Tag="community" Cursor="Hand" MouseLeftButtonUp="HomeRunnerChip_Click"><TextBlock Text="Larpcity in Larp Based"/></Border>
-                                            <Border Style="{StaticResource HomeRunnerChipLink}" Tag="amd" Cursor="Hand" MouseLeftButtonUp="HomeRunnerChip_Click"><TextBlock Text="Larp-AMD in Larp Based"/></Border>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity in Larp Based" Click="HomeRunnerChip_Click"/>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="amd" Content="Larp-AMD in Larp Based" Click="HomeRunnerChip_Click"/>
                                             <Border Style="{StaticResource HomeRunnerChip}"><TextBlock Text="MiniXS"/></Border>
                                         </WrapPanel>
                                     </Grid>
@@ -1632,6 +1663,9 @@
                                            FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.BodyMuted}"
                                            Text="No play time yet. It is counted from Play until the game closes."/>
                                 <StackPanel x:Name="PlayTimeList"/>
+                                <Button x:Name="MeasurePerformanceButton" Content="Measure performance"
+                                        Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                                        Margin="0,12,0,0" Padding="16,8" Click="MeasurePerformance_Click"/>
                             </StackPanel>
                         </Border>
 
@@ -2065,8 +2099,12 @@
                                         <TextBox x:Name="NvidiaInputBox" FlowDirection="LeftToRight" Grid.Column="1" Background="Transparent" Foreground="{DynamicResource Text.Heading}" CaretBrush="{DynamicResource Accent.Light}"
                                                  BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="{StaticResource Type.Small}" VerticalContentAlignment="Center" Padding="0,6"
                                                  KeyDown="NvidiaInputBox_KeyDown"/>
-                                        <Button Grid.Column="2" Content="Send" Style="{StaticResource SecondaryButton}" FontSize="{StaticResource Type.Small}" Padding="14,6"
-                                                Margin="8,0,0,0" Click="NvidiaInputSend_Click"/>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                            <Button Content="Send" Style="{StaticResource SecondaryButton}" FontSize="{StaticResource Type.Small}" Padding="14,6"
+                                                    Margin="8,0,0,0" Click="NvidiaInputSend_Click"/>
+                                            <Button x:Name="NvidiaLogBoxExport" Tag="{Binding ElementName=NvidiaLogBox}" Style="{StaticResource LogExportAction}"
+                                                    ToolTip="Copy or save log" Click="ExportLog_Click"/>
+                                        </StackPanel>
                                     </Grid>
                                 </Grid>
                             </Border>
@@ -2183,10 +2221,10 @@
                                     <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent.Light}" VerticalAlignment="Center" Margin="0,1,8,0"/>
                                     <TextBlock Text="Closest effort to playable" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Accent.Light}"/>
                                 </StackPanel>
-                                <TextBlock x:Name="PortLeaderNameText" Text="-" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,6,0,0"/>
+                                <TextBlock FlowDirection="LeftToRight" x:Name="PortLeaderNameText" Text="-" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,6,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="24,0,0,0">
-                                <TextBlock x:Name="PortOverallScoreText" Text="--%" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" HorizontalAlignment="Right"/>
+                                <TextBlock FlowDirection="LeftToRight" x:Name="PortOverallScoreText" Text="--%" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" HorizontalAlignment="Right"/>
                                 <TextBlock x:Name="PortTop3Text" Text="Top 3 avg: --%" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                             </StackPanel>
                             <ProgressBar x:Name="PortOverallProgressBar" Grid.Row="1" Grid.ColumnSpan="2" Height="10" Minimum="0" Maximum="100" Value="0" Margin="0,18,0,0"
@@ -2201,20 +2239,23 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Grid Margin="20,14,14,12">
-                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="52"/>
-                                                    <ColumnDefinition Width="*" MinWidth="200"/>
-                                                    <ColumnDefinition Width="170"/>
-                                                    <ColumnDefinition Width="130"/>
-                                                    <ColumnDefinition Width="200"/>
-                                                    <ColumnDefinition Width="170"/>
-                                                    <ColumnDefinition Width="72"/>
-                                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="2" Text="Frame rate" Style="{StaticResource SettingsGroupLabel}" Margin="0"/>
-                                <TextBlock Grid.Column="3" Text="Graphical fidelity" Style="{StaticResource SettingsGroupLabel}" Margin="0"/>
-                                <TextBlock Grid.Column="4" Text="Memory use" Style="{StaticResource SettingsGroupLabel}" Margin="0"/>
-                            </Grid>
+                            <!-- Size the header to the list viewport so a vertical scrollbar never offsets the columns. -->
+                            <Border Width="{Binding ActualWidth, ElementName=PortRaceList}" HorizontalAlignment="Left" Padding="20,14,14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="2.4*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="1.4*"/>
+                                        <ColumnDefinition Width="1.4*" MinWidth="106"/>
+                                        <ColumnDefinition Width="72"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="2" Text="Frame rate" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="3" Text="Graphical fidelity" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                                    <TextBlock Grid.Column="4" Text="Memory use" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                                </Grid>
+                            </Border>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="PortRaceList">
                                     <ItemsControl.ItemTemplate>
@@ -2222,15 +2263,15 @@
                                             <Border Style="{StaticResource FolderRow}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="52"/>
-                                                        <ColumnDefinition Width="*" MinWidth="200"/>
-                                                        <ColumnDefinition Width="170"/>
-                                                        <ColumnDefinition Width="130"/>
-                                                        <ColumnDefinition Width="200"/>
-                                                        <ColumnDefinition Width="170"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="2.4*"/>
+                                                        <ColumnDefinition Width="1.1*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="1.4*"/>
+                                                        <ColumnDefinition Width="1.4*" MinWidth="106"/>
                                                         <ColumnDefinition Width="72"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Rank, StringFormat=\#{0}}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" VerticalAlignment="Center">
+                                                    <TextBlock FlowDirection="LeftToRight" Text="{Binding Rank, StringFormat=\#{0}}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" VerticalAlignment="Center">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Foreground" Value="{DynamicResource Text.Tertiary}"/>
@@ -2242,16 +2283,16 @@
                                                             </Style>
                                                         </TextBlock.Style>
                                                     </TextBlock>
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                                            <Border Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <WrapPanel>
+                                                            <TextBlock FlowDirection="LeftToRight" Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                            <Border Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="0,1" VerticalAlignment="Center">
                                                                 <TextBlock Text="{Binding Reached}" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                                             </Border>
                                                             <Border Background="{DynamicResource Badge.DangerSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="6,0,0,0" VerticalAlignment="Center">
                                                                 <Border.Style>
                                                                     <Style TargetType="Border">
-                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Setter Property="Visibility" Value="Visible"/>
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding Status}" Value="">
                                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -2261,26 +2302,22 @@
                                                                 </Border.Style>
                                                                 <TextBlock Text="{Binding Status}" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Status.DangerText}"/>
                                                             </Border>
-                                                        </StackPanel>
-                                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                                            <TextBlock Text="{Binding RtText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text=" · " FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text="{Binding PlatformText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text=" · " FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                            <TextBlock Text="{Binding GpuText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
-                                                        </StackPanel>
+                                                        </WrapPanel>
+                                                        <TextBlock Margin="0,3,0,0" TextWrapping="Wrap" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}">
+                                                            <Run Text="{Binding RtText, Mode=OneWay}"/> · <Run Text="{Binding PlatformText, Mode=OneWay}"/> · <Run Text="{Binding GpuText, Mode=OneWay}"/>
+                                                        </TextBlock>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Column="2" Text="{Binding FpsText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
-                                                    <TextBlock Grid.Column="3" Text="{Binding RenderText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
-                                                    <TextBlock Grid.Column="4" Text="{Binding MemoryText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
-                                                    <Grid Grid.Column="5" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                    <TextBlock FlowDirection="LeftToRight" Grid.Column="2" Text="{Binding FpsText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                    <TextBlock FlowDirection="LeftToRight" Grid.Column="3" Text="{Binding RenderText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                    <TextBlock FlowDirection="LeftToRight" Grid.Column="4" Text="{Binding MemoryText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                    <Grid Grid.Column="5" VerticalAlignment="Center" Margin="0,0,10,0">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
                                                         <ProgressBar Height="6" MinHeight="6" Minimum="0" Maximum="100" Value="{Binding Score, Mode=OneWay}" VerticalAlignment="Center"
                                                                      Background="{DynamicResource Surface.Input}" Foreground="{DynamicResource Accent.Light}" BorderThickness="0"/>
-                                                        <TextBlock Grid.Column="1" Text="{Binding ScoreText}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="56" TextAlignment="Right"/>
+                                                        <TextBlock FlowDirection="LeftToRight" Grid.Column="1" Text="{Binding ScoreText}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Subtitle}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="56" TextAlignment="Right"/>
                                                     </Grid>
                                                     <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Button Style="{StaticResource IconContentButton}" Content="&#xE9F9;" Tag="{Binding ReportUrl}"
@@ -2611,8 +2648,12 @@
                                     <TextBox x:Name="CnfInputBox" FlowDirection="LeftToRight" Grid.Column="1" Background="Transparent" Foreground="{DynamicResource Text.Heading}" CaretBrush="{DynamicResource Accent.Light}"
                                              BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="{StaticResource Type.Small}" VerticalContentAlignment="Center" Padding="0,6"
                                              KeyDown="CnfInputBox_KeyDown"/>
-                                    <Button Grid.Column="2" Content="Send" Style="{StaticResource SecondaryButton}" FontSize="{StaticResource Type.Small}" Padding="14,6"
-                                            Margin="8,0,0,0" Click="CnfSend_Click"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Content="Send" Style="{StaticResource SecondaryButton}" FontSize="{StaticResource Type.Small}" Padding="14,6"
+                                                Margin="8,0,0,0" Click="CnfSend_Click"/>
+                                        <Button x:Name="CnfLogBoxExport" Tag="{Binding ElementName=CnfLogBox}" Style="{StaticResource LogExportAction}"
+                                                ToolTip="Copy or save log" Click="ExportLog_Click"/>
+                                    </StackPanel>
                                 </Grid>
                               </Grid>
                             </Border>
@@ -2850,11 +2891,15 @@
 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
                 <ScrollViewer x:Name="RuntimeView" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,0,16">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
                             <TextBlock Text="Runtime" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
-                            <TextBlock Text="Not every runtime is required to run the game. You can download only the ones you need."
+                            <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="Not every runtime is required to run the game. You can download only the ones you need."
                                        Foreground="{DynamicResource Status.Attention}" FontSize="13" VerticalAlignment="Center" Margin="16,0,0,0"/>
-                        </StackPanel>
+                        </Grid>
                         <!-- One row per runner, like the Folders page (built in MainWindow.Runtime.cs) -->
                         <Border Style="{StaticResource FolderListCard}">
                             <StackPanel x:Name="RuntimePanel"/>
@@ -3240,7 +3285,7 @@
                                                          Grid.Column="0"
                                                          Style="{StaticResource ModernTextBox}"/>
                                                 <Button Grid.Column="1"
-                                                        Content="Save"
+                                                        Content="Apply"
                                                         Tag="custom"
                                                         Style="{StaticResource SecondaryButton}"
                                                         Margin="8,0,0,0"
@@ -3263,7 +3308,7 @@
                                                          Grid.Column="0"
                                                          Style="{StaticResource ModernTextBox}"/>
                                                 <Button Grid.Column="1"
-                                                        Content="Save"
+                                                        Content="Apply"
                                                         Tag="custom2"
                                                         Style="{StaticResource SecondaryButton}"
                                                         Margin="8,0,0,0"
@@ -3286,7 +3331,7 @@
                                                          Grid.Column="0"
                                                          Style="{StaticResource ModernTextBox}"/>
                                                 <Button Grid.Column="1"
-                                                        Content="Save"
+                                                        Content="Apply"
                                                         Tag="custom3"
                                                         Style="{StaticResource SecondaryButton}"
                                                         Margin="8,0,0,0"

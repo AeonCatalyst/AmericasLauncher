@@ -345,7 +345,7 @@ public partial class MainWindow
     /// </summary>
     private void SetVodkaOnCnf(bool on)
     {
-        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchDetailScroll == null || LaunchDetailPanel == null) return;
+        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchView == null || LaunchDetailPanel == null) return;
         if (on == _vodkaOnCnf)
         {
             if (on) _ = RefreshVersionAsync();
@@ -356,7 +356,7 @@ public partial class MainWindow
         {
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
-            LaunchDetailScroll.Content = null;
+            LaunchView.Children.Remove(LaunchDetailPanel);
             CnfVodkaHost.Content = LaunchDetailPanel;
             CnfVodkaHost.Visibility = Visibility.Visible;
             CnfDetailScroll.Visibility = Visibility.Collapsed;
@@ -366,13 +366,10 @@ public partial class MainWindow
             CnfVodkaHost.Content = null;
             CnfVodkaHost.Visibility = Visibility.Collapsed;
             CnfDetailScroll.Visibility = Visibility.Visible;
-            LaunchDetailScroll.Content = LaunchDetailPanel;
+            LaunchView.Children.Add(LaunchDetailPanel);
+            Grid.SetColumn(LaunchDetailPanel, 2);
         }
-        // Vodka's banner has one more row than the others (Console and Resolution): on Larp Based the banner is
-        // that much taller, so its description, version line and GitHub link have room in a small window too.
-        var bannerMin = on ? 452 : 380;
-        LaunchBanner.MinHeight = bannerMin;
-        LaunchDetailPanel.RowDefinitions[0].MinHeight = bannerMin;
+        LaunchSummary.ScrollToTop();
         // Vodka replaces the shown CNF version: none is selected then, so clicking one of them selects it again.
         if (on) _cnfExpanded = false;
         RebuildLaunchList(on ? "vodka" : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
@@ -427,14 +424,14 @@ public partial class MainWindow
     private void CnfCardGimzzy_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Gimzzy);
 
     /// <summary>A runner chip on the Home page: opens the Larp Based page with that runner's card open.</summary>
-    private void HomeRunnerChip_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void HomeRunnerChip_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Border { Tag: string runner }) return;
+        if (sender is not System.Windows.Controls.Button { Tag: string runner }) return;
         CnfNavButton.IsChecked = true;
         switch (runner)
         {
             case "vodka": CnfCardVodka_Click(sender, e); break;
-            case "community": CnfSelectRunner(CnfRunner.Community); break;
+            case "community": CnfCardCommunity_Click(sender, e); break;
             case "original": CnfSelectRunner(CnfRunner.Original); break;
             case "amd": CnfSelectRunner(CnfRunner.Amd); break;
             case "gimzzy": CnfSelectRunner(CnfRunner.Gimzzy); break;

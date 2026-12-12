@@ -81,6 +81,32 @@ Planned / Future Updates ||| Actualizări planificate / viitoare
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  Va fi adăugat runnerul Kelvaroq. Acesta este încă dezvoltat de propriul dezvoltator și va fi adăugat aici după publicare.
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  Vor fi acceptate actualizările runnerelor, iar launcherul va fi menținut la zi cu acestea.
 Release Notes ||| Note de lansare
+Record run ||| Înregistrează
+Frame count ||| Număr de cadre
+Slowest {0} · FPS ||| Cele mai lente {0} · FPS
+Measure performance ||| Măsoară performanța
+Use the same route and settings. FPS is based on PresentMon intervals. ||| Folosește același traseu și aceleași setări. FPS se calculează pe baza intervalelor PresentMon.
+Import CSV ||| Importă CSV
+Copy report ||| Copiază raportul
+Export JSON ||| Exportă JSON
+Clear results ||| Șterge rezultatele
+Average FPS ||| FPS mediu
+Duration (s) ||| Durată (s)
+Swap chains ||| Lanțuri de schimb
+Start a game or import a PresentMon CSV. ||| Pornește un joc sau importă un CSV PresentMon.
+Run this PresentMon console? Capture starts after 5 seconds. ||| Rulezi această consolă PresentMon? Captura începe după 5 secunde.
+Reports include measurements only. ||| Rapoartele includ doar măsurătorile.
+Capture failed. Check the game and PresentMon. ||| Captura a eșuat. Verifică jocul și PresentMon.
+Choose a CSV for one process with MsBetweenPresents. ||| Alege un CSV pentru un singur proces cu MsBetweenPresents.
+Report copied. ||| Raport copiat.
+Copy or save log ||| Copiază sau salvează jurnalul
+Copy log ||| Copiază jurnalul
+Save log ||| Salvează jurnalul
+Log copied. ||| Jurnal copiat.
+Common paths are hidden. Remove any remaining personal details before sharing. ||| Căile uzuale sunt ascunse. Elimină orice alte date personale înainte de distribuire.
+Vodka in Larp Based ||| Vodka în Larp Based
+Gimzzy in Larp Based ||| Gimzzy în Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| Jocul nu necesită toate componentele de rulare. Descarcă doar ce îți trebuie.
 Buy me a coffee ||| Offer-mi o cafea
 Runner: {0}. Check Update, Build, then Play. ||| Runner: {0}. „Verifică actualizarea”, apoi „Compilează”, apoi „Joacă”.
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| Configurați o singură dată: alegeți un runner și setările lui. După aceea rămân doar „Verifică actualizarea”, „Compilează” și „Joacă”.

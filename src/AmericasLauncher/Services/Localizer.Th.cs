@@ -100,6 +100,33 @@ Planned / Future Updates ||| แผนการอัปเดตในอนา
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  จะเพิ่ม Runner Kelvaroq เมื่อผู้พัฒนาสร้างเสร็จและเผยแพร่แล้ว
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  จะรองรับการอัปเดต Runner และปรับ Launcher ให้ทันกับเวอร์ชันใหม่อยู่เสมอ
 Release Notes ||| บันทึกการอัปเดต
+Record run ||| บันทึกการทดสอบ
+Frame count ||| จำนวนเฟรม
+Slowest {0} · FPS ||| ช้าที่สุด {0} · FPS
+Measure performance ||| วัดประสิทธิภาพ
+Use the same route and settings. FPS is based on PresentMon intervals. ||| ใช้เส้นทางและการตั้งค่าเดียวกัน ค่า FPS คำนวณจากช่วงเวลาของ PresentMon
+Import CSV ||| นำเข้า CSV
+Copy report ||| คัดลอกรายงาน
+Export JSON ||| ส่งออก JSON
+Clear results ||| ล้างผลลัพธ์
+Average FPS ||| FPS เฉลี่ย
+Duration (s) ||| ระยะเวลา (วินาที)
+Swap chains ||| ชุดบัฟเฟอร์ภาพ
+Start a game or import a PresentMon CSV. ||| เริ่มเกมหรือนำเข้าไฟล์ CSV ของ PresentMon
+Run this PresentMon console? Capture starts after 5 seconds. ||| เรียกใช้คอนโซล PresentMon นี้หรือไม่ การบันทึกจะเริ่มใน 5 วินาที
+Reports include measurements only. ||| รายงานมีเฉพาะค่าที่วัดได้
+Capture failed. Check the game and PresentMon. ||| บันทึกไม่สำเร็จ ตรวจสอบเกมและ PresentMon
+Choose a CSV for one process with MsBetweenPresents. ||| เลือก CSV ของโปรเซสเดียวที่มีคอลัมน์ MsBetweenPresents
+Report copied. ||| คัดลอกรายงานแล้ว
+Copy or save log ||| คัดลอกหรือบันทึกล็อก
+Copy log ||| คัดลอกล็อก
+Save log ||| บันทึกล็อก
+Log copied. ||| คัดลอกล็อกแล้ว
+Common paths are hidden. Remove any remaining personal details before sharing. ||| ซ่อนพาธที่ใช้บ่อยแล้ว โปรดลบข้อมูลส่วนบุคคลที่เหลือก่อนแชร์
+Apply ||| นำไปใช้
+Vodka in Larp Based ||| Vodka ใน Larp Based
+Gimzzy in Larp Based ||| Gimzzy ใน Larp Based
+Not every runtime is required to run the game. You can download only the ones you need. ||| ไม่จำเป็นต้องใช้รันไทม์ทั้งหมดเพื่อเล่นเกม ดาวน์โหลดเฉพาะที่คุณต้องการได้
 Buy me a coffee ||| สนับสนุนผู้พัฒนา
 Runner: {0}. Check Update, Build, then Play. ||| Runner: {0} ตรวจสอบอัปเดต คอมไพล์ แล้วเล่น
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| ตั้งค่าเพียงครั้งเดียว โดยเลือก Runner และปรับการตั้งค่า หลังจากนั้นเพียงตรวจสอบอัปเดต คอมไพล์ แล้วเล่น

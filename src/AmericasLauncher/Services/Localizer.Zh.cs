@@ -100,6 +100,33 @@ Planned / Future Updates ||| 计划 / 未来更新
 •  The Kelvaroq runner will be added. It is still being built by its own developer and will be added here once it is published. ||| •  将加入 Kelvaroq 运行器。它仍由其开发者制作中，发布后会加入这里。
 •  Runner updates will be supported, and the launcher will be kept up to date with them. ||| •  将支持运行器更新，启动器也会随之保持最新。
 Release Notes ||| 更新日志
+Record run ||| 开始采集
+Frame count ||| 帧数
+Slowest {0} · FPS ||| 最慢 {0} · FPS
+Measure performance ||| 测量性能
+Use the same route and settings. FPS is based on PresentMon intervals. ||| 请使用相同的路线和设置。FPS 根据 PresentMon 时间间隔计算。
+Import CSV ||| 导入 CSV
+Copy report ||| 复制报告
+Export JSON ||| 导出 JSON
+Clear results ||| 清除结果
+Average FPS ||| 平均 FPS
+Duration (s) ||| 持续时间（秒）
+Swap chains ||| 交换链
+Start a game or import a PresentMon CSV. ||| 请启动游戏或导入 PresentMon 的 CSV 文件。
+Run this PresentMon console? Capture starts after 5 seconds. ||| 运行此 PresentMon 控制台程序？将在 5 秒后开始采集。
+Reports include measurements only. ||| 报告仅包含测量数据。
+Capture failed. Check the game and PresentMon. ||| 采集失败。请检查游戏和 PresentMon。
+Choose a CSV for one process with MsBetweenPresents. ||| 请选择包含 MsBetweenPresents 列的单进程 CSV 文件。
+Report copied. ||| 已复制报告。
+Copy or save log ||| 复制或保存日志
+Copy log ||| 复制日志
+Save log ||| 保存日志
+Log copied. ||| 已复制日志。
+Common paths are hidden. Remove any remaining personal details before sharing. ||| 已隐藏常见路径。分享前请删除其他个人信息。
+Apply ||| 应用
+Vodka in Larp Based ||| Larp Based 中的 Vodka
+Gimzzy in Larp Based ||| Larp Based 中的 Gimzzy
+Not every runtime is required to run the game. You can download only the ones you need. ||| 运行游戏不需要所有运行库。只需下载所需的运行库。
 Buy me a coffee ||| 请我喝杯咖啡
 Runner: {0}. Check Update, Build, then Play. ||| 运行器：{0}。请依次检查更新、构建，然后开始游戏。
 Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play. ||| 只需配置一次：选择运行器及其设置。之后只需检查更新、构建和开始游戏。
