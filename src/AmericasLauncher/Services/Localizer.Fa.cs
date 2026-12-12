@@ -318,9 +318,11 @@ Copy these variables as NAME=value lines ||| کپی این متغیرها به�
 Remove all ||| حذف همه
 Remove every variable for this runner ||| حذف همهٔ متغیرهای این اجراکننده
 Storage & Cache ||| فضای ذخیره‌سازی و کش
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| اجراکننده‌های نصب‌شده، کش پایپ‌لاین و شیدر و پوشه‌های دلخواه. Cool Start همه‌چیز را بازنشانی می‌کند.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| شروع پاک، بیلدها و حافظه‌های نهان پیش‌فرض را حذف می‌کند. ذخیره‌های بازی، مادها و پوشه‌های سفارشی باقی می‌مانند.
+Remove the builds and caches listed below? ||| بیلدها و حافظه‌های نهان فهرست زیر حذف شوند؟
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| فایل‌های این پوشه‌ها به‌جز data و saves و mods حذف می‌شوند. خروجی ذخیره‌های محلی، پوشه‌های سفارشی و فایل‌های بازی باقی می‌مانند.
 Cool Start (Reset) ||| Cool Start (بازنشانی)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| حذف همهٔ اجراکننده‌ها، کش و فایل‌های محلی Americas Launcher برای شروع دوباره
+Review default builds and caches before deleting them ||| بیلدها و حافظه‌های نهان پیش‌فرض را پیش از حذف بررسی کنید
 Refresh Sizes ||| به‌روزرسانی اندازه‌ها
 Custom Directories ||| پوشه‌های دلخواه
 Runners Folder ||| پوشهٔ اجراکننده‌ها
@@ -1139,6 +1141,17 @@ Quit ||| خروج
 Quit Americas Launcher? ||| از Americas Launcher خارج می‌شوید؟
 Game ||| بازی
 Runners & Storage ||| رانرها و فضای ذخیره‌سازی
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| فایل folders.txt را بررسی کنید و جابه‌جایی ناتمام پوشه را در Darner به پایان برسانید. سپس صفحه را تازه کنید.
+Check the Vodka data folder in Launch Options before managing saves. ||| پیش از مدیریت ذخیره‌ها، پوشهٔ داده‌های Vodka را در گزینه‌های اجرا بررسی کنید.
+Limit startup update checks to once every 10 hours ||| بررسی به‌روزرسانی هنگام شروع حداکثر هر ۱۰ ساعت یک‌بار
+Uninstall Darner… ||| حذف نصب Darner…
+Uninstall ReVIctory… ||| حذف نصب ReVIctory…
+Saves, data and mods are kept by default. ||| ذخیره‌ها، داده‌ها و مادها به‌طور پیش‌فرض حفظ می‌شوند.
+Delete only {0}? Other files are kept. ||| فقط {0} حذف شود؟ سایر فایل‌ها حفظ می‌شوند.
+Remove {0} and its local files? The game folder is kept. ||| {0} و فایل‌های محلی آن حذف شوند؟ پوشهٔ بازی حفظ می‌شود.
+Clear this box to also delete saves, data and mods. ||| برای حذف ذخیره‌ها، داده‌ها و مادها نیز علامت این گزینه را بردارید.
+Keep saves, data and mods ||| نگه‌داشتن ذخیره‌ها، داده‌ها و مادها
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| فقط bin\larp.exe حذف شود؟ سایر فایل‌های این پوشهٔ سفارشی حفظ می‌شوند.
 Launcher updates ||| به‌روزرسانی‌های لانچر
 Yes ||| بله
 No ||| خیر

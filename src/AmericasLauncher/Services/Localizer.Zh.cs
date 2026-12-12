@@ -317,9 +317,11 @@ Copy these variables as NAME=value lines ||| 将这些变量复制为 NAME=value
 Remove all ||| 全部移除
 Remove every variable for this runner ||| 移除此运行器的所有变量
 Storage & Cache ||| 存储与缓存
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| 已安装的运行器、管线 / 着色器缓存和自定义文件夹。酷启会重置所有内容。
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| 酷启会删除默认位置的构建和缓存。存档、模组和自定义文件夹将保留。
+Remove the builds and caches listed below? ||| 要删除下列构建和缓存吗？
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| 将删除这些文件夹中除 data、saves 和 mods 以外的文件。已导出的本地存档、自定义文件夹和游戏文件将保留。
 Cool Start (Reset) ||| 酷启（重置）
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| 删除所有运行器、缓存和 Americas Launcher 本地文件，以全新状态开始
+Review default builds and caches before deleting them ||| 删除前检查默认位置的构建和缓存
 Refresh Sizes ||| 刷新大小
 Custom Directories ||| 自定义目录
 Runners Folder ||| 运行器文件夹
@@ -1045,6 +1047,17 @@ Quit ||| 退出
 Quit Americas Launcher? ||| 退出 Americas Launcher？
 Game ||| 游戏
 Runners & Storage ||| 运行器与存储
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| 请检查 folders.txt，在 Darner 中完成尚未结束的文件夹移动操作，然后刷新。
+Check the Vodka data folder in Launch Options before managing saves. ||| 管理存档前，请在启动选项中检查 Vodka 数据文件夹。
+Limit startup update checks to once every 10 hours ||| 启动时每 10 小时最多检查一次更新
+Uninstall Darner… ||| 卸载 Darner…
+Uninstall ReVIctory… ||| 卸载 ReVIctory…
+Saves, data and mods are kept by default. ||| 默认保留存档、数据和模组。
+Delete only {0}? Other files are kept. ||| 仅删除 {0}？其他文件将保留。
+Remove {0} and its local files? The game folder is kept. ||| 移除 {0} 及其本地文件？游戏文件夹将保留。
+Clear this box to also delete saves, data and mods. ||| 取消勾选此项也会删除存档、数据和模组。
+Keep saves, data and mods ||| 保留存档、数据和模组
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| 仅删除 bin\larp.exe？将保留此自定义文件夹中的其他文件。
 Launcher updates ||| 启动器更新
 Yes ||| 是
 No ||| 否

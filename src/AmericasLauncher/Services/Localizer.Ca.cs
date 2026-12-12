@@ -317,9 +317,11 @@ Copy these variables as NAME=value lines ||| Còpia aquestes variables com a lí
 Remove all ||| Llevar totes
 Remove every variable for this runner ||| Quitació totes les variables d'aquest executor
 Storage & Cache ||| Emmagatzematge i memòria cau
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Executors instal·lats, memòria cau de pipelines / shaders i carpetes personalitzades. Cool Start ho restableix tot.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Cool Start elimina les compilacions i les memòries cau predeterminades. Es conserven les partides, els mods i les carpetes personalitzades.
+Remove the builds and caches listed below? ||| Vols suprimir les compilacions i les memòries cau de la llista?
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| Se suprimiran els fitxers d'aquestes carpetes excepte data, saves i mods. Es conservaran les partides exportades, les carpetes personalitzades i els fitxers del joc.
 Cool Start (Reset) ||| Cool Start (restablir)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Elimina tots els executors, la memòria cau i els arxius locals de Americas Launcher per a començar de zero
+Review default builds and caches before deleting them ||| Revisa les compilacions i les memòries cau predeterminades abans de suprimir-les
 Refresh Sizes ||| Actualitzar grandàries
 Custom Directories ||| Carpetes personalitzades
 Runners Folder ||| Carpeta de executors
@@ -1283,6 +1285,17 @@ Quit ||| Surt
 Quit Americas Launcher? ||| Vols sortir d'Americas Launcher?
 Game ||| Joc
 Runners & Storage ||| Executors i emmagatzematge
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| Comprova folders.txt i completa qualsevol trasllat de carpeta pendent al Darner. Després, actualitza la pàgina.
+Check the Vodka data folder in Launch Options before managing saves. ||| Comprova la carpeta de dades del Vodka a les opcions d’inici abans de gestionar les partides.
+Limit startup update checks to once every 10 hours ||| Limita les comprovacions en iniciar a una cada 10 hores
+Uninstall Darner… ||| Desinstal·la Darner…
+Uninstall ReVIctory… ||| Desinstal·la ReVIctory…
+Saves, data and mods are kept by default. ||| Per defecte es conserven les partides, les dades i els mods.
+Delete only {0}? Other files are kept. ||| Vols suprimir només {0}? Es conservaran els altres fitxers.
+Remove {0} and its local files? The game folder is kept. ||| Vols eliminar {0} i els fitxers locals? Es conservarà la carpeta del joc.
+Clear this box to also delete saves, data and mods. ||| Desmarca la casella per suprimir també les partides, les dades i els mods.
+Keep saves, data and mods ||| Conserva les partides, les dades i els mods
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| Vols suprimir només bin\larp.exe? Es conservaran els altres fitxers d’aquesta carpeta personalitzada.
 Launcher updates ||| Actualitzacions del llançador
 Yes ||| Sí
 No ||| No

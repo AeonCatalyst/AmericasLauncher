@@ -320,9 +320,11 @@ Copy these variables as NAME=value lines ||| Diese Variablen als NAME=Wert-Zeile
 Remove all ||| Alle entfernen
 Remove every variable for this runner ||| Alle Variablen für diesen Runner entfernen
 Storage & Cache ||| Speicher & Cache
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Installierte Runner, der Pipeline-/Shader-Cache und eigene Ordner. Cool Start setzt alles zurück.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Cool Start entfernt Builds und Caches an den Standardspeicherorten. Spielstände, Mods und eigene Ordner bleiben erhalten.
+Remove the builds and caches listed below? ||| Die folgenden Builds und Caches entfernen?
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| Alle Dateien in diesen Ordnern außer data, saves und mods werden gelöscht. Exportierte Spielstände, eigene Ordner und Spieldateien bleiben erhalten.
 Cool Start (Reset) ||| Cool Start (Zurücksetzen)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Alle Runner, den Cache und die lokalen Dateien des Americas Launchers löschen, um neu zu starten
+Review default builds and caches before deleting them ||| Standard-Builds und Caches vor dem Löschen prüfen
 Refresh Sizes ||| Größen aktualisieren
 Custom Directories ||| Eigene Ordner
 Runners Folder ||| Runner-Ordner
@@ -1044,6 +1046,17 @@ Quit ||| Beenden
 Quit Americas Launcher? ||| Americas Launcher beenden?
 Game ||| Spiel
 Runners & Storage ||| Runner & Speicher
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| Prüfe folders.txt und schließe ausstehende Ordnerverschiebungen in Darner ab. Aktualisiere dann die Ansicht.
+Check the Vodka data folder in Launch Options before managing saves. ||| Prüfe vor dem Verwalten der Spielstände den Datenordner von Vodka in den Startoptionen.
+Limit startup update checks to once every 10 hours ||| Beim Start höchstens alle 10 Stunden nach Updates suchen
+Uninstall Darner… ||| Darner deinstallieren…
+Uninstall ReVIctory… ||| ReVIctory deinstallieren…
+Saves, data and mods are kept by default. ||| Spielstände, Daten und Mods bleiben standardmäßig erhalten.
+Delete only {0}? Other files are kept. ||| Nur {0} löschen? Andere Dateien bleiben erhalten.
+Remove {0} and its local files? The game folder is kept. ||| {0} und die lokalen Dateien entfernen? Der Spielordner bleibt erhalten.
+Clear this box to also delete saves, data and mods. ||| Entferne das Häkchen, um auch Spielstände, Daten und Mods zu löschen.
+Keep saves, data and mods ||| Spielstände, Daten und Mods behalten
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| Nur bin\larp.exe entfernen? Die anderen Dateien in diesem benutzerdefinierten Ordner bleiben erhalten.
 Launcher updates ||| Launcher-Updates
 Yes ||| Ja
 No ||| Nein

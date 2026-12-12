@@ -320,9 +320,11 @@ Copy these variables as NAME=value lines ||| Kopieer deze variabelen als NAAM=wa
 Remove all ||| Alles verwijderen
 Remove every variable for this runner ||| Alle variabelen voor deze runner verwijderen
 Storage & Cache ||| Opslag & cache
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Geïnstalleerde runners, de pipeline- / shadercache en aangepaste mappen. Cool Start zet alles terug.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Cool Start verwijdert standaardbuilds en caches. Opgeslagen spellen, mods en aangepaste mappen blijven behouden.
+Remove the builds and caches listed below? ||| De onderstaande builds en caches verwijderen?
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| Alle bestanden in deze mappen behalve data, saves en mods worden verwijderd. Geëxporteerde spellen, aangepaste mappen en spelbestanden blijven behouden.
 Cool Start (Reset) ||| Cool Start (reset)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Verwijder alle runners, de cache en de lokale bestanden van Americas Launcher om opnieuw te beginnen
+Review default builds and caches before deleting them ||| Controleer de standaardbuilds en caches voordat je ze verwijdert
 Refresh Sizes ||| Groottes vernieuwen
 Custom Directories ||| Aangepaste mappen
 Runners Folder ||| Runnermap
@@ -1044,6 +1046,17 @@ Quit ||| Afsluiten
 Quit Americas Launcher? ||| Americas Launcher afsluiten?
 Game ||| Game
 Runners & Storage ||| Runners & opslag
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| Controleer folders.txt en voltooi eventuele openstaande mapverplaatsingen in Darner. Vernieuw daarna de pagina.
+Check the Vodka data folder in Launch Options before managing saves. ||| Controleer de gegevensmap van Vodka in de startopties voordat je opgeslagen spellen beheert.
+Limit startup update checks to once every 10 hours ||| Bij het starten hoogstens eens per 10 uur op updates controleren
+Uninstall Darner… ||| Darner verwijderen…
+Uninstall ReVIctory… ||| ReVIctory verwijderen…
+Saves, data and mods are kept by default. ||| Opgeslagen spellen, gegevens en mods blijven standaard behouden.
+Delete only {0}? Other files are kept. ||| Alleen {0} verwijderen? Andere bestanden blijven behouden.
+Remove {0} and its local files? The game folder is kept. ||| {0} en de lokale bestanden verwijderen? De spelmap blijft behouden.
+Clear this box to also delete saves, data and mods. ||| Vink dit vakje uit om ook opgeslagen spellen, gegevens en mods te verwijderen.
+Keep saves, data and mods ||| Opgeslagen spellen, gegevens en mods behouden
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| Alleen bin\larp.exe verwijderen? De overige bestanden in deze aangepaste map blijven behouden.
 Launcher updates ||| Launcher-updates
 Yes ||| Ja
 No ||| Nee

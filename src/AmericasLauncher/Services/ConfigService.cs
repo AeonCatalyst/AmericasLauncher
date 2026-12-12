@@ -7,8 +7,15 @@ namespace AmericasLauncher.Services;
 
 public static class Paths
 {
-    public static readonly string Root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher");
+    // Resolve once. Adding or removing the marker while the launcher is open must
+    // never split a session's settings or save exports across two locations.
+    public const string PortableMarker = "portable.txt";
+    public const string PortableFolder = "LauncherData";
+    public static readonly bool IsPortable = File.Exists(Path.Combine(LauncherUpdateService.InstallDir, PortableMarker));
+    public static readonly string DataHome = IsPortable
+        ? Path.Combine(LauncherUpdateService.InstallDir, PortableFolder)
+        : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    public static readonly string Root = Path.Combine(DataHome, "AmericasLauncher");
 
     public static string ConfigFile => Path.Combine(Root, "config.json");
 }

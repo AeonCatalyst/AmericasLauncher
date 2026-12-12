@@ -17,9 +17,8 @@ public sealed class RunnerService
 
     /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\larp. Its cache is root\cache, its data root\data.</summary>
     public static string VodkaRoot { get; set; } = "";
-    public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot)
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp")
-        : VodkaRoot;
+    public static string DefaultVodkaRoot => Path.Combine(Paths.DataHome, "larp");
+    public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot) ? DefaultVodkaRoot : VodkaRoot;
 
     /// <summary>Vodka's mods folder: root\mods. Vodka is started with LARP_MODS_DIR set to it (LaunchService).</summary>
     public static string VodkaModsDirectory => Path.Combine(VodkaRootDirectory, "mods");
@@ -72,10 +71,7 @@ public sealed class RunnerService
     public static string PipelineCacheDir =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "victory",
-                "cache");
+            : Path.Combine(Paths.DataHome, "victory", "cache");
 
     public static long GetDirectorySize(string path)
     {
@@ -83,7 +79,8 @@ public sealed class RunnerService
         long total = 0;
         try
         {
-            foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+            foreach (var file in Directory.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true,
+                         AttributesToSkip = FileAttributes.ReparsePoint }))
             {
                 try { total += new FileInfo(file).Length; } catch { /* ignore locked/inaccessible files */ }
             }
@@ -108,7 +105,12 @@ public sealed class RunnerService
     public static void DeleteDirectorySafe(string path)
     {
         if (!Directory.Exists(path)) return;
-        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Refusing to remove a linked folder: " + path);
+        // Directory.Delete removes links without traversing them. The read-only attribute pass
+        // must follow the same rule, or it can change files in a different installation.
+        foreach (var file in Directory.EnumerateFiles(path, "*", new EnumerationOptions { RecurseSubdirectories = true,
+                     AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = false }))
         {
             File.SetAttributes(file, FileAttributes.Normal);
         }

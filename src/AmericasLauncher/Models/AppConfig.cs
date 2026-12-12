@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
 namespace AmericasLauncher.Models;
 
+/// <summary>The startup check only needs to remember the notice. Always fetch fresh download details.</summary>
+public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, bool UpdateAvailable)
+{
+    public bool CanReuse(DateTimeOffset now, string version, bool autoUpdate) =>
+        Version == version && now >= CheckedAt && now - CheckedAt < TimeSpan.FromHours(10)
+        && !(UpdateAvailable && autoUpdate);
+}
+
 public sealed class AppConfig
 {
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
@@ -64,6 +72,8 @@ public sealed class AppConfig
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
+    public bool LimitStartupChecks { get; set; }
+    public LauncherCheck? LastLauncherCheck { get; set; }
 
     /// <summary>Show "Playing Americas Launcher" as Discord Rich Presence while the launcher is running.</summary>
     public bool DiscordRpcEnabled { get; set; } = true;

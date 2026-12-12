@@ -318,9 +318,11 @@ Copy these variables as NAME=value lines ||| คัดลอกตัวแป�
 Remove all ||| ลบทั้งหมด
 Remove every variable for this runner ||| ลบตัวแปรทั้งหมดของ Runner นี้
 Storage & Cache ||| พื้นที่จัดเก็บและแคช
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Runner ที่ติดตั้ง แคช Pipeline / Shader และโฟลเดอร์ที่กำหนดเอง Cool Start จะรีเซ็ตทั้งหมด
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Cool Start จะลบบิลด์และแคชในตำแหน่งเริ่มต้น โดยเก็บไฟล์เซฟ ม็อด และโฟลเดอร์ที่กำหนดเองไว้
+Remove the builds and caches listed below? ||| ลบบิลด์และแคชในรายการด้านล่างหรือไม่
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| ไฟล์ในโฟลเดอร์เหล่านี้จะถูกลบ ยกเว้น data, saves และ mods ไฟล์เซฟที่ส่งออก โฟลเดอร์ที่กำหนดเอง และไฟล์เกมจะยังอยู่
 Cool Start (Reset) ||| Cool Start (รีเซ็ต)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| ลบ Runner แคช และไฟล์ภายในเครื่องของ Americas Launcher ทั้งหมดเพื่อเริ่มใหม่
+Review default builds and caches before deleting them ||| ตรวจสอบบิลด์และแคชในตำแหน่งเริ่มต้นก่อนลบ
 Refresh Sizes ||| ตรวจสอบขนาดอีกครั้ง
 Custom Directories ||| โฟลเดอร์ที่กำหนดเอง
 Runners Folder ||| โฟลเดอร์ Runner
@@ -726,6 +728,17 @@ Quit ||| ออก
 Quit Americas Launcher? ||| ออกจาก Americas Launcher หรือไม่?
 Game ||| เกม
 Runners & Storage ||| รันเนอร์และพื้นที่จัดเก็บ
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| ตรวจสอบ folders.txt และย้ายโฟลเดอร์ที่ค้างอยู่ใน Darner ให้เสร็จ จากนั้นรีเฟรชหน้า
+Check the Vodka data folder in Launch Options before managing saves. ||| ตรวจสอบโฟลเดอร์ข้อมูลของ Vodka ในตัวเลือกการเปิดเกมก่อนจัดการไฟล์บันทึก
+Limit startup update checks to once every 10 hours ||| ตรวจหาการอัปเดตเมื่อเริ่มโปรแกรมไม่เกินหนึ่งครั้งทุก 10 ชั่วโมง
+Uninstall Darner… ||| ถอนการติดตั้ง Darner…
+Uninstall ReVIctory… ||| ถอนการติดตั้ง ReVIctory…
+Saves, data and mods are kept by default. ||| ตามค่าเริ่มต้นจะเก็บไฟล์บันทึกเกม ข้อมูล และม็อดไว้
+Delete only {0}? Other files are kept. ||| ลบเฉพาะ {0} หรือไม่ ไฟล์อื่นจะยังอยู่
+Remove {0} and its local files? The game folder is kept. ||| ลบ {0} และไฟล์ในเครื่องหรือไม่ โฟลเดอร์เกมจะยังอยู่
+Clear this box to also delete saves, data and mods. ||| เอาเครื่องหมายถูกออกเพื่อลบไฟล์บันทึกเกม ข้อมูล และม็อดด้วย
+Keep saves, data and mods ||| เก็บไฟล์บันทึกเกม ข้อมูล และม็อดไว้
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| ลบเฉพาะ bin\larp.exe หรือไม่ ไฟล์อื่นในโฟลเดอร์ที่กำหนดเองนี้จะยังอยู่
 Launcher updates ||| การอัปเดตตัวเปิดเกม
 Yes ||| ใช่
 No ||| ไม่

@@ -290,9 +290,11 @@ Copy these variables as NAME=value lines ||| Copiază aceste variabile ca linii 
 Remove all ||| Elimină tot
 Remove every variable for this runner ||| Elimină toate variabilele acestui runner
 Storage & Cache ||| Stocare și cache
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Runnerele instalate, cache-ul pipeline-urilor / shaderelor și folderele personalizate. „Pornire curată” resetează totul.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Pornirea curată șterge versiunile și memoria cache din locațiile implicite. Salvările, modurile și folderele personalizate se păstrează.
+Remove the builds and caches listed below? ||| Ștergi versiunile și memoria cache de mai jos?
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| Vor fi șterse fișierele din aceste foldere, cu excepția data, saves și mods. Se păstrează salvările exportate, folderele personalizate și fișierele jocului.
 Cool Start (Reset) ||| Pornire curată (resetare)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Șterge toate runnerele, cache-ul și fișierele locale ale Americas Launcher pentru a începe de la zero
+Review default builds and caches before deleting them ||| Verifică versiunile și memoria cache implicite înainte de ștergere
 Refresh Sizes ||| Reîmprospătează dimensiunile
 Custom Directories ||| Foldere personalizate
 Runners Folder ||| Folderul runnerelor
@@ -1536,6 +1538,17 @@ Example: https://github.com/Marvisak/VIctory (no .git at the end) ||| Exemplu: h
 Progress and logs for {0} are on its page. ||| Progresul și jurnalele pentru {0} sunt pe pagina sa.
 Quit Americas Launcher? ||| Închizi Americas Launcher?
 Runners & Storage ||| Runnere și stocare
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| Verifică folders.txt și finalizează orice mutare de dosar în așteptare în Darner, apoi reîmprospătează pagina.
+Check the Vodka data folder in Launch Options before managing saves. ||| Verifică folderul de date Vodka în opțiunile de pornire înainte de a gestiona salvările.
+Limit startup update checks to once every 10 hours ||| Verifică actualizările la pornire cel mult o dată la 10 ore
+Uninstall Darner… ||| Dezinstalează Darner…
+Uninstall ReVIctory… ||| Dezinstalează ReVIctory…
+Saves, data and mods are kept by default. ||| Salvările, datele și modurile se păstrează implicit.
+Delete only {0}? Other files are kept. ||| Ștergi doar {0}? Celelalte fișiere se păstrează.
+Remove {0} and its local files? The game folder is kept. ||| Elimini {0} și fișierele locale? Folderul jocului se păstrează.
+Clear this box to also delete saves, data and mods. ||| Debifează această casetă pentru a șterge și salvările, datele și modurile.
+Keep saves, data and mods ||| Păstrează salvările, datele și modurile
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| Elimini doar bin\larp.exe? Celelalte fișiere din acest dosar personalizat vor fi păstrate.
 Launcher updates ||| Actualizări ale launcherului
 Yes ||| Da
 No ||| Nu

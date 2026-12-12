@@ -277,7 +277,7 @@ public partial class MainWindow
         if (_launchCts != null && LaunchButton != null)
         {
             LaunchButton.Content = "■  Stop Game";
-            LaunchButton.IsEnabled = true;
+            LaunchButton.IsEnabled = !_stopRequested;   // clickable until it was clicked once (LaunchButtonEnabled)
         }
     }
 
@@ -316,7 +316,7 @@ public partial class MainWindow
                 VodkaCheckButton.IsEnabled = true;
                 // Launch needs a built vodka.exe; until then it is the dark dock style, like Update Source.
                 var built = Selected is { } current && _runners.IsInstalled(current);
-                LaunchButton.IsEnabled = built && !Progress.IsIndeterminate;
+                LaunchButton.IsEnabled = LaunchButtonEnabled(Selected);   // Stop Game stays clickable while the game runs
                 LaunchButton.Style = (Style)FindResource(built ? "PatriotRedButton" : "DockButton");
                 PageRunnerEmptyState.Visibility = Visibility.Collapsed;
                 PlacePageConsoles();

@@ -327,9 +327,11 @@ Copy these variables as NAME=value lines ||| Скопировать эти пе�
 Remove all ||| Удалить все
 Remove every variable for this runner ||| Удалить все переменные этого раннера
 Storage & Cache ||| Хранилище и кэш
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Установленные раннеры, кэш конвейеров / шейдеров и пользовательские папки. Cool Start сбрасывает всё.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Cool Start удаляет сборки и кэш из стандартных папок. Сохранения, моды и пользовательские папки остаются.
+Remove the builds and caches listed below? ||| Удалить перечисленные ниже сборки и кэш?
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| Файлы в этих папках будут удалены, кроме data, saves и mods. Экспортированные сохранения, пользовательские папки и файлы игры останутся.
 Cool Start (Reset) ||| Cool Start (сброс)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Удалить все раннеры, кэш и локальные файлы Americas Launcher, чтобы начать с чистого листа
+Review default builds and caches before deleting them ||| Проверить сборки и кэш в стандартных папках перед удалением
 Refresh Sizes ||| Обновить размеры
 Custom Directories ||| Пользовательские папки
 Runners Folder ||| Папка раннеров
@@ -1053,6 +1055,17 @@ Quit ||| Выход
 Quit Americas Launcher? ||| Закрыть Americas Launcher?
 Game ||| Игра
 Runners & Storage ||| Раннеры и хранилище
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| Проверьте folders.txt и завершите перенос папки в Darner, затем обновите страницу.
+Check the Vodka data folder in Launch Options before managing saves. ||| Перед работой с сохранениями проверьте папку данных Vodka в параметрах запуска.
+Limit startup update checks to once every 10 hours ||| Проверять обновления при запуске не чаще раза в 10 часов
+Uninstall Darner… ||| Удалить Darner…
+Uninstall ReVIctory… ||| Удалить ReVIctory…
+Saves, data and mods are kept by default. ||| По умолчанию сохранения, данные и моды остаются.
+Delete only {0}? Other files are kept. ||| Удалить только {0}? Остальные файлы останутся.
+Remove {0} and its local files? The game folder is kept. ||| Удалить {0} и его локальные файлы? Папка игры останется.
+Clear this box to also delete saves, data and mods. ||| Снимите флажок, чтобы удалить также сохранения, данные и моды.
+Keep saves, data and mods ||| Оставить сохранения, данные и моды
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| Удалить только bin\larp.exe? Остальные файлы в выбранной папке сохранятся.
 Launcher updates ||| Обновления лаунчера
 Yes ||| Да
 No ||| Нет
