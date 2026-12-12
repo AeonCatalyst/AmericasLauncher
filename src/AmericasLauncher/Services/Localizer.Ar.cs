@@ -37,6 +37,8 @@ Install / Update ||| تثبيت / تحديث
 ⚙  Build ||| ⚙  بناء
 Build the source that is already downloaded. The source is not updated. ||| بناء الكود المصدري الذي تم تنزيله مسبقًا. لا يتم تحديث الكود المصدري.
 ▶  Launch Game ||| ▶  تشغيل اللعبة
+Ultrawide (native) ||| شاشة فائقة العرض (الدقة الأصلية)
+Start maximized ||| بدء التشغيل بنافذة مكبّرة
 Emulator version: - ||| إصدار المحاكي: -
 Emulator version: not installed ||| إصدار المحاكي: غير مثبّت
 Emulator version: unknown ||| إصدار المحاكي: غير معروف
@@ -1526,7 +1528,6 @@ The commit of the latest GitHub release (recommended). ||| الالتزام ال
 The latest commit of the development branch. May be unstable. ||| أحدث التزام في فرع التطوير. قد يكون غير مستقر.
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| افتح صفحة Vodka على GitHub في المتصفح.
-Ultrawide (native) ||| شاشة فائقة العرض (الدقة الأصلية)
 Select Version ||| اختيار الإصدار
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| اختر أي إصدار على GitHub، بما فيها الإصدارات التجريبية. يُنزَّل الكومِت الخاص به ويُبنى.
 Checks whether a newer release or commit is available. ||| يتحقق مما إذا كان هناك إصدار أو كومِت أحدث.

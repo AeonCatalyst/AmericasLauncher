@@ -57,6 +57,8 @@ Install / Update ||| Installeren / Bijwerken
 ⚙  Build ||| ⚙  Bouwen
 Build the source that is already downloaded. The source is not updated. ||| Bouwt de al gedownloade broncode. De broncode wordt niet bijgewerkt.
 ▶  Launch Game ||| ▶  Spel starten
+Ultrawide (native) ||| Ultrabreed (standaardresolutie)
+Start maximized ||| Gemaximaliseerd starten
 Emulator version: - ||| Emulatorversie: -
 Emulator version: not installed ||| Emulatorversie: niet geïnstalleerd
 Emulator version: unknown ||| Emulatorversie: onbekend
@@ -1203,7 +1205,6 @@ Open its page: settings, updates and the log. ||| Opent de eigen pagina: instell
 Game Settings ||| Spelinstellingen
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Opent de GitHub-pagina van Vodka in je browser.
-Ultrawide (native) ||| Ultrabreed (standaardresolutie)
 Select Version ||| Versie kiezen
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Kies een GitHub-release, ook pre-releases. De commit ervan wordt gedownload en gebouwd.
 Checks whether a newer release or commit is available. ||| Controleert of er een nieuwere release of commit is.

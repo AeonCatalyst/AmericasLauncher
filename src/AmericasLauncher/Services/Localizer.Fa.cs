@@ -57,6 +57,8 @@ Install / Update ||| نصب / به‌روزرسانی
 ⚙  Build ||| ⚙  ساخت
 Build the source that is already downloaded. The source is not updated. ||| کد منبع دریافت‌شده را می‌سازد. کد منبع به‌روزرسانی نمی‌شود.
 ▶  Launch Game ||| ▶  اجرای بازی
+Ultrawide (native) ||| فوق عریض (وضوح اصلی)
+Start maximized ||| شروع با پنجرهٔ بزرگ‌شده
 Emulator version: - ||| نسخهٔ شبیه‌ساز: -
 Emulator version: not installed ||| نسخهٔ شبیه‌ساز: نصب نشده
 Emulator version: unknown ||| نسخهٔ شبیه‌ساز: نامشخص
@@ -1275,7 +1277,6 @@ Game Settings ||| تنظیمات بازی
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| نسخه کنسولی که اینجا انتخاب می‌کنید ذخیره می‌شود و اجراهای بعدی مستقیماً همان کنسول را راه‌اندازی می‌کنند. بعداً می‌توانید این گزینه را از تنظیمات بالا سمت راست Quick Play تغییر دهید.
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| صفحهٔ GitHub مربوط به Vodka را در مرورگر باز می‌کند.
-Ultrawide (native) ||| فوق عریض (وضوح اصلی)
 Select Version ||| انتخاب نسخه
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| هر نسخه‌ای از GitHub، از جمله پیش‌نسخه‌ها، را انتخاب کنید. کامیت آن دریافت و ساخته می‌شود.
 Checks whether a newer release or commit is available. ||| بررسی می‌کند که نسخه یا کامیت جدیدتری هست یا نه.

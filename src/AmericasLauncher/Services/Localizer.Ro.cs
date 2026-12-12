@@ -37,6 +37,8 @@ Install / Update ||| Instalează / Actualizează
 ⚙  Build ||| ⚙  Compilează
 Build the source that is already downloaded. The source is not updated. ||| Compilează sursa deja descărcată. Sursa nu este actualizată.
 ▶  Launch Game ||| ▶  Lansează jocul
+Ultrawide (native) ||| Ultralat (nativ)
+Start maximized ||| Pornește cu fereastra maximizată
 Emulator version: - ||| Versiunea emulatorului: -
 Emulator version: not installed ||| Versiunea emulatorului: neinstalat
 Emulator version: unknown ||| Versiunea emulatorului: necunoscută
@@ -1527,7 +1529,6 @@ The commit of the latest GitHub release (recommended). ||| Commit-ul ultimei ver
 The latest commit of the development branch. May be unstable. ||| Ultimul commit al ramurii de dezvoltare. Poate fi instabil.
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Deschide pagina GitHub a Vodka în browser.
-Ultrawide (native) ||| Ultralat (nativ)
 Select Version ||| Alegeți versiunea
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Alegeți orice versiune GitHub, inclusiv pre-lansări. Commit-ul ei este descărcat și compilat.
 Checks whether a newer release or commit is available. ||| Verifică dacă există o versiune sau un commit mai nou.

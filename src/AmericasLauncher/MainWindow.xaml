@@ -3836,6 +3836,8 @@
                                 </Border>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
                                     <StackPanel>
+                                        <ToggleButton x:Name="StartMaximizedToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE922;"
+                                                      Content="Start maximized" Checked="StartMaximized_Changed" Unchecked="StartMaximized_Changed"/>
                                         <ToggleButton x:Name="ReviewBeforeBuildToggle"
                                                       Style="{StaticResource SettingsSwitchRow}" Tag="&#xE90F;"
                                                       Content="Review Before Build: OFF"

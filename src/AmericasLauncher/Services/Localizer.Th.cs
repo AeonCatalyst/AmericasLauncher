@@ -56,6 +56,8 @@ Install / Update ||| ติดตั้ง / อัปเดต
 ⚙  Build ||| ⚙  คอมไพล์
 Build the source that is already downloaded. The source is not updated. ||| คอมไพล์ซอร์สโค้ดที่ดาวน์โหลดไว้แล้ว โดยไม่อัปเดตซอร์สโค้ด
 ▶  Launch Game ||| ▶  เปิดเกม
+Ultrawide (native) ||| จอกว้างพิเศษ (ความละเอียดดั้งเดิม)
+Start maximized ||| เริ่มโปรแกรมโดยขยายหน้าต่างใหญ่สุด
 Emulator version: - ||| เวอร์ชันอีมูเลเตอร์: -
 Emulator version: not installed ||| เวอร์ชันอีมูเลเตอร์: ยังไม่ได้ติดตั้ง
 Emulator version: unknown ||| เวอร์ชันอีมูเลเตอร์: ไม่ทราบ
@@ -1278,7 +1280,6 @@ Game Settings ||| ตั้งค่าเกม
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| เวอร์ชันคอนโซลที่คุณเลือกที่นี่จะถูกบันทึก และการเปิดครั้งต่อไปจะเปิดคอนโซลที่เลือกโดยตรง คุณเปลี่ยนตัวเลือกนี้ทีหลังได้จากการตั้งค่ามุมขวาบนของ Quick Play
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| เปิดหน้า GitHub ของ Vodka ในเบราว์เซอร์
-Ultrawide (native) ||| จอกว้างพิเศษ (ความละเอียดดั้งเดิม)
 Select Version ||| เลือกเวอร์ชัน
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| เลือกเวอร์ชันใดก็ได้บน GitHub รวมถึงรุ่นก่อนเผยแพร่ ระบบจะดาวน์โหลดคอมมิตนั้นแล้วบิลด์
 Checks whether a newer release or commit is available. ||| ตรวจสอบว่ามีเวอร์ชันหรือคอมมิตที่ใหม่กว่าหรือไม่

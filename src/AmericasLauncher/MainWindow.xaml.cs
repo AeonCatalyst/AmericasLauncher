@@ -98,6 +98,7 @@ public partial class MainWindow : Window
 
         // Interface size: a 4K TV at 300% Windows scaling has less room than the default window needs.
         UiScaleSlider.Value = Math.Clamp(_config.UiScale, 50, 100);
+        StartMaximizedToggle.IsChecked = _config.StartMaximized;
         ApplyUiScale(UiScaleSlider.Value);
         Loaded += (_, _) => ClampWindowToScreen();
         Localizer.Apply(this);
@@ -131,13 +132,29 @@ public partial class MainWindow : Window
         RunnerBox.SelectionChanged += async (_, _) => await OnRunnerSelectionChangedAsync();
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();
-        Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept   // a launch-options edit made just before closing is saved
-        StateChanged += (_, _) =>
+        Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
+        Closed += (_, _) => StopPlayTracking();
+        StateChanged += (_, _) => UpdateWindowCaption();
+        if (_config.StartMaximized)
         {
-            var isMax = WindowState == WindowState.Maximized;
-            RootGrid.Margin = isMax ? new Thickness(7) : new Thickness(0);
-            MaxRestoreIcon.Data = Geometry.Parse(isMax ? "M0,2 H7 V9 H0 Z M2,2 V0 H9 V7 H7" : "M0,0 H9 V9 H0 Z");
-        };
+            WindowState = WindowState.Maximized;
+            UpdateWindowCaption();  // the window may not have a handle yet
+        }
+    }
+
+    private void UpdateWindowCaption()
+    {
+        var isMax = WindowState == WindowState.Maximized;
+        RootGrid.Margin = isMax ? new Thickness(7) : new Thickness(0);
+        MaxRestoreIcon.Data = Geometry.Parse(isMax ? "M0,2 H7 V9 H0 Z M2,2 V0 H9 V7 H7" : "M0,0 H9 V9 H0 Z");
+    }
+
+    private void StartMaximized_Changed(object sender, RoutedEventArgs e)
+    {
+        var enabled = StartMaximizedToggle.IsChecked == true;
+        if (_config.StartMaximized == enabled) return;
+        _config.StartMaximized = enabled;
+        _configService.Save(_config);
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -969,7 +986,7 @@ public partial class MainWindow : Window
         _preloadOnce = false;
         if (preload)
         {
-            NvidiaLog("Preloading shaders first (VICTORY_PRELOAD=1): this can take a while.");
+            NvidiaLog("Preloading shaders first (DARNER_PRELOAD=1). This can take a while.");
         }
         try
         {
@@ -977,7 +994,8 @@ public partial class MainWindow : Window
                 exe, "", Path.GetDirectoryName(exe), NvidiaLog,
                 send => { _nvidiaSend = send; },
                 cts.Token,
-                preload ? new Dictionary<string, string?> { ["VICTORY_PRELOAD"] = "1" } : null);
+                // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
+                preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null);
             NvidiaLog($"darner.exe exited with code {code}.");
         }
         catch (OperationCanceledException)
@@ -1494,12 +1512,13 @@ public partial class MainWindow : Window
         LaunchEnvRows.ItemsSource = _envRows;
 
         var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
+        if (!_vodkaOnCnf && _profiles.FirstOrDefault(IsVodka) is { } vodka && RunnerInstalled(vodka))
+            installed.Add(vodka);
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play sets a runner up before it is installed: it is listed anyway. So is a runner whose gear was
         // clicked while it is not in the Launch list (Vodka, shown on Larp Based).
-        if (requested != null && installed.All(p => p.Id != requested.Id)
-            && (_launchProfiles.Any(p => p.Id == requested.Id) || (!requested.IsPageRunner && RunnerInstalled(requested))))
+        if (requested is { IsPageRunner: false } && installed.All(p => p.Id != requested.Id))
             installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)

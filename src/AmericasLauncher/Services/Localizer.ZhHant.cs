@@ -56,6 +56,8 @@ Install / Update ||| 安裝 / 更新
 ⚙  Build ||| ⚙  建置
 Build the source that is already downloaded. The source is not updated. ||| 建置已下載的原始碼。不會更新原始碼。
 ▶  Launch Game ||| ▶  啟動遊戲
+Ultrawide (native) ||| 超寬螢幕（原生）
+Start maximized ||| 啟動時將視窗最大化
 Emulator version: - ||| 模擬器版本：-
 Emulator version: not installed ||| 模擬器版本：未安裝
 Emulator version: unknown ||| 模擬器版本：未知
@@ -1283,7 +1285,6 @@ Game Settings ||| 遊戲設定
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| 您在此選擇的主機版本會被儲存，之後啟動時將直接啟動所選主機。您可以稍後在 Quick Play 右上角的設定中變更此選項。
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| 在瀏覽器中開啟 Vodka 的 GitHub 頁面。
-Ultrawide (native) ||| 超寬螢幕（原生）
 Select Version ||| 選擇版本
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| 選擇任意 GitHub 版本，包括預先發行版。會下載並建置其提交。
 Checks whether a newer release or commit is available. ||| 檢查是否有更新的版本或提交。

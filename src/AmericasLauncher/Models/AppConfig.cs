@@ -75,6 +75,7 @@ public sealed class AppConfig
 
     /// <summary>Interface size in percent (50 to 100). Smaller fits a 4K TV set to 300% scaling.</summary>
     public double UiScale { get; set; } = 100;
+    public bool StartMaximized { get; set; }
 
     /// <summary>
     /// On (default): "Update Source" only downloads and "Build" only builds, so new runner code can be checked in between.

@@ -58,6 +58,8 @@ Install / Update ||| Установить / Обновить
 ⚙  Build ||| ⚙  Собрать
 Build the source that is already downloaded. The source is not updated. ||| Собрать уже скачанные исходники. Исходники не обновляются.
 ▶  Launch Game ||| ▶  Запустить игру
+Ultrawide (native) ||| Сверхширокий (родное разрешение)
+Start maximized ||| Разворачивать окно при запуске
 Emulator version: - ||| Версия эмулятора: -
 Emulator version: not installed ||| Версия эмулятора: не установлена
 Emulator version: unknown ||| Версия эмулятора: неизвестна
@@ -1287,7 +1289,6 @@ Game Settings ||| Настройки игры
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Выбранная здесь версия консоли будет сохранена, и последующие запуски будут сразу открывать выбранную консоль. Эту настройку можно изменить позже в параметрах в правом верхнем углу Quick Play.
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Открыть страницу Vodka на GitHub в браузере.
-Ultrawide (native) ||| Сверхширокий (родное разрешение)
 Select Version ||| Выбрать версию
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Выберите любой релиз на GitHub, включая предварительные. Его коммит будет скачан и собран.
 Checks whether a newer release or commit is available. ||| Проверяет, есть ли более новый релиз или коммит.

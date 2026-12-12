@@ -557,7 +557,8 @@ public partial class MainWindow
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);
             _oneClickUpdateReady = false;
-            if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
+            if (!IsNvidiaProfile(profile) && !IsVodka(profile))
+                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();
             OneClickStatusText.Text = "Setup saved. Press Check Update.";
         }
@@ -663,9 +664,8 @@ public partial class MainWindow
             }
             else
             {
-                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-                LaunchNavButton.IsChecked = true;   // the log is on the Launch page
-                if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
+                if (!ShowLaunchRunner(p)) return;
+                if (_config.ReviewBeforeBuild || RunnerService.IsChannelRunner(p)) UpdateSource_Click(this, new RoutedEventArgs());
                 else Install_Click(this, new RoutedEventArgs());
             }
             return;
@@ -681,6 +681,7 @@ public partial class MainWindow
                 else
                 {
                     var latest = (await GetLatestNvidiaAsync()).Tag;
+                    if (OneClickProfile != p) return;
                     if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
                     else if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
@@ -694,6 +695,7 @@ public partial class MainWindow
             else
             {
                 var st = await _runners.CheckForUpdateAsync(p);
+                if (OneClickProfile != p) return;
                 switch (st)
                 {
                     case UpdateStatus.UpToDate: OneClickStatusText.Text = "Up to date."; break;
@@ -705,7 +707,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            OneClickStatusText.Text = "Could not check: " + ex.Message;
+            if (OneClickProfile == p) OneClickStatusText.Text = "Could not check: " + ex.Message;
         }
         finally
         {
@@ -722,16 +724,36 @@ public partial class MainWindow
     private bool OneClickBusy(RunnerProfile p)
     {
         var busy = IsNvidiaProfile(p) ? _nvidiaBusy || _nvidiaRunning : Progress.IsIndeterminate || _launchCts != null;
+        if (IsVodka(p)) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;
+    }
+
+    // Quick Play and --play must open the right page before using its buttons. Vodka is only in the
+    // runner list while its Larp Based card is shown. Never act on a fallback card.
+    private bool ShowLaunchRunner(RunnerProfile profile)
+    {
+        if (IsVodka(profile))
+        {
+            if (_cnfBusy || _cnfRunning || _vodkaMoving) return false;
+            CnfNavButton.IsChecked = true;
+            SetVodkaOnCnf(true);
+        }
+        else
+        {
+            LaunchNavButton.IsChecked = true;
+            var item = _launchProfiles.FirstOrDefault(x => SameId(x.Id, profile.Id));
+            if (item == null) return false;
+            RunnerBox.SelectedItem = item;
+        }
+        return SameId(Selected?.Id, profile.Id);
     }
 
     private void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
         if (OneClickBusy(p)) return;
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-        LaunchNavButton.IsChecked = true;
+        if (!ShowLaunchRunner(p)) return;
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
     }
 
@@ -752,8 +774,7 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-        LaunchNavButton.IsChecked = true;
+        if (!ShowLaunchRunner(p)) return;
         Launch_Click(this, new RoutedEventArgs());
     }
 

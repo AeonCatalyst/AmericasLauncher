@@ -37,6 +37,8 @@ Install / Update ||| Встановити / Оновити
 ⚙  Build ||| ⚙  Зібрати
 Build the source that is already downloaded. The source is not updated. ||| Зібрати вже завантажений вихідний код. Код не оновлюється.
 ▶  Launch Game ||| ▶  Запустити гру
+Ultrawide (native) ||| Надширокий (рідна роздільність)
+Start maximized ||| Розгортати вікно під час запуску
 Emulator version: - ||| Версія емулятора: -
 Emulator version: not installed ||| Версія емулятора: не встановлено
 Emulator version: unknown ||| Версія емулятора: невідома
@@ -1527,7 +1529,6 @@ The commit of the latest GitHub release (recommended). ||| Коміт остан
 The latest commit of the development branch. May be unstable. ||| Останній коміт гілки розробки. Може бути нестабільним.
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Відкриває сторінку Vodka на GitHub у браузері.
-Ultrawide (native) ||| Надширокий (рідна роздільність)
 Select Version ||| Вибрати версію
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Виберіть будь-який реліз на GitHub, зокрема попередні. Його коміт буде завантажено й зібрано.
 Checks whether a newer release or commit is available. ||| Перевіряє, чи є новіший реліз або коміт.
