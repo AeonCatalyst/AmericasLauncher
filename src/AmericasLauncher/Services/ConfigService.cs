@@ -79,35 +79,43 @@ public sealed class ConfigService
     /// broken, the copy built into the exe is used and written back, so the launcher still starts (and repairs itself).
     /// Hand edits are kept until a build ships a different list; they are then saved as runners.json.bak.
     /// </summary>
-    public static List<RunnerProfile> LoadProfiles()
+    public static List<RunnerProfile> LoadProfiles() =>
+        LoadRunnerList(Path.Combine(AppContext.BaseDirectory, "Data", "runners.json"), ReadEmbeddedRunners());
+
+    internal static List<RunnerProfile> LoadRunnerList(string path, string embedded)
     {
-        var dataDir = Path.Combine(AppContext.BaseDirectory, "Data");
-        var path = Path.Combine(dataDir, "runners.json");
         var shippedPath = path + ".shipped";   // the built-in list the file was last written from
-        // The copy built into this exe is the one that matches it: a Data\runners.json left from an older build
-        // (its notes, names and links) is replaced by it, so the list always shows this version's text.
-        var embedded = ReadEmbeddedRunners();
         var onDisk = TryReadText(path);
+        if (ParseRunners(embedded) is not { } bundled)
+            return onDisk == null ? new() : ParseRunners(onDisk) ?? new();
+        if (onDisk == null && File.Exists(path)) return bundled;  // locked, not missing
         var shipped = TryReadText(shippedPath);
 
         // Unchanged since this build's list was written: any difference is the user's own edit.
         if (onDisk != null && (onDisk == embedded || shipped == embedded) && ParseRunners(onDisk) is { Count: > 0 } kept)
         {
-            if (shipped != embedded) TryWrite(shippedPath, embedded);
+            if (shipped != embedded) TryWrite(shippedPath, embedded, File.Exists(shippedPath));
             return kept;
         }
 
-        // Keep what is about to be replaced, unless it is just an older build's untouched list.
-        if (onDisk != null && onDisk != embedded && onDisk != shipped) TryWrite(path + ".bak", onDisk);
-        try { Directory.CreateDirectory(dataDir); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        if (TryWrite(path, embedded)) TryWrite(shippedPath, embedded);
-        return ParseRunners(embedded) ?? new();
+        // Replace and back up in one operation. A failed backup must leave the only copy of a hand edit intact.
+        string? backup = null;
+        if (onDisk != null && onDisk != shipped)
+            backup = File.Exists(path + ".bak") ? $"{path}.{Guid.NewGuid():N}.bak" : path + ".bak";
+        if (TryWrite(path, embedded, onDisk != null, backup))
+            TryWrite(shippedPath, embedded, File.Exists(shippedPath));
+        return bundled;
     }
 
-    private static List<RunnerProfile>? ParseRunners(string json)
+    internal static List<RunnerProfile>? ParseRunners(string json)
     {
-        try { return JsonSerializer.Deserialize<List<RunnerProfile>>(json); }
+        try
+        {
+            var list = JsonSerializer.Deserialize<List<RunnerProfile>>(json);
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            return list is { Count: > 0 } && list.All(p => p != null && !string.IsNullOrWhiteSpace(p.Id) && ids.Add(p.Id))
+                ? list : null;
+        }
         catch (JsonException) { return null; }
     }
 
@@ -117,10 +125,23 @@ public sealed class ConfigService
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static bool TryWrite(string path, string text)
+    private static bool TryWrite(string path, string text, bool replace, string? backup = null)
     {
-        try { File.WriteAllText(path, text); return true; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        var temp = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(temp, text);
+            if (replace) File.Replace(temp, path, backup);
+            else File.Move(temp, path);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            try { File.Delete(temp); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) { }
+            return false;
+        }
     }
 
     private static string ReadEmbeddedRunners()
