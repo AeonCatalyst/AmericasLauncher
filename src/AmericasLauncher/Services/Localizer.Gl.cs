@@ -1009,7 +1009,9 @@ Play Series X ||| Xogar Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Aquí están as direccións de GitHub dos runners. Fai clic nun executor para abrir a súa páxina no navegador.
 Which runner's saves do you want to bring back? ||| De que executor queres recuperar as partidas?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Aínda non hai unha copia saves.old que restaurar. Créase a primeira vez que pulsas Install.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save devolve as partidas de antes de Install para: {0}. O cartafol de partidas actual borrarase. Continuar?
+Restore the original saves for {0}? ||| Queres restaurar as partidas orixinais de {0}?
+The oldest backup is from {0}. ||| A copia de seguridade máis antiga é do {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| As partidas actuais moveranse a saves.replaced e substituirán calquera copia anterior que haxa alí.
 Re-Saved: {0}. ||| Restaurado: {0}.
 Installed {0} into {1}. ||| Instalado {0} en {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Primeiro inicia {0} unha vez, para que se cree o seu cartafol de partidas (data\<TITLE_ID>\saves). Non se instalou nada alí.
@@ -1125,6 +1127,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Non se at
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Cartafol de gardados de CNF orixinal
 Larpcity (Community) save folder ||| Cartafol de gardados de CNF-Larp da comunidade
+Phone photos ||| Fotos do teléfono
+Export PNG ||| Exportar PNG
+No phone photos found. Choose the game's storage folder. ||| Non se atoparon fotos. Escolle o cartafol storage do xogo.
+Cannot read this folder. Choose the game's storage folder. ||| Non se pode ler o cartafol. Escolle o cartafol storage do xogo.
+Cannot read this photo. Try another file or refresh. ||| Non se pode ler a foto. Proba con outro ficheiro ou actualiza a lista.
+Could not export. Choose a new PNG file name. ||| Non se puido exportar. Escolle un nome novo para o ficheiro PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| O xogo pode ignorar os ficheiros do segundo cartafol saves. Fai unha copia de seguranza de ambos os cartafoles antes de facer cambios.
+Gimzzy save folder ||| Cartafol de gardados de Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Aínda non se atopa. Inicia Gimzzy unha vez para que se cree o cartafol data\TITLE_ID\saves e logo preme Refresh.
+Achievements ||| Logros
+Only IDs and progress recorded on this PC are available. ||| Só se amosan os identificadores e o progreso rexistrados neste equipo.
+Recorded {0} · Completed {1} ||| Rexistrados {0} · Completados {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Aínda non hai progreso local. LarpCity v1.3.1 e as versións anteriores non rexistran logros.
+Some records could not be read. Check the data folder and refresh. ||| Non se puideron ler algúns rexistros. Comproba o cartafol de datos e actualiza a lista.
+Choose data folder ||| Escoller cartafol de datos
 Larp-AMD save folder ||| Cartafol de gardados de Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Atópase automaticamente no cartafol CNF-Larp-Community: data\<TITLE_ID>\saves. O ID do título é diferente en cada equipo, así que o iniciador búscao por ti. O cartafol non se pode cambiar aquí.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Atópase automaticamente no cartafol CNF-Larp-AMD: data\<TITLE_ID>\saves. O ID do título é diferente en cada equipo, así que o iniciador búscao por ti. O cartafol non se pode cambiar aquí.

@@ -983,7 +983,9 @@ Play Series X ||| العب Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| روابط GitHub للمشغّلات موجودة هنا. اضغط على أي مشغّل لفتح صفحته في المتصفح.
 Which runner's saves do you want to bring back? ||| ملفات حفظ أي مشغّل تريد استعادتها؟
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| لا توجد نسخة احتياطية saves.old لاستعادتها بعد. تُنشأ نسخة احتياطية في أول مرة تضغط فيها «تثبيت».
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| «إعادة الحفظ» تستعيد ملفات الحفظ التي كانت قبل التثبيت لـ: {0}. سيُحذف مجلد saves الحالي. هل تريد المتابعة؟
+Restore the original saves for {0}? ||| هل تريد استعادة ملفات الحفظ الأصلية لـ {0}؟
+The oldest backup is from {0}. ||| يعود تاريخ أقدم نسخة احتياطية إلى {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| ستُنقل ملفات الحفظ الحالية إلى saves.replaced وستحلّ محل أي نسخة سابقة هناك.
 Re-Saved: {0}. ||| تمت إعادة الحفظ: {0}.
 Installed {0} into {1}. ||| تم تثبيت {0} في {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| شغّل {0} مرة واحدة أولًا حتى يُنشأ مجلد الحفظ الخاص به (‎data\<TITLE_ID>\saves‎). لم يتم تثبيت أي شيء هناك.
@@ -1099,6 +1101,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| لم يُ
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| مجلد حفظ CNF الأصلي
 Larpcity (Community) save folder ||| مجلد حفظ Larpcity (المجتمع)
+Phone photos ||| صور الهاتف
+Export PNG ||| تصدير PNG
+No phone photos found. Choose the game's storage folder. ||| لم يتم العثور على صور للهاتف. اختر مجلد storage للعبة.
+Cannot read this folder. Choose the game's storage folder. ||| تعذرت قراءة هذا المجلد. اختر مجلد storage للعبة.
+Cannot read this photo. Try another file or refresh. ||| تعذرت قراءة الصورة. جرّب ملفًا آخر أو حدّث القائمة.
+Could not export. Choose a new PNG file name. ||| تعذر التصدير. اختر اسمًا جديدًا لملف PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| قد تتجاهل اللعبة الملفات الموجودة في مجلد saves المتداخل. أنشئ نسخة احتياطية من المجلدين قبل إجراء أي تغييرات.
+Gimzzy save folder ||| مجلد حفظ Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| لم يُعثر عليه بعد. شغّل Gimzzy مرة واحدة حتى يُنشأ مجلد ‎data\TITLE_ID\saves‎ الخاص به، ثم اضغط «تحديث».
+Achievements ||| الإنجازات
+Only IDs and progress recorded on this PC are available. ||| لا تتوفر سوى المعرّفات ونسب التقدّم المسجّلة على هذا الكمبيوتر.
+Recorded {0} · Completed {1} ||| المسجّلة {0} · المكتملة {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| لا يوجد تقدّم محلي بعد. لا يسجّل LarpCity الإصدار 1.3.1 والإصدارات الأقدم الإنجازات.
+Some records could not be read. Check the data folder and refresh. ||| تعذّرت قراءة بعض السجلات. تحقّق من مجلد البيانات وحدّث القائمة.
+Choose data folder ||| اختيار مجلد البيانات
 Larp-AMD save folder ||| مجلد حفظ Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| يُعثر عليه تلقائيًا في مجلد CNF-Larp-Community: ‎data\<TITLE_ID>\saves‎. يختلف معرّف اللعبة (Title ID) من جهاز لآخر، لذلك يبحث عنه اللانشر نيابةً عنك. لا يمكن تغيير المجلد من هنا.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| يُعثر عليه تلقائيًا في مجلد CNF-Larp-AMD: ‎data\<TITLE_ID>\saves‎. يختلف معرّف اللعبة (Title ID) من جهاز لآخر، لذلك يبحث عنه اللانشر نيابةً عنك. لا يمكن تغيير المجلد من هنا.

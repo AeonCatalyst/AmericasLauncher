@@ -1042,7 +1042,9 @@ Play Series X ||| Series X ile oyna
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Runner'ların GitHub adresleri burada. Sayfasını tarayıcıda açmak için bir runner'a tıklayın.
 Which runner's saves do you want to bring back? ||| Hangi runner'ın kayıtlarını geri getirmek istiyorsunuz?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Henüz geri getirilecek bir saves.old yedeği yok. Yedek, ilk Install'a bastığınızda oluşturulur.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save, {0} için Install öncesi kayıtları geri getirir. Mevcut kayıt klasörü silinir. Devam edilsin mi?
+Restore the original saves for {0}? ||| {0} için ilk kayıtlar geri yüklensin mi?
+The oldest backup is from {0}. ||| En eski yedek {0} tarihinde oluşturuldu.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Mevcut kayıtlar saves.replaced klasörüne taşınacak ve varsa oradaki önceki kopyanın yerini alacak.
 Re-Saved: {0}. ||| Geri getirildi: {0}.
 Installed {0} into {1}. ||| {0}, {1} içine kuruldu.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Önce {0} bir kez açın; kayıt klasörü (data\<TITLE_ID>\saves) oluşsun. Oraya hiçbir şey kurulmadı.
@@ -1159,6 +1161,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| worldsmit
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Orijinal CNF kayıt klasörü
 Larpcity (Community) save folder ||| Topluluk CNF-Larp kayıt klasörü
+Phone photos ||| Telefon fotoğrafları
+Export PNG ||| PNG olarak aktar
+No phone photos found. Choose the game's storage folder. ||| Fotoğraf bulunamadı. Oyunun storage klasörünü seçin.
+Cannot read this folder. Choose the game's storage folder. ||| Klasör okunamıyor. Oyunun storage klasörünü seçin.
+Cannot read this photo. Try another file or refresh. ||| Fotoğraf okunamıyor. Başka bir dosya deneyin veya listeyi yenileyin.
+Could not export. Choose a new PNG file name. ||| Dışa aktarılamadı. Yeni bir PNG dosya adı seçin.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Oyun ikinci saves klasöründeki dosyaları görmeyebilir. Değişiklik yapmadan önce iki klasörü de yedekleyin.
+Gimzzy save folder ||| Gimzzy kayıt klasörü
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Henüz bulunamadı. data\TITLE_ID\saves klasörü oluşsun diye Gimzzy'i bir kez açın, sonra Refresh'e basın.
+Achievements ||| Başarımlar
+Only IDs and progress recorded on this PC are available. ||| Yalnızca bu bilgisayara kaydedilen kimlikler ve ilerleme bilgileri gösterilir.
+Recorded {0} · Completed {1} ||| Kaydedilen {0} · Tamamlanan {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Henüz yerel ilerleme yok. LarpCity v1.3.1 ve önceki sürümler başarımları kaydetmez.
+Some records could not be read. Check the data folder and refresh. ||| Bazı kayıtlar okunamadı. Veri klasörünü kontrol edin ve listeyi yenileyin.
+Choose data folder ||| Veri klasörünü seç
 Larp-AMD save folder ||| Larp-AMD kayıt klasörü
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp-Community klasöründe otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için bulur. Klasör buradan değiştirilemez.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp-AMD klasöründe otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için bulur. Klasör buradan değiştirilemez.

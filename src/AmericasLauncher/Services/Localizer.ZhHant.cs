@@ -1010,7 +1010,9 @@ Play Series X ||| 執行 Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| 這裡是各 runner 的 GitHub 地址。點選某個 runner 即可在瀏覽器中開啟其頁面。
 Which runner's saves do you want to bring back? ||| 要恢復哪個 runner 的存檔？
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| 尚沒有可恢復的 saves.old 備份。第一次點選 Install 時會建立備份。
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save 將為 {0} 恢復安裝前的存檔。當前存檔資料夾將被刪除。繼續嗎？
+Restore the original saves for {0}? ||| 要還原 {0} 的原始存檔嗎？
+The oldest backup is from {0}. ||| 最早的備份建立於 {0}。
+Your current saves will move to saves.replaced and replace any previous copy there. ||| 目前的存檔會移至 saves.replaced 資料夾，並取代其中原有的副本。
 Re-Saved: {0}. ||| 已恢復：{0}
 Installed {0} into {1}. ||| 已將 {0} 安裝到 {1}。
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| 請先啟動一次 {0}，以建立其存檔資料夾（data\<TITLE_ID>\saves）。未在那裡安裝任何內容。
@@ -1125,6 +1127,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| 未找到
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| 原版 CNF 存檔資料夾
 Larpcity (Community) save folder ||| 社群 CNF-Larp 存檔資料夾
+Phone photos ||| 手機相片
+Export PNG ||| 匯出 PNG
+No phone photos found. Choose the game's storage folder. ||| 找不到手機相片。請選擇遊戲的 storage 資料夾。
+Cannot read this folder. Choose the game's storage folder. ||| 無法讀取此資料夾。請選擇遊戲的 storage 資料夾。
+Cannot read this photo. Try another file or refresh. ||| 無法讀取此相片。請嘗試其他檔案或重新整理。
+Could not export. Choose a new PNG file name. ||| 無法匯出。請為 PNG 檔案選擇新名稱。
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| 遊戲可能會忽略第二個 saves 資料夾中的檔案。變更前請先備份這兩個資料夾。
+Gimzzy save folder ||| Gimzzy 存檔資料夾
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| 尚未找到。請先啟動一次 Gimzzy 以建立 data\TITLE_ID\saves 資料夾，然後點選 Refresh。
+Achievements ||| 成就
+Only IDs and progress recorded on this PC are available. ||| 僅顯示這台電腦上記錄的 ID 和進度。
+Recorded {0} · Completed {1} ||| 已記錄 {0} 項 · 已完成 {1} 項
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| 尚無本機進度。LarpCity v1.3.1 及更早版本不會記錄成就。
+Some records could not be read. Check the data folder and refresh. ||| 無法讀取部分記錄。請檢查資料夾並重新整理。
+Choose data folder ||| 選擇資料夾
 Larp-AMD save folder ||| Larp-AMD 存檔資料夾
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動位於 CNF-Larp-Community 資料夾中：data\<TITLE_ID>\saves。每臺電腦的標題 ID 都不同，因此啟動器會為您查詢。此處無法更改該資料夾。
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動位於 CNF-Larp-AMD 資料夾中：data\<TITLE_ID>\saves。每臺電腦的標題 ID 都不同，因此啟動器會為您查詢。此處無法更改該資料夾。

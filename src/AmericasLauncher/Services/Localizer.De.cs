@@ -1043,7 +1043,9 @@ Play Series X ||| Series X spielen
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Hier stehen die GitHub-Adressen der Runner. Auf einen Runner klicken, um seine Seite im Browser zu öffnen.
 Which runner's saves do you want to bring back? ||| Für welchen Runner möchtest du die Speicherstände zurückholen?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Es gibt noch keine saves.old-Sicherung zum Zurückholen. Eine Sicherung wird beim ersten Klick auf Installieren erstellt.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Erneut speichern holt die Speicherstände von vor der Installation zurück für: {0}. Der aktuelle Speicherordner wird gelöscht. Fortfahren?
+Restore the original saves for {0}? ||| Ursprüngliche Spielstände für {0} wiederherstellen?
+The oldest backup is from {0}. ||| Die älteste Sicherung ist vom {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Die aktuellen Spielstände werden nach saves.replaced verschoben und ersetzen dort eine eventuell vorhandene Kopie.
 Re-Saved: {0}. ||| Erneut gespeichert: {0}.
 Installed {0} into {1}. ||| {0} in {1} installiert.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Starte zuerst {0} einmal, damit sein Speicherordner (data\<TITLE_ID>\saves) erstellt wird. Dort wurde nichts installiert.
@@ -1160,6 +1162,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Keine Wor
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Speicherordner von Original CNF
 Larpcity (Community) save folder ||| Speicherordner von Larpcity (Community)
+Phone photos ||| Handyfotos
+Export PNG ||| PNG exportieren
+No phone photos found. Choose the game's storage folder. ||| Keine Handyfotos gefunden. Wähle den Ordner storage des Spiels.
+Cannot read this folder. Choose the game's storage folder. ||| Ordner nicht lesbar. Wähle den Ordner storage des Spiels.
+Cannot read this photo. Try another file or refresh. ||| Foto nicht lesbar. Wähle eine andere Datei oder aktualisiere die Liste.
+Could not export. Choose a new PNG file name. ||| Export fehlgeschlagen. Wähle einen neuen PNG-Dateinamen.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Das Spiel erkennt Dateien im zweiten Ordner „saves“ möglicherweise nicht. Sichere beide Ordner, bevor du etwas änderst.
+Gimzzy save folder ||| Speicherordner von Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Noch nicht gefunden. Starte Gimzzy einmal, damit sein Ordner data\TITLE_ID\saves erstellt wird, und drücke dann Aktualisieren.
+Achievements ||| Erfolge
+Only IDs and progress recorded on this PC are available. ||| Nur die auf diesem PC erfassten IDs und Fortschritte sind verfügbar.
+Recorded {0} · Completed {1} ||| Erfasst {0} · Abgeschlossen {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Noch kein lokaler Fortschritt. LarpCity bis einschließlich v1.3.1 erfasst keine Erfolge.
+Some records could not be read. Check the data folder and refresh. ||| Einige Einträge konnten nicht gelesen werden. Prüfe den Datenordner und aktualisiere die Liste.
+Choose data folder ||| Datenordner wählen
 Larp-AMD save folder ||| Speicherordner von Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden im Ordner CNF-Larp-Community: data\<TITLE_ID>\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden im Ordner CNF-Larp-AMD: data\<TITLE_ID>\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.

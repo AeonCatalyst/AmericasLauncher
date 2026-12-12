@@ -983,7 +983,9 @@ Play Series X ||| Грати Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Тут адреси ранерів на GitHub. Натисніть ранер, щоб відкрити його сторінку в браузері.
 Which runner's saves do you want to bring back? ||| Збереження якого ранера ви хочете повернути?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Ще немає резервної копії saves.old для повернення. Копія створюється, коли ви вперше натискаєте «Встановити».
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| «Повернути збереження» повертає збереження, що були до встановлення, для: {0}. Поточну папку saves буде видалено. Продовжити?
+Restore the original saves for {0}? ||| Відновити початкові збереження для {0}?
+The oldest backup is from {0}. ||| Найстарішу резервну копію створено {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Поточні збереження буде переміщено до папки saves.replaced. Вони замінять попередню копію, якщо вона там є.
 Re-Saved: {0}. ||| Збереження повернуто: {0}.
 Installed {0} into {1}. ||| {0} встановлено в {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Спочатку запустіть {0} один раз, щоб створилася його папка збережень (data\<TITLE_ID>\saves). Туди нічого не встановлено.
@@ -1099,6 +1101,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Не зн
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Папка збережень Original CNF
 Larpcity (Community) save folder ||| Папка збережень Larpcity (Community)
+Phone photos ||| Фото з телефона
+Export PNG ||| Експорт у PNG
+No phone photos found. Choose the game's storage folder. ||| Фотографій не знайдено. Виберіть папку storage гри.
+Cannot read this folder. Choose the game's storage folder. ||| Не вдалося прочитати папку. Виберіть папку storage гри.
+Cannot read this photo. Try another file or refresh. ||| Не вдалося відкрити фото. Виберіть інший файл або оновіть список.
+Could not export. Choose a new PNG file name. ||| Не вдалося експортувати. Виберіть нове ім’я для файлу PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Гра може не бачити файлів у вкладеній папці saves. Перш ніж щось змінювати, зробіть резервні копії обох папок.
+Gimzzy save folder ||| Папка збережень Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Ще не знайдено. Запустіть Gimzzy один раз, щоб створилася папка data\TITLE_ID\saves, потім натисніть «Перезавантажити».
+Achievements ||| Досягнення
+Only IDs and progress recorded on this PC are available. ||| Доступні лише ідентифікатори та прогрес, записані на цьому комп’ютері.
+Recorded {0} · Completed {1} ||| Записано {0} · Здобуто {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Локального прогресу ще немає. LarpCity версії 1.3.1 і попередніх версій не записує досягнення.
+Some records could not be read. Check the data folder and refresh. ||| Не вдалося прочитати деякі записи. Перевірте папку даних і оновіть список.
+Choose data folder ||| Вибрати папку даних
 Larp-AMD save folder ||| Папка збережень Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично в папці CNF-Larp-Community: data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично в папці CNF-Larp-AMD: data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.

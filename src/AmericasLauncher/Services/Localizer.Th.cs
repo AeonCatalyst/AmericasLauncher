@@ -725,7 +725,9 @@ Play Series X ||| เล่นแบบ Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| รวมลิงก์ GitHub ของ Runner ไว้ที่นี่ คลิก Runner เพื่อเปิดหน้าเว็บในเบราว์เซอร์
 Which runner's saves do you want to bring back? ||| ต้องการกู้คืนเซฟของ Runner ตัวใด?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| ยังไม่มีข้อมูลสำรอง saves.old ให้กู้คืน ระบบจะสำรองข้อมูลเมื่อกดติดตั้งครั้งแรก
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| การกู้คืนจะนำเซฟก่อนกดติดตั้งกลับมาสำหรับ: {0} โฟลเดอร์เซฟปัจจุบันจะถูกลบ ต้องการดำเนินการต่อหรือไม่?
+Restore the original saves for {0}? ||| ต้องการกู้คืนเซฟเดิมของ {0} หรือไม่
+The oldest backup is from {0}. ||| สำเนาสำรองที่เก่าที่สุดสร้างเมื่อ {0}
+Your current saves will move to saves.replaced and replace any previous copy there. ||| เซฟปัจจุบันจะถูกย้ายไปยังโฟลเดอร์ saves.replaced และแทนที่สำเนาเดิมในโฟลเดอร์นั้นหากมีอยู่
 Re-Saved: {0}. ||| กู้คืนเซฟแล้ว: {0}
 Installed {0} into {1}. ||| ติดตั้ง {0} ไปยัง {1} แล้ว
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| เปิด {0} หนึ่งครั้งก่อนเพื่อสร้างโฟลเดอร์เซฟ (data\<TITLE_ID>\saves) ยังไม่มีการติดตั้งอะไรลงไปที่นั่น
@@ -1186,6 +1188,21 @@ ultra ||| สูงสุด (ultra)
 ■  Stop Game ||| ■  หยุดเกม
 Original CNF save folder ||| โฟลเดอร์เซฟของ CNF ดั้งเดิม
 Larpcity (Community) save folder ||| โฟลเดอร์เซฟของ CNF-Larp ของชุมชน
+Phone photos ||| รูปจากโทรศัพท์
+Export PNG ||| ส่งออก PNG
+No phone photos found. Choose the game's storage folder. ||| ไม่พบรูปภาพ โปรดเลือกโฟลเดอร์ storage ของเกม
+Cannot read this folder. Choose the game's storage folder. ||| อ่านโฟลเดอร์นี้ไม่ได้ โปรดเลือกโฟลเดอร์ storage ของเกม
+Cannot read this photo. Try another file or refresh. ||| อ่านรูปนี้ไม่ได้ ลองเลือกไฟล์อื่นหรือรีเฟรช
+Could not export. Choose a new PNG file name. ||| ส่งออกไม่ได้ เลือกชื่อไฟล์ PNG ใหม่
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| เกมอาจไม่อ่านไฟล์ในโฟลเดอร์ saves ที่ซ้อนอยู่ โปรดสำรองข้อมูลทั้งสองโฟลเดอร์ก่อนทำการเปลี่ยนแปลง
+Gimzzy save folder ||| โฟลเดอร์เซฟของ Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| ยังไม่พบ เปิด Gimzzy หนึ่งครั้งเพื่อสร้างโฟลเดอร์ data\TITLE_ID\saves แล้วกดรีเฟรช
+Achievements ||| ความสำเร็จ
+Only IDs and progress recorded on this PC are available. ||| แสดงเฉพาะรหัสและความคืบหน้าที่บันทึกไว้ในพีซีเครื่องนี้
+Recorded {0} · Completed {1} ||| บันทึกแล้ว {0} · สำเร็จแล้ว {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| ยังไม่มีความคืบหน้าในเครื่อง LarpCity เวอร์ชัน 1.3.1 และเก่ากว่าไม่บันทึกความสำเร็จ
+Some records could not be read. Check the data folder and refresh. ||| อ่านบางรายการไม่ได้ ตรวจสอบโฟลเดอร์ข้อมูลแล้วรีเฟรชรายการ
+Choose data folder ||| เลือกโฟลเดอร์ข้อมูล
 Larp-AMD save folder ||| โฟลเดอร์เซฟของ Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp-Community: data\<TITLE_ID>\saves รหัสเกมต่างกันในแต่ละคอมพิวเตอร์ ตัวเรียกใช้จึงค้นหาให้ คุณเปลี่ยนโฟลเดอร์นี้ที่นี่ไม่ได้
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| พบโดยอัตโนมัติในโฟลเดอร์ CNF-Larp-AMD: data\<TITLE_ID>\saves รหัสเกมต่างกันในแต่ละคอมพิวเตอร์ ตัวเรียกใช้จึงค้นหาให้ คุณเปลี่ยนโฟลเดอร์นี้ที่นี่ไม่ได้

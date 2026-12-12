@@ -1052,7 +1052,9 @@ Play Series X ||| Gioca Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Qui ci sono gli indirizzi GitHub dei runner. Clicca un runner per aprire la sua pagina nel browser.
 Which runner's saves do you want to bring back? ||| Di quale runner vuoi ripristinare i salvataggi?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Non c'è ancora un backup saves.old da ripristinare. Viene creato la prima volta che premi Install.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save ripristina i salvataggi di prima di Install per: {0}. La cartella dei salvataggi attuale verrà eliminata. Continuare?
+Restore the original saves for {0}? ||| Ripristinare i salvataggi originali di {0}?
+The oldest backup is from {0}. ||| Il backup più vecchio risale al {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| I salvataggi attuali verranno spostati in saves.replaced e sostituiranno l’eventuale copia precedente.
 Re-Saved: {0}. ||| Ripristinato: {0}.
 Installed {0} into {1}. ||| Installato {0} in {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Avvia prima {0} una volta, così viene creata la sua cartella dei salvataggi (data\<TITLE_ID>\saves). Lì non è stato installato nulla.
@@ -1169,6 +1171,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Nessuna r
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Cartella dei salvataggi di CNF originale
 Larpcity (Community) save folder ||| Cartella dei salvataggi di CNF-Larp della community
+Phone photos ||| Foto del telefono
+Export PNG ||| Esporta PNG
+No phone photos found. Choose the game's storage folder. ||| Nessuna foto trovata. Scegli la cartella storage del gioco.
+Cannot read this folder. Choose the game's storage folder. ||| Cartella illeggibile. Scegli la cartella storage del gioco.
+Cannot read this photo. Try another file or refresh. ||| Foto illeggibile. Prova un altro file o aggiorna l’elenco.
+Could not export. Choose a new PNG file name. ||| Esportazione non riuscita. Scegli un nuovo nome per il file PNG.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Il gioco potrebbe ignorare i file nella seconda cartella saves. Fai una copia di entrambe le cartelle prima di apportare modifiche.
+Gimzzy save folder ||| Cartella dei salvataggi di Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Non ancora trovata. Avvia Gimzzy una volta così viene creata la cartella data\TITLE_ID\saves, poi premi Refresh.
+Achievements ||| Obiettivi
+Only IDs and progress recorded on this PC are available. ||| Sono disponibili solo gli ID e i progressi registrati su questo PC.
+Recorded {0} · Completed {1} ||| Registrati {0} · Completati {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Nessun progresso locale. LarpCity v1.3.1 e le versioni precedenti non registrano gli obiettivi.
+Some records could not be read. Check the data folder and refresh. ||| Impossibile leggere alcune voci. Controlla la cartella dei dati e aggiorna l’elenco.
+Choose data folder ||| Scegli cartella dati
 Larp-AMD save folder ||| Cartella dei salvataggi di Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trovata automaticamente nella cartella CNF-Larp-Community: data\<TITLE_ID>\saves. L'ID del titolo cambia su ogni computer, quindi il launcher lo cerca per te. La cartella non può essere modificata qui.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Trovata automaticamente nella cartella CNF-Larp-AMD: data\<TITLE_ID>\saves. L'ID del titolo cambia su ogni computer, quindi il launcher lo cerca per te. La cartella non può essere modificata qui.

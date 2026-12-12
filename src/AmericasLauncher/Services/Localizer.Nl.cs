@@ -1043,7 +1043,9 @@ Play Series X ||| Speel Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| De GitHub-adressen van de runners staan hier. Klik op een runner om de pagina in je browser te openen.
 Which runner's saves do you want to bring back? ||| Van welke runner wil je de opslag terugzetten?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Er is nog geen saves.old-back-up om terug te zetten. Een back-up wordt de eerste keer gemaakt als je op Installeren drukt.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Opnieuw opslaan zet de opslag van vóór Installeren terug voor: {0}. De huidige opslagmap wordt verwijderd. Doorgaan?
+Restore the original saves for {0}? ||| Oorspronkelijke opgeslagen spellen voor {0} herstellen?
+The oldest backup is from {0}. ||| De oudste back-up is van {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Je huidige opgeslagen spellen worden verplaatst naar saves.replaced en vervangen daar een eventuele eerdere kopie.
 Re-Saved: {0}. ||| Opnieuw opgeslagen: {0}.
 Installed {0} into {1}. ||| {0} geïnstalleerd in {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Start {0} eerst één keer, zodat de opslagmap (data\<TITLE_ID>\saves) wordt aangemaakt. Er is hier niets geïnstalleerd.
@@ -1160,6 +1162,21 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| Geen Worl
 •  Larp-AMD ||| •  Larp-AMD
 Original CNF save folder ||| Opslagmap Originele CNF
 Larpcity (Community) save folder ||| Opslagmap Larpcity (Community)
+Phone photos ||| Telefoonfoto’s
+Export PNG ||| PNG exporteren
+No phone photos found. Choose the game's storage folder. ||| Geen foto’s gevonden. Kies de map storage van het spel.
+Cannot read this folder. Choose the game's storage folder. ||| Kan deze map niet lezen. Kies de map storage van het spel.
+Cannot read this photo. Try another file or refresh. ||| Kan de foto niet lezen. Probeer een ander bestand of vernieuw de lijst.
+Could not export. Choose a new PNG file name. ||| Exporteren mislukt. Kies een nieuwe PNG-bestandsnaam.
+The game may ignore files in the second saves folder. Back up both folders before making changes. ||| Het spel negeert mogelijk bestanden in de tweede map saves. Maak een reservekopie van beide mappen voordat je iets wijzigt.
+Gimzzy save folder ||| Opslagmap Gimzzy
+Not found yet. Start Gimzzy once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Nog niet gevonden. Start Gimzzy één keer zodat de map data\TITLE_ID\saves wordt aangemaakt, en druk daarna op Vernieuwen.
+Achievements ||| Prestaties
+Only IDs and progress recorded on this PC are available. ||| Alleen de ID’s en voortgang die op deze pc zijn vastgelegd, zijn beschikbaar.
+Recorded {0} · Completed {1} ||| Vastgelegd {0} · Voltooid {1}
+No local progress yet. LarpCity v1.3.1 and earlier do not record achievements. ||| Nog geen lokale voortgang. LarpCity v1.3.1 en eerdere versies houden geen prestaties bij.
+Some records could not be read. Check the data folder and refresh. ||| Sommige gegevens konden niet worden gelezen. Controleer de gegevensmap en vernieuw de lijst.
+Choose data folder ||| Gegevensmap kiezen
 Larp-AMD save folder ||| Opslagmap Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gevonden in de CNF-Larp-Community-map: data\<TITLE_ID>\saves. De titel-ID verschilt per computer, dus de launcher zoekt hem voor je op. De map kan hier niet worden gewijzigd.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gevonden in de CNF-Larp-AMD-map: data\<TITLE_ID>\saves. De titel-ID verschilt per computer, dus de launcher zoekt hem voor je op. De map kan hier niet worden gewijzigd.

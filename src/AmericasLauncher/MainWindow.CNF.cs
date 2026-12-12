@@ -250,7 +250,9 @@ public partial class MainWindow
         CnfStopButton.IsEnabled = _cnfRunning;
         UpdateCnfCards(hasUpdate);
         // The error guide is for LarpCity only (the Community runner).
+        CnfPhotosButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
+        CnfAchievementsButton.Visibility = CnfErrorFixButton.Visibility;
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
@@ -1340,18 +1342,25 @@ public partial class MainWindow
     /// <summary>Shows the saves folder of each CNF runner on the Save page. Each box shows its own runner's folder.</summary>
     private void RefreshCnfSavePaths()
     {
-        SetCnfSaveBox(CnfSavePathBox, CnfSaveOpenButton, CnfOriginalFolder);
-        SetCnfSaveBox(CnfCommunitySavePathBox, CnfCommunitySaveOpenButton, CnfCommunityFolder);
-        SetCnfSaveBox(CnfAmdSavePathBox, CnfAmdSaveOpenButton, CnfAmdFolder);
+        SetCnfSaveBox(CnfSavePathBox, CnfSaveOpenButton, CnfSaveNesting, CnfOriginalFolder);
+        SetCnfSaveBox(CnfCommunitySavePathBox, CnfCommunitySaveOpenButton, CnfCommunitySaveNesting, CnfCommunityFolder);
+        SetCnfSaveBox(CnfAmdSavePathBox, CnfAmdSaveOpenButton, CnfAmdSaveNesting, CnfAmdFolder);
+        SetCnfSaveBox(CnfGimzzySavePathBox, CnfGimzzySaveOpenButton, CnfGimzzySaveNesting, GimzzyDataRoot,
+            "Not found yet. Start Gimzzy once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
     }
 
-    private static void SetCnfSaveBox(TextBox? box, Button? open, string folder)
+    private static void SetCnfSaveBox(TextBox? box, Button? open, TextBlock? warning, string folder, string? missing = null)
     {
         if (box == null || open == null) return;
         var saves = FindSavesFolderIn(Path.Combine(folder, "data"));
-        box.Text = saves ?? Localizer.T("Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
+        box.Text = saves ?? Localizer.T(missing ?? "Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
         box.FlowDirection = saves == null && Localizer.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         open.IsEnabled = saves != null;
+        // A ZIP extracted into the existing saves folder can leave files one level too deep.
+        // Keep Open pointed at the original directory so both copies can be inspected.
+        if (warning != null)
+            warning.Visibility = saves != null && Directory.Exists(Path.Combine(saves, "saves"))
+                ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static void OpenCnfSaves(string folder)
@@ -1364,6 +1373,8 @@ public partial class MainWindow
     private void CnfCommunitySaveOpen_Click(object sender, RoutedEventArgs e) => OpenCnfSaves(CnfCommunityFolder);
 
     private void CnfAmdSaveOpen_Click(object sender, RoutedEventArgs e) => OpenCnfSaves(CnfAmdFolder);
+
+    private void CnfGimzzySaveOpen_Click(object sender, RoutedEventArgs e) => OpenCnfSaves(GimzzyDataRoot);
 
     private void CnfSaveRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfSavePaths();
 

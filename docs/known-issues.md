@@ -6,11 +6,24 @@ If your problem is here, add what you know to the linked thread instead of openi
 
 ## Saves
 
+**Where are my in-game phone photos?**
+For LarpCity (Community), open **Phone photos** on the runner card. The default folder is `%LOCALAPPDATA%\CNF-Larp-Community\data\7952987A\storage`. If you moved the runner, look under its current folder. For a custom data path, use **Choose folder** and select the title’s `storage` folder.
+
+The extensionless files starting with `GA411_`, `GA412_`, `GA811_` and `GA812_` can occur in pairs. Select a file to try to preview its embedded JPEG. **Export PNG** saves a separate copy of the preview. Keep the original files in place. Other formats and runners may differ. ([#660](https://github.com/isaac-btw/AmericasLauncher/issues/660), [example folder](https://github.com/isaac-btw/AmericasLauncher/discussions/557))
+
+**Larp-AMD shows a save folder, but the game starts over.**
+Open **Save** and check the folder for the runner and title you played. After a manual ZIP extraction, you may find a second folder named **saves** inside the first. Close the game and back up both folders separately before changing anything. Compare their contents and timestamps. The launcher leaves both copies in place. An existing folder alone does not confirm that the game can read the files. ([#761](https://github.com/isaac-btw/AmericasLauncher/discussions/761))
+
 **Where are the Vodka saves?**
 In `%LOCALAPPDATA%\larp\data`. The **Save** page shows the saves folder of every runner and can open it. ([#628](https://github.com/isaac-btw/AmericasLauncher/discussions/628))
 
 **Can I use my saves with another runner?**
 Each runner has its own saves folder. The **Save** page shows them: copy the files from the folder of the old runner into the folder of the new one. A request to do this from the launcher is in [#673](https://github.com/isaac-btw/AmericasLauncher/discussions/673).
+
+**Where can I see local achievements?**
+In **CNF**, select **Larpcity (Community)** and open **Achievements**. Pick a game ID and use **Refresh** after playing. Only IDs reported on this PC are counted. An entry at 100% counts as completed. Game names, achievement names and a complete catalog are unavailable.
+
+LarpCity [added local recording](https://github.com/larpcity/larp/commit/2566fff25b80a43ef65647c74d6f5f4935b5652a) after v1.3.1. A compatible build writes **achievements.txt** beside **settings.ini** under **data** and the eight-digit game ID. If a custom launch script sets **LARP_DATA_DIR**, use **Choose data folder** to select that directory for this view. The viewer never edits progress, changes runner paths or syncs with an online account. ([#701](https://github.com/isaac-btw/AmericasLauncher/issues/701))
 
 ## Mods
 
