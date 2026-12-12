@@ -2,35 +2,53 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="{DynamicResource Font.Ui}" Foreground="{DynamicResource Text.Primary}"
+             AutomationProperties.AutomationId="PortwatchBrowser" AutomationProperties.Name="Portwatch Mods"
              UseLayoutRounding="True" PreviewKeyDown="Browser_KeyDown">
     <UserControl.Resources>
         <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource PageNote}">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{StaticResource Type.Body}"/>
         </Style>
         <Style x:Key="Filter" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBox}">
             <Setter Property="Height" Value="36"/>
         </Style>
     </UserControl.Resources>
-    <Grid Margin="22,18">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <DockPanel Margin="0,0,0,16">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button x:Name="Site" Content="Portwatch ↗" Style="{StaticResource CompactSecondaryButton}" Click="Site_Click"/>
-                <Button x:Name="Refresh" Content="Refresh" Style="{StaticResource CompactSecondaryButton}" Margin="8,0,0,0" Click="Refresh_Click"/>
+        <Grid Margin="0,0,0,16" Height="38">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="Exit" Style="{StaticResource FolderRowButton}" ToolTip="Mods"
+                        AutomationProperties.Name="Mods" Click="Exit_Click" Margin="0,0,10,0"/>
+                <TextBlock Text="Portwatch Mods" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                <Border Style="{StaticResource CountPill}">
+                    <TextBlock x:Name="Count" FlowDirection="LeftToRight" FontSize="{StaticResource Type.Small}"
+                               FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}"/>
+                </Border>
             </StackPanel>
-            <Border DockPanel.Dock="Left" Background="{DynamicResource Accent.BlueSoft}" Width="44" Height="44" CornerRadius="12" Margin="0,0,12,0">
-                <TextBlock Text="&#xE719;" FontFamily="{DynamicResource Font.Icon}" FontSize="23"
-                           Foreground="{DynamicResource Accent.Light}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border x:Name="Toolbar" Grid.Column="1" HorizontalAlignment="Right" Style="{StaticResource CompactDockCard}">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="Site" Content="Portwatch" Tag="&#xE8A7;" Style="{StaticResource CompactDockButton}" Click="Site_Click"/>
+                    <Button x:Name="Refresh" Content="Refresh" Tag="&#xE72C;" Style="{StaticResource CompactDockButton}" Click="Refresh_Click"/>
+                </StackPanel>
             </Border>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Portwatch Mods" Foreground="{DynamicResource Text.Heading}" FontWeight="Bold" FontSize="22"/>
-                <TextBlock x:Name="Count" HorizontalAlignment="Left" FlowDirection="LeftToRight" Style="{StaticResource Note}" Margin="0,1,0,0"/>
-            </StackPanel>
-        </DockPanel>
+            <!-- Progress replaces the toolbar without moving the results or covering the selected mod. -->
+            <DockPanel x:Name="Busy" Grid.Column="1" Visibility="Collapsed" Margin="18,0,0,0" MaxWidth="420" HorizontalAlignment="Right">
+                <Button DockPanel.Dock="Right" x:Name="Cancel" Content="Cancel" Style="{StaticResource CompactSecondaryButton}"
+                        Click="Cancel_Click" Margin="12,0,0,0"/>
+                <StackPanel VerticalAlignment="Center" MinWidth="120">
+                    <TextBlock x:Name="BusyLabel" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}"
+                               TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                    <ProgressBar x:Name="Progress" Margin="0,6,0,0" Height="4" Minimum="0" Maximum="1"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
 
         <Grid x:Name="Catalog" Grid.Row="1">
             <Grid.RowDefinitions>
@@ -40,11 +58,12 @@
             </Grid.RowDefinitions>
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.5*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="0.95*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="0.64*"/>
+                    <ColumnDefinition Width="0.64*"/>
                 </Grid.ColumnDefinitions>
-                <Grid Margin="0,0,10,0">
+                <Grid>
                     <TextBox x:Name="Search" Style="{StaticResource ModernTextBox}" Height="36" MaxLength="150"
                              AutomationProperties.Name="Search mods" Padding="32,0,8,0" VerticalContentAlignment="Center" TextChanged="Filters_Changed"/>
                     <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Font.Icon}" IsHitTestVisible="False"
@@ -52,30 +71,41 @@
                     <TextBlock x:Name="Hint" Text="Search mods or creators" VerticalAlignment="Center"
                                Foreground="{DynamicResource Text.Tertiary}" Margin="35,0,6,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
                 </Grid>
-                <ComboBox x:Name="Category" Grid.Column="1" Style="{StaticResource Filter}" DisplayMemberPath="Label"
+                <ComboBox x:Name="Category" Grid.Column="2" Margin="0,0,5,0" Style="{StaticResource Filter}" DisplayMemberPath="Label"
                           AutomationProperties.Name="Category" SelectionChanged="Filters_Changed"/>
-                <ComboBox x:Name="Sort" Grid.Column="2" Style="{StaticResource Filter}" Margin="10,0,0,0"
+                <ComboBox x:Name="Sort" Grid.Column="3" Style="{StaticResource Filter}" Margin="5,0,0,0"
                           AutomationProperties.Name="Sort" SelectionChanged="Filters_Changed"/>
             </Grid>
             <DockPanel Grid.Row="1" Margin="0,10,0,14">
                 <TextBlock Text="Runner" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox x:Name="Runner" DisplayMemberPath="Label" Style="{StaticResource Filter}" Width="230"
+                <ComboBox x:Name="Runner" IsEnabled="False" DisplayMemberPath="Label" Style="{StaticResource Filter}" Width="230"
                           AutomationProperties.Name="Runner" SelectionChanged="Runner_Changed"/>
-                <CheckBox x:Name="Compatible" Content="Only reported working" Margin="16,0,0,0" VerticalAlignment="Center"
+                <CheckBox x:Name="Compatible" IsEnabled="False" Content="Only reported working" Margin="16,0,0,0" VerticalAlignment="Center"
                           Foreground="{DynamicResource Text.Body}" Checked="Filters_Changed" Unchecked="Filters_Changed"/>
             </DockPanel>
 
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="0.95*"/>
-                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="16"/>
                     <ColumnDefinition Width="1.28*"/>
                 </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource SubPageCard}" Margin="0" Padding="7">
+                <Border Style="{StaticResource FolderListCard}" Padding="8">
                     <Grid>
                         <ListBox x:Name="Results" Style="{StaticResource SaveListStyle}" ItemContainerStyle="{StaticResource SaveListItem}"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True"
                                  VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Mods" SelectionChanged="Results_Changed">
+                            <!-- The default Windows ListBox turns white while disabled. Retain the themed
+                                 card and virtualized scrolling when a release is being checked. -->
+                            <ListBox.Template>
+                                <ControlTemplate TargetType="ListBox">
+                                    <ScrollViewer x:Name="Scroller" Background="Transparent" Focusable="False"
+                                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                  CanContentScroll="True" Padding="{TemplateBinding Padding}">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ListBox.Template>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="2,3">
@@ -101,7 +131,7 @@
                         <TextBlock x:Name="Empty" Style="{StaticResource Note}" TextAlignment="Center" Margin="18" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource SubPageCard}" Padding="18,16" Margin="0">
+                <Border Grid.Column="2" Style="{StaticResource FolderListCard}" Padding="18,16">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
@@ -109,16 +139,20 @@
                         </Grid.RowDefinitions>
                         <ScrollViewer x:Name="Details" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Margin="0,0,8,0">
-                                <TextBlock x:Name="Badge" FontSize="12" Foreground="{DynamicResource Text.Link}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="ModName" FlowDirection="LeftToRight" FontSize="23" Foreground="{DynamicResource Text.Heading}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,3"/>
+                                <Border Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="8,2" HorizontalAlignment="Left">
+                                    <TextBlock x:Name="Badge" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Badge.InfoText}"
+                                               FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                </Border>
+                                <TextBlock x:Name="ModName" Style="{StaticResource PanelTitle}" FlowDirection="LeftToRight" TextWrapping="Wrap" Margin="0,8,0,3"/>
                                 <TextBlock x:Name="Repo" Style="{StaticResource Note}" FlowDirection="LeftToRight"/>
-                                <TextBlock x:Name="Summary" FlowDirection="LeftToRight" FontSize="14" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,14,0,10"/>
+                                <TextBlock x:Name="Summary" Style="{StaticResource PanelNote}" HorizontalAlignment="Stretch"
+                                           FlowDirection="LeftToRight" Margin="0,10,0,6"/>
                                 <WrapPanel>
-                                    <Button x:Name="Project" Content="Portwatch ↗" Style="{StaticResource CompactSecondaryButton}" Click="Project_Click" Margin="0,0,8,6"/>
-                                    <Button x:Name="Source" Content="Creator’s page ↗" Style="{StaticResource CompactSecondaryButton}" Click="Source_Click" Margin="0,0,0,6"/>
+                                    <Button x:Name="Project" Content="Portwatch" Tag="&#xE8A7;" Style="{StaticResource CompactDockButton}" Click="Project_Click"/>
+                                    <Button x:Name="Source" Content="Creator’s page ↗" Style="{StaticResource CompactDockButton}" Click="Source_Click"/>
                                 </WrapPanel>
                                 <Border Background="{DynamicResource Border.Divider}" Height="1" Margin="0,10,0,12"/>
-                                <TextBlock Text="Compatibility" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Compatibility" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
                                 <TextBlock Text="Positive reports / total reports" Style="{StaticResource Note}" Margin="0,4,0,8"/>
                                 <ItemsControl x:Name="Reports">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -137,7 +171,7 @@
                             <ComboBox x:Name="Files" Style="{StaticResource Filter}" Visibility="Collapsed" DisplayMemberPath="Label"
                                       SelectionChanged="Files_Changed" AutomationProperties.Name="Release file" Margin="0,0,0,8"/>
                             <TextBlock x:Name="RunnerNote" Style="{StaticResource Note}" Margin="0,0,0,9"/>
-                            <Button x:Name="Review" Style="{StaticResource CompactPrimaryButton}" Click="Review_Click" HorizontalAlignment="Stretch"/>
+                            <Button x:Name="Review" MinWidth="112" Style="{StaticResource CompactPrimaryButton}" Click="Review_Click" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -155,10 +189,10 @@
                         <TextBlock Text="Review installation" Style="{StaticResource PanelTitle}"/>
                         <TextBlock x:Name="PreviewName" FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,5"/>
                         <TextBlock x:Name="PreviewSource" Style="{StaticResource Note}" FlowDirection="LeftToRight"/>
-                        <Border Background="{DynamicResource Surface.Inset}" CornerRadius="8" Margin="0,10,0,9" Padding="12,9">
+                        <Border Background="{DynamicResource Status.DangerSurface}" CornerRadius="10" Margin="0,12,0,10" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Text="Only install mods from creators you trust. Mods can run code when you start the runner."
-                                           TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource Text.Body}"/>
+                                           TextWrapping="Wrap" FontWeight="SemiBold" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.DangerText}"/>
                                 <TextBlock x:Name="PreviewCompatibility" Style="{StaticResource Note}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
@@ -166,7 +200,8 @@
                         <ItemsControl x:Name="InstallPaths" FlowDirection="LeftToRight" Margin="0,6,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text.Primary}" Margin="0,0,0,7" FontSize="13"/>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text.Primary}"
+                                               FontFamily="Consolas" Margin="0,0,0,7" FontSize="{StaticResource Type.Body}"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -177,15 +212,9 @@
             </DockPanel>
         </Border>
 
-        <DockPanel Grid.Row="2" x:Name="Feedback" Margin="0,12,0,0" Visibility="Collapsed">
-            <Button DockPanel.Dock="Right" x:Name="Cancel" Style="{StaticResource CompactSecondaryButton}" Content="Cancel"
-                    Click="Cancel_Click" VerticalAlignment="Center" Margin="12,0,0,0"/>
-            <StackPanel VerticalAlignment="Center">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="62">
-                    <TextBlock x:Name="Status" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite"/>
-                </ScrollViewer>
-                <ProgressBar x:Name="Progress" Margin="0,6,0,0" Height="5" Minimum="0" Maximum="1"/>
-            </StackPanel>
-        </DockPanel>
+        <ScrollViewer Grid.Row="2" x:Name="Feedback" Margin="0,10,0,0" Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto" MaxHeight="54">
+            <TextBlock x:Name="Status" Style="{StaticResource PanelStatus}" Margin="0" AutomationProperties.LiveSetting="Polite"/>
+        </ScrollViewer>
     </Grid>
 </UserControl>

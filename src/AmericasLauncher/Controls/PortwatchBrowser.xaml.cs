@@ -29,7 +29,9 @@ internal partial class PortwatchBrowser : UserControl
         public override string ToString() => Item.Name;
     }
 
-    private readonly Window _window;
+    private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    internal bool IsBusy => _operation != null;
+    internal event Action<bool>? InstallingChanged;
     private readonly Func<IReadOnlyList<PortwatchRunner>> _runners;
     private readonly Func<string, PortwatchRunner?> _current;
     private readonly PortwatchClient _client;
@@ -43,78 +45,102 @@ internal partial class PortwatchBrowser : UserControl
     private string? Build => (Runner.SelectedItem as Choice)?.Key;
     internal string? BuiltIn { get; private set; }
 
-    internal PortwatchBrowser(Window window, Func<IReadOnlyList<PortwatchRunner>> runners,
+    internal PortwatchBrowser(Func<IReadOnlyList<PortwatchRunner>> runners,
         Func<string, PortwatchRunner?> current, PortwatchClient? client = null)
     {
-        _window = window;
         _runners = runners;
         _current = current;
         _client = client ?? new PortwatchClient();
         InitializeComponent();
+        Exit.Tag = RightToLeft ? "\uE72A" : "\uE72B";
+        Loaded += (_, _) => Search.Focus();
         Category.Items.Add(new Choice(null, T("All categories")));
         foreach (var pair in PortwatchCatalog.Categories) Category.Items.Add(new Choice(pair.Key, T(pair.Value)));
         Category.SelectedIndex = 0;
         Sort.ItemsSource = new[] { T("Most liked"), T("Newest"), T("Name") };
         Sort.SelectedIndex = 0;
         Actions.Visibility = Details.Visibility = Visibility.Collapsed;
-        _window.Closing += Closing;
-        _window.Closed += (_, _) => _package?.Dispose();
-        _window.Loaded += async (_, _) => await ReloadAsync();
     }
 
-    private void Closing(object? sender, CancelEventArgs e)
+    internal async Task BrowseAsync()
     {
-        // Finish rollback before releasing the modal owner and its runner settings.
-        if (_operation == null) return;
-        e.Cancel = true;
+        Localizer.Apply(this);
+        await ReloadAsync();
+        await _closed.Task;
+    }
+
+    internal void Close()
+    {
         _closing = true;
-        _operation.Cancel();
+        if (_operation != null)
+        {
+            // Wait for staging or rollback to finish before releasing the runner settings.
+            _operation.Cancel();
+            return;
+        }
+        _package?.Dispose();
+        _closed.TrySetResult();
     }
 
-    private async void Refresh_Click(object sender, RoutedEventArgs e) => await ReloadAsync();
-
-    private async Task ReloadAsync()
+    internal void GoBack()
     {
-        await RunAsync("Loading Portwatch mods…", LoadCatalogAsync);
-        if (!_closing) Search.Focus();
+        if (_operation != null) _operation.Cancel();
+        else if (_package != null) LeavePreview();
+        else Close();
     }
+
+    private void Exit_Click(object sender, RoutedEventArgs e) => GoBack();
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await ReloadAsync();
+    private Task ReloadAsync() => RunAsync("Loading Portwatch mods…", LoadCatalogAsync, refreshing: true);
 
     private async Task LoadCatalogAsync(CancellationToken token)
     {
-        var previous = Build;
-        var onlyWorking = Compatible.IsChecked == true;
-        var runners = _runners();
-        Runner.Items.Clear();
-        Runner.Items.Add(new Choice(null, T(runners.Count == 0 ? "No eligible runners" : "Choose a runner")));
-        foreach (var runner in runners) Runner.Items.Add(new Choice(runner.Build, runner.Name));
-        Runner.SelectedIndex = runners.ToList().FindIndex(r => r.Build == previous) + 1;
-        Runner.IsEnabled = runners.Count > 0;
-        Compatible.IsChecked = onlyWorking && Build != null;
+        // Keep the current results and the user's live filter choices until a replacement is ready.
         var fresh = await _client.FetchAsync(token);
         token.ThrowIfCancellationRequested();
+        var runners = _runners();
+        var previous = Build;
+        var onlyWorking = Compatible.IsChecked == true;
+        _filtering = true;
+        try
+        {
+            Runner.Items.Clear();
+            Runner.Items.Add(new Choice(null, T(runners.Count == 0 ? "No eligible runners" : "Choose a runner")));
+            foreach (var runner in runners) Runner.Items.Add(new Choice(runner.Build, runner.Name));
+            Runner.SelectedIndex = runners.ToList().FindIndex(r => r.Build == previous) + 1;
+            Runner.IsEnabled = runners.Count > 0;
+            Compatible.IsEnabled = Build != null;
+            Compatible.IsChecked = onlyWorking && Build != null;
+        }
+        finally { _filtering = false; }
+
+        var refreshing = _catalog != null;
         _catalog = fresh;
-        Filter();
+        Filter(refreshing);
         Notify(fresh.SnapshotOnly ? "Live reports are unavailable. Showing Portwatch’s published catalog." : "");
     }
 
     private void Filters_Changed(object sender, RoutedEventArgs e)
     {
-        if (_catalog != null) Filter();
+        Hint.Visibility = Search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (!_filtering && _catalog != null) Filter();
     }
 
     private void Runner_Changed(object sender, SelectionChangedEventArgs e)
     {
+        if (_filtering) return;
         Compatible.IsEnabled = Build != null;
         if (Build == null) Compatible.IsChecked = false;
         if (_catalog != null) Filter();
     }
 
-    private void Filter()
+    private void Filter(bool refreshing = false)
     {
         if (_catalog == null) return;
         var previous = Selected?.Id;
+        var scroll = refreshing ? Results.Template?.FindName("Scroller", Results) as ScrollViewer : null;
+        double offset = scroll?.VerticalOffset ?? 0;
         var search = Search.Text.Trim();
-        Hint.Visibility = Search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         var category = (Category.SelectedItem as Choice)?.Key;
         var build = Compatible.IsChecked == true ? Build : null;
         var matches = _catalog.Mods.Where(m => m.Matches(search, category, build));
@@ -135,9 +161,11 @@ internal partial class PortwatchBrowser : UserControl
                 ?? rows.FirstOrDefault(r => r.Item.Category != "launchers") ?? rows.FirstOrDefault();
         }
         finally { _filtering = false; }
-        ShowDetails();
-        if (Results.SelectedItem != null) Results.ScrollIntoView(Results.SelectedItem);
-        Count.Text = $"{rows.Count} / {_catalog.Mods.Count}  ·  " + T("Mods");
+        bool sameProject = refreshing && previous != null && previous == Selected?.Id;
+        ShowDetails(sameProject);
+        if (sameProject && scroll != null) scroll.ScrollToVerticalOffset(offset);
+        else if (Results.SelectedItem != null) Results.ScrollIntoView(Results.SelectedItem);
+        Count.Text = $"{rows.Count} / {_catalog.Mods.Count}";
         Empty.Text = rows.Count == 0 ? T("No matching mods. Try a different search or filter.") : "";
         Empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -147,7 +175,7 @@ internal partial class PortwatchBrowser : UserControl
         if (!_filtering) ShowDetails();
     }
 
-    private void ShowDetails()
+    private void ShowDetails(bool keepPosition = false)
     {
         if (_operation == null) Notify("");
         Files.Visibility = Visibility.Collapsed;
@@ -155,7 +183,7 @@ internal partial class PortwatchBrowser : UserControl
         var mod = Selected;
         Actions.Visibility = Details.Visibility = mod == null ? Visibility.Collapsed : Visibility.Visible;
         if (mod == null) return;
-        Details.ScrollToTop();
+        if (!keepPosition) Details.ScrollToTop();
         Badge.Text = T(PortwatchCatalog.Categories[mod.Category]) + (mod.Version.Length > 0 ? "  ·  " + mod.Version : "");
         ModName.Text = mod.Name;
         Repo.Text = mod.Host + "/" + mod.Repo;
@@ -185,7 +213,7 @@ internal partial class PortwatchBrowser : UserControl
     private async void Review_Click(object sender, RoutedEventArgs e)
     {
         if (_operation != null || Selected is not { } mod) return;
-        if (mod.BuiltIn != null) { BuiltIn = mod.BuiltIn; _window.Close(); return; }
+        if (mod.BuiltIn != null) { BuiltIn = mod.BuiltIn; Close(); return; }
         if (!mod.CanCheckRelease) { Open(mod.RepoUrl); return; }
         if (Build is not { } build) return;
         await RunAsync("Checking the latest release…", async token =>
@@ -210,7 +238,7 @@ internal partial class PortwatchBrowser : UserControl
             if (asset.Repo != mod.Repo) throw new InvalidDataException("The selection changed. Try again.");
             Progress.IsIndeterminate = false;
             Progress.Value = 0;
-            Status.Text = T("Downloading and checking files…") + "  " + asset.Name;
+            BusyLabel.Text = T("Downloading and checking files…") + "  " + asset.Name;
             var progress = new Progress<long>(bytes =>
             {
                 if (_operation?.Token == token) Progress.Value = (double)bytes / asset.Size;
@@ -253,12 +281,17 @@ internal partial class PortwatchBrowser : UserControl
         if (_package is not { } package || _destination is not { } runner || _operation != null) return;
         await RunAsync("Installing…", async token =>
         {
+            InstallingChanged?.Invoke(true);
             try
             {
                 await Task.Run(() => package.Install(() => Dispatcher.Invoke(() => _current(runner.Build)), token), token);
                 Notify(T("Installed") + "  ·  " + Selected?.Name + "  →  " + runner.Name);
             }
-            finally { LeavePreview(); }
+            finally
+            {
+                InstallingChanged?.Invoke(false);
+                LeavePreview();
+            }
         });
     }
 
@@ -273,14 +306,18 @@ internal partial class PortwatchBrowser : UserControl
         if (_operation == null) Review.Focus();
     }
 
-    private async Task RunAsync(string message, Func<CancellationToken, Task> action)
+    private async Task RunAsync(string message, Func<CancellationToken, Task> action, bool refreshing = false)
     {
-        if (_operation != null) return;
+        if (_operation != null || _closing) return;
         using var cancellation = _operation = new CancellationTokenSource();
-        Catalog.IsEnabled = Preview.IsEnabled = Refresh.IsEnabled = false;
+        // Browsing remains available on refresh. Only a release review locks its input choices.
+        Catalog.IsEnabled = refreshing;
+        Actions.IsEnabled = Preview.IsEnabled = Refresh.IsEnabled = false;
         Progress.IsIndeterminate = true;
-        Progress.Visibility = Cancel.Visibility = Visibility.Visible;
-        Notify(message);
+        Toolbar.Visibility = Visibility.Collapsed;
+        Busy.Visibility = Visibility.Visible;
+        BusyLabel.Text = T(message);
+        Notify("");
         try { await action(cancellation.Token); }
         catch (OperationCanceledException) { Notify(cancellation.IsCancellationRequested ? "Cancelled." : "The request timed out. Try again."); }
         catch (HttpRequestException ex) when (ex.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
@@ -291,9 +328,10 @@ internal partial class PortwatchBrowser : UserControl
         finally
         {
             _operation = null;
-            Progress.Visibility = Cancel.Visibility = Visibility.Collapsed;
-            Catalog.IsEnabled = Preview.IsEnabled = Refresh.IsEnabled = true;
-            if (_closing) _window.Close();
+            Busy.Visibility = Visibility.Collapsed;
+            Toolbar.Visibility = Visibility.Visible;
+            Catalog.IsEnabled = Actions.IsEnabled = Preview.IsEnabled = Refresh.IsEnabled = true;
+            if (_closing) Close();
         }
     }
 
@@ -308,9 +346,7 @@ internal partial class PortwatchBrowser : UserControl
     {
         if (e.Key == Key.Escape && !new[] { Category, Sort, Runner, Files }.Any(box => box.IsDropDownOpen))
         {
-            if (_operation != null) _operation.Cancel();
-            else if (_package != null) LeavePreview();
-            else _window.Close();
+            GoBack();
             e.Handled = true;
         }
         if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && Catalog.IsVisible)

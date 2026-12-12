@@ -11,15 +11,34 @@ public partial class MainWindow
 {
     private bool ModInstallBusy => LauncherBusy || _keroseneBusy || _achBusy || _radioBusy;
 
-    private void BrowsePortwatch_Click(object sender, RoutedEventArgs e)
+    private async void BrowsePortwatch_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = NewDialog("Portwatch Mods", Math.Min(1060, SystemParameters.WorkArea.Width),
-            Math.Min(720, SystemParameters.WorkArea.Height));
-        dialog.MinWidth = 760;
-        dialog.MinHeight = 480;
-        var browser = new PortwatchBrowser(dialog, PortwatchRunners, CheckRunner);
-        dialog.Content = browser;
-        dialog.ShowDialog();
+        if (PortwatchHost.Content != null || !ModsView.IsVisible) return;
+        var browser = new PortwatchBrowser(PortwatchRunners, CheckRunner);
+        // Browsing can be left at any time. Only the short file commit needs exclusive access.
+        browser.InstallingChanged += installing => SidebarPanel.IsEnabled = !installing;
+        bool closeAfterCleanup = false;
+        void OnClosing(object? source, System.ComponentModel.CancelEventArgs args)
+        {
+            if (browser.IsBusy) args.Cancel = closeAfterCleanup = true;
+            browser.Close();
+        }
+
+        Closing += OnClosing;
+        ModsHeader.Visibility = ModsLibrary.Visibility = Visibility.Collapsed;
+        PortwatchHost.Content = browser;
+        PortwatchHost.Visibility = Visibility.Visible;
+        try { await browser.BrowseAsync(); }
+        finally
+        {
+            Closing -= OnClosing;
+            PortwatchHost.Visibility = Visibility.Collapsed;
+            PortwatchHost.Content = null;
+            ModsHeader.Visibility = ModsLibrary.Visibility = Visibility.Visible;
+        }
+        if (closeAfterCleanup) { Close(); return; }
+        if (!ModsView.IsVisible) return;
+        BrowsePortwatchButton.Focus();
         RefreshModsPage();
 
         // Only launcher-owned commands can start the dedicated setup flows. They retain their own
