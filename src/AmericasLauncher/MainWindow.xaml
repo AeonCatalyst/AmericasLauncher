@@ -3027,28 +3027,18 @@
                                                     </DockPanel>
                                                 </StackPanel>
                                             </Border>
-                                            <!-- Menyoo DX12 (third mod): Install asks the runner, then runs its Install-Menyoo.cmd in a console with a log window -->
-                                            <Border Padding="24,20,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
+                                            <!-- Menyoo DX12 (third mod): same card layout as the mods above -->
+                                            <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
                                                 <StackPanel>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <StackPanel Margin="0,0,24,0">
-                                                            <TextBlock Text="Menyoo DX12" Style="{StaticResource SubPageStepTitle}"/>
-                                                            <TextBlock Style="{StaticResource PanelNote}" TextWrapping="Wrap">
-                                                                <Run Text="Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. Source: "/>
-                                                                <Hyperlink NavigateUri="https://github.com/joeplenty/menyoo-dx12" RequestNavigate="MenyooLink_RequestNavigate"><Run Text="github.com/joeplenty/menyoo-dx12"/></Hyperlink>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                                                            <Button x:Name="MenyooInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Click="MenyooInstall_Click"/>
-                                                            <Button x:Name="MenyooUpdateButton" Style="{StaticResource CompactDockButton}" Content="Update" Margin="8,0,0,0" Click="MenyooUpdate_Click"/>
-                                                            <Button x:Name="MenyooDeleteButton" Style="{StaticResource CompactDockButton}" Content="Delete" Margin="8,0,0,0" Click="MenyooDelete_Click"/>
-                                                            <Button x:Name="MenyooCoopButton" Style="{StaticResource CompactDockButton}" Content="Allow Co-Op" Margin="8,0,0,0" Click="MenyooCoop_Click"/>
-                                                        </StackPanel>
-                                                    </Grid>
+                                                    <TextBlock Text="Menyoo DX12" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
+                                                    <WrapPanel Margin="0,10,0,0">
+                                                        <Button x:Name="MenyooUpdateButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Update" Click="MenyooUpdate_Click"/>
+                                                        <Button x:Name="MenyooGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="MenyooGitHub_Click"/>
+                                                        <Button x:Name="MenyooDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="MenyooDelete_Click"/>
+                                                        <Button x:Name="MenyooCoopButton" Style="{StaticResource CompactDockButton}" Content="Allow Co-Op" Margin="2,0,0,0" Click="MenyooCoop_Click"/>
+                                                        <Button x:Name="MenyooInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="34" Margin="4,2,0,2" Click="MenyooInstall_Click"/>
+                                                    </WrapPanel>
                                                     <DockPanel Margin="0,12,0,0">
                                                         <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
                                                                    Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
@@ -3059,27 +3049,17 @@
                                                     </DockPanel>
                                                 </StackPanel>
                                             </Border>
-                                            <!-- Kerosene (fourth mod): Install asks the runner, then runs the release's install.bat for it in a console with a log window -->
-                                            <Border Padding="24,20,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
+                                            <!-- Kerosene (fourth mod): same card layout as the mods above -->
+                                            <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
                                                 <StackPanel>
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="Auto"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <StackPanel Margin="0,0,24,0">
-                                                            <TextBlock Text="Kerosene" Style="{StaticResource SubPageStepTitle}"/>
-                                                            <TextBlock Style="{StaticResource PanelNote}" TextWrapping="Wrap">
-                                                                <Run Text="Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for; Delete removes its program files and keeps your settings. Source: "/>
-                                                                <Hyperlink NavigateUri="https://github.com/ACDevkit/Kerosene" RequestNavigate="KeroseneLink_RequestNavigate"><Run Text="github.com/ACDevkit/Kerosene"/></Hyperlink>
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                                                            <Button x:Name="KeroseneInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Click="KeroseneInstall_Click"/>
-                                                            <Button x:Name="KeroseneUpdateButton" Style="{StaticResource CompactDockButton}" Content="Update" Margin="8,0,0,0" Click="KeroseneUpdate_Click"/>
-                                                            <Button x:Name="KeroseneDeleteButton" Style="{StaticResource CompactDockButton}" Content="Delete" Margin="8,0,0,0" Click="KeroseneDelete_Click"/>
-                                                        </StackPanel>
-                                                    </Grid>
+                                                    <TextBlock Text="Kerosene" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
+                                                    <WrapPanel Margin="0,10,0,0">
+                                                        <Button x:Name="KeroseneUpdateButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Update" Click="KeroseneUpdate_Click"/>
+                                                        <Button x:Name="KeroseneGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="KeroseneGitHub_Click"/>
+                                                        <Button x:Name="KeroseneDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="KeroseneDelete_Click"/>
+                                                        <Button x:Name="KeroseneInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="34" Margin="4,2,0,2" Click="KeroseneInstall_Click"/>
+                                                    </WrapPanel>
                                                     <DockPanel Margin="0,12,0,0">
                                                         <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
                                                                    Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>

@@ -358,4 +358,10 @@ public partial class MainWindow
         MenyooRun(scriptDir, "Install-Menyoo.cmd", new[] { "-AllowCoopFirewall" },
             $"Allow Co-Op firewall (Menyoo DX12 {release.Tag})", "Opening the Co-Op firewall rule...");
     }
+
+    private void MenyooGitHub_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("https://github.com/joeplenty/menyoo-dx12") { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
 }

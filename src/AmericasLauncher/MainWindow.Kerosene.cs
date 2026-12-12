@@ -337,4 +337,10 @@ public partial class MainWindow
         catch (System.ComponentModel.Win32Exception) { }
         e.Handled = true;
     }
+
+    private void KeroseneGitHub_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("https://github.com/ACDevkit/Kerosene") { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
 }
