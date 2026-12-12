@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string NlData = """
+Phone photos ||| Telefoonfoto’s
+Export PNG ||| PNG exporteren
+No phone photos found. Choose the game's storage folder. ||| Geen foto’s gevonden. Kies de map storage van het spel.
+Cannot read this folder. Choose the game's storage folder. ||| Kan deze map niet lezen. Kies de map storage van het spel.
+Cannot read this photo. Try another file or refresh. ||| Kan de foto niet lezen. Probeer een ander bestand of vernieuw de lijst.
+Could not export. Choose a new PNG file name. ||| Exporteren mislukt. Kies een nieuwe PNG-bestandsnaam.
 - New Update available ||| - Nieuwe update beschikbaar
 Minimize ||| Minimaliseren
 Maximize / Restore ||| Maximaliseren / Herstellen

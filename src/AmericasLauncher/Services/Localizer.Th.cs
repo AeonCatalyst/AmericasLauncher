@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ThData = """
+Phone photos ||| รูปจากโทรศัพท์
+Export PNG ||| ส่งออก PNG
+No phone photos found. Choose the game's storage folder. ||| ไม่พบรูปภาพ โปรดเลือกโฟลเดอร์ storage ของเกม
+Cannot read this folder. Choose the game's storage folder. ||| อ่านโฟลเดอร์นี้ไม่ได้ โปรดเลือกโฟลเดอร์ storage ของเกม
+Cannot read this photo. Try another file or refresh. ||| อ่านรูปนี้ไม่ได้ ลองเลือกไฟล์อื่นหรือรีเฟรช
+Could not export. Choose a new PNG file name. ||| ส่งออกไม่ได้ เลือกชื่อไฟล์ PNG ใหม่
 - New Update available ||| - มีอัปเดตใหม่
 Minimize ||| ย่อหน้าต่าง
 Maximize / Restore ||| ขยาย / คืนขนาด

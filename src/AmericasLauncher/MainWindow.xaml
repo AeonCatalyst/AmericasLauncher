@@ -2503,6 +2503,8 @@
                                                             </Style>
                                                         </Button.Style>
                                                     </Button>
+                                                    <Button x:Name="CnfPhotosButton" Style="{StaticResource SecondaryButton}" Content="Phone photos" MinHeight="44" Padding="20,8" Margin="0,0,8,8"
+                                                            Visibility="Collapsed" Click="CnfPhotos_Click"/>
                                                     <Button x:Name="CnfErrorFixButton" Style="{StaticResource SecondaryButton}" Content="Error fix" MinHeight="44" Padding="20,8" Margin="0,0,8,8"
                                                             Visibility="Collapsed" ToolTip="Open the LarpCity error guide" Click="CnfErrorFix_Click"/>
                                                 </WrapPanel>

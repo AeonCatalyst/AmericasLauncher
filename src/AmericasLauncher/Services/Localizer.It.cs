@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ItData = """
+Phone photos ||| Foto del telefono
+Export PNG ||| Esporta PNG
+No phone photos found. Choose the game's storage folder. ||| Nessuna foto trovata. Scegli la cartella storage del gioco.
+Cannot read this folder. Choose the game's storage folder. ||| Cartella illeggibile. Scegli la cartella storage del gioco.
+Cannot read this photo. Try another file or refresh. ||| Foto illeggibile. Prova un altro file o aggiorna l’elenco.
+Could not export. Choose a new PNG file name. ||| Esportazione non riuscita. Scegli un nuovo nome per il file PNG.
 # ---- sidebar and window
 - New Update available ||| - Nuovo aggiornamento disponibile
 Minimize ||| Riduci a icona

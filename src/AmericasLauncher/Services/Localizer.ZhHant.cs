@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhHantData = """
+Phone photos ||| 手機相片
+Export PNG ||| 匯出 PNG
+No phone photos found. Choose the game's storage folder. ||| 找不到手機相片。請選擇遊戲的 storage 資料夾。
+Cannot read this folder. Choose the game's storage folder. ||| 無法讀取此資料夾。請選擇遊戲的 storage 資料夾。
+Cannot read this photo. Try another file or refresh. ||| 無法讀取此相片。請嘗試其他檔案或重新整理。
+Could not export. Choose a new PNG file name. ||| 無法匯出。請為 PNG 檔案選擇新名稱。
 - New Update available ||| - 有新版本可用
 Minimize ||| 最小化
 Maximize / Restore ||| 最大化 / 還原

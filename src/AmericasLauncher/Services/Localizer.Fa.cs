@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FaData = """
+Phone photos ||| عکس‌های گوشی
+Export PNG ||| خروجی PNG
+No phone photos found. Choose the game's storage folder. ||| عکسی یافت نشد. پوشهٔ storage بازی را انتخاب کنید.
+Cannot read this folder. Choose the game's storage folder. ||| خواندن پوشه ممکن نیست. پوشهٔ storage بازی را انتخاب کنید.
+Cannot read this photo. Try another file or refresh. ||| عکس خوانده نشد. فایل دیگری را امتحان یا فهرست را تازه کنید.
+Could not export. Choose a new PNG file name. ||| خروجی ذخیره نشد. نام جدیدی برای فایل PNG انتخاب کنید.
 # Sidebar, launch and home
 - New Update available ||| - به‌روزرسانی جدید در دسترس است
 Minimize ||| کوچک‌کردن پنجره

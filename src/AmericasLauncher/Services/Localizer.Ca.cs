@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string CaData = """
+Phone photos ||| Fotos del telèfon
+Export PNG ||| Exporta en PNG
+No phone photos found. Choose the game's storage folder. ||| No s’han trobat fotos. Tria la carpeta storage del joc.
+Cannot read this folder. Choose the game's storage folder. ||| No es pot llegir aquesta carpeta. Tria la carpeta storage del joc.
+Cannot read this photo. Try another file or refresh. ||| No es pot llegir la foto. Prova un altre fitxer o actualitza la llista.
+Could not export. Choose a new PNG file name. ||| No s’ha pogut exportar. Tria un nom de fitxer PNG nou.
 - New Update available ||| - Actualització disponible
 Minimize ||| Minimitzar
 Maximize / Restore ||| Maximitzar / Restaurar

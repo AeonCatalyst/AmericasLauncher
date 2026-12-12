@@ -256,6 +256,7 @@ public partial class MainWindow
         CnfStopButton.IsEnabled = _cnfRunning;
         UpdateCnfCards(hasUpdate);
         // The error guide is for LarpCity only (the Community runner).
+        CnfPhotosButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
     }
 

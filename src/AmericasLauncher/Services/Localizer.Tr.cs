@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+Phone photos ||| Telefon fotoğrafları
+Export PNG ||| PNG olarak aktar
+No phone photos found. Choose the game's storage folder. ||| Fotoğraf bulunamadı. Oyunun storage klasörünü seçin.
+Cannot read this folder. Choose the game's storage folder. ||| Klasör okunamıyor. Oyunun storage klasörünü seçin.
+Cannot read this photo. Try another file or refresh. ||| Fotoğraf okunamıyor. Başka bir dosya deneyin veya listeyi yenileyin.
+Could not export. Choose a new PNG file name. ||| Dışa aktarılamadı. Yeni bir PNG dosya adı seçin.
 - New Update available ||| Yeni güncelleme var
 Minimize ||| Küçült
 Maximize / Restore ||| Büyüt / Geri yükle

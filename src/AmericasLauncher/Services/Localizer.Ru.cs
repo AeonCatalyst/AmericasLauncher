@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+Phone photos ||| Фото с телефона
+Export PNG ||| Экспорт в PNG
+No phone photos found. Choose the game's storage folder. ||| Фото не найдены. Выберите папку storage игры.
+Cannot read this folder. Choose the game's storage folder. ||| Не удалось прочитать папку. Выберите папку storage игры.
+Cannot read this photo. Try another file or refresh. ||| Не удалось открыть фото. Выберите другой файл или обновите список.
+Could not export. Choose a new PNG file name. ||| Ошибка экспорта. Выберите новое имя для файла PNG.
 # ---- sidebar and window
 - New Update available ||| - Доступно обновление
 Minimize ||| Свернуть

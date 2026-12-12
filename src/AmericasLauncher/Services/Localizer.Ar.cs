@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ArData = """
+Phone photos ||| صور الهاتف
+Export PNG ||| تصدير PNG
+No phone photos found. Choose the game's storage folder. ||| لم يتم العثور على صور للهاتف. اختر مجلد storage للعبة.
+Cannot read this folder. Choose the game's storage folder. ||| تعذرت قراءة هذا المجلد. اختر مجلد storage للعبة.
+Cannot read this photo. Try another file or refresh. ||| تعذرت قراءة الصورة. جرّب ملفًا آخر أو حدّث القائمة.
+Could not export. Choose a new PNG file name. ||| تعذر التصدير. اختر اسمًا جديدًا لملف PNG.
 - New Update available ||| - يتوفر تحديث جديد
 Minimize ||| تصغير
 Maximize / Restore ||| تكبير / استعادة

@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RoData = """
+Phone photos ||| Poze din telefon
+Export PNG ||| Exportă PNG
+No phone photos found. Choose the game's storage folder. ||| Nu s-au găsit poze. Alege dosarul storage al jocului.
+Cannot read this folder. Choose the game's storage folder. ||| Dosarul nu poate fi citit. Alege dosarul storage al jocului.
+Cannot read this photo. Try another file or refresh. ||| Poza nu poate fi citită. Încearcă alt fișier sau reîmprospătează lista.
+Could not export. Choose a new PNG file name. ||| Exportul a eșuat. Alege un nume nou pentru fișierul PNG.
 - New Update available ||| - Este disponibilă o actualizare nouă
 Minimize ||| Minimizează
 Maximize / Restore ||| Maximizează / Restabilește

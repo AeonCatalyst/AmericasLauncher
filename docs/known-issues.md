@@ -6,6 +6,11 @@ If your problem is here, add what you know to the linked thread instead of openi
 
 ## Saves
 
+**Where are my in-game phone photos?**
+For LarpCity (Community), open **Phone photos** on the runner card. The default folder is `%LOCALAPPDATA%\CNF-Larp-Community\data\7952987A\storage`. If you moved the runner, look under its current folder. For a custom data path, use **Choose folder** and select the title’s `storage` folder.
+
+The extensionless files starting with `GA411_`, `GA412_`, `GA811_` and `GA812_` can occur in pairs. Select a file to try to preview its embedded JPEG. **Export PNG** saves a separate copy of the preview. Keep the original files in place. Other formats and runners may differ. ([#660](https://github.com/isaac-btw/AmericasLauncher/issues/660), [example folder](https://github.com/isaac-btw/AmericasLauncher/discussions/557))
+
 **Where are the Vodka saves?**
 In `%LOCALAPPDATA%\larp\data`. The **Save** page shows the saves folder of every runner and can open it. ([#628](https://github.com/isaac-btw/AmericasLauncher/discussions/628))
 

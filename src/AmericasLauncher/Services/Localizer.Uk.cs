@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string UkData = """
+Phone photos ||| Фото з телефона
+Export PNG ||| Експорт у PNG
+No phone photos found. Choose the game's storage folder. ||| Фотографій не знайдено. Виберіть папку storage гри.
+Cannot read this folder. Choose the game's storage folder. ||| Не вдалося прочитати папку. Виберіть папку storage гри.
+Cannot read this photo. Try another file or refresh. ||| Не вдалося відкрити фото. Виберіть інший файл або оновіть список.
+Could not export. Choose a new PNG file name. ||| Не вдалося експортувати. Виберіть нове ім’я для файлу PNG.
 - New Update available ||| - Доступне оновлення
 Minimize ||| Згорнути
 Maximize / Restore ||| Розгорнути / Відновити

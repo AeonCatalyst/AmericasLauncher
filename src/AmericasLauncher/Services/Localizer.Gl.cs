@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string GlData = """
+Phone photos ||| Fotos do teléfono
+Export PNG ||| Exportar PNG
+No phone photos found. Choose the game's storage folder. ||| Non se atoparon fotos. Escolle o cartafol storage do xogo.
+Cannot read this folder. Choose the game's storage folder. ||| Non se pode ler o cartafol. Escolle o cartafol storage do xogo.
+Cannot read this photo. Try another file or refresh. ||| Non se pode ler a foto. Proba con outro ficheiro ou actualiza a lista.
+Could not export. Choose a new PNG file name. ||| Non se puido exportar. Escolle un nome novo para o ficheiro PNG.
 - New Update available ||| - Actualización dispoñible
 Minimize ||| Minimizar
 Maximize / Restore ||| Maximizar / Restaurar
