@@ -213,11 +213,29 @@ public partial class MainWindow : Window
         StatusDot.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    private string? GamePathProblem() => GamePaths.Problem(_config.GameFolder, _config.GameExe);
+
+    // Two long paths often share a prefix. Show the file name and keep the full path available on hover.
+    private void GamePath_Changed(object sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox box) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => box.ScrollToHorizontalOffset(double.MaxValue));
+    }
+
     private void UpdateMissingPathsBanner()
     {
-        if (MissingPathsBanner == null) return;
-        var missing = string.IsNullOrWhiteSpace(_config.GameFolder) || string.IsNullOrWhiteSpace(_config.GameExe);
-        MissingPathsBanner.Visibility = missing ? Visibility.Visible : Visibility.Collapsed;
+        if (MissingPathsBanner == null || GamePathHint == null) return;
+        var problem = GamePathProblem();
+        MissingPathsText.Text = GamePathHint.Text = problem ?? "";
+        MissingPathsBanner.Visibility = GamePathHint.Visibility = problem == null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void ShowGameSettings()
+    {
+        UpdateMissingPathsBanner();
+        UpdateGameSetupIndicators();
+        SettingsNavButton.IsChecked = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => GameSetupCard.BringIntoView());
     }
 
     /// <summary>
@@ -227,17 +245,13 @@ public partial class MainWindow : Window
     /// </summary>
     private bool RequireGamePaths()
     {
-        if (GameSetupDone) return true;
+        if (GamePathProblem() is not { } msg) return true;
         UpdateMissingPathsBanner();
-        var missing = new List<string>();
-        if (string.IsNullOrWhiteSpace(_config.GameFolder)) missing.Add("Game Folder");
-        if (string.IsNullOrWhiteSpace(_config.GameExe)) missing.Add("Game Executable");
-        var msg = $"Select {string.Join(" and ", missing)} in Settings before installing a runner.";
         SetStatus(msg, ThemeBrushes.Get("Status.Danger"));
         var win = NewDialog("Settings", 500, 210);
         var open = new Button { Content = "Open Settings", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        open.Click += (_, _) => { win.Close(); SettingsNavButton.IsChecked = true; };
+        open.Click += (_, _) => { win.Close(); ShowGameSettings(); };
         cancel.Click += (_, _) => win.Close();
         win.Content = DialogLayout(new UIElement[] { Txt(msg, 14, "Text.Heading") }, open, cancel);
         win.ShowDialog();
@@ -252,12 +266,19 @@ public partial class MainWindow : Window
     private static bool IsCustomId(string? id) =>
         CustomIds.Any(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
 
-    private string CustomUrl(string id) => id.ToLowerInvariant() switch
+    private string CustomUrl(string id)
     {
-        "custom2" => _config.CustomRunner2GitUrl,
-        "custom3" => _config.CustomRunner3GitUrl,
-        _ => _config.CustomRunnerGitUrl
-    };
+        var configured = id.ToLowerInvariant() switch
+        {
+            "custom2" => _config.CustomRunner2GitUrl,
+            "custom3" => _config.CustomRunner3GitUrl,
+            _ => _config.CustomRunnerGitUrl
+        };
+        // A repository in runners.json also counts as configured when there
+        // is no Settings override. Keep the box and the Launch card in sync.
+        return !string.IsNullOrWhiteSpace(configured) ? configured
+            : _profiles?.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))?.GitUrl ?? "";
+    }
 
     private void SetCustomUrl(string id, string url)
     {
@@ -279,18 +300,27 @@ public partial class MainWindow : Window
     private void CustomRunnerUrlSave_Click(object sender, RoutedEventArgs e) =>
         SaveCustomUrl((sender as FrameworkElement)?.Tag as string ?? "custom");
 
-    private void SaveCustomUrl(string id)
+    private bool SaveCustomUrl(string id)
     {
         var (box, status) = CustomUi(id);
         var url = (box?.Text ?? "").Trim().TrimEnd('/');
         if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
             url = url[..^4];
 
+        if (url != CustomUrl(id))
+        {
+            if (CustomRunnerInUse()) return false;
+            _config.InstalledVersions.Remove(id);
+        }
         SetCustomUrl(id, url);
         _configService.Save(_config);
 
         var custom = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
-        if (custom != null) custom.GitUrl = url;
+        if (custom != null && custom.GitUrl != url)
+        {
+            custom.GitUrl = url;
+            custom.HealthState = RunnerHealthState.NotInstalled;
+        }
 
         if (status != null)
         {
@@ -306,6 +336,16 @@ public partial class MainWindow : Window
         // startup or after Update Source / Build / Delete. Without this, a slot saved after an earlier
         // failed check (e.g. the URL was empty before) stays red forever, even though it now builds fine.
         if (custom != null) _ = CheckAllRunnersHealthAsync();
+        if (custom != null && Selected == custom) _ = RefreshVersionAsync();
+        return true;
+    }
+
+    private bool CustomRunnerInUse()
+    {
+        if (!Progress.IsIndeterminate && _launchCts == null) return false;
+        LocBox.Show("Wait for the current operation or game to finish before changing a Custom Runner.",
+            "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
     }
 
     private void UpdateCustomDirBoxes()
@@ -1446,6 +1486,8 @@ public partial class MainWindow : Window
 
         if (SettingsNavButton.IsChecked == true)
         {
+            UpdateMissingPathsBanner();
+            UpdateGameSetupIndicators();
             LoadLaunchOptionsEditor();
             await RefreshStorageAsync();
         }
@@ -2455,20 +2497,16 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>
-    /// Keeps a runner card in step with what is on disk after an install or delete (its colour and its
-    /// launch-options gear). Only the installed / not installed change is made: any other state the
-    /// startup health check set (an update, a broken repository) is left as it is.
-    /// </summary>
+    // Only a successful comparison can clear a known update or declare the build current.
     private void SyncCardInstallState(RunnerProfile profile, bool installed, bool updateAvailable = false, bool checkedUpstream = false)
     {
         var before = profile.HealthState;
-        if (!installed && before != RunnerHealthState.NotInstalled && before != RunnerHealthState.Broken)
-            profile.HealthState = RunnerHealthState.NotInstalled;
-        else if (installed && before == RunnerHealthState.NotInstalled)
-            profile.HealthState = updateAvailable ? RunnerHealthState.UpdateAvailable : RunnerHealthState.UpToDate;
-        else if (installed && checkedUpstream && before == RunnerHealthState.UpdateAvailable && !updateAvailable)
-            profile.HealthState = RunnerHealthState.UpToDate;   // it was updated: the yellow card turns green again
+        if (!installed)
+            profile.HealthState = before == RunnerHealthState.Broken ? before : RunnerHealthState.NotInstalled;
+        else if (updateAvailable) profile.HealthState = RunnerHealthState.UpdateAvailable;
+        else if (checkedUpstream) profile.HealthState = RunnerHealthState.UpToDate;
+        else if (before is not (RunnerHealthState.UpdateAvailable or RunnerHealthState.Broken))
+            profile.HealthState = RunnerHealthState.Installed;
 
         if (profile.HealthState != before && Selected?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
     }
@@ -2512,8 +2550,22 @@ public partial class MainWindow : Window
         {
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
             if (ticket != _refreshCounter) return;
+            if (profile.IsCustom && !IsMissingCustomUrl(profile))
+            {
+                var problem = await RunnerService.CustomSourceProblemAsync(profile);
+                if (ticket != _refreshCounter) return;
+                if (problem != null)
+                {
+                    VersionText.Text = "Check the Custom Runner URL and source folder";
+                    SetStatus("Source unavailable", ThemeBrushes.Get("Status.WarningVivid"));
+                    SyncCardInstallState(profile, installed: false);
+                    Log("[!!] " + problem);
+                    return;
+                }
+            }
             if (!gitAvailable)
             {
+                SyncCardInstallState(profile, RunnerInstalled(profile));
                 VersionText.Text = RunnerInstalled(profile)
                     ? "Emulator version: " + (BuiltVersion(profile) ?? "unknown")
                     : "Emulator version: not installed";
@@ -2552,10 +2604,14 @@ public partial class MainWindow : Window
             if (ticket != _refreshCounter) return;
             SyncCardInstallState(profile, installed: true,
                 updateAvailable: status == UpdateStatus.UpdateAvailable || needsBuild,
-                checkedUpstream: status != UpdateStatus.Unknown);
+                checkedUpstream: status is UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable);
 
             switch (status)
             {
+                case UpdateStatus.NotChecked when !needsBuild:
+                    SetStatus(Localizer.T("Installed"), ThemeBrushes.Get("Text.StatusIdle"));
+                    break;
+                case UpdateStatus.NotChecked:
                 case UpdateStatus.UpToDate when needsBuild:
                     SetStatus("Source newer than build", ThemeBrushes.Get("Status.WarningVivid"));
                     break;
@@ -2572,7 +2628,9 @@ public partial class MainWindow : Window
         }
         catch
         {
-            if (ticket == _refreshCounter) SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
+            if (ticket != _refreshCounter) return;
+            SyncCardInstallState(profile, RunnerInstalled(profile));
+            SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
         }
     }
 
@@ -2594,6 +2652,8 @@ public partial class MainWindow : Window
     /// <summary>Check for updates on a git runner's card: off while a job or a game runs, on again when it ends.</summary>
     private void SyncGitCheckButton()
     {
+        if (VodkaCheckButton != null)
+            VodkaCheckButton.IsEnabled = !_checkingChannel && !Progress.IsIndeterminate && _launchCts == null;
         if (PageRunnerCheckButton != null && Selected is { IsPageRunner: false } p && !RunnerService.IsChannelRunner(p))
             PageRunnerCheckButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
     }
@@ -2714,16 +2774,22 @@ public partial class MainWindow : Window
         EndLaunch(cts);
     }
 
+    private int _healthRequest;
+
     private async Task CheckAllRunnersHealthAsync()
     {
+        var request = ++_healthRequest;
         SyncPageRunnerStates();   // their own installed check, no git
         if (!await CanCheckRunnerUpdatesAsync()) return;
 
         var tasks = _launchProfiles.Where(p => !p.IsPageRunner).Select(async p =>
         {
+            var url = p.GitUrl;
+            var before = p.HealthState;
+            var dir = RunnerService.SourceDir(p);
             var state = await _runners.CheckHealthAsync(p);
             // Source already updated but not built yet: show it like an update (yellow).
-            if (state == RunnerHealthState.UpToDate && BuiltVersion(p) is { } built)
+            if (state is RunnerHealthState.UpToDate or RunnerHealthState.Installed && BuiltVersion(p) is { } built)
             {
                 var source = await _runners.GetSourceVersionAsync(p);
                 if (source != "" && !string.Equals(source, built, StringComparison.OrdinalIgnoreCase))
@@ -2731,6 +2797,9 @@ public partial class MainWindow : Window
             }
             Dispatcher.Invoke(() =>
             {
+                if (p.GitUrl != url) return;
+                if (request != _healthRequest || dir != RunnerService.SourceDir(p) || before != p.HealthState) return;
+                if (state == RunnerHealthState.Installed && before == RunnerHealthState.UpdateAvailable) return;
                 p.HealthState = state;
                 if (Selected?.Id == p.Id)
                     UpdateRunnerLegendAndButtons(p);
@@ -2758,6 +2827,7 @@ public partial class MainWindow : Window
         var review = _config.ReviewBeforeBuild;
         RunnerColorLegendText.Text = profile.HealthState switch
         {
+            RunnerHealthState.Installed => Localizer.T("Installed"),
             RunnerHealthState.UpToDate => "Green: Runner is installed and up to date.",
             RunnerHealthState.Broken => "Red: Runner repository was deleted or is no longer working.",
             RunnerHealthState.UpdateAvailable => review
@@ -2773,13 +2843,7 @@ public partial class MainWindow : Window
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
-        if (dlg.ShowDialog() == true)
-        {
-            GameFolderBox.Text = _config.GameFolder = dlg.FolderName;
-            _configService.Save(_config);
-            UpdateOneClickState();   // the Settings highlight and the game picture follow the Game Folder
-            UpdateMissingPathsBanner();
-        }
+        if (dlg.ShowDialog(this) == true) SaveGamePaths(dlg.FolderName, _config.GameExe);
     }
 
     private void BrowseExe_Click(object sender, RoutedEventArgs e)
@@ -2787,23 +2851,55 @@ public partial class MainWindow : Window
         var dlg = new OpenFileDialog
         {
             Title = Localizer.T("Select the game exe (Game.exe)"),
-            Filter = Localizer.T("Game executable (*.exe)") + "|*.exe|" + Localizer.T("All files") + "|*.*"
+            Filter = Localizer.T("Game executable (*.exe)") + "|*.exe"
         };
-        if (!string.IsNullOrWhiteSpace(_config.GameFolder) && Directory.Exists(_config.GameFolder))
-            dlg.InitialDirectory = _config.GameFolder;
+        if (Directory.Exists(_config.GameFolder)) dlg.InitialDirectory = _config.GameFolder;
+        if (dlg.ShowDialog(this) == true) UseGameExecutable(dlg.FileName);
+    }
 
-        if (dlg.ShowDialog() == true)
+    private void UseGameExecutable(string exe)
+    {
+        if (!GamePaths.GameExeExists(exe) || Path.GetDirectoryName(exe) is not { } parent)
         {
-            GameExeBox.Text = _config.GameExe = dlg.FileName;
-            UpdateOneClickState();
-
-            // Convenience: if no folder was chosen yet, use the exe's folder.
-            if (string.IsNullOrWhiteSpace(_config.GameFolder))
-                GameFolderBox.Text = _config.GameFolder = Path.GetDirectoryName(dlg.FileName) ?? "";
-
-            _configService.Save(_config);
-            UpdateMissingPathsBanner();
+            SetStatus(GamePaths.ChooseGameExe, ThemeBrushes.Get("Status.Danger"));
+            return;
         }
+
+        var folder = _config.GameFolder;
+        if (string.IsNullOrWhiteSpace(folder)) folder = parent;
+        else if (!Directory.Exists(folder) || !GamePaths.InsideGameFolder(folder, exe))
+        {
+            // Changing the game folder also changes where some runners are installed.
+            // Keep both selections until the player accepts the new pair.
+            var win = NewDialog("Change game folder", 560, 320);
+            var change = new Button { Content = "Change game folder", Style = (Style)FindResource("PatriotBlueButton"), Margin = new Thickness(0, 0, 8, 0) };
+            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), IsCancel = true, IsDefault = true };
+            change.Click += (_, _) => win.DialogResult = true;
+            cancel.Click += (_, _) => win.DialogResult = false;
+            var details = new StackPanel();
+            details.Children.Add(Txt("Use the folder containing this .exe as your new Game Folder?", 14, "Text.Heading"));
+            foreach (var (label, path) in new[] { ("Game Folder", folder), ("Game Executable", exe) })
+            {
+                details.Children.Add(Txt(label, 13, "Text.Heading"));
+                var value = Txt(path);
+                value.FlowDirection = FlowDirection.LeftToRight;
+                details.Children.Add(value);
+            }
+            win.Content = DialogLayout(new ScrollViewer { Content = details, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, change, cancel);
+            win.Loaded += (_, _) => cancel.Focus();
+            if (win.ShowDialog() != true || !GamePaths.GameExeExists(exe)) return;
+            folder = parent;
+        }
+        SaveGamePaths(folder, exe);
+    }
+
+    private void SaveGamePaths(string folder, string exe)
+    {
+        GameFolderBox.Text = _config.GameFolder = folder;
+        GameExeBox.Text = _config.GameExe = exe;
+        _configService.Save(_config);
+        UpdateOneClickState();
+        UpdateMissingPathsBanner();
     }
 
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
@@ -2860,7 +2956,7 @@ public partial class MainWindow : Window
 
             if (ok)
             {
-                Log("Done. You can launch the game now.");
+                if (!profile.IsCustom) Log("Done. You can launch the game now.");
                 if (!string.IsNullOrWhiteSpace(profile.Notes)) Log("NOTE: " + profile.Notes);
             }
             else
@@ -2878,7 +2974,7 @@ public partial class MainWindow : Window
         finally
         {
             SetBusy(false);
-            if (RunnerService.IsChannelRunner(profile)) ApplyActionButtons(profile);   // Build turns grey again once built
+            if (RunnerService.IsChannelRunner(profile)) UpdateRunnerLegendAndButtons(Selected);
             UpdateCnfCards();   // the green tick on the Vodka card follows the build at once
         }
     }
@@ -2948,6 +3044,12 @@ public partial class MainWindow : Window
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
         FlushLaunchOptionsSave();
 
+        if (profile.IsCustom)
+        {
+            var problem = await RunnerService.CustomSourceProblemAsync(profile);
+            if (Selected != profile || _launchCts != null || Progress.IsIndeterminate) return;
+            if (problem != null) { Log("[!!] " + problem); return; }
+        }
         if (!RunnerInstalled(profile))
         {
             if (RunnerService.IsChannelRunner(profile) && !RunnerService.HasSource(profile))
@@ -2961,20 +3063,14 @@ public partial class MainWindow : Window
                 : _config.ReviewBeforeBuild ? "Click 'Update Source', then 'Build' first." : "Click 'Install / Update' first.");
             return;
         }
-        if (string.IsNullOrWhiteSpace(_config.GameFolder) || string.IsNullOrWhiteSpace(_config.GameExe))
+        if (GamePathProblem() is { } pathProblem)
         {
-            UpdateMissingPathsBanner();
-            Log("Game Folder and Game Exe are not selected. Please select them in Settings.");
+            Log(pathProblem);
+            ShowGameSettings();
             return;
         }
 
-        var folder = Path.GetFullPath(_config.GameFolder).TrimEnd('\\') + "\\";
         var exe = Path.GetFullPath(_config.GameExe);
-        if (!exe.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
-        {
-            Log("The game exe must be inside the selected game folder.");
-            return;
-        }
 
         // Tell the player what changed before the game starts; Cancel keeps the game from starting.
         if (!ConfirmBeforeLaunch()) return;
@@ -2996,7 +3092,8 @@ public partial class MainWindow : Window
                 {
                     Log("=== Running scripts\\PLAY_AMD.ps1 ===");
                     var code = await ProcessRunner.RunAsync(
-                        "powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{playScript}\"", sourceDir, Log, cts.Token);
+                        "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
+                        sourceDir, Log, cts.Token);
                     Log($"PLAY_AMD.ps1 exited with code {code}.");
                     EndLaunch(cts);
                     return;
@@ -3005,7 +3102,7 @@ public partial class MainWindow : Window
 
             var options = _launchStore.Get(profile.Id);
             var process = await _launcher.Launch(
-                profile, _config.GameFolder, _config.GameExe, Log,
+                profile, _config.GameFolder, exe, Log,
                 onExited: () =>
                 {
                     try { Dispatcher.Invoke(() => EndLaunch(cts)); }

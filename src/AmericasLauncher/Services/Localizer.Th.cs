@@ -291,6 +291,10 @@ Game Folder ||| โฟลเดอร์เกม
 Select Game Folder ||| เลือกโฟลเดอร์เกม
 Game Executable ||| ไฟล์เปิดเกม
 Select Game Exe ||| เลือกไฟล์เปิดเกม
+In Settings, select the folder containing your game files. ||| เลือกโฟลเดอร์ที่มีไฟล์เกมในการตั้งค่า
+In Settings, select the game's .exe file inside the Game Folder. ||| เลือกไฟล์ .exe ของเกมในโฟลเดอร์เกมที่หน้าการตั้งค่า
+Use the folder containing this .exe as your new Game Folder? ||| ใช้โฟลเดอร์ที่มีไฟล์ .exe นี้เป็นโฟลเดอร์เกมใหม่หรือไม่
+Open Settings ||| เปิดการตั้งค่า
 Custom Runners ||| Runner แบบกำหนดเอง
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runner ที่คุณเพิ่มจากรายการเปิดเกม ป้อน URL ของ GitHub โดยไม่ต้องใส่ .git ต่อท้าย ตัวอย่าง: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| ชื่อและ URL จะถูกล้าง ไฟล์ที่ติดตั้งแล้วจะยังคงอยู่

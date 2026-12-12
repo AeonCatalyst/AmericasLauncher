@@ -290,6 +290,10 @@ Game Folder ||| 游戏文件夹
 Select Game Folder ||| 选择游戏文件夹
 Game Executable ||| 游戏可执行文件
 Select Game Exe ||| 选择游戏可执行文件
+In Settings, select the folder containing your game files. ||| 请在设置中选择包含游戏文件的文件夹。
+In Settings, select the game's .exe file inside the Game Folder. ||| 请在设置中选择游戏文件夹内的游戏 .exe 文件。
+Use the folder containing this .exe as your new Game Folder? ||| 要将此 .exe 所在的文件夹用作新的游戏文件夹吗？
+Open Settings ||| 打开设置
 Custom Runners ||| 自定义运行器
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| 你从“启动”列表中添加的运行器。输入 GitHub 仓库网址，末尾不要带 .git。示例：https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| 其名称和网址将被清除。已安装的文件会保留。

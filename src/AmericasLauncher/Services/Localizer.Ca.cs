@@ -290,6 +290,10 @@ Game Folder ||| Carpeta del joc
 Select Game Folder ||| Seleccionar carpeta del joc
 Game Executable ||| Executable del joc
 Select Game Exe ||| Seleccionar exe del joc
+In Settings, select the folder containing your game files. ||| A Configuració, tria la carpeta que conté els fitxers del joc.
+In Settings, select the game's .exe file inside the Game Folder. ||| A Configuració, tria el fitxer .exe del joc dins de la carpeta del joc.
+Use the folder containing this .exe as your new Game Folder? ||| Vols fer servir la carpeta que conté aquest .exe com a nova carpeta del joc?
+Open Settings ||| Obre la configuració
 Custom Runners ||| Executors personalitzats
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runners que has afegit des de la llista d'Inici. Introdueix la URL del repositori de GitHub sense «.git» al final. Exemple: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| El nom i la URL s'esborren. Els fitxers instal·lats es conserven.

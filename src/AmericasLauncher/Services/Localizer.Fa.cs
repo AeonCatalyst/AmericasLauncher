@@ -291,6 +291,10 @@ Game Folder ||| پوشهٔ بازی
 Select Game Folder ||| انتخاب پوشهٔ بازی
 Game Executable ||| فایل اجرایی بازی
 Select Game Exe ||| انتخاب فایل اجرایی بازی
+In Settings, select the folder containing your game files. ||| در تنظیمات، پوشهٔ حاوی فایل‌های بازی را انتخاب کنید.
+In Settings, select the game's .exe file inside the Game Folder. ||| در تنظیمات، فایل ‎.exe بازی را از داخل پوشهٔ بازی انتخاب کنید.
+Use the folder containing this .exe as your new Game Folder? ||| پوشهٔ حاوی این فایل ‎.exe به‌عنوان پوشهٔ جدید بازی انتخاب شود؟
+Open Settings ||| باز کردن تنظیمات
 Custom Runners ||| اجراکننده‌های دلخواه
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| اجراکننده‌هایی که از فهرست اجرا اضافه کرده‌اید. نشانی مخزن GitHub را بدون .git در انتها وارد کنید. نمونه: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| نام و نشانی آن پاک می‌شود. فایل‌های نصب‌شده باقی می‌مانند.

@@ -267,6 +267,10 @@ Game Folder ||| مجلد اللعبة
 Select Game Folder ||| اختيار مجلد اللعبة
 Game Executable ||| ملف تشغيل اللعبة
 Select Game Exe ||| اختيار ملف تشغيل اللعبة
+In Settings, select the folder containing your game files. ||| في الإعدادات، اختر المجلد الذي يحتوي على ملفات اللعبة.
+In Settings, select the game's .exe file inside the Game Folder. ||| في الإعدادات، اختر ملف اللعبة ‎.exe من داخل مجلد اللعبة.
+Use the folder containing this .exe as your new Game Folder? ||| هل تريد استخدام المجلد الذي يحتوي على ملف ‎.exe هذا كمجلد جديد للعبة؟
+Open Settings ||| فتح الإعدادات
 Custom Runners ||| المشغّلات المخصصة
 Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| ثلاث خانات لمشغّلاتك الخاصة. أدخل رابط مستودع GitHub بدون .git في آخره. مثال: https://‎github.com/Marvisak/VIctory‎
 Recommended Settings & Launch Options ||| الإعدادات الموصى بها وخيارات التشغيل

@@ -80,12 +80,17 @@ public partial class MainWindow
 
     private static UIElement DialogLayout(IEnumerable<UIElement> body, params Button[] buttons)
     {
+        var stack = new StackPanel();
+        foreach (var e in body) stack.Children.Add(e);
+        return DialogLayout(stack, buttons);
+    }
+
+    private static UIElement DialogLayout(UIElement body, params Button[] buttons)
+    {
         var grid = new Grid { Margin = new Thickness(20) };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var stack = new StackPanel();
-        foreach (var e in body) stack.Children.Add(e);
-        grid.Children.Add(stack);
+        grid.Children.Add(body);
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         foreach (var b in buttons) bar.Children.Add(b);
         Grid.SetRow(bar, 1);
@@ -115,8 +120,8 @@ public partial class MainWindow
 
     private CnfRunner? OneClickCnf => QuickCnfRunner(_config.OneClickRunnerId);
 
-    /// <summary>The Game Folder and the Game Executable are both chosen in Settings.</summary>
-    private bool GameSetupDone => !string.IsNullOrWhiteSpace(_config.GameFolder) && !string.IsNullOrWhiteSpace(_config.GameExe);
+    /// <summary>The selected executable exists inside the selected game folder.</summary>
+    private bool GameSetupDone => GamePathProblem() == null;
 
     /// <summary>Settings: the label and the Game Folder card turn red while the Game Folder or the Game Executable is missing.</summary>
     private void UpdateGameSetupIndicators()
@@ -415,10 +420,10 @@ public partial class MainWindow
     /// <summary>Installs the chosen CNF version (when it is not there yet); its configure then finishes the setup.</summary>
     private void StartCnfQuickSetup(CnfRunner r)
     {
-        if (!GameSetupDone)
+        if (GamePathProblem() is { } problem)
         {
-            LocBox.Show("Choose the Game Folder and the Game Executable in Settings first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
-            SettingsNavButton.IsChecked = true;
+            LocBox.Show(problem, "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowGameSettings();
             return;
         }
         if (!OpenCnfSection(r)) return;   // CNF is busy with another version: that one stays the shown one
@@ -561,7 +566,7 @@ public partial class MainWindow
             var remove = new Button { Content = "Remove", Style = (Style)FindResource("QuietDangerButton"), HorizontalAlignment = HorizontalAlignment.Left };
             remove.Click += (_, _) =>
             {
-                if (!ConfirmRemoveRunner(win)) return;
+                if (CustomRunnerInUse() || !ConfirmRemoveRunner(win)) return;
                 removeRequested = true;
                 win.Close();
             };
@@ -671,8 +676,7 @@ public partial class MainWindow
                 LocBox.Show("Enter the GitHub URL of this Custom Runner first.", "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
                 return false;
             }
-            SaveCustomUrl(profile.Id);
-            return true;
+            return SaveCustomUrl(profile.Id);
         }
         FlushLaunchOptionsSave();
         return true;
@@ -736,6 +740,7 @@ public partial class MainWindow
                 if (OneClickProfile != p) return;
                 switch (st)
                 {
+                    case UpdateStatus.NotChecked: OneClickStatusText.Text = Localizer.T("Installed"); break;
                     case UpdateStatus.UpToDate: OneClickStatusText.Text = "Up to date."; break;
                     case UpdateStatus.UpdateAvailable: _oneClickUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
                     case UpdateStatus.NotInstalled: _oneClickUpdateReady = true; OneClickStatusText.Text = "Not installed yet. Press Update to download it, then Build."; break;

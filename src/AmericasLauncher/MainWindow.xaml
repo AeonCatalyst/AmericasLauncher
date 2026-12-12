@@ -1383,7 +1383,8 @@
                                 Visibility="Collapsed">
                             <DockPanel>
                                 <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.DangerText}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings."
+                                <TextBlock x:Name="MissingPathsText"
+                                           TextWrapping="Wrap"
                                            FontSize="{StaticResource Type.Body}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Status.DangerText}"
@@ -3247,7 +3248,7 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0"><Border Style="{StaticResource SettingsIconTile}" VerticalAlignment="Center"><TextBlock Text="&#xE8B7;" Style="{StaticResource SettingsIconGlyph}"/></Border><TextBlock Text="Game Folder" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/></StackPanel>
-                                                <TextBox Grid.Column="1" x:Name="GameFolderBox" FlowDirection="LeftToRight" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="36" Padding="12,0"/>
+                                                <TextBox Grid.Column="1" x:Name="GameFolderBox" FlowDirection="LeftToRight" TextChanged="GamePath_Changed" SizeChanged="GamePath_Changed" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="36" Padding="12,0"/>
                                                 <Button Grid.Column="2" Style="{StaticResource CompactSecondaryButton}" MinWidth="176" Margin="10,0,0,0" Content="Select Game Folder" ContentTemplate="{StaticResource FolderIconContent}" Click="BrowseFolder_Click"/>
                                             </Grid>
                                         </Border>
@@ -3259,10 +3260,12 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0"><Border Style="{StaticResource SettingsIconTile}" VerticalAlignment="Center"><TextBlock Text="&#xE756;" Style="{StaticResource SettingsIconGlyph}"/></Border><TextBlock Text="Game Executable" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/></StackPanel>
-                                                <TextBox Grid.Column="1" x:Name="GameExeBox" FlowDirection="LeftToRight" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="36" Padding="12,0"/>
+                                                <TextBox Grid.Column="1" x:Name="GameExeBox" FlowDirection="LeftToRight" TextChanged="GamePath_Changed" SizeChanged="GamePath_Changed" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Height="36" Padding="12,0"/>
                                                 <Button Grid.Column="2" Style="{StaticResource CompactSecondaryButton}" MinWidth="176" Margin="10,0,0,0" Content="Select Game Exe" ContentTemplate="{StaticResource FolderIconContent}" Click="BrowseExe_Click"/>
                                             </Grid>
                                         </Border>
+                                        <TextBlock x:Name="GamePathHint" Visibility="Collapsed" TextWrapping="Wrap"
+                                                   Margin="16,0,16,12" Foreground="{DynamicResource Status.DangerStrong}"/>
                                     </StackPanel>
                                 </Border>
 

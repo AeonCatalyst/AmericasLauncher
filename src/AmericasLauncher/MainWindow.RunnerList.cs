@@ -35,13 +35,12 @@ public partial class MainWindow
     {
         var before = string.Join(",", _config.AddedCustomRunners);
         var added = _config.AddedCustomRunners.Where(IsCustomId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (added.Count == 0)
+        var migrateNames = added.Count == 0;
+        foreach (var id in CustomIds)
         {
-            foreach (var id in CustomIds)
-            {
-                var named = _config.CustomRunnerNames.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n);
-                if (!string.IsNullOrWhiteSpace(CustomUrl(id)) || named) added.Add(id);
-            }
+            if (added.Any(slot => SameId(slot, id))) continue;
+            var named = migrateNames && _config.CustomRunnerNames.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n);
+            if (!string.IsNullOrWhiteSpace(CustomUrl(id)) || named) added.Add(id);
         }
         _config.AddedCustomRunners = added;
         if (before != string.Join(",", added)) _configService.Save(_config);
@@ -165,6 +164,7 @@ public partial class MainWindow
     {
         var id = profile.Id;
         SetCustomUrl(id, "");
+        _config.InstalledVersions.Remove(id);
         profile.GitUrl = "";
         var (box, status) = CustomUi(id);
         if (box != null) box.Text = "";
@@ -313,7 +313,7 @@ public partial class MainWindow
                 PageRunnerNoteText.Visibility = Visibility.Collapsed;
                 RunnerGithubButton.Visibility = Visibility.Visible;
                 VodkaCheckButton.Visibility = Visibility.Visible;
-                VodkaCheckButton.IsEnabled = true;
+                SyncGitCheckButton();
                 // Launch needs a built vodka.exe; until then it is the dark dock style, like Update Source.
                 var built = Selected is { } current && _runners.IsInstalled(current);
                 LaunchButton.IsEnabled = LaunchButtonEnabled(Selected);   // Stop Game stays clickable while the game runs
@@ -529,32 +529,56 @@ public partial class MainWindow
         dot.Fill = lineDot.Fill = ThemeBrushes.Get(key);
     }
 
-    /// <summary>A dock with none of its buttons showing would be an empty glass box: hide it then.</summary>
-    /// <summary>Vodka / VIctory-Bogdy: checks the release or main against the installed source, and says what it found.</summary>
+    private bool _checkingChannel;
+
+    /// <summary>A failed check must not clear a pending update or restore the old card's buttons.</summary>
     private async void VodkaCheck_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile || !RunnerService.IsChannelRunner(profile)) return;
-        VodkaCheckButton.IsEnabled = false;
+        if (Selected is not { } profile || !RunnerService.IsChannelRunner(profile)
+            || _checkingChannel || Progress.IsIndeterminate || _launchCts != null) return;
+        _checkingChannel = true;
+        SyncGitCheckButton();
         try
         {
-            profile.HealthState = await _runners.CheckHealthAsync(profile);
-            if (VodkaSource.ReadState(RunnerService.SourceDir(profile)).Channel != VodkaSource.Stable)
+            var dir = RunnerService.SourceDir(profile);
+            if (!RunnerService.HasSource(profile))
+            {
+                Log($"{profile.Name}: install the source before checking for updates.");
+                return;
+            }
+            var state = VodkaSource.ReadState(dir);
+            if (state.Channel != VodkaSource.Stable)
             {
                 Log($"{profile.Name}: Check for updates looks at the Stable release only. The installed source is not Stable.");
                 return;
             }
-            Log(profile.HealthState == RunnerHealthState.UpdateAvailable
-                ? $"{profile.Name}: a newer version is available. Use Install ▾ to update."
+            var request = ++_refreshCounter;
+            var status = await _runners.CheckForUpdateAsync(profile);
+            if (request != _refreshCounter || Selected != profile || Progress.IsIndeterminate || _launchCts != null
+                || dir != RunnerService.SourceDir(profile) || state != VodkaSource.ReadState(dir)) return;
+            if (status is not (UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable))
+            {
+                if (RunnerInstalled(profile)) SyncCardInstallState(profile, installed: true);
+                SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
+                Log($"{profile.Name}: could not check for updates.");
+                return;
+            }
+            var newer = status == UpdateStatus.UpdateAvailable;
+            profile.HealthState = newer || VodkaBuildPending(profile) ? RunnerHealthState.UpdateAvailable
+                : RunnerInstalled(profile) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+            if (newer) SetStatus("New update available", ThemeBrushes.Get("Status.WarningVivid"));
+            else if (VodkaBuildPending(profile)) SetStatus("Source newer than build", ThemeBrushes.Get("Status.WarningVivid"));
+            else SetStatus("Up to date", ThemeBrushes.Get("Status.SuccessVivid"));
+            Log(newer ? $"{profile.Name}: a newer version is available. Use Update Source to update."
                 : $"{profile.Name}: no update.");
+            UpdateRunnerLegendAndButtons(profile);
+            UpdateCnfCards();
         }
-        catch (Exception ex)
-        {
-            Log("ERROR: " + ex.Message);
-        }
+        catch (Exception ex) { Log("ERROR: " + ex.Message); }
         finally
         {
-            VodkaCheckButton.IsEnabled = true;
-            UpdateRunnerLegendAndButtons(profile);
+            _checkingChannel = false;
+            SyncGitCheckButton();
         }
     }
 

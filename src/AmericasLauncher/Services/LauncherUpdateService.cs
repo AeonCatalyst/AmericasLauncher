@@ -364,6 +364,17 @@ public sealed class LauncherUpdateService
                 && !relative.StartsWith(Paths.PortableFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         }).ToList();
 
+        var incomingList = Path.Combine(newRoot, "Data", "runners.json");
+        if (File.Exists(incomingList))
+        {
+            if (ConfigService.ParseRunners(File.ReadAllText(incomingList)) == null)
+                throw new InvalidDataException("The update contains an invalid runner list.");
+            // The new exe compares its own embedded copy with .shipped at startup and backs up edits only
+            // if the list changed. Swapping this file now would discard edits even on an unrelated update.
+            if (File.Exists(Path.Combine(installDir, "Data", "runners.json")))
+                sources.RemoveAll(p => p.Equals(incomingList, StringComparison.OrdinalIgnoreCase));
+        }
+
         // Phase 1: copy every new file to "<target>.new" next to its target. The installed files are not touched here,
         // so a crash in this phase leaves a working install (only stray .new files, removed below on the next run).
         var staged = new List<string>();
@@ -404,10 +415,6 @@ public sealed class LauncherUpdateService
                 File.Move(target + StageSuffix, target);
             }
 
-            // The launcher cannot start without a readable Data\runners.json; a broken one is rolled back like a failed copy.
-            var runners = Path.Combine(installDir, "Data", "runners.json");
-            if (File.Exists(runners))
-                System.Text.Json.JsonSerializer.Deserialize<List<Models.RunnerProfile>>(File.ReadAllText(runners));
         }
         catch
         {
