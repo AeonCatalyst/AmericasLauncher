@@ -1628,5 +1628,63 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Alătură-te serverului nostru Discord pentru asistență
+# Portwatch Mods
+Browse Portwatch mods ||| Răsfoiește modurile Portwatch
+Portwatch Mods ||| Moduri Portwatch
+Search mods or creators ||| Caută moduri sau creatori
+All categories ||| Toate categoriile
+Most liked ||| Cele mai apreciate
+Newest ||| Cele mai noi
+Mod menus ||| Meniuri de moduri
+Script hooks ||| Hook-uri pentru scripturi
+Graphics ||| Grafică
+Fun ||| Distracție
+Multiplayer ||| Multiplayer
+Launchers ||| Lansatoare
+Choose a runner ||| Alege un runner
+No eligible runners ||| Niciun runner potrivit
+Only reported working ||| Doar cele raportate ca funcționale
+Creator’s page ↗ ||| Pagina creatorului ↗
+Compatibility ||| Compatibilitate
+Positive reports / total reports ||| Rapoarte pozitive / total rapoarte
+No compatibility reports yet. ||| Încă nu există rapoarte de compatibilitate.
+Reported working ||| Funcționează conform rapoartelor
+No reports for this runner. Check compatibility with the creator. ||| Nu există rapoarte pentru acest runner. Întreabă creatorul despre compatibilitate.
+Compatibility is uncertain. Check the creator’s instructions. ||| Compatibilitate incertă. Consultă instrucțiunile creatorului.
+Choose a runner in the built-in installer. ||| Alege un runner în programul de instalare integrat.
+Follow the creator’s setup instructions for this project. ||| Urmează instrucțiunile creatorului pentru acest proiect.
+Install a supported runner, then refresh. ||| Instalează un runner acceptat și actualizează lista.
+Choose a runner to review the install. ||| Alege un runner pentru a verifica instalarea.
+Open installer ||| Deschide instalatorul
+Review install ||| Verifică instalarea
+View project ||| Vezi proiectul
+Review installation ||| Verifică instalarea
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| Instalează doar moduri de la creatori de încredere. Modurile pot executa cod la pornirea runnerului.
+Files to add ||| Fișiere de adăugat
+Existing files will not be replaced. ||| Fișierele existente nu vor fi înlocuite.
+VIctory runners share their mods folder. ||| Runnerele VIctory folosesc același folder de moduri.
+No matching mods. Try a different search or filter. ||| Niciun mod găsit. Schimbă căutarea sau filtrul.
+See the creator’s page for details. ||| Vezi detaliile pe pagina creatorului.
+Loading Portwatch mods… ||| Se încarcă modurile Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| Rapoartele în timp real nu sunt disponibile. Se afișează catalogul publicat de Portwatch.
+Could not load the Portwatch catalog. ||| Catalogul Portwatch nu a putut fi încărcat.
+Checking the latest release… ||| Se verifică ultima versiune…
+Choose the release file for your runner. ||| Alege fișierul versiunii pentru runnerul tău.
+Downloading and checking files… ||| Se descarcă și se verifică fișierele…
+Installing… ||| Se instalează…
+Cancelled. ||| Anulat.
+The request timed out. Try again. ||| Timpul de așteptare a expirat. Încearcă din nou.
+No published release was found. Open the creator’s page. ||| Nu s-a găsit nicio versiune publicată. Deschide pagina creatorului.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| Nu s-a găsit un fișier acceptat cu SHA-256. Deschide pagina creatorului.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| Acest pachet necesită configurare specială. Consultă instrucțiunile de instalare ale creatorului.
+The runner changed or is busy. Check the selection and try again. ||| Runnerul s-a schimbat sau este ocupat. Verifică selecția și încearcă din nou.
+This file already exists. No existing files will be replaced. ||| Fișierul există deja. Niciun fișier existent nu va fi înlocuit.
+Install VISE with the required plugins in this runner first. ||| Instalează mai întâi VISE cu extensiile necesare în acest runner.
+This package needs ViceHook in the runner’s mods folder. ||| Pachetul necesită ViceHook în folderul de moduri al runnerului.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| Acest ASI necesită un singur încărcător identificabil. Consultă instrucțiunile creatorului pentru VISE sau ViceHook.
+The download does not match GitHub’s SHA-256. No files were installed. ||| SHA-256 diferă de valoarea de pe GitHub. Nu s-a instalat niciun fișier.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limitează solicitările. Încearcă mai târziu sau deschide pagina creatorului.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Acest runner nu are un folder dedicat modurilor. Verifică setările sau instrucțiunile creatorului.
+Wait for the current operation or game to finish. ||| Așteaptă încheierea operației curente sau a jocului.
 """;
 }

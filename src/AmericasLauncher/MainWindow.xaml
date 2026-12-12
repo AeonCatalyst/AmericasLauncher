@@ -2942,6 +2942,8 @@
                             <Border DockPanel.Dock="Right" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
                                 <TextBlock Text="New Mods" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                             </Border>
+                            <Button DockPanel.Dock="Right" x:Name="BrowsePortwatchButton" Content="Browse Portwatch mods"
+                                    Style="{StaticResource CompactPrimaryButton}" Margin="0,0,12,0" VerticalAlignment="Center" Click="BrowsePortwatch_Click"/>
                             <TextBlock Text="Mods" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <Grid Grid.Row="1" Margin="0,0,0,4">

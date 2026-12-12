@@ -1379,5 +1379,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Destek için Discord sunucumuza katılın
+# Portwatch Mods
+Browse Portwatch mods ||| Portwatch modlarına göz at
+Portwatch Mods ||| Portwatch modları
+Search mods or creators ||| Mod veya geliştirici ara
+All categories ||| Tüm kategoriler
+Most liked ||| En çok beğenilenler
+Newest ||| En yeniler
+Mod menus ||| Mod menüleri
+Script hooks ||| Betik kancaları
+Graphics ||| Grafikler
+Fun ||| Eğlence
+Multiplayer ||| Çok oyunculu
+Launchers ||| Başlatıcılar
+Other ||| Diğer
+Choose a runner ||| Bir çalıştırıcı seçin
+No eligible runners ||| Uygun çalıştırıcı yok
+Only reported working ||| Yalnızca çalıştığı bildirilenler
+Creator’s page ↗ ||| Geliştiricinin sayfası ↗
+Compatibility ||| Uyumluluk
+Positive reports / total reports ||| Olumlu bildirimler / tüm bildirimler
+No compatibility reports yet. ||| Henüz uyumluluk bildirimi yok.
+Reported working ||| Çalıştığı bildirildi
+No reports for this runner. Check compatibility with the creator. ||| Bu çalıştırıcı için bildirim yok. Uyumluluğu geliştiriciye sorun.
+Compatibility is uncertain. Check the creator’s instructions. ||| Uyumluluk belirsiz. Geliştiricinin yönergelerine bakın.
+Choose a runner in the built-in installer. ||| Dahili yükleyicide bir çalıştırıcı seçin.
+Follow the creator’s setup instructions for this project. ||| Bu proje için geliştiricinin kurulum yönergelerini izleyin.
+Install a supported runner, then refresh. ||| Desteklenen bir çalıştırıcı yükleyip listeyi yenileyin.
+Choose a runner to review the install. ||| Kurulumu gözden geçirmek için bir çalıştırıcı seçin.
+Open installer ||| Yükleyiciyi aç
+Review install ||| Kurulumu incele
+View project ||| Projeyi görüntüle
+Review installation ||| Kurulumu incele
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| Yalnızca güvendiğiniz geliştiricilerin modlarını yükleyin. Modlar, çalıştırıcı başlatıldığında kod yürütebilir.
+Files to add ||| Eklenecek dosyalar
+Existing files will not be replaced. ||| Mevcut dosyaların üzerine yazılmaz.
+VIctory runners share their mods folder. ||| VIctory çalıştırıcıları aynı mod klasörünü kullanır.
+No matching mods. Try a different search or filter. ||| Eşleşen mod yok. Aramayı veya filtreyi değiştirin.
+See the creator’s page for details. ||| Ayrıntılar için geliştiricinin sayfasına bakın.
+Loading Portwatch mods… ||| Portwatch modları yükleniyor…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| Canlı bildirimler alınamadı. Portwatch’ın yayımladığı katalog gösteriliyor.
+Could not load the Portwatch catalog. ||| Portwatch kataloğu yüklenemedi.
+Checking the latest release… ||| En son sürüm denetleniyor…
+Choose the release file for your runner. ||| Çalıştırıcınıza uygun sürüm dosyasını seçin.
+Downloading and checking files… ||| Dosyalar indiriliyor ve denetleniyor…
+Installing… ||| Yükleniyor…
+Cancelled. ||| İptal edildi.
+The request timed out. Try again. ||| İstek zaman aşımına uğradı. Yeniden deneyin.
+No published release was found. Open the creator’s page. ||| Yayımlanmış sürüm bulunamadı. Geliştiricinin sayfasını açın.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| SHA-256 değeri olan desteklenen bir dosya bulunamadı. Geliştiricinin sayfasını açın.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| Bu paket özel kurulum gerektiriyor. Geliştiricinin sayfasındaki kurulum yönergelerine bakın.
+The runner changed or is busy. Check the selection and try again. ||| Çalıştırıcı değişti veya meşgul. Seçiminizi kontrol edip yeniden deneyin.
+This file already exists. No existing files will be replaced. ||| Bu dosya zaten var. Mevcut dosyaların üzerine yazılmaz.
+Install VISE with the required plugins in this runner first. ||| Önce bu çalıştırıcıya VISE ve gerekli eklentileri yükleyin.
+This package needs ViceHook in the runner’s mods folder. ||| Bu paket, çalıştırıcının mod klasöründe ViceHook gerektiriyor.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| Bu ASI için tek bir yükleyici algılanmalı. Geliştiricinin VISE veya ViceHook yönergelerine bakın.
+The download does not match GitHub’s SHA-256. No files were installed. ||| SHA-256 değeri GitHub’dakiyle eşleşmiyor. Hiçbir dosya yüklenmedi.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub istekleri sınırlıyor. Daha sonra yeniden deneyin veya geliştiricinin sayfasını açın.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Bu çalıştırıcının özel bir mod klasörü yok. Ayarlarını veya geliştiricinin yönergelerini kontrol edin.
+Wait for the current operation or game to finish. ||| Geçerli işlemin veya oyunun bitmesini bekleyin.
 """;
 }

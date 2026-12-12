@@ -222,19 +222,24 @@ public partial class MainWindow
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
+        if (!ProtectedStoragePath(folder) && DedicatedModsFolder(folder)) return true;
+        LocBox.Show("This location cannot be removed by the launcher.\n\n" + folder, "Mods",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
+        return false;
+    }
+
+    private bool DedicatedModsFolder(string folder)
+    {
         var roots = new[] { VictoryHome(), VictoryBasedHome(), RunnerService.VodkaRootDirectory, CnfOriginalFolder,
-            CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder };
+            CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
         var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
         var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(),
             _config.NvidiaFolder, _config.ReVIctoryFolder, ReVIctoryLocalFolder, FoxHoundRoot,
             RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot,
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };
-        if (!ProtectedStoragePath(folder) && ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
-                _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)))) return true;
-        LocBox.Show("This location cannot be removed by the launcher.\n\n" + folder, "Mods",
-            MessageBoxButton.OK, MessageBoxImage.Warning);
-        return false;
+        return ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
+                _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)));
     }
 
     private bool ConfirmClearMods(string folder, string runner)

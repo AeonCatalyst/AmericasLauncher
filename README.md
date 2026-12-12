@@ -225,7 +225,10 @@ The Home screen lists the runners recommended for each graphics card:
 ### Save and Mods
 
 - **Save** shows the save folder of each runner. Darner and VIctory-based runners have their own cards, and each Larp runner has its own card. The cards are closed by default. The folder is found automatically; the **Open save folder** button opens it.
-- **Mods** shows the mods folder of the CNF runner and what is in it.
+- **Mods** shows the mod folders for your runners and the built-in mod installers.
+- In **Mods → Browse Portwatch mods**, search [Portwatch](https://portwatch-vi.xyz/mods/) by name or creator, filter by category and choose an installed runner. **Only reported working** shows projects where at least 75% of reports for that runner are positive. Check the number of reports and the creator’s instructions before you install.
+- **Review install** downloads a supported file from the creator’s latest stable GitHub release, checks its size and SHA-256, and previews each destination. Choose **Install** to add the files or **Cancel** to leave the runner unchanged. Existing files are preserved. VIctory runners share a mods folder.
+- Direct installs support standalone mod DLLs, ASI plugins, Luau scripts and ZIPs with recognized layouts. Some need VISE or ViceHook first. **Open installer** uses the launcher’s existing prompts for built-in mods. For custom setups, use **Creator’s page**. Only install mods from authors you trust. Mods can run code when the game starts.
 
 ### Port Status
 

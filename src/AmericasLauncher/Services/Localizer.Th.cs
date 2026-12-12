@@ -1380,5 +1380,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| เข้าร่วม Discord ของเราเพื่อขอความช่วยเหลือ
+# Portwatch Mods
+Browse Portwatch mods ||| เรียกดูม็อดจาก Portwatch
+Portwatch Mods ||| ม็อดจาก Portwatch
+Search mods or creators ||| ค้นหาม็อดหรือผู้สร้าง
+All categories ||| ทุกหมวดหมู่
+Most liked ||| ถูกใจมากที่สุด
+Newest ||| ใหม่ล่าสุด
+Mod menus ||| เมนูม็อด
+Script hooks ||| ฮุกสคริปต์
+Graphics ||| กราฟิก
+Fun ||| ความสนุก
+Multiplayer ||| ผู้เล่นหลายคน
+Launchers ||| ตัวเปิดเกม
+Other ||| อื่น ๆ
+Choose a runner ||| เลือกตัวรัน
+No eligible runners ||| ไม่มีตัวรันที่ใช้ได้
+Only reported working ||| เฉพาะม็อดที่มีรายงานว่าใช้ได้
+Creator’s page ↗ ||| หน้าผู้สร้าง ↗
+Compatibility ||| ความเข้ากันได้
+Positive reports / total reports ||| รายงานว่าใช้ได้ / รายงานทั้งหมด
+No compatibility reports yet. ||| ยังไม่มีรายงานความเข้ากันได้
+Reported working ||| มีรายงานว่าใช้ได้
+No reports for this runner. Check compatibility with the creator. ||| ไม่มีรายงานสำหรับตัวรันนี้ โปรดสอบถามผู้สร้างเรื่องความเข้ากันได้
+Compatibility is uncertain. Check the creator’s instructions. ||| ยังไม่แน่ใจว่าเข้ากันได้ โปรดอ่านคำแนะนำของผู้สร้าง
+Choose a runner in the built-in installer. ||| เลือกตัวรันในตัวติดตั้งที่มีให้
+Follow the creator’s setup instructions for this project. ||| ทำตามคำแนะนำของผู้สร้างเพื่อตั้งค่าโครงการนี้
+Install a supported runner, then refresh. ||| ติดตั้งตัวรันที่รองรับแล้วรีเฟรช
+Choose a runner to review the install. ||| เลือกตัวรันเพื่อตรวจสอบการติดตั้ง
+Open installer ||| เปิดตัวติดตั้ง
+Review install ||| ตรวจสอบการติดตั้ง
+View project ||| ดูโครงการ
+Review installation ||| ตรวจสอบการติดตั้ง
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| ติดตั้งม็อดจากผู้สร้างที่คุณไว้วางใจเท่านั้น ม็อดอาจเรียกใช้โค้ดเมื่อเปิดตัวรัน
+Files to add ||| ไฟล์ที่จะเพิ่ม
+Existing files will not be replaced. ||| จะไม่เขียนทับไฟล์ที่มีอยู่
+VIctory runners share their mods folder. ||| ตัวรัน VIctory ใช้โฟลเดอร์ม็อดร่วมกัน
+No matching mods. Try a different search or filter. ||| ไม่พบม็อดที่ตรงกัน ลองเปลี่ยนคำค้นหาหรือตัวกรอง
+See the creator’s page for details. ||| ดูรายละเอียดได้ที่หน้าผู้สร้าง
+Loading Portwatch mods… ||| กำลังโหลดม็อดจาก Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| ไม่สามารถดูรายงานล่าสุดได้ กำลังแสดงแค็ตตาล็อกที่ Portwatch เผยแพร่ไว้
+Could not load the Portwatch catalog. ||| โหลดแค็ตตาล็อก Portwatch ไม่ได้
+Checking the latest release… ||| กำลังตรวจสอบรุ่นล่าสุด…
+Choose the release file for your runner. ||| เลือกไฟล์รุ่นที่เหมาะกับตัวรันของคุณ
+Downloading and checking files… ||| กำลังดาวน์โหลดและตรวจสอบไฟล์…
+Installing… ||| กำลังติดตั้ง…
+Cancelled. ||| ยกเลิกแล้ว
+The request timed out. Try again. ||| คำขอหมดเวลา โปรดลองอีกครั้ง
+No published release was found. Open the creator’s page. ||| ไม่พบรุ่นที่เผยแพร่ โปรดเปิดหน้าผู้สร้าง
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| ไม่พบไฟล์ที่รองรับพร้อมค่า SHA-256 โปรดเปิดหน้าผู้สร้าง
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| แพ็กเกจนี้ต้องตั้งค่าเป็นพิเศษ โปรดดูคำแนะนำการติดตั้งในหน้าผู้สร้าง
+The runner changed or is busy. Check the selection and try again. ||| ตัวรันเปลี่ยนไปหรือกำลังทำงาน โปรดตรวจสอบตัวเลือกแล้วลองอีกครั้ง
+This file already exists. No existing files will be replaced. ||| มีไฟล์นี้อยู่แล้ว จะไม่เขียนทับไฟล์ที่มีอยู่
+Install VISE with the required plugins in this runner first. ||| ติดตั้ง VISE พร้อมปลั๊กอินที่จำเป็นในตัวรันนี้ก่อน
+This package needs ViceHook in the runner’s mods folder. ||| แพ็กเกจนี้ต้องใช้ ViceHook ในโฟลเดอร์ม็อดของตัวรัน
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| ไฟล์ ASI นี้ต้องมีตัวโหลดที่ระบุได้เพียงตัวเดียว โปรดดูคำแนะนำของผู้สร้างสำหรับ VISE หรือ ViceHook
+The download does not match GitHub’s SHA-256. No files were installed. ||| ค่า SHA-256 ไม่ตรงกับข้อมูลใน GitHub ไม่ได้ติดตั้งไฟล์ใด ๆ
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub กำลังจำกัดคำขอ โปรดลองใหม่ภายหลังหรือเปิดหน้าผู้สร้าง
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| ตัวรันนี้ไม่มีโฟลเดอร์ม็อดเฉพาะ โปรดตรวจสอบการตั้งค่าหรือดูคำแนะนำของผู้สร้าง
+Wait for the current operation or game to finish. ||| รอให้การทำงานปัจจุบันหรือเกมสิ้นสุดก่อน
 """;
 }

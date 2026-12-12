@@ -1627,5 +1627,63 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| انضم إلى خادمنا على Discord للحصول على الدعم
+# Portwatch Mods
+Browse Portwatch mods ||| تصفّح مودات Portwatch
+Portwatch Mods ||| مودات Portwatch
+Search mods or creators ||| ابحث عن مود أو مطوّر
+All categories ||| كل الفئات
+Most liked ||| الأكثر إعجابًا
+Newest ||| الأحدث
+Mod menus ||| قوائم المودات
+Script hooks ||| أدوات ربط السكربتات
+Graphics ||| الرسوميات
+Fun ||| ترفيه
+Multiplayer ||| لعب جماعي
+Launchers ||| برامج التشغيل
+Choose a runner ||| اختر مشغّلًا
+No eligible runners ||| لا يوجد مشغّل مناسب
+Only reported working ||| المودات التي أفاد المستخدمون بأنها تعمل فقط
+Creator’s page ↗ ||| صفحة المطوّر ↗
+Compatibility ||| التوافق
+Positive reports / total reports ||| التقارير الإيجابية / إجمالي التقارير
+No compatibility reports yet. ||| لا توجد تقارير توافق بعد.
+Reported working ||| أفاد المستخدمون بأنه يعمل
+No reports for this runner. Check compatibility with the creator. ||| لا توجد تقارير لهذا المشغّل. تحقّق من التوافق مع المطوّر.
+Compatibility is uncertain. Check the creator’s instructions. ||| التوافق غير مؤكّد. راجع تعليمات المطوّر.
+Choose a runner in the built-in installer. ||| اختر مشغّلًا في أداة التثبيت المدمجة.
+Follow the creator’s setup instructions for this project. ||| اتّبع تعليمات المطوّر لإعداد هذا المشروع.
+Install a supported runner, then refresh. ||| ثبّت مشغّلًا مدعومًا ثم أعد التحميل.
+Choose a runner to review the install. ||| اختر مشغّلًا لمراجعة التثبيت.
+Open installer ||| فتح أداة التثبيت
+Review install ||| مراجعة التثبيت
+View project ||| عرض المشروع
+Review installation ||| مراجعة التثبيت
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| ثبّت المودات من مطوّرين تثق بهم فقط. يمكن للمودات تنفيذ تعليمات برمجية عند بدء المشغّل.
+Files to add ||| الملفات التي ستُضاف
+Existing files will not be replaced. ||| لن تُستبدل الملفات الموجودة.
+VIctory runners share their mods folder. ||| تستخدم مشغّلات VIctory مجلد مودات مشتركًا.
+No matching mods. Try a different search or filter. ||| لا توجد مودات مطابقة. غيّر البحث أو عامل التصفية.
+See the creator’s page for details. ||| راجع صفحة المطوّر للتفاصيل.
+Loading Portwatch mods… ||| جارٍ تحميل مودات Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| التقارير المباشرة غير متاحة. يُعرض كتالوج Portwatch المنشور.
+Could not load the Portwatch catalog. ||| تعذّر تحميل كتالوج Portwatch.
+Checking the latest release… ||| جارٍ التحقّق من آخر إصدار…
+Choose the release file for your runner. ||| اختر ملف الإصدار المناسب لمشغّلك.
+Downloading and checking files… ||| جارٍ تنزيل الملفات والتحقّق منها…
+Installing… ||| جارٍ التثبيت…
+Cancelled. ||| أُلغي الطلب.
+The request timed out. Try again. ||| انتهت مهلة الطلب. حاول مجددًا.
+No published release was found. Open the creator’s page. ||| لم يُعثر على إصدار منشور. افتح صفحة المطوّر.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| لم يُعثر على ملف مدعوم بقيمة SHA-256. افتح صفحة المطوّر.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| تتطلّب هذه الحزمة إعدادًا خاصًا. راجع تعليمات التثبيت في صفحة المطوّر.
+The runner changed or is busy. Check the selection and try again. ||| تغيّر المشغّل أو أنه مشغول. تحقّق من اختيارك وحاول مجددًا.
+This file already exists. No existing files will be replaced. ||| هذا الملف موجود بالفعل. لن تُستبدل أي ملفات موجودة.
+Install VISE with the required plugins in this runner first. ||| ثبّت VISE والإضافات المطلوبة في هذا المشغّل أولًا.
+This package needs ViceHook in the runner’s mods folder. ||| تحتاج هذه الحزمة إلى ViceHook في مجلد مودات المشغّل.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| يتطلّب ملف ASI هذا أداة تحميل واحدة معروفة. راجع تعليمات المطوّر حول VISE أو ViceHook.
+The download does not match GitHub’s SHA-256. No files were installed. ||| قيمة SHA-256 للملف لا تطابق القيمة على GitHub. لم تُثبّت أي ملفات.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| يحدّ GitHub من عدد الطلبات. حاول لاحقًا أو افتح صفحة المطوّر.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| لا يوجد مجلد مودات مخصّص لهذا المشغّل. راجع إعداداته أو تعليمات المطوّر.
+Wait for the current operation or game to finish. ||| انتظر انتهاء العملية الحالية أو إغلاق اللعبة.
 """;
 }

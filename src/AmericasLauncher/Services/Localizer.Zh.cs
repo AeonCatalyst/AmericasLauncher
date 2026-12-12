@@ -1380,5 +1380,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| 加入我们的 Discord 获取支持
+# Portwatch Mods
+Browse Portwatch mods ||| 浏览 Portwatch 模组
+Portwatch Mods ||| Portwatch 模组
+Search mods or creators ||| 搜索模组或作者
+All categories ||| 所有分类
+Most liked ||| 最受欢迎
+Newest ||| 最新发布
+Mod menus ||| 模组菜单
+Script hooks ||| 脚本钩子
+Graphics ||| 画面
+Fun ||| 趣味
+Multiplayer ||| 多人游戏
+Launchers ||| 启动器
+Other ||| 其他
+Choose a runner ||| 选择运行器
+No eligible runners ||| 没有可用的运行器
+Only reported working ||| 仅显示用户反馈可用的模组
+Creator’s page ↗ ||| 作者主页 ↗
+Compatibility ||| 兼容性
+Positive reports / total reports ||| 可用报告数 / 报告总数
+No compatibility reports yet. ||| 暂无兼容性报告。
+Reported working ||| 用户反馈可用
+No reports for this runner. Check compatibility with the creator. ||| 暂无此运行器的报告，请向作者确认兼容性。
+Compatibility is uncertain. Check the creator’s instructions. ||| 兼容性尚不明确，请查看作者的说明。
+Choose a runner in the built-in installer. ||| 请在内置安装程序中选择运行器。
+Follow the creator’s setup instructions for this project. ||| 请按作者的说明设置此项目。
+Install a supported runner, then refresh. ||| 请先安装支持的运行器，然后刷新。
+Choose a runner to review the install. ||| 选择运行器以预览安装内容。
+Open installer ||| 打开安装程序
+Review install ||| 预览安装
+View project ||| 查看项目
+Review installation ||| 确认安装内容
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| 请仅安装来自可信作者的模组。模组可在运行器启动时执行代码。
+Files to add ||| 将添加的文件
+Existing files will not be replaced. ||| 不会替换现有文件。
+VIctory runners share their mods folder. ||| VIctory 系列运行器共用一个模组文件夹。
+No matching mods. Try a different search or filter. ||| 没有匹配的模组，请更换关键词或筛选条件。
+See the creator’s page for details. ||| 详情请查看作者主页。
+Loading Portwatch mods… ||| 正在加载 Portwatch 模组…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| 无法获取实时报告，当前显示 Portwatch 已发布的目录。
+Could not load the Portwatch catalog. ||| 无法加载 Portwatch 目录。
+Checking the latest release… ||| 正在检查最新版本…
+Choose the release file for your runner. ||| 请选择适用于该运行器的发布文件。
+Downloading and checking files… ||| 正在下载并校验文件…
+Installing… ||| 正在安装…
+Cancelled. ||| 已取消。
+The request timed out. Try again. ||| 请求超时，请重试。
+No published release was found. Open the creator’s page. ||| 未找到已发布的版本，请打开作者主页。
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| 未找到带 SHA-256 校验值的受支持文件，请打开作者主页。
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| 此包需要特殊设置，请查看作者主页上的安装说明。
+The runner changed or is busy. Check the selection and try again. ||| 运行器已更改或正忙，请确认所选运行器后重试。
+This file already exists. No existing files will be replaced. ||| 文件已存在。不会替换任何现有文件。
+Install VISE with the required plugins in this runner first. ||| 请先为此运行器安装 VISE 和所需插件。
+This package needs ViceHook in the runner’s mods folder. ||| 此包需要在运行器的模组文件夹中安装 ViceHook。
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| 此 ASI 需要且只能识别出一个加载器。请查看作者关于 VISE 或 ViceHook 的说明。
+The download does not match GitHub’s SHA-256. No files were installed. ||| 下载文件的 SHA-256 与 GitHub 提供的值不符，未安装任何文件。
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub 正在限制请求，请稍后重试或打开作者主页。
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此运行器没有专用模组文件夹，请检查设置或查看作者的说明。
+Wait for the current operation or game to finish. ||| 请等待当前操作或游戏结束。
 """;
 }

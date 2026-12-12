@@ -1385,5 +1385,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Únete ao noso Discord para obter axuda
+# Portwatch Mods
+Browse Portwatch mods ||| Explorar mods de Portwatch
+Portwatch Mods ||| Mods de Portwatch
+Search mods or creators ||| Buscar mods ou creadores
+All categories ||| Todas as categorías
+Most liked ||| Máis populares
+Newest ||| Máis recentes
+Mod menus ||| Menús de mods
+Script hooks ||| Hooks de scripts
+Graphics ||| Gráficos
+Fun ||| Diversión
+Multiplayer ||| Multixogador
+Launchers ||| Iniciadores
+Other ||| Outros
+Choose a runner ||| Escolle un runner
+No eligible runners ||| Sen runners compatibles
+Only reported working ||| Só os que funcionan segundo os usuarios
+Creator’s page ↗ ||| Páxina do creador ↗
+Compatibility ||| Compatibilidade
+Positive reports / total reports ||| Informes positivos / total de informes
+No compatibility reports yet. ||| Aínda non hai informes de compatibilidade.
+Reported working ||| Funciona segundo os usuarios
+No reports for this runner. Check compatibility with the creator. ||| Non hai informes para este runner. Consulta a compatibilidade co creador.
+Compatibility is uncertain. Check the creator’s instructions. ||| Compatibilidade incerta. Consulta as instrucións do creador.
+Choose a runner in the built-in installer. ||| Escolle un runner no instalador integrado.
+Follow the creator’s setup instructions for this project. ||| Segue as instrucións do creador para este proxecto.
+Install a supported runner, then refresh. ||| Instala un runner compatible e actualiza a lista.
+Choose a runner to review the install. ||| Escolle un runner para revisar a instalación.
+Open installer ||| Abrir o instalador
+Review install ||| Revisar a instalación
+View project ||| Ver o proxecto
+Review installation ||| Revisar a instalación
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| Instala só mods de creadores de confianza. Os mods poden executar código ao iniciar o runner.
+Files to add ||| Ficheiros que se engadirán
+Existing files will not be replaced. ||| Non se substituirán os ficheiros existentes.
+VIctory runners share their mods folder. ||| Os runners de VIctory comparten o cartafol de mods.
+No matching mods. Try a different search or filter. ||| Non se atoparon mods. Cambia a busca ou o filtro.
+See the creator’s page for details. ||| Consulta os detalles na páxina do creador.
+Loading Portwatch mods… ||| Cargando os mods de Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| Os informes en directo non están dispoñibles. Amósase o catálogo publicado por Portwatch.
+Could not load the Portwatch catalog. ||| Non se puido cargar o catálogo de Portwatch.
+Checking the latest release… ||| Comprobando a última versión…
+Choose the release file for your runner. ||| Escolle o ficheiro da versión para o teu runner.
+Downloading and checking files… ||| Descargando e comprobando os ficheiros…
+Installing… ||| Instalando…
+Cancelled. ||| Cancelado.
+The request timed out. Try again. ||| Esgotouse o tempo de espera. Téntao de novo.
+No published release was found. Open the creator’s page. ||| Non se atopou ningunha versión publicada. Abre a páxina do creador.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| Non se atopou un ficheiro compatible con SHA-256. Abre a páxina do creador.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| Este paquete precisa unha configuración especial. Consulta as instrucións de instalación do creador.
+The runner changed or is busy. Check the selection and try again. ||| O runner cambiou ou está ocupado. Revisa a selección e téntao de novo.
+This file already exists. No existing files will be replaced. ||| Este ficheiro xa existe. Non se substituirá ningún ficheiro existente.
+Install VISE with the required plugins in this runner first. ||| Primeiro instala VISE cos complementos necesarios neste runner.
+This package needs ViceHook in the runner’s mods folder. ||| Este paquete precisa ViceHook no cartafol de mods do runner.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| Este ASI precisa un único cargador identificable. Consulta as instrucións do creador para VISE ou ViceHook.
+The download does not match GitHub’s SHA-256. No files were installed. ||| O SHA-256 non coincide co de GitHub. Non se instalou ningún ficheiro.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limita as solicitudes. Téntao máis tarde ou abre a páxina do creador.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner non ten un cartafol propio de mods. Revisa a configuración ou as instrucións do creador.
+Wait for the current operation or game to finish. ||| Agarda a que remate a operación actual ou o xogo.
 """;
 }

@@ -1305,5 +1305,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Word lid van onze Discord voor ondersteuning
+# Portwatch Mods
+Browse Portwatch mods ||| Portwatch-mods bekijken
+Portwatch Mods ||| Portwatch-mods
+Search mods or creators ||| Zoek mods of makers
+All categories ||| Alle categorieën
+Most liked ||| Meeste likes
+Newest ||| Nieuwste
+Mod menus ||| Modmenu’s
+Script hooks ||| Scripthooks
+Graphics ||| Beeld
+Fun ||| Plezier
+Multiplayer ||| Multiplayer
+Launchers ||| Launchers
+Other ||| Overig
+Choose a runner ||| Kies een runner
+No eligible runners ||| Geen geschikte runners
+Only reported working ||| Alleen mods die volgens gebruikers werken
+Creator’s page ↗ ||| Pagina van de maker ↗
+Compatibility ||| Compatibiliteit
+Positive reports / total reports ||| Positieve meldingen / alle meldingen
+No compatibility reports yet. ||| Nog geen meldingen over compatibiliteit.
+Reported working ||| Werkt volgens gebruikers
+No reports for this runner. Check compatibility with the creator. ||| Geen meldingen voor deze runner. Vraag de maker naar de compatibiliteit.
+Compatibility is uncertain. Check the creator’s instructions. ||| Compatibiliteit onzeker. Lees de instructies van de maker.
+Choose a runner in the built-in installer. ||| Kies een runner in het ingebouwde installatieprogramma.
+Follow the creator’s setup instructions for this project. ||| Volg de installatie-instructies van de maker.
+Install a supported runner, then refresh. ||| Installeer een ondersteunde runner en vernieuw de lijst.
+Choose a runner to review the install. ||| Kies een runner om de installatie te controleren.
+Open installer ||| Installatieprogramma openen
+Review install ||| Installatie controleren
+View project ||| Project bekijken
+Review installation ||| Installatie controleren
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| Installeer alleen mods van makers die je vertrouwt. Mods kunnen code uitvoeren wanneer de runner start.
+Files to add ||| Toe te voegen bestanden
+Existing files will not be replaced. ||| Bestaande bestanden worden niet vervangen.
+VIctory runners share their mods folder. ||| VIctory-runners delen hun modmap.
+No matching mods. Try a different search or filter. ||| Geen mods gevonden. Wijzig je zoekopdracht of filter.
+See the creator’s page for details. ||| Bekijk de pagina van de maker voor meer informatie.
+Loading Portwatch mods… ||| Portwatch-mods laden…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| Live meldingen zijn niet beschikbaar. Je ziet de gepubliceerde catalogus van Portwatch.
+Could not load the Portwatch catalog. ||| Kan de Portwatch-catalogus niet laden.
+Checking the latest release… ||| Nieuwste versie controleren…
+Choose the release file for your runner. ||| Kies het bestand voor je runner.
+Downloading and checking files… ||| Bestanden downloaden en controleren…
+Installing… ||| Installeren…
+Cancelled. ||| Geannuleerd.
+The request timed out. Try again. ||| De aanvraag duurde te lang. Probeer het opnieuw.
+No published release was found. Open the creator’s page. ||| Geen gepubliceerde versie gevonden. Open de pagina van de maker.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| Geen ondersteund bestand met SHA-256 gevonden. Open de pagina van de maker.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| Dit pakket vereist een speciale installatie. Lees de instructies op de pagina van de maker.
+The runner changed or is busy. Check the selection and try again. ||| De runner is gewijzigd of bezet. Controleer je keuze en probeer het opnieuw.
+This file already exists. No existing files will be replaced. ||| Dit bestand bestaat al. Bestaande bestanden worden niet vervangen.
+Install VISE with the required plugins in this runner first. ||| Installeer eerst VISE met de vereiste plug-ins in deze runner.
+This package needs ViceHook in the runner’s mods folder. ||| Dit pakket vereist ViceHook in de modmap van de runner.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| Voor deze ASI moet precies één loader herkend worden. Lees de instructies van de maker voor VISE of ViceHook.
+The download does not match GitHub’s SHA-256. No files were installed. ||| De SHA-256 komt niet overeen met die van GitHub. Er zijn geen bestanden geïnstalleerd.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub beperkt het aantal aanvragen. Probeer het later of open de pagina van de maker.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Deze runner heeft geen eigen modmap. Controleer de instellingen of lees de instructies van de maker.
+Wait for the current operation or game to finish. ||| Wacht tot de bewerking of het spel is afgelopen.
 """;
 }
