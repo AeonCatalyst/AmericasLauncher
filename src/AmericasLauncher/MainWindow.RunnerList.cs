@@ -29,13 +29,12 @@ public partial class MainWindow
     {
         var before = string.Join(",", _config.AddedCustomRunners);
         var added = _config.AddedCustomRunners.Where(IsCustomId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (added.Count == 0)
+        var migrateNames = added.Count == 0;
+        foreach (var id in CustomIds)
         {
-            foreach (var id in CustomIds)
-            {
-                var named = _config.CustomRunnerNames.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n);
-                if (!string.IsNullOrWhiteSpace(CustomUrl(id)) || named) added.Add(id);
-            }
+            if (added.Any(slot => SameId(slot, id))) continue;
+            var named = migrateNames && _config.CustomRunnerNames.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n);
+            if (!string.IsNullOrWhiteSpace(CustomUrl(id)) || named) added.Add(id);
         }
         _config.AddedCustomRunners = added;
         if (before != string.Join(",", added)) _configService.Save(_config);

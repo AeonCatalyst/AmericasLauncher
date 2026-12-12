@@ -91,8 +91,11 @@ public sealed class ConfigService
         if (onDisk == null && File.Exists(path)) return bundled;  // locked, not missing
         var shipped = TryReadText(shippedPath);
 
-        // Unchanged since this build's list was written: any difference is the user's own edit.
-        if (onDisk != null && (onDisk == embedded || shipped == embedded) && ParseRunners(onDisk) is { Count: > 0 } kept)
+        // Older versions didn't write a marker. Without a readable baseline we
+        // cannot distinguish a hand edit from a previous version's defaults.
+        // Record this build as the baseline and leave a valid file byte for byte.
+        if (onDisk != null && (onDisk == embedded || shipped == embedded || shipped == null || ParseRunners(shipped) == null)
+            && ParseRunners(onDisk) is { } kept)
         {
             if (shipped != embedded) TryWrite(shippedPath, embedded, File.Exists(shippedPath));
             return kept;
@@ -100,7 +103,7 @@ public sealed class ConfigService
 
         // Replace and back up in one operation. A failed backup must leave the only copy of a hand edit intact.
         string? backup = null;
-        if (onDisk != null && onDisk != shipped)
+        if (onDisk != null && (onDisk != shipped || ParseRunners(onDisk) == null))
             backup = File.Exists(path + ".bak") ? $"{path}.{Guid.NewGuid():N}.bak" : path + ".bak";
         if (TryWrite(path, embedded, onDisk != null, backup))
             TryWrite(shippedPath, embedded, File.Exists(shippedPath));

@@ -230,12 +230,19 @@ public partial class MainWindow : Window
     private static bool IsCustomId(string? id) =>
         CustomIds.Any(c => string.Equals(c, id, StringComparison.OrdinalIgnoreCase));
 
-    private string CustomUrl(string id) => id.ToLowerInvariant() switch
+    private string CustomUrl(string id)
     {
-        "custom2" => _config.CustomRunner2GitUrl,
-        "custom3" => _config.CustomRunner3GitUrl,
-        _ => _config.CustomRunnerGitUrl
-    };
+        var configured = id.ToLowerInvariant() switch
+        {
+            "custom2" => _config.CustomRunner2GitUrl,
+            "custom3" => _config.CustomRunner3GitUrl,
+            _ => _config.CustomRunnerGitUrl
+        };
+        // A repository in runners.json also counts as configured when there
+        // is no Settings override. Keep the box and the Launch card in sync.
+        return !string.IsNullOrWhiteSpace(configured) ? configured
+            : _profiles?.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))?.GitUrl ?? "";
+    }
 
     private void SetCustomUrl(string id, string url)
     {
