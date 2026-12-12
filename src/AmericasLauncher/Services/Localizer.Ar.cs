@@ -264,9 +264,11 @@ Copy these variables as NAME=value lines ||| نسخ هذه المتغيرات ك
 Remove all ||| إزالة الكل
 Remove every variable for this runner ||| إزالة كل المتغيرات لهذا المشغّل
 Storage & Cache ||| التخزين والكاش
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| المشغّلات المثبّتة وكاش البايبلاين / الشيدرات والمجلدات المخصصة. «البداية النظيفة» تعيد ضبط كل شيء.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| تزيل «البداية النظيفة» الإصدارات وملفات التخزين المؤقت في المواقع الافتراضية. تبقى ملفات الحفظ والتعديلات والمجلدات المخصصة.
+Remove the builds and caches listed below? ||| هل تريد إزالة الإصدارات وملفات التخزين المؤقت المدرجة أدناه؟
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| ستُحذف الملفات في هذه المجلدات باستثناء data وsaves وmods. ستبقى ملفات الحفظ المصدّرة محليًا والمجلدات المخصصة وملفات اللعبة.
 Cool Start (Reset) ||| البداية النظيفة (إعادة ضبط)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| حذف كل المشغّلات والكاش وملفات Americas Launcher المحلية للبدء من جديد
+Review default builds and caches before deleting them ||| مراجعة الإصدارات وملفات التخزين المؤقت الافتراضية قبل حذفها
 Refresh Sizes ||| تحديث الأحجام
 Custom Directories ||| مجلدات مخصصة
 Runners Folder ||| مجلد المشغّلات
@@ -1490,6 +1492,17 @@ Example: https://github.com/Marvisak/VIctory (no .git at the end) ||| مثال: 
 Progress and logs for {0} are on its page. ||| التقدم والسجلات الخاصة بـ {0} موجودة في صفحته.
 Quit Americas Launcher? ||| إغلاق Americas Launcher؟
 Runners & Storage ||| المشغّلات والتخزين
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| تحقق من folders.txt وأكمل أي نقل معلّق للمجلد في Darner، ثم حدّث الصفحة.
+Check the Vodka data folder in Launch Options before managing saves. ||| تحقّق من مجلد بيانات Vodka في خيارات التشغيل قبل إدارة ملفات الحفظ.
+Limit startup update checks to once every 10 hours ||| حصر فحص التحديثات عند بدء التشغيل في مرة كل 10 ساعات
+Uninstall Darner… ||| إلغاء تثبيت Darner…
+Uninstall ReVIctory… ||| إلغاء تثبيت ReVIctory…
+Saves, data and mods are kept by default. ||| يُحتفظ بملفات الحفظ والبيانات والتعديلات افتراضيًا.
+Delete only {0}? Other files are kept. ||| هل تريد حذف {0} فقط؟ ستبقى الملفات الأخرى.
+Remove {0} and its local files? The game folder is kept. ||| هل تريد إزالة {0} وملفاته المحلية؟ سيبقى مجلد اللعبة.
+Clear this box to also delete saves, data and mods. ||| أزل علامة الاختيار لحذف ملفات الحفظ والبيانات والتعديلات أيضًا.
+Keep saves, data and mods ||| الاحتفاظ بملفات الحفظ والبيانات والتعديلات
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| هل تريد إزالة bin\larp.exe فقط؟ ستبقى الملفات الأخرى في هذا المجلد المخصص.
 Launcher updates ||| تحديثات اللانشر
 Yes ||| نعم
 No ||| لا

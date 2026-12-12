@@ -292,9 +292,11 @@ Copy these variables as NAME=value lines ||| Bu değişkenleri NAME=value satır
 Remove all ||| Tümünü kaldır
 Remove every variable for this runner ||| Bu runner için tüm değişkenleri kaldır
 Storage & Cache ||| Depolama ve önbellek
-Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything. ||| Kurulu runner'lar, pipeline / shader önbelleği ve özel klasörler. Cool Start her şeyi sıfırlar.
+Cool Start removes default builds and caches. Saves, mods and custom folders are kept. ||| Cool Start varsayılan konumlardaki derlemeleri ve önbellekleri siler. Kayıtlar, modlar ve özel klasörler korunur.
+Remove the builds and caches listed below? ||| Aşağıdaki derlemeler ve önbellekler silinsin mi?
+This deletes files in these folders except data, saves and mods. Your local save exports, custom folders and game files are kept. ||| Bu klasörlerdeki data, saves ve mods dışındaki dosyalar silinir. Dışa aktarılan kayıtlar, özel klasörler ve oyun dosyaları korunur.
 Cool Start (Reset) ||| Cool Start (Sıfırla)
-Delete all runners, cache, and Americas Launcher local files to start fresh ||| Baştan başlamak için tüm runner'ları, önbelleği ve Americas Launcher yerel dosyalarını sil
+Review default builds and caches before deleting them ||| Varsayılan derlemeleri ve önbellekleri silmeden önce gözden geçir
 Refresh Sizes ||| Boyutları yenile
 Custom Directories ||| Özel dizinler
 Runners Folder ||| Runner klasörü
@@ -1016,6 +1018,17 @@ Quit ||| Çıkış
 Quit Americas Launcher? ||| Americas Launcher kapatılsın mı?
 Game ||| Oyun
 Runners & Storage ||| Runner'lar ve Depolama
+Check folders.txt and finish any pending folder move in Darner, then refresh. ||| folders.txt dosyasını kontrol edin ve Darner’da bekleyen klasör taşıma işlemini tamamlayın. Ardından sayfayı yenileyin.
+Check the Vodka data folder in Launch Options before managing saves. ||| Kayıtları yönetmeden önce başlatma seçeneklerindeki Vodka veri klasörünü kontrol edin.
+Limit startup update checks to once every 10 hours ||| Başlangıçta güncellemeleri en fazla 10 saatte bir denetle
+Uninstall Darner… ||| Darner’ı kaldır…
+Uninstall ReVIctory… ||| ReVIctory’yi kaldır…
+Saves, data and mods are kept by default. ||| Kayıtlar, veriler ve modlar varsayılan olarak korunur.
+Delete only {0}? Other files are kept. ||| Yalnızca {0} silinsin mi? Diğer dosyalar korunur.
+Remove {0} and its local files? The game folder is kept. ||| {0} ve yerel dosyaları kaldırılsın mı? Oyun klasörü korunur.
+Clear this box to also delete saves, data and mods. ||| Kayıtları, verileri ve modları da silmek için bu kutunun işaretini kaldırın.
+Keep saves, data and mods ||| Kayıtları, verileri ve modları koru
+Remove only bin\larp.exe? Other files in this custom folder are kept. ||| Yalnızca bin\larp.exe kaldırılsın mı? Bu özel klasördeki diğer dosyalar korunur.
 Launcher updates ||| Başlatıcı güncellemeleri
 Yes ||| Evet
 No ||| Hayır

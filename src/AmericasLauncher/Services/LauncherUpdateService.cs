@@ -271,7 +271,12 @@ public sealed class LauncherUpdateService
     /// Downloads the release zip, checks it (size, SHA-256), swaps the files in place and starts the new version.
     /// The caller shuts the launcher down when this returns. On any failure the old version stays as it was.
     /// </summary>
-    public async Task DownloadAndApplyUpdateAsync(LauncherUpdateResult release, Action<string> onStatus, CancellationToken ct = default)
+    /// <param name="beforeInstall">
+    /// Awaited once the download is checked and unpacked, before any file of the install is touched. The caller waits
+    /// in it until the launcher can be closed, because the launcher restarts right after the files are swapped.
+    /// </param>
+    public async Task DownloadAndApplyUpdateAsync(LauncherUpdateResult release, Action<string> onStatus,
+        CancellationToken ct = default, Func<Task>? beforeInstall = null)
     {
         if (string.IsNullOrWhiteSpace(release.DownloadUrl))
             throw new InvalidOperationException("This release has no download yet.");
@@ -320,6 +325,8 @@ public sealed class LauncherUpdateService
         await Task.Run(() => ZipFile.ExtractToDirectory(zip, staging), ct);
         var newRoot = FindAppRoot(staging) ?? throw new InvalidDataException(
             $"{ExeName} was not found in the downloaded zip. The wrong platform zip may have been downloaded. Please update manually.");
+
+        if (beforeInstall != null) await beforeInstall();
 
         onStatus("Installing update...");
         var installDir = InstallDir;

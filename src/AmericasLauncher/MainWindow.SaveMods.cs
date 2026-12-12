@@ -7,12 +7,12 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Save and Mods pages (Darner, and the Victory based runners): they only show a folder and open it. Nothing is changed.
+// Save and Mods pages, including the action to clear one runner's mods.
 public partial class MainWindow
 {
     private const int MaxListedFiles = 500;
 
-    /// <summary>The runner's home folder: VICTORY_HOME if set, else %LOCALAPPDATA%\victory.</summary>
+    /// <summary>The legacy mods location. Current Darner keeps mods under LocalAppData even when its data moves.</summary>
     private static string VictoryHome()
     {
         var overrideHome = Environment.GetEnvironmentVariable("VICTORY_HOME");
@@ -28,7 +28,7 @@ public partial class MainWindow
     /// The saves folder: data\&lt;TITLE_ID&gt;\saves inside the given data folder. The title ID differs per computer and there is
     /// normally just one, so the launcher looks for it (the newest one that has a saves folder).
     /// </summary>
-    private static string? FindSavesFolderIn(string data)
+    private static string? FindSavesFolderIn(string? data)
     {
         try
         {
@@ -52,11 +52,8 @@ public partial class MainWindow
         catch { return false; }
     }
 
-    private static string? FindSavesFolder()
-    {
-        var dataOverride = Environment.GetEnvironmentVariable("VICTORY_DATA_DIR");
-        return FindSavesFolderIn(string.IsNullOrWhiteSpace(dataOverride) ? Path.Combine(VictoryHome(), "data") : dataOverride);
-    }
+    private string? DarnerDataHome() => DarnerFolders.Read(_config.NvidiaFolder).Data;
+    private string? FindSavesFolder() => FindSavesFolderIn(DarnerDataHome());
 
     private static string FileListText(string root, out int count, bool filesOnly, bool topLevelOnly = false)
     {
@@ -89,12 +86,16 @@ public partial class MainWindow
     private void RefreshSavePage()
     {
         if (SavePathBox == null) return;
-        _savesFolder = FindSavesFolder();
+        var data = DarnerDataHome();
+        _savesFolder = FindSavesFolderIn(data);
         SaveOpenButton.IsEnabled = _savesFolder != null;
         if (_savesFolder == null)
         {
-            SavePathBox.Text = Path.Combine(VictoryHome(), "data", "<TITLE_ID>", "saves");
-            SaveInfoText.Text = "No save folder yet. Install the Darner runner and run the game once; the folder is created automatically.";
+            SavePathBox.Text = data == null ? Path.Combine(DarnerFolders.DefaultHome, "folders.txt")
+                : Path.Combine(data, "<TITLE_ID>", "saves");
+            SaveInfoText.Text = data == null
+                ? Localizer.T("Check folders.txt and finish any pending folder move in Darner, then refresh.")
+                : Localizer.T("No save folder yet. Install the Darner runner and run the game once; the folder is created automatically.");
             SaveInfoText.Visibility = Visibility.Visible;
             return;
         }
@@ -208,28 +209,68 @@ public partial class MainWindow
     private void ModsVicClear_Click(object sender, RoutedEventArgs e) =>
         ClearModsFolder(_vicModsFolder, "VIctory Based Runners", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyVictory); _config.MfgUnlockerInstalled.Remove(WorldSmithKeyVictory); });
 
+    // Check the live paths again after the dialog. A folder chosen for one runner can contain
+    // another runner, a custom data location or even the game itself.
+    private bool CanClearMods(string folder)
+    {
+        if (!IsEnabled || LauncherBusy)
+        {
+            LocBox.Show("Wait for the current operation or game to finish before deleting files.", "Mods",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return false;
+        }
+        var roots = new[] { VictoryHome(), VictoryBasedHome(), RunnerService.VodkaRootDirectory, CnfOriginalFolder,
+            CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder };
+        var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
+        var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(),
+            _config.NvidiaFolder, _config.ReVIctoryFolder, ReVIctoryLocalFolder, FoxHoundRoot,
+            RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot,
+            Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
+            Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };
+        if (!ProtectedStoragePath(folder) && ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
+                _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)))) return true;
+        LocBox.Show("This location cannot be removed by the launcher.\n\n" + folder, "Mods",
+            MessageBoxButton.OK, MessageBoxImage.Warning);
+        return false;
+    }
+
+    private bool ConfirmClearMods(string folder, string runner)
+    {
+        var win = NewDialog("Mods", 520, 230);
+        win.SizeToContent = SizeToContent.Height;
+        var clear = new Button { Content = "Delete", Style = (Style)FindResource("QuietDangerButton"),
+            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(18, 8, 18, 8), IsDefault = true, IsCancel = true };
+        clear.Click += (_, _) => win.DialogResult = true;
+        var path = Txt(folder, 12, "Text.Secondary");
+        path.FlowDirection = FlowDirection.LeftToRight;
+        win.Content = DialogLayout(new UIElement[] { Txt("Delete everything in the mods folder of " + runner + "?"),
+            new ScrollViewer { Content = path, MaxHeight = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } }, clear, cancel);
+        win.Loaded += (_, _) => cancel.Focus();
+        return win.ShowDialog() == true;
+    }
+
     /// <summary>Deletes everything inside one runner's mods folder (the folder itself stays).</summary>
     private void ClearModsFolder(string? folder, string runner, Action? alsoForget)
     {
         if (folder == null || !Directory.Exists(folder)) return;
-        if (LocBox.Show("Delete everything in the mods folder of " + runner + "?\n\n" + folder,
-                "Mods", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
-        var errors = new List<string>();
-        foreach (var entry in Directory.EnumerateFileSystemEntries(folder))
+        try
         {
-            try
+            if (!CanClearMods(folder) || !ConfirmClearMods(folder, runner) || !CanClearMods(folder)) return;
+            foreach (var entry in Directory.GetFileSystemEntries(folder))
             {
                 if (Directory.Exists(entry)) Directory.Delete(entry, true);
                 else File.Delete(entry);
             }
-            catch (Exception ex) { errors.Add(Path.GetFileName(entry) + ": " + ex.Message); }
+            alsoForget?.Invoke();
+            _configService.Save(_config);
         }
-        alsoForget?.Invoke();
-        _configService.Save(_config);
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            LocBox.Show("Some files could not be deleted:\n" + ex.Message, "Mods", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
         RefreshModsPage();
-        if (errors.Count > 0)
-            LocBox.Show("Some files could not be deleted:\n" + string.Join("\n", errors), "Mods", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     private void ModsOpen_Click(object sender, RoutedEventArgs e)
@@ -241,9 +282,59 @@ public partial class MainWindow
 
     private string? _vicSavesFolder;
 
-    /// <summary>Vodka's data folder: <Vodka folder>\data (default %LOCALAPPDATA%\larp\data) (its saves are data\TITLE_ID\saves).</summary>
-    private static string VodkaDataHome() =>
-        Path.Combine(RunnerService.VodkaRootDirectory, "data");
+    // Match LaunchService's precedence without evaluating unrelated options or reading file
+    // placeholders just because the player opened Save. Null and an empty value are distinct.
+    private string? VodkaOption(Models.RunnerProfile profile, string key)
+    {
+        if (_launchStore.Get(profile.Id)?.Env.TryGetValue(key, out var value) == true) return value;
+        return _config.UseRecommended && SelectedGpu != "off"
+            ? profile.PresetFor(SelectedGpu)?.Env.LastOrDefault(e =>
+                key.Equals(e.Name, StringComparison.OrdinalIgnoreCase))?.Value
+            : null;
+    }
+
+    private string? VodkaOptionPath(Models.RunnerProfile profile, string value, bool expand = true)
+    {
+        try
+        {
+            if (expand)
+            {
+                if (value.Contains("{file:", StringComparison.Ordinal)) return null;
+                if (value.Contains("{gameFolder}", StringComparison.Ordinal) && string.IsNullOrEmpty(_config.GameFolder))
+                    return null;
+                value = LaunchOptionsService.ExpandValue(value, RunnerService.SourceDir(profile),
+                    _config.GameFolder, _config.GameExe, out var problem);
+                if (problem != null) return null;
+            }
+            if (string.IsNullOrWhiteSpace(value) || LaunchOptionsService.CheckValue(value) != null) return null;
+            var work = Path.GetDirectoryName(RunnerService.ExePath(profile))!;
+            var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(value, work));
+            return Path.GetDirectoryName(folder) == null ? null : folder;
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private string? VodkaDataHome()
+    {
+        var normal = Path.Combine(RunnerService.VodkaRootDirectory, "data");
+        if (_profiles.FirstOrDefault(IsVodka) is not { } profile) return normal;
+        var data = VodkaOption(profile, "LARP_DATA_DIR");
+        if (data == null)
+        {
+            if (!string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
+                return VodkaOptionPath(profile, inherited, expand: false);
+        }
+        else if (data.Length > 0) return VodkaOptionPath(profile, data);
+
+        // Clearing LARP_DATA_DIR makes Vodka fall back to the child process's LocalAppData.
+        var local = VodkaOption(profile, "LOCALAPPDATA");
+        var home = local == null ? Environment.GetEnvironmentVariable("LOCALAPPDATA") : VodkaOptionPath(profile, local);
+        return string.IsNullOrWhiteSpace(home) ? null : Path.Combine(home, "larp", "data");
+    }
 
     private string? _vodkaSavesFolder;
 
@@ -253,6 +344,13 @@ public partial class MainWindow
         var data = VodkaDataHome();
         _vodkaSavesFolder = FindSavesFolderIn(data);
         SaveVodkaOpenButton.IsEnabled = _vodkaSavesFolder != null;
+        if (data == null)
+        {
+            SaveVodkaPathBox.Text = "LARP_DATA_DIR";
+            SaveVodkaInfoText.Text = "Check the Vodka data folder in Launch Options before managing saves.";
+            SaveVodkaInfoText.Visibility = Visibility.Visible;
+            return;
+        }
         if (_vodkaSavesFolder == null)
         {
             SaveVodkaPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");

@@ -13,7 +13,7 @@ using Microsoft.Win32;
 namespace AmericasLauncher;
 
 // Folders page: one section per runner with the folder it uses, Add local folder and Move folder.
-// Move folder is only enabled when the folder exists and can be moved. Adding a folder makes it the place updates and saves use from then on.
+// Adding a folder makes it the place updates and saves use from then on.
 public partial class MainWindow
 {
     private void RefreshFoldersPage()
@@ -42,12 +42,20 @@ public partial class MainWindow
         AddFolderSection("Darner", _config.NvidiaFolder, null,
             () => { NvidiaChangeFolder_Click(this, new RoutedEventArgs()); Refresh(); },
             () => MoveRunnerExe(_config.NvidiaFolder, "darner.exe", f => _config.NvidiaFolder = f));
-        // Its saves, mods and settings are in the darner folder that appears in %LOCALAPPDATA% once darner has run
-        // (the folder the Save and Mods pages use). Darner chooses that place itself: it can only be opened.
-        AddFolderSection("Darner saves and mods", VictoryHome(), null, null, null, addEnabled: false);
+        // Moving the data in Darner's F1 menu does not move its mods directory.
+        var data = DarnerDataHome();
+        var modsHome = VictoryHome();
+        if (string.Equals(data, Path.Combine(modsHome, "data"), StringComparison.OrdinalIgnoreCase))
+            AddFolderSection("Darner saves and mods", modsHome, null, null, null, addEnabled: false);
+        else
+        {
+            AddFolderSection("Darner · " + Localizer.T("Save"), data ?? "", null, null, null, addEnabled: false);
+            AddFolderSection("Darner · " + Localizer.T("Mods"), Path.Combine(modsHome, "mods"), null, null, null, addEnabled: false);
+        }
 
-        // Vodka: its folder (%LOCALAPPDATA%\larp by default). Add local folder is shown but not active yet.
-        AddFolderSection("Vodka", RunnerService.VodkaRootDirectory, null, null, MoveVodkaFolder, addEnabled: false);
+        // This location belongs to the player. Installing or removing the source does not move their saves.
+        AddFolderSection("Vodka", RunnerService.VodkaRootDirectory, "Saves, cache and mods", AddVodkaFolder, MoveVodkaFolder,
+            reset: string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ? null : ResetVodkaFolder, moveWhenMissing: true);
 
         // MiniXS: its folder (MiniXS.exe, runtimes, logs and saves). Move folder moves it and Install then uses the new place.
         AddFolderSection("MiniXS", MiniXsService.Dir, null, null, MoveMiniXsFolder, addEnabled: false);
@@ -108,7 +116,8 @@ public partial class MainWindow
         return "Build: " + (m.Success ? m.Value : "unknown");
     }
 
-    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true)
+    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
+        Action? reset = null, bool moveWhenMissing = false)
     {
         var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
 
@@ -128,9 +137,9 @@ public partial class MainWindow
 
         var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         card.Children.Add(head);
-        if (exists)
+        if (exists || reset != null)
             card.Children.Add(new TextBox { Text = folder, FlowDirection = FlowDirection.LeftToRight, Style = (Style)FindResource("FolderPathBox"), Margin = new Thickness(0, 4, 0, 0) });
-        else
+        if (!exists)
             card.Children.Add(new TextBlock { Text = "Folder not found", FontSize = 12, Foreground = ThemeBrushes.Get("Status.Attention"), Margin = new Thickness(0, 4, 0, 0) });
 
         var dot = new System.Windows.Shapes.Ellipse
@@ -146,9 +155,15 @@ public partial class MainWindow
             b.Click += (_, _) => onClick?.Invoke();
             return b;
         }
+        if (reset != null)
+        {
+            var resetButton = DockButton("Reset path", "\uE777", true, reset);
+            resetButton.HorizontalAlignment = HorizontalAlignment.Left;
+            card.Children.Add(resetButton);
+        }
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));
-        actions.Children.Add(DockButton("Move folder", "\uE8DE", exists && move != null, move));
+        actions.Children.Add(DockButton("Move folder", "\uE8DE", (exists || moveWhenMissing) && move != null, move));
         actions.Children.Add(DockButton("Open folder", "\uE838", exists, () =>
         {
             // The folder may have been deleted since this page was drawn: check again, never start a missing path.
@@ -233,6 +248,52 @@ public partial class MainWindow
 
     private bool _vodkaMoving;
 
+    private bool CanChangeVodkaFolder()
+    {
+        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_wsBusy && !_mfgBusy) return true;
+        LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    private void AddVodkaFolder()
+    {
+        if (!CanChangeVodkaFolder()) return;
+        var folder = PickFolder("Choose the Vodka folder containing data, cache or mods", RunnerService.VodkaRootDirectory);
+        if (folder == null) return;
+        if (new DirectoryInfo(folder).Parent == null || !VodkaFolderParts.Any(part => Directory.Exists(Path.Combine(folder, part))))
+        {
+            LocBox.Show("Choose the parent folder of Vodka's data, cache or mods folder.", "Folders",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        ConfirmVodkaFolder(folder);
+    }
+
+    private void ResetVodkaFolder() => ConfirmVodkaFolder(RunnerService.DefaultVodkaRoot);
+
+    private void ConfirmVodkaFolder(string folder)
+    {
+        if (!CanChangeVodkaFolder()) return;
+        var current = RunnerService.VodkaRootDirectory;
+        if (LocBox.Show($"Use this folder for Vodka's saves, cache and mods?\n\n{folder}\n\n" +
+                $"The current folder will stay where it is. No files will be moved or deleted.\n\n{current}",
+                "Vodka", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes && CanChangeVodkaFolder())
+            SetVodkaFolder(folder);
+    }
+
+    private void SetVodkaFolder(string folder)
+    {
+        var path = Path.TrimEndingDirectorySeparator(folder);
+        _config.VodkaRoot = RunnerService.VodkaRoot = path.Equals(RunnerService.DefaultVodkaRoot, StringComparison.OrdinalIgnoreCase)
+            ? "" : path;
+        _configService.Save(_config);
+        RefreshVodkaSavePage();
+        RefreshModsPage();
+        UpdateAutoSaveButtons();
+        RefreshFoldersPage();
+    }
+
     /// <summary>
     /// Moves the Vodka folder's cache, data (saves) and mods to a folder the user picks and makes that folder the
     /// Vodka folder; Vodka then starts from there (LARP_CACHE_DIR / LARP_DATA_DIR). The new folder may be on another
@@ -241,12 +302,7 @@ public partial class MainWindow
     /// </summary>
     private async void MoveVodkaFolder()
     {
-        if (_vodkaMoving) return;
-        if (_launchCts != null || Progress.IsIndeterminate)
-        {
-            LocBox.Show("Wait until the install, build or game on the Launch page has finished.", "Folders", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+        if (!CanChangeVodkaFolder()) return;
         // Full paths without a closing backslash, except a drive root: "D:\" stays, since "D:" would mean the
         // current folder of drive D.
         static string Clean(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
@@ -382,12 +438,7 @@ public partial class MainWindow
             RefreshFoldersPage();
             return;
         }
-        _config.VodkaRoot = picked;
-        RunnerService.VodkaRoot = picked;
-        _configService.Save(_config);
-        RefreshVodkaSavePage();
-        RefreshModsPage();
-        RefreshFoldersPage();
+        SetVodkaFolder(picked);
         if (leftovers.Count > 0)
             LocBox.Show("Vodka now uses " + picked + ". " + string.Join(" ", leftovers), "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
         else

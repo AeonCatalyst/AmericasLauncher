@@ -414,6 +414,13 @@ public partial class MainWindow
     /// <summary>Runs the repository's get-runtimes.ps1 for the given components, into the folder of vodka.exe.</summary>
     private async Task<bool> DownloadVodkaRuntimesAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination = null)
     {
+        _runtimeDownloads++;
+        try { return await RunVodkaRuntimeDownloadAsync(profile, keys, log, destination); }
+        finally { _runtimeDownloads--; }
+    }
+
+    private async Task<bool> RunVodkaRuntimeDownloadAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination)
+    {
         var source = RunnerService.SourceDir(profile);
         var script = Path.Combine(source, "scripts", "get-runtimes.ps1");
         if (!File.Exists(script))

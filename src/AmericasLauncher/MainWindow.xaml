@@ -933,8 +933,8 @@
                                             <StackPanel MinWidth="200">
                                                 <Button Style="{StaticResource MenuItemButton}" Content="Delete victory.exe in folder"
                                                         ToolTip="Deletes the victory.exe in the game folder." Click="ReVIctoryDeleteExe_Click"/>
-                                                <Button Style="{StaticResource MenuItemButton}" Content="Delete everything about ReVIctory"
-                                                        ToolTip="Deletes victory.exe and the revictory folder in %LOCALAPPDATA% (settings, cache, saves)." Click="ReVIctoryDeleteAll_Click"/>
+                                                <Button Style="{StaticResource MenuItemButton}" Content="Uninstall ReVIctory…"
+                                                        ToolTip="Saves, data and mods are kept by default." Click="ReVIctoryDeleteAll_Click"/>
                                             </StackPanel>
                                         </Border>
                                     </Popup>
@@ -1805,8 +1805,8 @@
                                         <StackPanel MinWidth="200">
                                             <Button Style="{StaticResource MenuItemButton}" Content="Delete darner.exe in folder"
                                                     ToolTip="Deletes the darner.exe in the folder you chose." Click="NvidiaDeleteExe_Click"/>
-                                            <Button Style="{StaticResource MenuItemButton}" Content="Delete everything about darner"
-                                                    ToolTip="Deletes darner.exe and the darner folder in %LOCALAPPDATA% (settings, cache, NVIDIA files, saves)." Click="NvidiaDeleteAll_Click"/>
+                                            <Button Style="{StaticResource MenuItemButton}" Content="Uninstall Darner…"
+                                                    ToolTip="Saves, data and mods are kept by default." Click="NvidiaDeleteAll_Click"/>
                                         </StackPanel>
                                     </Border>
                                 </Popup>
@@ -3170,6 +3170,10 @@
                                             </Grid>
                                         </Border>
                                         <ToggleButton x:Name="AutoUpdateToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE777;" Content="Auto Update: OFF" IsChecked="False" Checked="AutoUpdate_Changed" Unchecked="AutoUpdate_Changed"/>
+                                        <ToggleButton x:Name="LimitStartupChecksToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE823;"
+                                                      Checked="LimitStartupChecks_Changed" Unchecked="LimitStartupChecks_Changed">
+                                            <TextBlock Text="Limit startup update checks to once every 10 hours" TextWrapping="Wrap"/>
+                                        </ToggleButton>
                                     </StackPanel>
                                 </Border>
                                 <TextBlock x:Name="SettingsGameHeading" Text="Game" Style="{StaticResource SettingsGroupHeading}"/>
@@ -3469,7 +3473,7 @@
                                                 <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xEDA2;" Style="{StaticResource SettingsIconGlyph}"/></Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Storage &amp; Cache" Style="{StaticResource SettingsRowTitle}"/>
-                                                    <TextBlock Text="Installed runners, the pipeline / shader cache and custom folders. Cool Start resets everything." Style="{StaticResource SettingsRowNote}"/>
+                                                    <TextBlock Text="Cool Start removes default builds and caches. Saves, mods and custom folders are kept." Style="{StaticResource SettingsRowNote}"/>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Expander.Header>
@@ -3479,7 +3483,7 @@
                                                     Content="Cool Start (Reset)"
                                                     Padding="12,8"
                                                     Margin="0,0,8,0"
-                                                    ToolTip="Delete all runners, cache, and Americas Launcher local files to start fresh"
+                                                    ToolTip="Review default builds and caches before deleting them"
                                                     Click="CoolStart_Click"/>
                                             <Button Style="{StaticResource SecondaryButton}"
                                                     Content="Refresh Sizes"

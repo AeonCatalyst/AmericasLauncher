@@ -35,6 +35,10 @@ public partial class MainWindow : Window
     // Non-null from the moment Launch is clicked  until the game has exited or was stopped.
     private CancellationTokenSource? _launchCts;
     private RunnerProfile? _launchProfile;
+    /// <summary>An Install, Build or Update Source of the Launch page is running.</summary>
+    private bool _runnerBusy;
+    /// <summary>Stop Game was clicked and the launch has not ended yet.</summary>
+    private bool _stopRequested;
 
     public MainWindow()
     {
@@ -87,6 +91,7 @@ public partial class MainWindow : Window
         GameFolderBox.Text = _config.GameFolder;
         GameExeBox.Text = _config.GameExe;
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;
+        LimitStartupChecksToggle.IsChecked = _config.LimitStartupChecks;
         DiscordRpcToggle.IsChecked = _config.DiscordRpcEnabled;
         DiscordRpcShowBuildToggle.IsChecked = _config.DiscordRpcShowBuild;
 
@@ -371,96 +376,48 @@ public partial class MainWindow : Window
         RefreshStorage_Click(this, new RoutedEventArgs());
     }
 
-    /// <summary>
-    /// Cool Start: deletes a runner folder except its "data" (saves and settings) and "mods" folders, which cannot be
-    /// downloaded again. A folder that has neither is deleted as a whole.
-    /// </summary>
-    private static void DeleteKeepingSavesAndMods(string dir)
+    private static void DeleteKeepingSavesAndMods(string dir) => RunnerCleanup.RemoveBuild(dir);
+
+    private async void CoolStart_Click(object sender, RoutedEventArgs e)
     {
-        static bool Kept(string path) =>
-            Path.GetFileName(path) is { } name
-            && (name.Equals("data", StringComparison.OrdinalIgnoreCase) || name.Equals("mods", StringComparison.OrdinalIgnoreCase));
-
-        var keeps = Directory.EnumerateDirectories(dir).Where(Kept).ToList();
-        if (keeps.Count == 0)
-        {
-            RunnerService.DeleteDirectorySafe(dir);
-            return;
-        }
-        foreach (var sub in Directory.EnumerateDirectories(dir).Where(d => !Kept(d)).ToList())
-            RunnerService.DeleteDirectorySafe(sub);
-        foreach (var file in Directory.EnumerateFiles(dir).ToList())
-        {
-            File.SetAttributes(file, FileAttributes.Normal);
-            File.Delete(file);
-        }
-    }
-
-    private void CoolStart_Click(object sender, RoutedEventArgs e)
-    {
-        var confirm = LocBox.Show(
-            Localizer.T("Cool Start will delete all installed runners (Victory / XCL), pipeline/shader cache, and reset Americas Launcher local files.\n\nAre you sure you want to start fresh?")
-            + "\n\n" + Localizer.T("Saves (the data folders) and mods are kept."),
-            "Cool Start (Clean Reset)",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
-        if (confirm != MessageBoxResult.Yes) return;
-
+        if (!CanResetStorage()) return;
         try
         {
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            // A runners folder the user chose can hold other things: only the launcher's own "sources" in it is deleted.
-            string[] dirsToDelete =
-            [
-                Paths.Root,
-                string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot)
-                    ? Paths.Root
-                    : Path.Combine(RunnerService.CustomRunnersRoot, "sources"),
-                RunnerService.PipelineCacheDir,
-                Path.Combine(localAppData, "darner"),
-                Path.Combine(localAppData, "victory"),   // the folder before the rename, if still there
-                Path.Combine(localAppData, "xcl"),
-                Path.Combine(localAppData, "revictory"),
-                CnfDefaultFolder,      // CNF (original), incl. the folder after a move
-                CnfCommunityDefaultFolder, // Community CNF-Larp (Larpcity)
-                CnfAmdDefaultFolder,       // Larp-AMD
-                CnfGimzzyFolder            // Gimzzy
-            ];
-            if (!string.IsNullOrWhiteSpace(CnfFolderOverride)) dirsToDelete = dirsToDelete.Append(CnfFolderOverride).ToArray();
-            if (!string.IsNullOrWhiteSpace(CnfCommunityFolderOverride)) dirsToDelete = dirsToDelete.Append(CnfCommunityFolderOverride).ToArray();
-            if (!string.IsNullOrWhiteSpace(CnfAmdFolderOverride)) dirsToDelete = dirsToDelete.Append(CnfAmdFolderOverride).ToArray();
-
-            foreach (var dir in dirsToDelete.Distinct(StringComparer.OrdinalIgnoreCase))
+            var targets = CoolStartTargets();
+            if (targets.Count == 0)
             {
-                if (Directory.Exists(dir))
-                    DeleteKeepingSavesAndMods(dir);
+                LocBox.Show("No default builds or caches to remove. Custom folders are kept.", "Cool Start",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
             }
-
-            _config.InstalledVersions.Clear();
-            _config.CnfFolder = "";
-            _config.CnfTag = "";
-            _config.CnfCommunityTag = "";
-            _config.CnfAmdTag = "";
-            _config.CnfGimzzyTag = "";
-            CnfFolderOverride = "";
-            _config.CnfCommunityFolder = "";
-            _config.CnfAmdFolder = "";
-            CnfCommunityFolderOverride = "";
-            CnfAmdFolderOverride = "";
-            _cnfExpanded = false;   // the CNF page shows its version again when it opens next
-            UpdateCnfCards();
-            _config.CustomRunnersDir = "";
-            _config.CustomCacheDir = "";
-            RunnerService.CustomRunnersRoot = "";
-            RunnerService.CustomCacheRoot = "";
-            _configService.Save(_config);
-
-            UpdateCustomDirBoxes();
-            RefreshStorage_Click(this, new RoutedEventArgs());
-            UpdateCnfState();
-            _ = CheckAllRunnersHealthAsync();
-            _ = RefreshVersionAsync();
-            LocBox.Show("Cool Start complete. All runners and local files have been reset.", "Cool Start", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (!ConfirmCoolStart(targets.Keys) || !CanResetStorage()) return;
+            _storageDeleting = true;
+            IsEnabled = false;
+            try
+            {
+                foreach (var (path, forget) in targets)
+                {
+                    if (!CanResetDirectory(path)) continue;
+                    await Task.Run(() => DeleteKeepingSavesAndMods(path));
+                    forget();
+                    _configService.Save(_config);
+                }
+            }
+            finally
+            {
+                _storageDeleting = false;
+                IsEnabled = true;
+                RefreshFoldersPage();
+                RefreshCnfPaths();
+                UpdateCnfState();
+                UpdateFoxHoundState();
+                LoadLaunchOptionsEditor();
+                _ = RefreshStorageAsync();
+                _ = CheckAllRunnersHealthAsync();
+                _ = RefreshVersionAsync();
+            }
+            LocBox.Show("Cool Start finished. Your save exports, data, mods and custom folders were kept.",
+                "Cool Start", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
@@ -654,10 +611,11 @@ public partial class MainWindow : Window
             LocBox.Show("There is no darner.exe to delete yet. Install the runner first.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+        if (!StorageIdle() || !ConfirmRemoval("Delete only darner.exe? Other files are kept.", exe)
+            || !StorageIdle() || exe != NvidiaExe || !CanDeleteRunnerExe(exe)) return;
         try
         {
             File.Delete(exe);
-            if (File.Exists(exe + ".part")) File.Delete(exe + ".part");
             _config.NvidiaTag = "";
             _configService.Save(_config);
         }
@@ -668,7 +626,7 @@ public partial class MainWindow : Window
         UpdateNvidiaState();
     }
 
-    /// <summary>Gear > Delete everything about darner: darner.exe, and the darner folder in %LOCALAPPDATA%.</summary>
+    /// <summary>Gear > Uninstall Darner: keep player files by default.</summary>
     private void NvidiaDeleteAll_Click(object sender, RoutedEventArgs e)
     {
         NvidiaGearMenu.IsOpen = false;
@@ -684,16 +642,15 @@ public partial class MainWindow : Window
             LocBox.Show("There is nothing to delete yet. Install the runner first.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (LocBox.Show("This deletes darner.exe and the whole folder " + localDarner + ", including its settings, cache, NVIDIA files and any Darner saves. Continue?",
-                "Darner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
         try
         {
+            if (!ConfirmRunnerRemoval("Darner", exe, localDarner, out var preserve) || exe != NvidiaExe) return;
             if (exe != "" && File.Exists(exe)) File.Delete(exe);
-            if (exe != "" && File.Exists(exe + ".part")) File.Delete(exe + ".part");
-            RunnerService.DeleteDirectorySafe(localDarner);
+            if (preserve && Directory.Exists(localDarner)) DeleteKeepingSavesAndMods(localDarner);
+            else RunnerService.DeleteDirectorySafe(localDarner);
             _config.NvidiaTag = "";
-            _config.AutoSaveInstalled.Remove(AutoSaveDarner);   // its saves are gone, so Auto Save stops saying "Installed: Darner"
+            _config.NvidiaFolder = "";
+            if (!preserve) _config.AutoSaveInstalled.Remove(AutoSaveDarner);
             _configService.Save(_config);
             RebuildAutoSaveList();
         }
@@ -1850,13 +1807,14 @@ public partial class MainWindow : Window
     {
         var dir = RunnerService.SourceDir(p);
         var exists = Directory.Exists(dir);
-        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed", exists);
+        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed", exists, dir);
     }
 
     /// <summary>One CNF runner's row in Installed Runners: its own folder, deletable when it exists.</summary>
     private static RunnerStorageItem CnfStorageItem(string name, string folder)
     {
-        var exists = Directory.Exists(folder);
+        // A retained data or mods directory by itself is not an installed runner.
+        var exists = CnfFilesPresentIn(folder);
         return new RunnerStorageItem(null, name,
             exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(folder)) : "Not installed",
             exists, folder);
@@ -1877,61 +1835,18 @@ public partial class MainWindow : Window
     private async void DeleteCnfOriginalCache_Click(object sender, RoutedEventArgs e) => await DeleteCnfCacheAsync(CnfOriginalFolder, CnfDisplayName(CnfRunner.Original));
     private async void DeleteCnfAmdCache_Click(object sender, RoutedEventArgs e) => await DeleteCnfCacheAsync(CnfAmdFolder, CnfDisplayName(CnfRunner.Amd));
 
-    private async Task DeleteCnfCacheAsync(string folder, string name)
-    {
-        try
-        {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(Path.Combine(folder, "cache")));
-            await RefreshStorageAsync();
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show($"Failed to delete the {name} cache: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
+    private Task DeleteCnfCacheAsync(string folder, string name) => DeleteCacheAsync(Path.Combine(folder, "cache"), name);
 
     /// <summary>%LOCALAPPDATA%\darner\cache: the shared cache folder inside the Darner folder.</summary>
     private static string DarnerCacheDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner", "cache");
 
-    private async void DeleteDarnerCache_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(DarnerCacheDir));
-            await RefreshStorageAsync();
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Failed to delete Darner cache: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
+    private async void DeleteDarnerCache_Click(object sender, RoutedEventArgs e) => await DeleteCacheAsync(DarnerCacheDir, "Darner");
 
-    private async void DeleteVodkaCache_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(VodkaCacheDir()));
-            await RefreshStorageAsync();
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Failed to delete Vodka cache: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
+    private async void DeleteVodkaCache_Click(object sender, RoutedEventArgs e) => await DeleteCacheAsync(VodkaCacheDir(), "Vodka");
 
-    private async void DeletePipelineCache_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.PipelineCacheDir));
-            await RefreshStorageAsync();
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Failed to delete pipeline cache: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
+    private async void DeletePipelineCache_Click(object sender, RoutedEventArgs e) =>
+        await DeleteCacheAsync(RunnerService.PipelineCacheDir, "pipeline / shader");
 
     private async void DeleteRunner_Click(object sender, RoutedEventArgs e)
     {
@@ -1944,7 +1859,12 @@ public partial class MainWindow : Window
         var profile = item.Profile;
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(RunnerService.SourceDir(profile)));
+            var dir = RunnerService.SourceDir(profile);
+            if (string.IsNullOrWhiteSpace(profile.Id) || profile.Id is "." or ".."
+                || profile.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return;
+            if (!dir.Equals(item.Location, StringComparison.OrdinalIgnoreCase)) { await RefreshStorageAsync(); return; }
+            var warning = $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.";
+            if (!await RemoveStorageFolderAsync(dir, warning, offerKeep: true)) return;
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
 
@@ -1962,28 +1882,43 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Deletes a CNF runner's whole folder from Installed Runners and clears its recorded tag.</summary>
+    /// <summary>Removes a CNF install, keeping data and mods unless the user opts out.</summary>
     private async Task DeleteCnfFolderAsync(RunnerStorageItem item)
     {
         var folder = item.Location;
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
-        if (_cnfBusy || _cnfRunning)
+        var matches = new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder }
+            .Count(path => AtOrUnder(path, folder) || AtOrUnder(folder, path));
+        if (matches > 1)
         {
-            LocBox.Show("Wait until the CNF runner has finished, then delete it.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Several runners use this folder. Check their paths on the Folders page before deleting it.",
+                "Delete", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        var answer = LocBox.Show($"Delete {item.Name}? Its whole folder is removed, including everything saved in it.\n\n{folder}",
-            "Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (answer != MessageBoxResult.Yes) return;
+        if (matches == 0 || !CnfFilesPresentIn(folder)
+            || !new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder }
+                .Contains(folder, StringComparer.OrdinalIgnoreCase))
+        {
+            await RefreshStorageAsync();
+            return;
+        }
         try
         {
-            await Task.Run(() => RunnerService.DeleteDirectorySafe(folder));
-            if (folder == CnfCommunityFolder) _config.CnfCommunityTag = "";
-            else if (folder == CnfAmdFolder) _config.CnfAmdTag = "";
-            else if (folder == CnfGimzzyFolder) _config.CnfGimzzyTag = "";
-            else _config.CnfTag = "";
+            var target = CnfRemovalTarget(folder, item.Name);
+            if (target != null)
+            {
+                if (!StorageIdle() || !CanRemoveDirectory(folder) || !CanDeleteRunnerExe(target)
+                    || !ConfirmRemoval(Localizer.T(@"Remove only bin\larp.exe? Other files in this custom folder are kept."), target)
+                    || !StorageIdle() || !CanRemoveDirectory(folder)
+                    || !CanDeleteRunnerExe(target) || target != CnfRemovalTarget(folder, item.Name)) return;
+                File.Delete(target);
+            }
+            else if (!await RemoveStorageFolderAsync(folder,
+                        $"Delete {item.Name}? Clearing the checkbox also deletes saves, settings and mods in this folder.", offerKeep: true)) return;
+            ForgetCnfInstall(folder);
             _configService.Save(_config);
             await RefreshStorageAsync();
+            RefreshCnfPaths();
             UpdateCnfState();
         }
         catch (Exception ex)
@@ -2041,8 +1976,23 @@ public partial class MainWindow : Window
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
+    // A manual check supersedes a slow startup request and any retry it has scheduled.
+    private int _launcherCheckGeneration;
+
+    private void RememberLauncherCheck(LauncherUpdateResult? result)
+    {
+        if (!_config.LimitStartupChecks) return;
+        var check = result is { HasRelease: true } && Version.TryParse(result.LatestVersion?.TrimStart('v', 'V'), out _)
+            ? new LauncherCheck(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, result.IsUpdateAvailable)
+            : null;
+        if (_config.LastLauncherCheck == check) return;
+        _config.LastLauncherCheck = check;
+        _configService.Save(_config);
+    }
+
     private async void CheckLauncherUpdate_Click(object sender, RoutedEventArgs e)
     {
+        _launcherCheckGeneration++;
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.Visibility = Visibility.Collapsed;
         LauncherUpdateStatusText.Text = "Checking for updates...";
@@ -2051,6 +2001,7 @@ public partial class MainWindow : Window
         try
         {
             var res = await _launcherUpdates.CheckForUpdateAsync();
+            RememberLauncherCheck(res);
             SetUpdateIndicator(res.IsUpdateAvailable);
             LauncherUpdateStatusText.Text = res.Message;
             LauncherUpdateStatusText.Foreground = res.IsUpdateAvailable
@@ -2067,6 +2018,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            RememberLauncherCheck(null);
             LauncherUpdateStatusText.Text = "Could not check for updates: " + ex.Message;
             LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Status.Danger");
         }
@@ -2080,13 +2032,16 @@ public partial class MainWindow : Window
     {
         if (_latestUpdate is { } update && CanInstall(update))
         {
+            if (_launcherUpdating) return;   // Auto Update is already installing this one, or waiting to
+            _launcherUpdating = true;
             CheckLauncherUpdateButton.IsEnabled = false;
             OpenReleaseButton.IsEnabled = false;
             try
             {
                 await _launcherUpdates.DownloadAndApplyUpdateAsync(
                     update,
-                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = msg));
+                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = msg),
+                    beforeInstall: () => WaitUntilLauncherIdleAsync(() => LauncherUpdateStatusText.Text = UpdateWaitingText));
                 Application.Current.Shutdown();
             }
             catch (Exception ex)
@@ -2096,6 +2051,7 @@ public partial class MainWindow : Window
                 LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Status.Danger");
                 CheckLauncherUpdateButton.IsEnabled = true;
                 OpenReleaseButton.IsEnabled = true;
+                EndLauncherUpdate();
             }
             return;
         }
@@ -2108,17 +2064,84 @@ public partial class MainWindow : Window
     private static bool CanInstall(LauncherUpdateResult res) =>
         res.IsUpdateAvailable && !string.IsNullOrWhiteSpace(res.DownloadUrl) && LauncherUpdateService.CanSelfUpdate;
 
+    /// <summary>
+    /// An update is being downloaded, is waiting or is being installed. Only one runs at a time: two would unpack into
+    /// the same temporary folder and swap the same files.
+    /// </summary>
+    private bool _launcherUpdating;
+    private bool _updateLockedWindow;
+
+    // Multiple Runtime downloads can be in progress at the same time.
+    private int _runtimeDownloads;
+
+    /// <summary>An update failed: the window is usable again and another update can start.</summary>
+    private void EndLauncherUpdate()
+    {
+        _launcherUpdating = false;
+        if (!_updateLockedWindow) return;
+        _updateLockedWindow = false;
+        IsEnabled = true;
+    }
+
+    private const string UpdateWaitingText = "The update is ready. It installs when the running install or game has finished.";
+
+    /// <summary>
+    /// True while the launcher runs something that closing it would cut off: a download, an install or a build of any
+    /// runner, a configure, or a game it started.
+    /// </summary>
+    private bool LauncherBusy =>
+        _runnerBusy || _launchCts != null
+        || _nvidiaBusy || _nvidiaRunning
+        || _cnfBusy || _cnfRunning
+        || _reviBusy || _reviRunning
+        || _mxBusy || _mxRunning || _menyooBusy || _vodkaMoving
+        || _storageDeleting || _runtimeDownloads > 0
+        || _foxBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
+
+    /// <summary>
+    /// Returns once nothing is running. An update restarts the launcher, so it waits here: closing the launcher in the
+    /// middle of a build leaves git and cargo running with nobody reading them, and a game loses its log and input.
+    /// </summary>
+    private Task WaitUntilLauncherIdleAsync(Action onWaiting) => Dispatcher.InvokeAsync(async () =>
+    {
+        var told = false;
+        while (LauncherBusy || !IsEnabled || OwnedWindows.Cast<Window>().Any(w => w.IsVisible))
+        {
+            if (!told)
+            {
+                told = true;
+                onWaiting();
+            }
+            await Task.Delay(TimeSpan.FromSeconds(1));
+        }
+        // Nothing is running, and nothing can be started any more: the files are swapped and the launcher restarts
+        // within a moment, so a click on Install or Launch in that moment would be cut off.
+        _updateLockedWindow = true;
+        IsEnabled = false;
+    }).Task.Unwrap();
+
     private async Task AutoCheckUpdateAsync()
     {
+        if (_config.LimitStartupChecks && _config.LastLauncherCheck is { } check
+            && check.CanReuse(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, _config.AutoUpdate))
+        {
+            SetUpdateIndicator(check.UpdateAvailable);
+            return;
+        }
+        var generation = ++_launcherCheckGeneration;
         // Auto Update ON: the new version is downloaded and installed right away, no click needed.
         // A failed check (no network yet, GitHub busy) is tried once more.
         for (var attempt = 1; attempt <= 2; attempt++)
         {
+            if (generation != _launcherCheckGeneration) return;
             try
             {
                 var res = await _launcherUpdates.CheckForUpdateAsync();
+                if (generation != _launcherCheckGeneration) return;
+                RememberLauncherCheck(res);
                 SetUpdateIndicator(res.IsUpdateAvailable);
-                if (res.IsUpdateAvailable) { _latestReleaseUrl = res.ReleaseUrl; _latestUpdate = res; }
+                _latestReleaseUrl = res.ReleaseUrl;
+                _latestUpdate = res.IsUpdateAvailable ? res : null;
                 // A development build (run from the source tree) never installs over its own build output.
                 // Started from a shortcut with --play: the game starts now, the update waits for the next normal start.
                 if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate && !StartedToPlay)
@@ -2129,6 +2152,8 @@ public partial class MainWindow : Window
                         LauncherUpdateService.LogProblem($"auto update: {res.LatestVersion} has no zip asset yet");
                         return;
                     }
+                    if (_launcherUpdating) return;   // Update Now was clicked first
+                    _launcherUpdating = true;
                     AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
                     AutoUpdateBanner.Visibility = Visibility.Visible;
                     try
@@ -2137,11 +2162,16 @@ public partial class MainWindow : Window
                         {
                             AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {msg}";
                             LauncherUpdateStatusText.Text = msg;
+                        }), beforeInstall: () => WaitUntilLauncherIdleAsync(() =>
+                        {
+                            AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {UpdateWaitingText}";
+                            LauncherUpdateStatusText.Text = UpdateWaitingText;
                         }));
                     }
                     catch
                     {
                         AutoUpdateBanner.Visibility = Visibility.Collapsed;
+                        EndLauncherUpdate();
                         throw;
                     }
                     Application.Current.Shutdown();
@@ -2150,6 +2180,8 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
+                if (generation != _launcherCheckGeneration) return;
+                RememberLauncherCheck(null);
                 // Silent on startup, but written to %LocalAppData%\AmericasLauncher\update.log
                 LauncherUpdateService.LogProblem($"startup update check failed (attempt {attempt}): " + ex.Message);
                 if (attempt == 2) { LauncherUpdateStatusText.Text = "Auto Update failed: " + ex.Message; return; }
@@ -2230,6 +2262,15 @@ public partial class MainWindow : Window
             CnfSavePathBox.Text = Localizer.T("Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
             CnfSavePathBox.FlowDirection = Localizer.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         }
+    }
+
+    private void LimitStartupChecks_Changed(object sender, RoutedEventArgs e)
+    {
+        var enabled = LimitStartupChecksToggle.IsChecked == true;
+        if (_config.LimitStartupChecks == enabled) return;
+        _config.LimitStartupChecks = enabled;
+        _config.LastLauncherCheck = null;
+        _configService.Save(_config);
     }
 
     private void AutoUpdate_Changed(object sender, RoutedEventArgs e)
@@ -2527,14 +2568,8 @@ public partial class MainWindow : Window
 
     private void SetBusy(bool busy)
     {
-        var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
-        UpdateSourceButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !busy && !isBroken && !missingCustom;
-        LaunchButton.IsEnabled = !busy && !missingCustom;
-        RunnerBox.IsEnabled = !busy;
-        Progress.IsIndeterminate = busy;
-        SyncGitCheckButton();
+        _runnerBusy = busy;
+        ApplyRunnerButtons();
     }
 
     /// <summary>Check for updates on a git runner's card: off while a job or a game runs, on again when it ends.</summary>
@@ -2547,15 +2582,46 @@ public partial class MainWindow : Window
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
     private void SetLaunchUi(bool active)
     {
-        var isBroken = Selected?.HealthState == RunnerHealthState.Broken;
-        var missingCustom = IsMissingCustomUrl(Selected);
         LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";
-        LaunchButton.IsEnabled = active || !missingCustom;   // while active this is the Stop button, so it must stay clickable
-        UpdateSourceButton.IsEnabled = !active && !isBroken && !missingCustom;
-        InstallButton.IsEnabled = !active && !isBroken && !missingCustom;
-        RunnerBox.IsEnabled = !active;
-        Progress.IsIndeterminate = active;
+        if (active) _stopRequested = false;   // a new launch starts with a clickable Stop
+        ApplyRunnerButtons();
+    }
+
+    /// <summary>
+    /// The one place that enables or disables the buttons, the runner list and the progress bar of the Launch page
+    /// for the git runners. It reads what is really going on (a build, a running game, a Stop that was clicked) and
+    /// never what the controls show, so it gives the same answer whoever calls it: a settings change or a health
+    /// check during a game leaves Stop Game clickable. A page runner keeps its own rules (UpdatePageRunnerUi).
+    /// </summary>
+    private void ApplyRunnerButtons()
+    {
+        var profile = Selected;
+        var idle = !_runnerBusy && _launchCts == null;
+        RunnerBox.IsEnabled = idle;
+        RuntimeButton.IsEnabled = idle;
+        Progress.IsIndeterminate = !idle;
+        if (profile is { IsPageRunner: true })
+        {
+            UpdatePageRunnerUi();   // its own rules; refreshed here so its buttons come back when a game or a build ends
+            return;
+        }
+        var canInstall = idle && profile != null && profile.HealthState != RunnerHealthState.Broken && !IsMissingCustomUrl(profile);
+        UpdateSourceButton.IsEnabled = canInstall;
+        InstallButton.IsEnabled = canInstall;
+        LaunchButton.IsEnabled = LaunchButtonEnabled(profile);
         SyncGitCheckButton();
+    }
+
+    /// <summary>
+    /// Launch Game / Stop Game of a git runner. While a game runs it is the Stop button: clickable until it was
+    /// clicked once. Otherwise it needs an idle page, a link for a custom runner and, for Vodka and VIctory-Bogdy,
+    /// a built exe.
+    /// </summary>
+    private bool LaunchButtonEnabled(RunnerProfile? profile)
+    {
+        if (_launchCts != null) return !_stopRequested;
+        if (_runnerBusy || IsMissingCustomUrl(profile)) return false;
+        return !RunnerService.IsChannelRunner(profile) || (profile != null && _runners.IsInstalled(profile));
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -2564,6 +2630,7 @@ public partial class MainWindow : Window
         _launchCts = null;
         if (_launchProfile?.Id is { } playKey && PlayTimeStop(playKey) is { } played) Log(played);
         _launchProfile = null;
+        _stopRequested = false;
         _runningProcess = null;
         SetLogInputSender(null);
         cts.Dispose();
@@ -2610,7 +2677,8 @@ public partial class MainWindow : Window
         if (cts == null) return;
 
         Log("Stopping...");
-        LaunchButton.IsEnabled = false;   // prevent double clicks until the launch has fully ended
+        _stopRequested = true;   // prevent double clicks until the launch has fully ended
+        ApplyRunnerButtons();
 
         try { cts.Cancel(); } catch (ObjectDisposedException) { }
 
@@ -2658,8 +2726,7 @@ public partial class MainWindow : Window
         if (profile == null)
         {
             RunnerColorLegendText.Text = "Please select a runner";
-            UpdateSourceButton.IsEnabled = false;
-            InstallButton.IsEnabled = false;
+            ApplyRunnerButtons();
             UpdatePageRunnerUi();
             return;
         }
@@ -2680,11 +2747,7 @@ public partial class MainWindow : Window
             _ => review ? "Black: Runner is not built yet." : "Black: Runner is not installed yet."
         };
 
-        var missingCustom = IsMissingCustomUrl(profile);
-        var enabled = profile.HealthState != RunnerHealthState.Broken && !Progress.IsIndeterminate && !missingCustom;
-        UpdateSourceButton.IsEnabled = enabled;
-        InstallButton.IsEnabled = enabled;
-        LaunchButton.IsEnabled = !Progress.IsIndeterminate && !missingCustom;
+        ApplyRunnerButtons();
         UpdatePageRunnerUi();   // puts back the git runners' buttons after a page runner was shown
     }
 

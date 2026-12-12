@@ -37,7 +37,7 @@ public partial class MainWindow
     private List<(string Name, string Url)> _autoSaveSaves = new();
 
     /// <summary>The saves folder of a runner (its newest data\TITLE_ID\saves), or null when the game has not made one yet.</summary>
-    private static string? AutoSaveSavesFolder(string label)
+    private string? AutoSaveSavesFolder(string label)
     {
         if (label == AutoSaveDarner) return FindSavesFolder();
         if (label == AutoSaveVodka) return FindSavesFolderIn(VodkaDataHome());
@@ -51,7 +51,7 @@ public partial class MainWindow
         Path.Combine(Path.GetDirectoryName(saves)!, AutoSaveBackupName);
 
     /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
-    private static bool AutoSaveHasBackup()
+    private bool AutoSaveHasBackup()
     {
         foreach (var label in AutoSaveAllLabels)
         {
