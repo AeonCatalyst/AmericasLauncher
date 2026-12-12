@@ -72,11 +72,13 @@ public partial class MainWindow
 
         // Invalidate an outstanding decode even when Refresh selects the same name.
         int generation = 0;
+        var decode = new SemaphoreSlim(1, 1);
         void ClearPreview()
         {
             generation++;
             export.IsEnabled = false;
             image.Source = null;
+            status.FlowDirection = win.FlowDirection;
             status.Text = Localizer.T("Loading...");
         }
 
@@ -88,9 +90,18 @@ public partial class MainWindow
             var selectedFolder = folder;
             try
             {
-                var preview = await Task.Run(() => LarpPhotos.Preview(selectedFolder, name, token), token);
+                // Scrolling quickly through a large list must not allocate one full bitmap per keypress.
+                await decode.WaitAsync(token);
+                BitmapSource preview;
+                try
+                {
+                    if (current != generation) return;
+                    preview = await Task.Run(() => LarpPhotos.Preview(selectedFolder, name, token), token);
+                }
+                finally { decode.Release(); }
                 if (current != generation || token.IsCancellationRequested) return;
                 image.Source = preview;
+                status.FlowDirection = FlowDirection.LeftToRight;
                 status.Text = $"{slots.SelectedIndex + 1} / {slots.Items.Count}   ·   {preview.PixelWidth} × {preview.PixelHeight}";
                 export.IsEnabled = true;
             }
@@ -153,6 +164,8 @@ public partial class MainWindow
             var destination = save.FileName;
             var current = generation;
             export.IsEnabled = false;
+            status.FlowDirection = win.FlowDirection;
+            status.Text = Localizer.T("Working...");
             try
             {
                 await Task.Run(() => LarpPhotos.ExportPng(preview, destination));
