@@ -880,16 +880,19 @@
                     </ScrollViewer>
 
                     <!-- Selected runner -->
-                    <!-- The detail scrolls when the window is short (high Windows scaling): nothing is cut off, such as the Vodka buttons. -->
-                    <ScrollViewer x:Name="LaunchDetailScroll" Grid.Column="2" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Grid x:Name="LaunchDetailPanel">
+                    <Grid x:Name="LaunchDetailPanel" Grid.Column="2" SizeChanged="LaunchDetailPanel_SizeChanged">
                         <Grid.RowDefinitions>
-                            <!-- In a short window the banner keeps room for a release runner's two button rows and its
-                                 version line (FoxHound, ReVIctory, Darner); the log gives up that height. -->
-                            <RowDefinition Height="3*" MinHeight="380"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Let long translations and the first-launch notice scroll without taking the log with them. -->
+                        <ScrollViewer x:Name="LaunchSummary" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid>
+                        <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="2*" MinHeight="140"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <!-- Key-art panel: name, state, actions -->
@@ -899,7 +902,7 @@
                             </Border.Background>
                             <Border CornerRadius="16">
                             <Border CornerRadius="16" Background="{DynamicResource Surface.BannerContent}">
-                                <Grid Margin="32,20,20,24">
+                                <Grid Margin="20,12,16,12">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" MinHeight="36"/>
                                         <RowDefinition Height="*"/>
@@ -1001,18 +1004,22 @@
                                         </TextBlock>
 
                                         <!-- Vodka only: the console and resolution it starts with -->
-                                        <StackPanel x:Name="VodkaConsolePanel" Visibility="Collapsed" Orientation="Horizontal" Margin="0,14,0,0">
-                                            <StackPanel Margin="0,0,20,0">
+                                        <Grid x:Name="VodkaConsolePanel" Visibility="Collapsed" Margin="0,8,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*" MaxWidth="270"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Margin="0,0,12,0">
                                                 <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
                                                 <StackPanel Orientation="Horizontal">
                                                     <RadioButton x:Name="VodkaSeriesSButton" GroupName="VodkaConsole" Content="Series S" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
                                                     <RadioButton x:Name="VodkaSeriesXButton" GroupName="VodkaConsole" Content="Series X" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
                                                 </StackPanel>
                                             </StackPanel>
-                                            <StackPanel>
+                                            <StackPanel Grid.Column="1">
                                                 <TextBlock Text="Resolution" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                                <ComboBox x:Name="VodkaResolutionBox" Style="{StaticResource ModernComboBox}" HorizontalAlignment="Left" Width="270" SelectionChanged="VodkaResolution_Changed">
-                                                    <ComboBoxItem Content="Default (the game's saved setting)" Tag="default"/>
+                                                <ComboBox x:Name="VodkaResolutionBox" Style="{StaticResource ModernComboBox}" SelectionChanged="VodkaResolution_Changed">
+                                                    <ComboBoxItem Content="Default" ToolTip="Default (the game's saved setting)" Tag="default"/>
                                                     <ComboBoxItem Content="3840x2160" Tag="3840x2160"/>
                                                     <ComboBoxItem Content="2560x1440" Tag="2560x1440"/>
                                                     <ComboBoxItem Content="1920x1080" Tag="1920x1080"/>
@@ -1020,7 +1027,7 @@
                                                     <ComboBoxItem Content="1280x720" Tag="1280x720"/>
                                                 </ComboBox>
                                             </StackPanel>
-                                        </StackPanel>
+                                        </Grid>
                                         <!-- Vodka only: two short notes -->
                                         <Border x:Name="VodkaNoteBorder" Visibility="Collapsed" MaxWidth="470" HorizontalAlignment="Left" Margin="0,14,0,0">
                                             <StackPanel>
@@ -1040,7 +1047,7 @@
                                         </Border>
 
                                         <!-- Launch is the primary action; the source actions sit beside it -->
-                                        <WrapPanel Margin="0,20,0,0">
+                                        <WrapPanel Margin="0,12,0,0">
                                             <Button x:Name="LaunchButton"
                                                     Style="{StaticResource PatriotRedButton}"
                                                     Content="▶  Launch Game"
@@ -1339,18 +1346,21 @@
                                 Padding="16,12"
                                 Margin="0,12,0,0"
                                 Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
+                            <DockPanel>
                                 <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.DangerText}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Game Folder and Game Exe are not selected. Please select them in Settings."
+                                           TextWrapping="Wrap"
                                            FontSize="{StaticResource Type.Body}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource Status.DangerText}"
                                            VerticalAlignment="Center"/>
-                            </StackPanel>
+                            </DockPanel>
                         </Border>
+                        </Grid>
+                        </ScrollViewer>
 
                         <!-- Console: a terminal panel; progress runs along its top edge, the input is a prompt line under a divider -->
-                        <Border Grid.Row="3"
+                        <Border Grid.Row="1"
                                 Margin="0,12,0,0"
                                 Background="{DynamicResource Surface.Console}"
                                 CornerRadius="12">
@@ -1455,7 +1465,6 @@
                             </Grid>
                         </Border>
                     </Grid>
-                    </ScrollViewer>
                 </Grid>
 
                 <!-- VIEW: HOME

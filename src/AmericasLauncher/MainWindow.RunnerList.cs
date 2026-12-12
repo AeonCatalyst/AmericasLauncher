@@ -16,6 +16,12 @@ public partial class MainWindow
     /// <summary>True while RebuildLaunchList swaps the list: selection changes then have no side effects.</summary>
     private bool _rebuildingLaunchList;
 
+    private void LaunchDetailPanel_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Keep the input and at least two log lines visible, even on Larp Based with the first-launch notice.
+        LaunchSummary.MaxHeight = Math.Max(0, e.NewSize.Height - 116);
+    }
+
     /// <summary>Custom runner id -> the name from Data\runners.json, restored when a Custom Runner is removed.</summary>
     private readonly Dictionary<string, string> _defaultCustomNames = new(StringComparer.OrdinalIgnoreCase);
 

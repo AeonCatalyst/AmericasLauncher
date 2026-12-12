@@ -350,7 +350,7 @@ public partial class MainWindow
     /// </summary>
     private void SetVodkaOnCnf(bool on)
     {
-        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchDetailScroll == null || LaunchDetailPanel == null) return;
+        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchView == null || LaunchDetailPanel == null) return;
         if (on == _vodkaOnCnf)
         {
             if (on) _ = RefreshVersionAsync();
@@ -361,7 +361,7 @@ public partial class MainWindow
         {
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
-            LaunchDetailScroll.Content = null;
+            LaunchView.Children.Remove(LaunchDetailPanel);
             CnfVodkaHost.Content = LaunchDetailPanel;
             CnfVodkaHost.Visibility = Visibility.Visible;
             CnfDetailScroll.Visibility = Visibility.Collapsed;
@@ -371,13 +371,10 @@ public partial class MainWindow
             CnfVodkaHost.Content = null;
             CnfVodkaHost.Visibility = Visibility.Collapsed;
             CnfDetailScroll.Visibility = Visibility.Visible;
-            LaunchDetailScroll.Content = LaunchDetailPanel;
+            LaunchView.Children.Add(LaunchDetailPanel);
+            Grid.SetColumn(LaunchDetailPanel, 2);
         }
-        // Vodka's banner has one more row than the others (Console and Resolution): on Larp Based the banner is
-        // that much taller, so its description, version line and GitHub link have room in a small window too.
-        var bannerMin = on ? 452 : 380;
-        LaunchBanner.MinHeight = bannerMin;
-        LaunchDetailPanel.RowDefinitions[0].MinHeight = bannerMin;
+        LaunchSummary.ScrollToTop();
         // Vodka replaces the shown CNF version: none is selected then, so clicking one of them selects it again.
         if (on) _cnfExpanded = false;
         RebuildLaunchList(on ? "vodka" : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
