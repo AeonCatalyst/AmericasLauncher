@@ -77,10 +77,12 @@ public partial class MainWindow
                     if (!string.IsNullOrWhiteSpace(path) && (AtOrUnder(target, path) || AtOrUnder(path, target))) return true;
                 return AtOrUnder(target, AppContext.BaseDirectory) && !(Paths.IsPortable && AtOrUnder(target, Paths.DataHome));
             }
-            if (Protected(Path.Combine(bin, "plugins")) || Protected(Path.Combine(bin, "scripts"))) return;
+            // Darner and ReVIctory can live in the game directory while their mods live in AppData.
+            bool plugins = !Protected(Path.Combine(bin, "plugins")) && !Protected(Path.Combine(bin, "scripts"));
             if (folder != null && (Protected(folder) || !DedicatedModsFolder(folder))) folder = null;
-            if (folder == null && (!File.Exists(Path.Combine(bin, "vise.ini")) || !File.Exists(Path.Combine(bin, "vise_core.dll")))) return;
-            runners.Add(new(build, name, exe, folder));
+            if (folder == null && (!plugins || !File.Exists(Path.Combine(bin, "vise.ini")) ||
+                !File.Exists(Path.Combine(bin, "vise_core.dll")))) return;
+            runners.Add(new(build, name, exe, folder, plugins));
         }
 
         void AddProfile(Models.RunnerProfile profile, string build, string? folder)
@@ -112,8 +114,11 @@ public partial class MainWindow
         // Original CNF and Gimzzy do not load a generic mods folder. Require a working plugin loader.
         Add("cnf-original", "Original CNF", Path.Combine(CnfOriginalFolder, "bin", "larp.exe"), null);
         Add("gimmzy", "Gimzzy", Path.Combine(CnfGimzzyFolder, "bin", "larp.exe"), null);
-        // Two registrations for the same executable cannot be targeted independently.
+        // A shared executable or plugin directory cannot be targeted independently.
         return runners.Where(r => runners.Count(x => x.Build == r.Build ||
-            string.Equals(x.Exe, r.Exe, StringComparison.OrdinalIgnoreCase)) == 1).ToList();
+                string.Equals(x.Exe, r.Exe, StringComparison.OrdinalIgnoreCase)) == 1)
+            .Select(r => runners.Any(x => x != r && string.Equals(Path.GetDirectoryName(x.Exe),
+                Path.GetDirectoryName(r.Exe), StringComparison.OrdinalIgnoreCase)) ? r with { AllowPlugins = false } : r)
+            .Where(r => r.Mods != null || r.AllowPlugins).ToList();
     }
 }

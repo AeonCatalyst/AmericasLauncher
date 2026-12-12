@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace AmericasLauncher.Services;
 
-internal sealed record PortwatchRunner(string Build, string Name, string Exe, string? Mods)
+internal sealed record PortwatchRunner(string Build, string Name, string Exe, string? Mods, bool AllowPlugins = true)
 {
     // VISE loads plugins/scripts next to the executable. A runner's mods directory may be elsewhere.
     internal string Destination(string relative)
@@ -51,6 +51,7 @@ internal sealed record PortwatchRunner(string Build, string Name, string Exe, st
         }
         else if (area is "plugins" or "scripts")
         {
+            if (!AllowPlugins) throw Manual();
             if (!vise || ext == ".luau" && !File.Exists(Path.Combine(bin, "plugins", "vise-luau.asi")))
                 throw new InvalidDataException("Install VISE with the required plugins in this runner first.");
             folder = Path.Combine(bin, area);

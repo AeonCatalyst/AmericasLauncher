@@ -159,6 +159,11 @@ try
         using var mixed = Archive(("mods/Example.dll", library), (path, script));
         Reject(() => PortwatchPackage.Prepare(mixed, "mixed.zip", runner, default).Dispose(), "Partial or unsafe package " + path);
     }
+    var separate = runner with { AllowPlugins = false };
+    using var separateDll = PortwatchPackage.Prepare(new MemoryStream(library), "out-of-game.dll", separate, default);
+    Check(separateDll.Paths.Single() == Path.Combine(runner.Mods!, "out-of-game.dll"), "Separate mod folder should remain available.");
+    Reject(() => PortwatchPackage.Prepare(new MemoryStream(script), "sample.luau", separate, default).Dispose(), "Script routed to protected game folder.");
+    Reject(() => PortwatchPackage.Prepare(new MemoryStream(library), "test.asi", separate, default).Dispose(), "Plugin routed to protected game folder.");
     using var flat = PortwatchPackage.Prepare(new MemoryStream(library), "fp_drivecam.dll", runner, default);
     Check(flat.Paths.Single() == Path.Combine(runner.Mods!, "fp_drivecam.dll") && flat.UsesModsFolder, "Direct DLL routing.");
     Reject(() => PortwatchPackage.Prepare(new MemoryStream(library), "mod.dll", runner with { Mods = null }, default).Dispose(), "Unsupported DLL target.");
