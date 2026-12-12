@@ -18,7 +18,7 @@ public sealed class RunnerService
     /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\larp. Its cache is root\cache, its data root\data.</summary>
     public static string VodkaRoot { get; set; } = "";
     public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot)
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp")
+        ? Path.Combine(Paths.DataHome, "larp")
         : VodkaRoot;
 
     /// <summary>Vodka's mods folder: root\mods. Vodka is started with LARP_MODS_DIR set to it (LaunchService).</summary>
@@ -72,10 +72,7 @@ public sealed class RunnerService
     public static string PipelineCacheDir =>
         !string.IsNullOrWhiteSpace(CustomCacheRoot)
             ? CustomCacheRoot
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "victory",
-                "cache");
+            : Path.Combine(Paths.DataHome, "victory", "cache");
 
     public static long GetDirectorySize(string path)
     {

@@ -25,7 +25,7 @@ public sealed record LauncherUpdateResult(
 /// A running exe can't be overwritten but it can be renamed, so the files are swapped in place: each old file
 /// becomes *.update-old and the new one is copied next to it (rolled back if a copy fails half way). The new
 /// version is then started with "--wait-pid &lt;pid&gt;"; once this process has exited it deletes the *.update-old files.
-/// The player's settings live in %LocalAppData%\AmericasLauncher, so the install folder only holds release files.
+/// Portable installs also keep their settings next to the launcher. Updates leave that folder and its marker alone.
 /// </summary>
 public sealed class LauncherUpdateService
 {
@@ -75,8 +75,7 @@ public sealed class LauncherUpdateService
         return client;
     }
 
-    private static string DataDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher");
+    private static string DataDir => Paths.Root;
 
     /// <summary>The *.update-old files the last update left behind, deleted on the next start.</summary>
     private static string CleanupListPath => Path.Combine(DataDir, "update-cleanup.txt");
@@ -351,7 +350,12 @@ public sealed class LauncherUpdateService
     /// </summary>
     private static void Apply(string newRoot, string installDir)
     {
-        var sources = Directory.EnumerateFiles(newRoot, "*", SearchOption.AllDirectories).ToList();
+        var sources = Directory.EnumerateFiles(newRoot, "*", SearchOption.AllDirectories).Where(source =>
+        {
+            var relative = Path.GetRelativePath(newRoot, source);
+            return !relative.Equals(Paths.PortableMarker, StringComparison.OrdinalIgnoreCase)
+                && !relative.StartsWith(Paths.PortableFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
 
         // Phase 1: copy every new file to "<target>.new" next to its target. The installed files are not touched here,
         // so a crash in this phase leaves a working install (only stray .new files, removed below on the next run).
@@ -450,6 +454,9 @@ public sealed class LauncherUpdateService
                 var left = new List<string>();
                 foreach (var file in File.ReadAllLines(CleanupListPath).Where(l => l.EndsWith(OldSuffix, StringComparison.OrdinalIgnoreCase)).Distinct())
                 {
+                    // A portable launcher may now be on a different drive or next to a different installation.
+                    if (!Path.IsPathFullyQualified(file) || !Path.GetFullPath(file).StartsWith(
+                            Path.TrimEndingDirectorySeparator(InstallDir) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
                     try { if (File.Exists(file)) File.Delete(file); }
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException) { left.Add(file); }
                 }

@@ -64,7 +64,7 @@ public partial class MainWindow
     internal static string CnfFolderOverride = "";
 
     private static string CnfDefaultFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CNF-Larp");
+        Path.Combine(Paths.DataHome, "CNF-Larp");
 
     private static string CnfFolderPath => CnfFolderFor(CnfActive);
 
@@ -100,10 +100,10 @@ public partial class MainWindow
     internal static string CnfAmdFolderOverride = "";
 
     private static string CnfCommunityDefaultFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CNF-Larp-Community");
+        Path.Combine(Paths.DataHome, "CNF-Larp-Community");
 
     private static string CnfAmdDefaultFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CNF-Larp-AMD");
+        Path.Combine(Paths.DataHome, "CNF-Larp-AMD");
 
     private static string CnfCommunityFolder =>
         string.IsNullOrWhiteSpace(CnfCommunityFolderOverride) ? CnfCommunityDefaultFolder : CnfCommunityFolderOverride;

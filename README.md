@@ -243,6 +243,12 @@ Settings has four tabs: **Launcher updates**, **Game**, **Runners & Storage** an
 | **Storage & Cache** | Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept, and so are the saves (`data`) and `mods` folders of every runner. In a runners folder you chose yourself, only the launcher's `sources` folder is removed. |
 | **Review Before Build** | Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built. |
 
+### Portable launcher data
+
+Close the launcher and create an empty `portable.txt` next to `AmericasLauncher.exe` in a writable folder. The next start uses a separate `LauncherData` folder there for settings, logs, exported saves, downloaded source, the default pipeline cache, and the default Vodka and movable CNF folders. Remove the marker while the launcher is closed to switch back. Neither action copies or deletes your existing data.
+
+This setting covers the launcher and runners that support these folder choices. Fixed locations such as Gimzzy, Darner and ReVIctory, Windows components, and build tools can still use AppData. Custom folders and game paths keep their saved absolute paths. Check them after changing drives.
+
 ### Start a runner from a shortcut
 
 The launcher can start a runner directly, for example from a desktop shortcut or a non-Steam game in Steam (for Steam Remote Play). It does the same as the Play button: the Series S/X choice, HDR and monitor placement. A shortcut keeps working after you move the CNF folder.
