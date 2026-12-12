@@ -14,7 +14,7 @@ namespace AmericasLauncher;
 /// Auto Mod Installer (Mods page): Kerosene (ACDevkit/Kerosene). Install asks which runner it is for, downloads the
 /// release zip that runner needs (VIctory/darner, or larp), checks it against the release's SHA-256 list, and runs its
 /// install.bat for that folder with /y /nopause in a console window. Update runs the release's update.bat, which updates
-/// every copy the installer recorded. Kerosene's installer has no uninstall, so there is no Delete here.
+/// every copy the installer recorded. Delete removes Kerosene.asi, ViceHook.dll and the matching loader and keeps the Kerosene folder (settings).
 /// </summary>
 public partial class MainWindow
 {
@@ -180,6 +180,7 @@ public partial class MainWindow
         var entries = KeroseneService.InstalledEntries();
         KeroseneInstallButton.IsEnabled = !_keroseneBusy;
         KeroseneUpdateButton.IsEnabled = !_keroseneBusy && entries.Count > 0;
+        KeroseneDeleteButton.IsEnabled = !_keroseneBusy && entries.Count > 0;
         KeroseneRunnersText.Text = entries.Count == 0
             ? "Not installed for any runner."
             : $"Installed in {entries.Count} place(s) (listed in %LOCALAPPDATA%\\Kerosene\\installs.txt).";
@@ -213,6 +214,97 @@ public partial class MainWindow
         var arg = target.ByName ? "minixs" : folder;
         KeroseneRun(dir, "install.bat", new[] { arg, "/y", "/nopause" },
             $"Install Kerosene {release.Tag} for {target.Name} ({folder})", "Running the Kerosene installer...");
+    }
+
+    /// <summary>
+    /// Removes what the installer put into each recorded mods folder (Kerosene.asi, ViceHook.dll), and the larp loader
+    /// (xinput1_4.dll) beside each runner's exe when it is the same file as the release's. The Kerosene folder is kept:
+    /// it holds your settings, bookmarks and saved outfits.
+    /// </summary>
+    private async void KeroseneDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_keroseneBusy) return;
+        var installs = KeroseneService.InstalledEntries();
+        var mods = installs.Select(l => l.Split('|')).Where(p => p.Length == 4 && p[3].Trim().Length > 0)
+            .Select(p => p[3].Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (mods.Count == 0)
+        {
+            LocBox.Show("Kerosene is not installed for any runner.", "Delete Kerosene", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (LocBox.Show($"Remove Kerosene from {mods.Count} mods folder(s)?\r\n\r\n" +
+                        "Kerosene.asi, ViceHook.dll and the larp loader (xinput1_4.dll) are deleted.\r\n" +
+                        "The Kerosene folder (settings, bookmarks, outfits) is kept.",
+                "Delete Kerosene", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+        _keroseneBusy = true;
+        KeroseneStatusText.Text = "Removing Kerosene...";
+        RefreshKerosenePanel();
+
+        // The loader is removed only when it is the release's own file (the larp zip's bin\xinput1_4.dll).
+        string? loaderHash = null;
+        try
+        {
+            var release = await KeroseneService.FetchLatestAsync();
+            var pkg = await KeroseneService.PrepareAsync(release, KeroseneService.Kind.Larp);
+            var bundled = Path.Combine(pkg, "bin", "xinput1_4.dll");
+            if (File.Exists(bundled))
+            {
+                using var fs = File.OpenRead(bundled);
+                loaderHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs));
+            }
+        }
+        catch (Exception ex) { Log($"[Kerosene] Could not read the release loader; xinput1_4.dll is kept: {ex.Message}"); }
+
+        var errors = new List<string>();
+        var removed = 0;
+        foreach (var dir in mods)
+        {
+            foreach (var name in new[] { "Kerosene.asi", "ViceHook.dll" })
+            {
+                var file = Path.Combine(dir, name);
+                try { if (File.Exists(file)) { File.Delete(file); removed++; } }
+                catch (IOException ex) { errors.Add($"{file}: {ex.Message}"); }
+                catch (UnauthorizedAccessException ex) { errors.Add($"{file}: {ex.Message}"); }
+            }
+        }
+
+        if (loaderHash != null)
+        {
+            foreach (var t in KeroseneTargets())
+            {
+                var f = t.Folder();
+                if (string.IsNullOrWhiteSpace(f)) continue;
+                var loader = Path.Combine(Path.GetDirectoryName(Path.Combine(f, t.Exe)) ?? f, "xinput1_4.dll");
+                if (!File.Exists(loader)) continue;
+                try
+                {
+                    using var fs = File.OpenRead(loader);
+                    if (!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs)), loaderHash, StringComparison.OrdinalIgnoreCase)) continue;
+                }
+                catch (IOException) { continue; }
+                try { File.Delete(loader); removed++; }
+                catch (IOException ex) { errors.Add($"{loader}: {ex.Message}"); }
+                catch (UnauthorizedAccessException ex) { errors.Add($"{loader}: {ex.Message}"); }
+            }
+        }
+
+        // Forget the copies that were removed; keep any line that is not one of them.
+        try
+        {
+            var kept = installs.Where(l => { var p = l.Split('|'); return !(p.Length == 4 && mods.Contains(p[3].Trim(), StringComparer.OrdinalIgnoreCase)); }).ToList();
+            if (kept.Count == 0) { if (File.Exists(KeroseneService.InstallsFile)) File.Delete(KeroseneService.InstallsFile); }
+            else File.WriteAllLines(KeroseneService.InstallsFile, kept);
+        }
+        catch (IOException ex) { errors.Add($"installs.txt: {ex.Message}"); }
+
+        Log($"[Kerosene] Removed {removed} file(s) from {mods.Count} mods folder(s).");
+        var summary = $"Removed {removed} file(s). The Kerosene folder (settings, bookmarks, outfits) was kept.";
+        if (errors.Count > 0) summary += "\r\n\r\nCould not remove:\r\n" + string.Join("\r\n", errors) + "\r\n\r\nClose the game and try again.";
+        _keroseneBusy = false;
+        KeroseneStatusText.Text = errors.Count == 0 ? "Removed." : "Some files could not be removed.";
+        RefreshKerosenePanel();
+        LocBox.Show(summary, "Delete Kerosene", MessageBoxButton.OK, errors.Count == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
     private async void KeroseneUpdate_Click(object sender, RoutedEventArgs e)
