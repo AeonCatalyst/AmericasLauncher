@@ -115,8 +115,7 @@ public partial class MainWindow
     internal static string CnfGimzzyFolder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "gimzzylarp");
 
-    /// <summary>The default folder of the runner that is shown.</summary>
-    private static string CnfActiveDefaultFolder => CnfActive switch
+    private static string CnfDefaultFolderOf(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => CnfCommunityDefaultFolder,
         CnfRunner.Amd => CnfAmdDefaultFolder,
@@ -124,14 +123,7 @@ public partial class MainWindow
         _ => CnfDefaultFolder,
     };
 
-    /// <summary>The folder override of the runner that is shown ("" = its default folder).</summary>
-    private static string CnfActiveFolderOverride => CnfActive switch
-    {
-        CnfRunner.Community => CnfCommunityFolderOverride,
-        CnfRunner.Amd => CnfAmdFolderOverride,
-        CnfRunner.Gimzzy => "",
-        _ => CnfFolderOverride,
-    };
+    private static string CnfActiveDefaultFolder => CnfDefaultFolderOf(CnfActive);
 
     /// <summary>The folder name of the runner that is shown: CNF-Larp, CNF-Larp-Community or CNF-Larp-AMD.</summary>
     private static string CnfActiveFolderName => Path.GetFileName(CnfActiveDefaultFolder);
@@ -247,8 +239,6 @@ public partial class MainWindow
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
-        if (CnfSetDefaultFolderButton != null)
-            CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfActiveFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
@@ -326,8 +316,6 @@ public partial class MainWindow
             UpdateCnfState();
         }
     }
-
-    private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
 
     private void CnfCardOriginal_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
 
@@ -634,16 +622,12 @@ public partial class MainWindow
         UpdateCnfState();
         LoadCnfSettings();
         _ = RefreshStorageAsync();
+        RefreshFoldersPage();
     }
 
     private async void CnfCheckFolder_Click(object sender, RoutedEventArgs e)
     {
-        CnfGearMenu.IsOpen = false;
-        if (_cnfBusy || _cnfRunning)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
             Title = "Choose the CNF-Larp folder",
@@ -679,6 +663,8 @@ public partial class MainWindow
                 LocBox.Show($"A folder named CNF-Larp already exists in {parent}. Rename or move it first.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            if (LocBox.Show($"Rename this folder and everything in it?\n\n{folder}\n\nNew name:\n{renamed}",
+                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try { Directory.Move(folder, renamed); }
             catch (Exception ex)
             {
@@ -687,13 +673,19 @@ public partial class MainWindow
             }
             folder = renamed;
         }
+        if (!folder.Equals(CnfFolderPath, StringComparison.OrdinalIgnoreCase)) CnfActiveTag = "";
         CnfSetFolder(folder);
         // A folder added by hand counts as a first install: Play needs a tag, and configure.cmd runs in the log.
         if (string.IsNullOrEmpty(CnfActiveTag))
         {
             // Larpcity folders have a BUILD.txt whose first line names the version, e.g. "LarpCity v1.2.4 - Windows NVIDIA (UPDATE)".
             // That release counts as the installed build, so it shows as installed in Select Build(All).
-            var buildTag = CnfActive == CnfRunner.Community ? await CnfCommunityTagFromBuildFileAsync(folder) : "";
+            // The tag lookup can wait for GitHub. Pin the selected runner until it completes.
+            string buildTag;
+            _cnfBusy = true;
+            UpdateCnfState();
+            try { buildTag = CnfActive == CnfRunner.Community ? await CnfCommunityTagFromBuildFileAsync(folder) : ""; }
+            finally { _cnfBusy = false; }
             CnfActiveTag = buildTag.Length > 0 ? buildTag : "manual";
             _configService.Save(_config);
             UpdateCnfState();
@@ -726,12 +718,7 @@ public partial class MainWindow
 
     private async void CnfMoveFolder_Click(object sender, RoutedEventArgs e)
     {
-        CnfGearMenu.IsOpen = false;
-        if (_cnfBusy || _cnfRunning)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
         var source = CnfFolderPath.TrimEnd('\\');
         if (!Directory.Exists(source))
         {
@@ -889,15 +876,23 @@ public partial class MainWindow
             CnfCopyDirectory(dir, Path.Combine(to, Path.GetFileName(dir)), progress, total, done);
     }
 
-    private void CnfSetDefaultFolder_Click(object sender, RoutedEventArgs e)
+    private bool CanChangeCnfFolder()
     {
-        CnfGearMenu.IsOpen = false;
-        if (_cnfBusy || _cnfRunning)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        CnfSetFolder(CnfActiveDefaultFolder);
+        if (!_cnfBusy && !_cnfRunning && !_autoSaveBusy && !_mfgBusy && !_wsBusy) return true;
+        LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    private void ResetCnfFolder(CnfRunner runner)
+    {
+        if (runner == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
+        var target = CnfDefaultFolderOf(runner);
+        if (LocBox.Show($"Use the default folder for {CnfDisplayName(runner)}?\n\n{target}\n\n" +
+                $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderOf(runner)}",
+                "Folders", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return;
+        ShowCnfRunner(runner);
+        CnfActiveTag = "";
+        CnfSetFolder(target);
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>

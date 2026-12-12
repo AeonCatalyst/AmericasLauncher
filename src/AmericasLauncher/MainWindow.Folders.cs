@@ -32,9 +32,16 @@ public partial class MainWindow
         {
             var r = runner;
             var folder = CnfFolderOf(r);
+            if (r == CnfRunner.Gimzzy)
+            {
+                // Gimzzy reads from its fixed AppData directory. A move would leave the build behind.
+                AddFolderSection(title, folder, CnfBuildInfo(folder), null, null, addEnabled: false);
+                continue;
+            }
             AddFolderSection(title, folder, CnfBuildInfo(folder),
-                () => { CnfActive = r; UpdateCnfState(); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                () => { CnfActive = r; UpdateCnfState(); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); });
+                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
+                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); },
+                reset: folder.Equals(CnfDefaultFolderOf(r), StringComparison.OrdinalIgnoreCase) ? null : () => ResetCnfFolder(r));
         }
 
         // Darner has two folders, each with its own section, so every button works on the folder its section shows.
@@ -92,10 +99,7 @@ public partial class MainWindow
     };
 
     /// <summary>True when the game files of a CNF runner are in the folder (the same check as Installed).</summary>
-    private static bool CnfRunnerInstalled(string folder) =>
-        Directory.Exists(folder)
-        && File.Exists(Path.Combine(folder, "bin", "larp.exe"))
-        && (File.Exists(Path.Combine(folder, "series-s.cmd")) || File.Exists(Path.Combine(folder, "series-x.cmd")));
+    private static bool CnfRunnerInstalled(string folder) => CnfFilesPresentIn(folder);
 
     /// <summary>"Build: vX.Y.Z" from the version on the first line of BUILD.txt; "Not installed" when the runner is not there.</summary>
     private static string CnfBuildInfo(string folder)
@@ -108,7 +112,8 @@ public partial class MainWindow
         return "Build: " + (m.Success ? m.Value : "unknown");
     }
 
-    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true)
+    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
+        Action? reset = null)
     {
         var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
 
@@ -128,9 +133,9 @@ public partial class MainWindow
 
         var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         card.Children.Add(head);
-        if (exists)
+        if (exists || reset != null)
             card.Children.Add(new TextBox { Text = folder, FlowDirection = FlowDirection.LeftToRight, Style = (Style)FindResource("FolderPathBox"), Margin = new Thickness(0, 4, 0, 0) });
-        else
+        if (!exists)
             card.Children.Add(new TextBlock { Text = "Folder not found", FontSize = 12, Foreground = ThemeBrushes.Get("Status.Attention"), Margin = new Thickness(0, 4, 0, 0) });
 
         var dot = new System.Windows.Shapes.Ellipse
@@ -145,6 +150,12 @@ public partial class MainWindow
             var b = new Button { Content = Localizer.T(text), Tag = glyph, Style = (Style)FindResource("DockButton"), IsEnabled = enabled };
             b.Click += (_, _) => onClick?.Invoke();
             return b;
+        }
+        if (reset != null)
+        {
+            var resetButton = DockButton("Reset path", "\uE777", true, reset);
+            resetButton.HorizontalAlignment = HorizontalAlignment.Left;
+            card.Children.Add(resetButton);
         }
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));

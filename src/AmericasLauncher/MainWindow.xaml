@@ -2423,15 +2423,6 @@
                                                 <RowDefinition Height="*" MinHeight="24"/>
                                                 <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
-                                            <Popup x:Name="CnfGearMenu" PlacementTarget="{Binding ElementName=CnfGearButton}" Placement="Left"
-                                                   HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
-                                              <Border Style="{StaticResource MenuSurface}" Margin="0">
-                                                <StackPanel MinWidth="200">
-                                                  <Button x:Name="CnfSetDefaultFolderButton" Style="{StaticResource MenuItemButton}" Content="Set default folder" Visibility="Collapsed"
-                                                          ToolTip="Use the standard CNF-Larp folder in your AppData again. Files are not moved." Click="CnfSetDefaultFolder_Click"/>
-                                                </StackPanel>
-                                              </Border>
-                                            </Popup>
 
                                             <!-- Top: install state -->
                                             <!-- As on Launch: a short state with its colour in a dot; the full line sits under the name -->
