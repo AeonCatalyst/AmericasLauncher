@@ -57,6 +57,8 @@ Install / Update ||| Installeren / Bijwerken
 ⚙  Build ||| ⚙  Bouwen
 Build the source that is already downloaded. The source is not updated. ||| Bouwt de al gedownloade broncode. De broncode wordt niet bijgewerkt.
 ▶  Launch Game ||| ▶  Spel starten
+Ultrawide (native) ||| Ultrabreed (standaardresolutie)
+Start maximized ||| Gemaximaliseerd starten
 Emulator version: - ||| Emulatorversie: -
 Emulator version: not installed ||| Emulatorversie: niet geïnstalleerd
 Emulator version: unknown ||| Emulatorversie: onbekend

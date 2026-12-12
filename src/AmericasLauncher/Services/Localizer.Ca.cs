@@ -56,6 +56,8 @@ Install / Update ||| Instal·lar / Actualitzar
 ⚙  Build ||| ⚙  Compilar
 Build the source that is already downloaded. The source is not updated. ||| Compila el codi ja descarregat. El codi no s'actualitza.
 ▶  Launch Game ||| ▶  Iniciar joc
+Ultrawide (native) ||| Ultrapanoràmic (natiu)
+Start maximized ||| Inicia amb la finestra maximitzada
 Emulator version: - ||| Versió de l'emulador: -
 Emulator version: not installed ||| Versió de l'emulador: no instal·lat
 Emulator version: unknown ||| Versió de l'emulador: desconeguda

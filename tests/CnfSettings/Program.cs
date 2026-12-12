@@ -84,6 +84,32 @@ Check(unassigned is { Profile: null, SizeMiB: null } && unassigned.ApplyScope.Co
 var dedicated = LarpCityShaderHeap.Parse("larp.exe: profile \"Larp (shader heap)\", shader heap not set (the driver's 512 MiB)");
 Check(dedicated is { Profile: "Larp (shader heap)", SizeMiB: null } && dedicated.ApplyScope.Contains("every application"), "Existing profile can inherit the driver default");
 Check(LarpCityShaderHeap.Parse("larp.exe: unknown target, shader heap 1024 MiB (0x40000000)") == null, "Require a recognized profile target before enabling Apply");
+
+// LarpCity 1.3.1 reports which application matched the lookup. A full path as the
+// row label means changing the basename would affect a different profile.
+const string assignedReport = """larp.exe: profile "My games", matched application "larp.exe" (lookup "D:\Games\Larp City\bin\larp.exe"), shader heap 1536 MiB (0x60000000)""";
+const string defaultReport = "larp.exe: in no profile, shader heap not set (the driver's 512 MiB); lookup \"D:\\Games\\Larp City\\bin\\larp.exe\"";
+Check(LarpCityShaderHeap.Parse(assignedReport) == shared, "Read the matched application without including it in the profile name");
+Check(LarpCityShaderHeap.Parse(defaultReport) == unassigned, "Read a path lookup with no assigned profile");
+Check(LarpCityShaderHeap.Parse("""LARP.EXE: profile "Larp (shader heap)", matched application "D:\遊戲\bin\LARP.EXE" (lookup "D:\遊戲\bin\LARP.EXE"), shader heap not set (the driver's 512 MiB)""") == dedicated,
+    "Read an inherited size with a full matched application path");
+Check(LarpCityShaderHeap.Parse(assignedReport + """, dxcache dir "C:\Cache, DX", dxcache cap 4096 MiB (0x00001000)""") == shared,
+    "Keep the heap separate from the disk cache size");
+Check(LarpCityShaderHeap.Parse(defaultReport.Replace("; lookup", ", dxcache dir not set (driver default); lookup")) == unassigned,
+    "Read an unassigned profile with disk cache details");
+foreach (var cap in new[] { "Unlimited (0xFFFFFFFF)", "Disabled (0 MiB)", "not set (inherits global/driver default)" })
+    Check(LarpCityShaderHeap.Parse(assignedReport + ", dxcache dir not set (driver default), dxcache cap " + cap) == shared,
+        "Ignore the separate disk cache limit " + cap);
+Check(LarpCityShaderHeap.Parse(@"D:\Games\bin\" + assignedReport) == null, "Reject a path-only match");
+Check(LarpCityShaderHeap.Parse(assignedReport.Replace("matched application \"larp.exe\"", "matched application \"other.exe\"")) == null,
+    "Do not enable Apply for a different application");
+Check(LarpCityShaderHeap.Parse(defaultReport.Replace(@"bin\larp.exe", @"bin\other.exe")) == null, "Reject an unrelated lookup");
+Check(LarpCityShaderHeap.Parse(assignedReport.Replace(@"bin\larp.exe", @"bin\other-larp.exe")) == null, "Match the whole application filename");
+Check(LarpCityShaderHeap.Parse(assignedReport.Replace("1536", "4294967296")) == null, "Reject a heap size outside the supported range");
+Check(LarpCityShaderHeap.Parse(assignedReport + "\n" + defaultReport) == null, "Reject multiple reports in one row");
+Check(LarpCityShaderHeap.Parse("larp.exe: in no profile, shader heap 1024 MiB (0x40000000)") == null, "An unassigned application cannot have a custom heap");
+Check(LarpCityShaderHeap.Parse(assignedReport + ", unknown field") == null, "Reject an unknown profile report");
+Check(LarpCityShaderHeap.Parse("larp.exe: could not be read (NVAPI error)") == null, "A failed query is not an unassigned profile");
 Check(LarpCityBindings.Actions.Length == 45, "Include 40 F10 actions and five additional INI bindings");
 var throttle = LarpCityBindings.Actions.Single(a => a.Key == "flight_throttle_up");
 var jump = LarpCityBindings.Actions.Single(a => a.Key == "sprint");

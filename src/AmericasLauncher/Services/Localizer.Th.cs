@@ -56,6 +56,8 @@ Install / Update ||| ติดตั้ง / อัปเดต
 ⚙  Build ||| ⚙  คอมไพล์
 Build the source that is already downloaded. The source is not updated. ||| คอมไพล์ซอร์สโค้ดที่ดาวน์โหลดไว้แล้ว โดยไม่อัปเดตซอร์สโค้ด
 ▶  Launch Game ||| ▶  เปิดเกม
+Ultrawide (native) ||| จอกว้างพิเศษ (ความละเอียดดั้งเดิม)
+Start maximized ||| เริ่มโปรแกรมโดยขยายหน้าต่างใหญ่สุด
 Emulator version: - ||| เวอร์ชันอีมูเลเตอร์: -
 Emulator version: not installed ||| เวอร์ชันอีมูเลเตอร์: ยังไม่ได้ติดตั้ง
 Emulator version: unknown ||| เวอร์ชันอีมูเลเตอร์: ไม่ทราบ

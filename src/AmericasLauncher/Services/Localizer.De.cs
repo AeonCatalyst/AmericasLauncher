@@ -57,6 +57,8 @@ Install / Update ||| Installieren / Aktualisieren
 ⚙  Build ||| ⚙  Build
 Build the source that is already downloaded. The source is not updated. ||| Baut die bereits heruntergeladene Quelle. Die Quelle wird dabei nicht aktualisiert.
 ▶  Launch Game ||| ▶  Spiel starten
+Ultrawide (native) ||| Ultrawide (nativ)
+Start maximized ||| Maximiert starten
 Emulator version: - ||| Emulator-Version: -
 Emulator version: not installed ||| Emulator-Version: nicht installiert
 Emulator version: unknown ||| Emulator-Version: unbekannt

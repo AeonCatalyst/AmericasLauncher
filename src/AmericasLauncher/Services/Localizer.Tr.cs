@@ -56,6 +56,8 @@ Install / Update ||| Kur / Güncelle
 ⚙  Build ||| ⚙  Derle
 Build the source that is already downloaded. The source is not updated. ||| Zaten indirilmiş kaynağı derleyin. Kaynak güncellenmez.
 ▶  Launch Game ||| ▶  Oyunu başlat
+Ultrawide (native) ||| Ultra geniş (yerel)
+Start maximized ||| Pencereyi büyütülmüş olarak başlat
 Emulator version: - ||| Emülatör sürümü: -
 Emulator version: not installed ||| Emülatör sürümü: kurulu değil
 Emulator version: unknown ||| Emülatör sürümü: bilinmiyor

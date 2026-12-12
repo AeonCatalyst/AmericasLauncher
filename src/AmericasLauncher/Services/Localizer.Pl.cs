@@ -58,6 +58,8 @@ Install / Update ||| Zainstaluj / Aktualizuj
 ⚙  Build ||| ⚙  Zbuduj
 Build the source that is already downloaded. The source is not updated. ||| Buduje już pobrane źródła. Źródła nie są aktualizowane.
 ▶  Launch Game ||| ▶  Uruchom grę
+Ultrawide (native) ||| Ultraszeroki (natywna)
+Start maximized ||| Uruchamiaj ze zmaksymalizowanym oknem
 Emulator version: - ||| Wersja emulatora: -
 Emulator version: not installed ||| Wersja emulatora: nie zainstalowano
 Emulator version: unknown ||| Wersja emulatora: nieznana

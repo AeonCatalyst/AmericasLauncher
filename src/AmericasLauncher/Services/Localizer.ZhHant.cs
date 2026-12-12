@@ -56,6 +56,8 @@ Install / Update ||| 安裝 / 更新
 ⚙  Build ||| ⚙  建置
 Build the source that is already downloaded. The source is not updated. ||| 建置已下載的原始碼。不會更新原始碼。
 ▶  Launch Game ||| ▶  啟動遊戲
+Ultrawide (native) ||| 超寬螢幕（原生）
+Start maximized ||| 啟動時將視窗最大化
 Emulator version: - ||| 模擬器版本：-
 Emulator version: not installed ||| 模擬器版本：未安裝
 Emulator version: unknown ||| 模擬器版本：未知

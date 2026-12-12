@@ -37,6 +37,8 @@ Install / Update ||| Встановити / Оновити
 ⚙  Build ||| ⚙  Зібрати
 Build the source that is already downloaded. The source is not updated. ||| Зібрати вже завантажений вихідний код. Код не оновлюється.
 ▶  Launch Game ||| ▶  Запустити гру
+Ultrawide (native) ||| Надширокий (рідна роздільність)
+Start maximized ||| Розгортати вікно під час запуску
 Emulator version: - ||| Версія емулятора: -
 Emulator version: not installed ||| Версія емулятора: не встановлено
 Emulator version: unknown ||| Версія емулятора: невідома

@@ -58,6 +58,8 @@ Install / Update ||| Установить / Обновить
 ⚙  Build ||| ⚙  Собрать
 Build the source that is already downloaded. The source is not updated. ||| Собрать уже скачанные исходники. Исходники не обновляются.
 ▶  Launch Game ||| ▶  Запустить игру
+Ultrawide (native) ||| Сверхширокий (родное разрешение)
+Start maximized ||| Разворачивать окно при запуске
 Emulator version: - ||| Версия эмулятора: -
 Emulator version: not installed ||| Версия эмулятора: не установлена
 Emulator version: unknown ||| Версия эмулятора: неизвестна

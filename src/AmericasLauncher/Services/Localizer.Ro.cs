@@ -37,6 +37,8 @@ Install / Update ||| Instalează / Actualizează
 ⚙  Build ||| ⚙  Compilează
 Build the source that is already downloaded. The source is not updated. ||| Compilează sursa deja descărcată. Sursa nu este actualizată.
 ▶  Launch Game ||| ▶  Lansează jocul
+Ultrawide (native) ||| Ultralat (nativ)
+Start maximized ||| Pornește cu fereastra maximizată
 Emulator version: - ||| Versiunea emulatorului: -
 Emulator version: not installed ||| Versiunea emulatorului: neinstalat
 Emulator version: unknown ||| Versiunea emulatorului: necunoscută

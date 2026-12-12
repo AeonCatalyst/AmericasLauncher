@@ -58,6 +58,8 @@ Install / Update ||| Installa / Aggiorna
 ⚙  Build ||| ⚙  Compila
 Build the source that is already downloaded. The source is not updated. ||| Compila il codice sorgente già scaricato, senza aggiornarlo.
 ▶  Launch Game ||| ▶  Avvia gioco
+Ultrawide (native) ||| Ultrawide (nativa)
+Start maximized ||| Avvia con la finestra ingrandita
 Emulator version: - ||| Versione emulatore: -
 Emulator version: not installed ||| Versione emulatore: non installato
 Emulator version: unknown ||| Versione emulatore: sconosciuta

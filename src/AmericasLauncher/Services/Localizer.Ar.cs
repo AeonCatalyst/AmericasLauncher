@@ -37,6 +37,8 @@ Install / Update ||| تثبيت / تحديث
 ⚙  Build ||| ⚙  بناء
 Build the source that is already downloaded. The source is not updated. ||| بناء الكود المصدري الذي تم تنزيله مسبقًا. لا يتم تحديث الكود المصدري.
 ▶  Launch Game ||| ▶  تشغيل اللعبة
+Ultrawide (native) ||| شاشة فائقة العرض (الدقة الأصلية)
+Start maximized ||| بدء التشغيل بنافذة مكبّرة
 Emulator version: - ||| إصدار المحاكي: -
 Emulator version: not installed ||| إصدار المحاكي: غير مثبّت
 Emulator version: unknown ||| إصدار المحاكي: غير معروف

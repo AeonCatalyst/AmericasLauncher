@@ -57,6 +57,8 @@ Install / Update ||| نصب / به‌روزرسانی
 ⚙  Build ||| ⚙  ساخت
 Build the source that is already downloaded. The source is not updated. ||| کد منبع دریافت‌شده را می‌سازد. کد منبع به‌روزرسانی نمی‌شود.
 ▶  Launch Game ||| ▶  اجرای بازی
+Ultrawide (native) ||| فوق عریض (وضوح اصلی)
+Start maximized ||| شروع با پنجرهٔ بزرگ‌شده
 Emulator version: - ||| نسخهٔ شبیه‌ساز: -
 Emulator version: not installed ||| نسخهٔ شبیه‌ساز: نصب نشده
 Emulator version: unknown ||| نسخهٔ شبیه‌ساز: نامشخص

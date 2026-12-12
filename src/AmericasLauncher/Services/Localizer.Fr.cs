@@ -58,6 +58,8 @@ Install / Update ||| Installer / Mettre à jour
 ⚙  Build ||| ⚙  Compiler
 Build the source that is already downloaded. The source is not updated. ||| Compile le code déjà téléchargé. Le code n'est pas mis à jour.
 ▶  Launch Game ||| ▶  Lancer le jeu
+Ultrawide (native) ||| Ultra-large (natif)
+Start maximized ||| Démarrer avec la fenêtre agrandie
 Emulator version: - ||| Version de l'émulateur : -
 Emulator version: not installed ||| Version de l'émulateur : non installée
 Emulator version: unknown ||| Version de l'émulateur : inconnue
