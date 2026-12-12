@@ -2938,9 +2938,12 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-                            <TextBlock Text="Mods" Style="{StaticResource PageTitle}"/>
-                        </StackPanel>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+                            <Border DockPanel.Dock="Right" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
+                                <TextBlock Text="New Mods" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                            </Border>
+                            <TextBlock Text="Mods" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
                         <Grid Grid.Row="1" Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.12*"/>
