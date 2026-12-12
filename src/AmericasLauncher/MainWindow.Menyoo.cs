@@ -84,37 +84,80 @@ public partial class MainWindow
         return chosen;
     }
 
-    /// <summary>The installer's own 1 / 2 / 3 choice: Trainer, Online Co-Op or both. Null when cancelled.</summary>
-    private string? MenyooAskMode(string runnerName)
+    /// <summary>
+    /// Install: one window with two columns. Left: the runner. Right: the installer's 1 / 2 / 3 mode (Trainer, Online
+    /// Co-Op, Both). Null when cancelled or when no runner has its game exe.
+    /// </summary>
+    private (MenyooRunner Runner, string Dir, string Mode)? MenyooAskInstall()
     {
+        const string title = "Install Menyoo DX12";
+        var rows = MenyooWhere((r, dir) => File.Exists(Path.Combine(dir, r.ExeName)));
+        if (rows.Count == 0)
+        {
+            LocBox.Show("No runner with its game exe was found. Install the runner first, then try again.", title, MessageBoxButton.OK, MessageBoxImage.Information);
+            return null;
+        }
         var modes = new[]
         {
-            ("trainer", "1  Menyoo DX12 Trainer (solo mod menu)"),
-            ("online", "2  Menyoo Online Co-Op (shared world, no trainer cheats)"),
-            ("both", "3  Both (Trainer + Online Co-Op)"),
+            ("trainer", "1   Trainer (solo mod menu)"),
+            ("online", "2   Online Co-Op (shared world)"),
+            ("both", "3   Both (Trainer + Online Co-Op)"),
         };
-        var radios = modes.Select((m, i) => new RadioButton
+
+        var runnerRadios = rows.Select((row, i) => new RadioButton
         {
-            Content = m.Item2,
-            GroupName = "MenyooMode",
+            Content = row.Runner.Name,
+            ToolTip = row.Dir,
+            GroupName = "MenyooRunner",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
             Foreground = ThemeBrushes.Get("Text.Primary")
         }).ToList();
+        var modeRadios = modes.Select((m, i) => new RadioButton
+        {
+            Content = m.Item2,
+            GroupName = "MenyooMode",
+            IsChecked = i == 2,   // Both: the installer's own default
+            Margin = new Thickness(0, 0, 0, 8),
+            FontSize = 13,
+            Foreground = ThemeBrushes.Get("Text.Primary")
+        }).ToList();
+
+        var left = new StackPanel();
+        left.Children.Add(Txt("Runner", 14, "Text.Heading"));
+        left.Children.Add(new Border { Height = 10 });
+        foreach (var r in runnerRadios) left.Children.Add(r);
+
+        var right = new StackPanel();
+        right.Children.Add(Txt("Install mode", 14, "Text.Heading"));
+        right.Children.Add(new Border { Height = 10 });
+        foreach (var m in modeRadios) right.Children.Add(m);
+
+        var divider = new Border { Width = 1, Background = ThemeBrushes.Get("Border.Divider"), Margin = new Thickness(20, 0, 20, 0) };
+        var columns = new Grid();
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(left, 0);
+        Grid.SetColumn(divider, 1);
+        Grid.SetColumn(right, 2);
+        columns.Children.Add(left);
+        columns.Children.Add(divider);
+        columns.Children.Add(right);
+
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("Install Menyoo DX12", 620, 300);
-        string? chosen = null;
+        var win = NewDialog(title, 760, 150 + Math.Max(rows.Count, modes.Length) * 40);
+        (MenyooRunner, string, string)? chosen = null;
         ok.Click += (_, _) =>
         {
-            var idx = radios.FindIndex(r => r.IsChecked == true);
-            if (idx >= 0) chosen = modes[idx].Item1;
+            var ri = runnerRadios.FindIndex(r => r.IsChecked == true);
+            var mi = modeRadios.FindIndex(r => r.IsChecked == true);
+            if (ri >= 0 && mi >= 0) chosen = (rows[ri].Runner, rows[ri].Dir, modes[mi].Item1);
             win.Close();
         };
-        var body = new List<UIElement> { Txt($"Install into {runnerName}:", 14, "Text.Heading") };
-        body.AddRange(radios);
-        win.Content = DialogLayout(body, ok, cancel);
+        win.Content = DialogLayout(new UIElement[] { columns }, ok, cancel);
         win.ShowDialog();
         return chosen;
     }
@@ -240,13 +283,9 @@ public partial class MainWindow
     private async void MenyooInstall_Click(object sender, RoutedEventArgs e)
     {
         if (_menyooBusy) return;
-        var pick = MenyooAskRunner("Install Menyoo DX12",
-            (r, dir) => File.Exists(Path.Combine(dir, r.ExeName)),
-            "No runner with its game exe was found. Install the runner first, then try again.");
+        var pick = MenyooAskInstall();
         if (pick == null) return;
-        var (runner, dir) = pick.Value;
-        var mode = MenyooAskMode(runner.Name);
-        if (mode == null) return;
+        var (runner, dir, mode) = pick.Value;
 
         _menyooBusy = true;
         MenyooStatusText.Text = "Downloading the newest Menyoo DX12...";
