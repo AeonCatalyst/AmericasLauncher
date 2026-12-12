@@ -119,6 +119,7 @@ public partial class MainWindow
         if (ModsPathBox == null) return;
         RefreshWorldSmithPanel();
         RefreshMenyooPanel();
+        RefreshKerosenePanel();
         RefreshMfgPanel();
         // The mods folder is never created here: it appears only when the runner makes it (or on install).
         _modsFolder = Path.Combine(VictoryHome(), "mods");

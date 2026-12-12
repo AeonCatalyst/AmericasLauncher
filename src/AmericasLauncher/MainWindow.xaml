@@ -3059,6 +3059,36 @@
                                                     </DockPanel>
                                                 </StackPanel>
                                             </Border>
+                                            <!-- Kerosene (fourth mod): Install asks the runner, then runs the release's install.bat for it in a console with a log window -->
+                                            <Border Padding="24,20,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Margin="0,0,24,0">
+                                                            <TextBlock Text="Kerosene" Style="{StaticResource SubPageStepTitle}"/>
+                                                            <TextBlock Style="{StaticResource PanelNote}" TextWrapping="Wrap">
+                                                                <Run Text="Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. Source: "/>
+                                                                <Hyperlink NavigateUri="https://github.com/ACDevkit/Kerosene" RequestNavigate="KeroseneLink_RequestNavigate"><Run Text="github.com/ACDevkit/Kerosene"/></Hyperlink>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                                            <Button x:Name="KeroseneInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Click="KeroseneInstall_Click"/>
+                                                            <Button x:Name="KeroseneUpdateButton" Style="{StaticResource CompactDockButton}" Content="Update" Margin="8,0,0,0" Click="KeroseneUpdate_Click"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <DockPanel Margin="0,12,0,0">
+                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
+                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                        <StackPanel>
+                                                            <TextBlock x:Name="KeroseneRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>
+                                                            <TextBlock x:Name="KeroseneStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,4,0,0"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </StackPanel>
+                                            </Border>
                                         </StackPanel>
                                     </ScrollViewer>
                                 </Grid>
