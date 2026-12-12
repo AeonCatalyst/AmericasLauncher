@@ -1009,7 +1009,9 @@ Play Series X ||| Jugar Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Aquí estan les direccions de GitHub dels runners. Fes clic en un executor per a obrir la seva pàgina en el navegador.
 Which runner's saves do you want to bring back? ||| De quin executor vols recuperar les partides?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Encara no hi ha una còpia saves.old que restaurar. Es crea la primera vegada que prems Install.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save retorna les partides d'abans de Install per a: {0}. La carpeta de partides actual s'esborrarà. Continuar?
+Restore the original saves for {0}? ||| Vols restaurar les partides originals de {0}?
+The oldest backup is from {0}. ||| La còpia de seguretat més antiga és del {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Les partides actuals es mouran a saves.replaced i substituiran la còpia anterior, si n’hi ha.
 Re-Saved: {0}. ||| Restaurat: {0}.
 Installed {0} into {1}. ||| Instal·lat {0} en {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Primer inicia {0} una vegada, perquè es creï la seva carpeta de partides (data\<TITLE_ID>\saves). No es va instal·lar res allí.

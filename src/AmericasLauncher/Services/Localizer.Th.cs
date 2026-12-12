@@ -725,7 +725,9 @@ Play Series X ||| เล่นแบบ Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| รวมลิงก์ GitHub ของ Runner ไว้ที่นี่ คลิก Runner เพื่อเปิดหน้าเว็บในเบราว์เซอร์
 Which runner's saves do you want to bring back? ||| ต้องการกู้คืนเซฟของ Runner ตัวใด?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| ยังไม่มีข้อมูลสำรอง saves.old ให้กู้คืน ระบบจะสำรองข้อมูลเมื่อกดติดตั้งครั้งแรก
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| การกู้คืนจะนำเซฟก่อนกดติดตั้งกลับมาสำหรับ: {0} โฟลเดอร์เซฟปัจจุบันจะถูกลบ ต้องการดำเนินการต่อหรือไม่?
+Restore the original saves for {0}? ||| ต้องการกู้คืนเซฟเดิมของ {0} หรือไม่
+The oldest backup is from {0}. ||| สำเนาสำรองที่เก่าที่สุดสร้างเมื่อ {0}
+Your current saves will move to saves.replaced and replace any previous copy there. ||| เซฟปัจจุบันจะถูกย้ายไปยังโฟลเดอร์ saves.replaced และแทนที่สำเนาเดิมในโฟลเดอร์นั้นหากมีอยู่
 Re-Saved: {0}. ||| กู้คืนเซฟแล้ว: {0}
 Installed {0} into {1}. ||| ติดตั้ง {0} ไปยัง {1} แล้ว
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| เปิด {0} หนึ่งครั้งก่อนเพื่อสร้างโฟลเดอร์เซฟ (data\<TITLE_ID>\saves) ยังไม่มีการติดตั้งอะไรลงไปที่นั่น

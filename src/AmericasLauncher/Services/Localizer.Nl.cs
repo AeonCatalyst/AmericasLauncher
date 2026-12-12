@@ -1043,7 +1043,9 @@ Play Series X ||| Speel Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| De GitHub-adressen van de runners staan hier. Klik op een runner om de pagina in je browser te openen.
 Which runner's saves do you want to bring back? ||| Van welke runner wil je de opslag terugzetten?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Er is nog geen saves.old-back-up om terug te zetten. Een back-up wordt de eerste keer gemaakt als je op Installeren drukt.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Opnieuw opslaan zet de opslag van vóór Installeren terug voor: {0}. De huidige opslagmap wordt verwijderd. Doorgaan?
+Restore the original saves for {0}? ||| Oorspronkelijke opgeslagen spellen voor {0} herstellen?
+The oldest backup is from {0}. ||| De oudste back-up is van {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Je huidige opgeslagen spellen worden verplaatst naar saves.replaced en vervangen daar een eventuele eerdere kopie.
 Re-Saved: {0}. ||| Opnieuw opgeslagen: {0}.
 Installed {0} into {1}. ||| {0} geïnstalleerd in {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Start {0} eerst één keer, zodat de opslagmap (data\<TITLE_ID>\saves) wordt aangemaakt. Er is hier niets geïnstalleerd.

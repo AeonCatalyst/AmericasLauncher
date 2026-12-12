@@ -983,7 +983,9 @@ Play Series X ||| Joacă pe Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Aici sunt adresele GitHub ale runnerelor. Faceți clic pe un runner pentru a-i deschide pagina în browser.
 Which runner's saves do you want to bring back? ||| Salvările cărui runner doriți să le readuceți?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Încă nu există o copie de rezervă saves.old de readus. Copia se face prima dată când apăsați „Instalează”.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| „Resalvează” readuce salvările de dinainte de instalare pentru: {0}. Folderul saves curent va fi șters. Continuați?
+Restore the original saves for {0}? ||| Restaurezi salvările inițiale pentru {0}?
+The oldest backup is from {0}. ||| Cea mai veche copie de rezervă este din {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Salvările actuale vor fi mutate în saves.replaced și vor înlocui orice copie anterioară din acel folder.
 Re-Saved: {0}. ||| Resalvat: {0}.
 Installed {0} into {1}. ||| {0} instalat în {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Porniți mai întâi {0} o dată, ca să se creeze folderul său de salvări (data\<TITLE_ID>\saves). Nu s-a instalat nimic acolo.

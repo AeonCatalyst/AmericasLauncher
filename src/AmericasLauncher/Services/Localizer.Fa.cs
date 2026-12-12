@@ -746,7 +746,9 @@ Install "{0}" into: ||| نصب «{0}» در:
 VIctory Based Runners ||| اجراکننده‌های مبتنی بر VIctory
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| ابتدا {0} را یک بار اجرا کنید تا پوشهٔ ذخیرهٔ آن (data\<TITLE_ID>\saves) ساخته شود. چیزی در آنجا نصب نشده است.
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| هنوز نسخهٔ پشتیبان saves.old برای بازگردانی وجود ندارد. نخستین بار که «نصب» را بزنید نسخهٔ پشتیبان ساخته می‌شود.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| «بازگردانی ذخیره» ذخیره‌های پیش از نصب را برای {0} بازمی‌گرداند. پوشهٔ ذخیرهٔ فعلی حذف می‌شود. ادامه می‌دهید؟
+Restore the original saves for {0}? ||| ذخیره‌های اصلی {0} بازیابی شوند؟
+The oldest backup is from {0}. ||| قدیمی‌ترین نسخهٔ پشتیبان مربوط به {0} است.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| ذخیره‌های فعلی به saves.replaced منتقل می‌شوند و جای نسخهٔ قبلی موجود در آن پوشه را می‌گیرند.
 Re-Save failed: {0} ||| بازگردانی ذخیره ناموفق بود: {0}
 No releases with a leila.exe were found. ||| نسخه‌ای حاوی leila.exe پیدا نشد.
 Choose the folder for leila.exe (Leila sets up its game folder on first start) ||| پوشهٔ leila.exe را انتخاب کنید (Leila در اولین اجرا پوشهٔ بازی خود را تنظیم می‌کند)

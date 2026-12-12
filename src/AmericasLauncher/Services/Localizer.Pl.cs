@@ -1041,7 +1041,9 @@ Play Series X ||| Graj Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Tutaj są adresy GitHub runnerów. Kliknij runner, aby otworzyć jego stronę w przeglądarce.
 Which runner's saves do you want to bring back? ||| Zapisy którego runnera chcesz przywrócić?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Nie ma jeszcze kopii saves.old do przywrócenia. Kopia powstaje za pierwszym razem, gdy klikniesz Zainstaluj.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save przywraca zapisy sprzed instalacji dla: {0}. Obecny folder zapisów zostanie usunięty. Kontynuować?
+Restore the original saves for {0}? ||| Przywrócić pierwotne zapisy gry dla {0}?
+The oldest backup is from {0}. ||| Najstarsza kopia zapasowa pochodzi z {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Bieżące zapisy zostaną przeniesione do folderu saves.replaced i zastąpią znajdującą się tam wcześniejszą kopię, jeśli istnieje.
 Re-Saved: {0}. ||| Przywrócono: {0}.
 Installed {0} into {1}. ||| Zainstalowano {0} w {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Najpierw uruchom {0} raz, aby utworzyć folder zapisów (data\<TITLE_ID>\saves). Nic tam nie zostało zainstalowane.

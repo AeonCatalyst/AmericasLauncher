@@ -10,7 +10,7 @@ namespace AmericasLauncher;
 /// <summary>
 /// Auto Save: the save zips of the saves folder in the GitHub repository. Install puts a chosen save into the saves
 /// folder of Darner and/or the Victory based runners (data\TITLE_ID\saves). The first Install keeps the current saves
-/// folder as saves.old; Re-Save deletes the saves folder and renames saves.old back to saves.
+/// folder as saves.old. Re-Save moves the current saves to saves.replaced and restores saves.old.
 /// </summary>
 public partial class MainWindow
 {
@@ -344,9 +344,9 @@ public partial class MainWindow
         var names = string.Join(", ", backups.Select(b => b.Label));
         // The backup is made once, at the first Install: say how old it is, so newer saves are not replaced by surprise.
         var oldest = backups.Min(b => Directory.GetLastWriteTime(b.Backup));
-        if (LocBox.Show(Localizer.T("Re-Save brings back the saves from before Install for: " + names + ". The current saves folder is deleted. Continue?")
-                + "\n\n" + Localizer.T("The backup is from") + " " + oldest.ToString("g") + ". "
-                + Localizer.T("The current saves are kept as saves.replaced until the next Install or Re-Save."),
+        if (LocBox.Show(Localizer.T($"Restore the original saves for {names}?")
+                + "\n" + Localizer.T($"The oldest backup is from {oldest:g}.")
+                + "\n\n" + Localizer.T("Your current saves will move to saves.replaced and replace any previous copy there."),
                 "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 

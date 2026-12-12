@@ -1042,7 +1042,9 @@ Play Series X ||| Series X ile oyna
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Runner'ların GitHub adresleri burada. Sayfasını tarayıcıda açmak için bir runner'a tıklayın.
 Which runner's saves do you want to bring back? ||| Hangi runner'ın kayıtlarını geri getirmek istiyorsunuz?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Henüz geri getirilecek bir saves.old yedeği yok. Yedek, ilk Install'a bastığınızda oluşturulur.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save, {0} için Install öncesi kayıtları geri getirir. Mevcut kayıt klasörü silinir. Devam edilsin mi?
+Restore the original saves for {0}? ||| {0} için ilk kayıtlar geri yüklensin mi?
+The oldest backup is from {0}. ||| En eski yedek {0} tarihinde oluşturuldu.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Mevcut kayıtlar saves.replaced klasörüne taşınacak ve varsa oradaki önceki kopyanın yerini alacak.
 Re-Saved: {0}. ||| Geri getirildi: {0}.
 Installed {0} into {1}. ||| {0}, {1} içine kuruldu.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Önce {0} bir kez açın; kayıt klasörü (data\<TITLE_ID>\saves) oluşsun. Oraya hiçbir şey kurulmadı.

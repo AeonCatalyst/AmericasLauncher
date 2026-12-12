@@ -983,7 +983,9 @@ Play Series X ||| العب Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| روابط GitHub للمشغّلات موجودة هنا. اضغط على أي مشغّل لفتح صفحته في المتصفح.
 Which runner's saves do you want to bring back? ||| ملفات حفظ أي مشغّل تريد استعادتها؟
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| لا توجد نسخة احتياطية saves.old لاستعادتها بعد. تُنشأ نسخة احتياطية في أول مرة تضغط فيها «تثبيت».
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| «إعادة الحفظ» تستعيد ملفات الحفظ التي كانت قبل التثبيت لـ: {0}. سيُحذف مجلد saves الحالي. هل تريد المتابعة؟
+Restore the original saves for {0}? ||| هل تريد استعادة ملفات الحفظ الأصلية لـ {0}؟
+The oldest backup is from {0}. ||| يعود تاريخ أقدم نسخة احتياطية إلى {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| ستُنقل ملفات الحفظ الحالية إلى saves.replaced وستحلّ محل أي نسخة سابقة هناك.
 Re-Saved: {0}. ||| تمت إعادة الحفظ: {0}.
 Installed {0} into {1}. ||| تم تثبيت {0} في {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| شغّل {0} مرة واحدة أولًا حتى يُنشأ مجلد الحفظ الخاص به (‎data\<TITLE_ID>\saves‎). لم يتم تثبيت أي شيء هناك.

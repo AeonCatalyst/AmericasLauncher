@@ -1009,7 +1009,9 @@ Play Series X ||| Xogar Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Aquí están as direccións de GitHub dos runners. Fai clic nun executor para abrir a súa páxina no navegador.
 Which runner's saves do you want to bring back? ||| De que executor queres recuperar as partidas?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Aínda non hai unha copia saves.old que restaurar. Créase a primeira vez que pulsas Install.
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save devolve as partidas de antes de Install para: {0}. O cartafol de partidas actual borrarase. Continuar?
+Restore the original saves for {0}? ||| Queres restaurar as partidas orixinais de {0}?
+The oldest backup is from {0}. ||| A copia de seguridade máis antiga é do {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| As partidas actuais moveranse a saves.replaced e substituirán calquera copia anterior que haxa alí.
 Re-Saved: {0}. ||| Restaurado: {0}.
 Installed {0} into {1}. ||| Instalado {0} en {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Primeiro inicia {0} unha vez, para que se cree o seu cartafol de partidas (data\<TITLE_ID>\saves). Non se instalou nada alí.

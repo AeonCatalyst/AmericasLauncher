@@ -1044,7 +1044,9 @@ Play Series X ||| 运行 Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| 这里是各 runner 的 GitHub 地址。点击某个 runner 即可在浏览器中打开其页面。
 Which runner's saves do you want to bring back? ||| 要恢复哪个 runner 的存档？
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| 尚没有可恢复的 saves.old 备份。第一次点击 Install 时会创建备份。
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| Re-Save 将为 {0} 恢复安装前的存档。当前存档文件夹将被删除。继续吗？
+Restore the original saves for {0}? ||| 要恢复 {0} 的原始存档吗？
+The oldest backup is from {0}. ||| 最早的备份创建于 {0}。
+Your current saves will move to saves.replaced and replace any previous copy there. ||| 当前存档将移至 saves.replaced 文件夹，并替换其中已有的副本。
 Re-Saved: {0}. ||| 已恢复：{0}
 Installed {0} into {1}. ||| 已将 {0} 安装到 {1}。
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| 请先启动一次 {0}，以创建其存档文件夹（data\<TITLE_ID>\saves）。未在那里安装任何内容。

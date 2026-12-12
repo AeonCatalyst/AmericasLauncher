@@ -983,7 +983,9 @@ Play Series X ||| Грати Series X
 The GitHub addresses of the runners are here. Click a runner to open its page in your browser. ||| Тут адреси ранерів на GitHub. Натисніть ранер, щоб відкрити його сторінку в браузері.
 Which runner's saves do you want to bring back? ||| Збереження якого ранера ви хочете повернути?
 There is no saves.old backup to bring back yet. A backup is made the first time you press Install. ||| Ще немає резервної копії saves.old для повернення. Копія створюється, коли ви вперше натискаєте «Встановити».
-Re-Save brings back the saves from before Install for: {0}. The current saves folder is deleted. Continue? ||| «Повернути збереження» повертає збереження, що були до встановлення, для: {0}. Поточну папку saves буде видалено. Продовжити?
+Restore the original saves for {0}? ||| Відновити початкові збереження для {0}?
+The oldest backup is from {0}. ||| Найстарішу резервну копію створено {0}.
+Your current saves will move to saves.replaced and replace any previous copy there. ||| Поточні збереження буде переміщено до папки saves.replaced. Вони замінять попередню копію, якщо вона там є.
 Re-Saved: {0}. ||| Збереження повернуто: {0}.
 Installed {0} into {1}. ||| {0} встановлено в {1}.
 Start {0} once first, so its saves folder (data\<TITLE_ID>\saves) is created. Nothing was installed there. ||| Спочатку запустіть {0} один раз, щоб створилася його папка збережень (data\<TITLE_ID>\saves). Туди нічого не встановлено.
