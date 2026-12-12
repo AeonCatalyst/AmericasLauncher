@@ -717,6 +717,13 @@ public partial class MainWindow : Window
         await ShowNvidiaOldReleasesAsync();
     }
 
+    private bool IsRunnerDestination(string target)
+    {
+        var full = Path.GetFullPath(target);
+        return !new[] { _config.GameExe, Environment.ProcessPath }.Any(path =>
+            !string.IsNullOrWhiteSpace(path) && full.Equals(Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Downloads darner.exe into a folder the user picks. No tag = the newest release; else that release's file.</summary>
     private async Task NvidiaInstallAsync(string? releaseTag, string? downloadUrl)
     {
@@ -745,7 +752,8 @@ public partial class MainWindow : Window
         }
 
         var target = Path.Combine(folder, "darner.exe");
-        var part = target + ".part";
+        var previous = (_config.NvidiaFolder, _config.NvidiaTag);
+        string? failure = null;
         _nvidiaBusy = true;
         UpdateNvidiaState();
         NvidiaStatusText.Text = "Downloading darner.exe...";
@@ -768,47 +776,40 @@ public partial class MainWindow : Window
                 // Install old: only the darner.exe file of the chosen release (never a zip).
                 exeUrl = downloadUrl ?? $"{NvidiaSite}/{NvidiaRepo}/releases/download/{tag}/darner.exe";
             }
-            using (var resp = await NvidiaHttp.GetAsync(exeUrl,
-                       System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                var total = resp.Content.Headers.ContentLength ?? 0;
-                await using var input = await resp.Content.ReadAsStreamAsync();
-                await using var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
-                var buffer = new byte[81920];
-                long done = 0;
-                var lastShown = DateTime.MinValue;
-                int n;
-                while ((n = await input.ReadAsync(buffer)) > 0)
+            var lastShown = DateTime.MinValue;
+            await RunnerExecutable.InstallAsync(NvidiaHttp, exeUrl, target,
+                () => previous == (_config.NvidiaFolder, _config.NvidiaTag)
+                    && !_nvidiaRunning && IsRunnerDestination(target),
+                () =>
                 {
-                    await output.WriteAsync(buffer.AsMemory(0, n));
-                    done += n;
-                    if (DateTime.UtcNow - lastShown > TimeSpan.FromMilliseconds(300))
+                    (_config.NvidiaFolder, _config.NvidiaTag) = (folder, tag);
+                    try { _configService.SaveOrThrow(_config); }
+                    catch
                     {
-                        lastShown = DateTime.UtcNow;
-                        NvidiaStatusText.Text = total > 0
-                            ? $"Downloading darner.exe... {done * 100 / total}%"
-                            : $"Downloading darner.exe... {done / 1048576} MB";
+                        (_config.NvidiaFolder, _config.NvidiaTag) = previous;
+                        throw;
                     }
-                }
-            }
-            File.Move(part, target, overwrite: true);
-
-            _config.NvidiaFolder = folder;
-            _config.NvidiaTag = tag;
-            _configService.Save(_config);
+                },
+                (done, total) =>
+                {
+                    if (DateTime.UtcNow - lastShown <= TimeSpan.FromMilliseconds(300)) return;
+                    lastShown = DateTime.UtcNow;
+                    NvidiaStatusText.Text = total > 0
+                        ? $"Downloading darner.exe... {done * 100 / total}%"
+                        : $"Downloading darner.exe... {done / 1048576} MB";
+                });
             NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
         }
         catch (Exception ex)
         {
-            try { if (File.Exists(part)) File.Delete(part); } catch { /* ignore */ }
-            NvidiaLog("Install failed: " + ex.Message);
-            NvidiaStatusText.Text = "Install failed: " + ex.Message;
+            failure = "Install failed: " + ex.Message;
+            NvidiaLog(failure);
         }
         finally
         {
             _nvidiaBusy = false;
             UpdateNvidiaState();
+            if (failure != null) NvidiaStatusText.Text = failure;
         }
     }
 

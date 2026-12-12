@@ -32,9 +32,16 @@ public partial class MainWindow
         {
             var r = runner;
             var folder = CnfFolderOf(r);
+            if (r == CnfRunner.Gimzzy)
+            {
+                // Gimzzy reads from its fixed AppData directory. A move would leave the build behind.
+                AddFolderSection(title, folder, CnfBuildInfo(folder), null, null, addEnabled: false);
+                continue;
+            }
             AddFolderSection(title, folder, CnfBuildInfo(folder),
-                () => { CnfActive = r; UpdateCnfState(); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                () => { CnfActive = r; UpdateCnfState(); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); });
+                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
+                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); },
+                reset: folder.Equals(CnfDefaultFolderOf(r), StringComparison.OrdinalIgnoreCase) ? null : () => ResetCnfFolder(r));
         }
 
         // Darner has two folders, each with its own section, so every button works on the folder its section shows.
@@ -55,8 +62,9 @@ public partial class MainWindow
         AddFolderSection("FoxHound", FoxHoundRoot, null,
             () =>
             {
+                if (_foxBusy) return;
                 var picked = PickFolder("Choose the folder for FoxHound", FoxHoundRoot);
-                if (picked == null) return;
+                if (picked == null || _foxBusy) return;
                 FoxHoundFolderOverride = picked;
                 _config.FoxHoundFolder = picked;
                 _configService.Save(_config);
@@ -92,10 +100,7 @@ public partial class MainWindow
     };
 
     /// <summary>True when the game files of a CNF runner are in the folder (the same check as Installed).</summary>
-    private static bool CnfRunnerInstalled(string folder) =>
-        Directory.Exists(folder)
-        && File.Exists(Path.Combine(folder, "bin", "larp.exe"))
-        && (File.Exists(Path.Combine(folder, "series-s.cmd")) || File.Exists(Path.Combine(folder, "series-x.cmd")));
+    private static bool CnfRunnerInstalled(string folder) => CnfFilesPresentIn(folder);
 
     /// <summary>"Build: vX.Y.Z" from the version on the first line of BUILD.txt; "Not installed" when the runner is not there.</summary>
     private static string CnfBuildInfo(string folder)
@@ -108,7 +113,8 @@ public partial class MainWindow
         return "Build: " + (m.Success ? m.Value : "unknown");
     }
 
-    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true)
+    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
+        Action? reset = null, bool moveWhenMissing = false)
     {
         var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
 
@@ -128,9 +134,9 @@ public partial class MainWindow
 
         var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         card.Children.Add(head);
-        if (exists)
+        if (exists || reset != null)
             card.Children.Add(new TextBox { Text = folder, FlowDirection = FlowDirection.LeftToRight, Style = (Style)FindResource("FolderPathBox"), Margin = new Thickness(0, 4, 0, 0) });
-        else
+        if (!exists)
             card.Children.Add(new TextBlock { Text = "Folder not found", FontSize = 12, Foreground = ThemeBrushes.Get("Status.Attention"), Margin = new Thickness(0, 4, 0, 0) });
 
         var dot = new System.Windows.Shapes.Ellipse
@@ -146,9 +152,15 @@ public partial class MainWindow
             b.Click += (_, _) => onClick?.Invoke();
             return b;
         }
+        if (reset != null)
+        {
+            var resetButton = DockButton("Reset path", "\uE777", true, reset);
+            resetButton.HorizontalAlignment = HorizontalAlignment.Left;
+            card.Children.Add(resetButton);
+        }
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));
-        actions.Children.Add(DockButton("Move folder", "\uE8DE", exists && move != null, move));
+        actions.Children.Add(DockButton("Move folder", "\uE8DE", (exists || moveWhenMissing) && move != null, move));
         actions.Children.Add(DockButton("Open folder", "\uE838", exists, () =>
         {
             // The folder may have been deleted since this page was drawn: check again, never start a missing path.
@@ -300,7 +312,7 @@ public partial class MainWindow
         });
 
         string? error = null;
-        var leftovers = new List<string>();   // what CnfMoveTree said about old folders it copied but could not fully remove
+        var leftovers = new List<string>();   // what the transfer reported about old folders it copied but could not fully remove
         var inNewPlace = new List<string>();  // parts whose copy in the new place is complete
         var keepThere = new HashSet<string>();   // of those, the ones whose old folder is still partly there
 
@@ -310,7 +322,7 @@ public partial class MainWindow
             string? current = null;
             try
             {
-                var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => CnfFolderBytes(Path.Combine(root, name))));
+                var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => FolderTransfer.Measure(Path.Combine(root, name))));
                 var total = sizes.Values.Sum();
                 long before = 0;
                 Directory.CreateDirectory(picked);
@@ -321,9 +333,8 @@ public partial class MainWindow
                     var to = Path.Combine(picked, name);
                     var offset = before;
                     var partProgress = new Progress<(long Done, long Total)>(p => progress.Report((offset + p.Done, total)));
-                    if (Directory.Exists(to)) Directory.Delete(to);   // empty: checked above
-                    try { await Task.Run(() => CnfMoveTree(from, to, partProgress, sizes[name])); }
-                    catch (CnfLeftoverException ex)
+                    try { await Task.Run(() => FolderTransfer.Move(from, to, partProgress, sizes[name], allowEmpty: true)); }
+                    catch (FolderTransfer.LeftoverException ex)
                     {
                         leftovers.Add(ex.Message);
                         keepThere.Add(name);
@@ -346,7 +357,7 @@ public partial class MainWindow
                     {
                         var from = Path.Combine(picked, name);
                         var to = Path.Combine(root, name);
-                        await Task.Run(() => CnfMoveTree(from, to, new Progress<(long Done, long Total)>(), 0));
+                        await Task.Run(() => FolderTransfer.Move(from, to, new Progress<(long Done, long Total)>(), 0));
                     }
                     catch (Exception) { stuck.Add(Path.Combine(picked, name)); }
                 }

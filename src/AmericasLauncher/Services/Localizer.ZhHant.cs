@@ -999,7 +999,7 @@ Pipeline / shared cache for Larpcity ||| Larpcity 的管線/共用快取
 Pipeline / shared cache for Larp-AMD ||| Larp-AMD 的管線/共用快取
 Show your Americas Launcher status on Discord while the launcher is open. ||| 啟動器開啟時，在 Discord 上顯示 Americas Launcher 狀態。
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| 遊戲執行時在 Discord 上顯示目前版本名稱。關閉後僅顯示 GTA VI。
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Original CNF 檔案因誤報被認為含有病毒，實際上是安全的。請透過 Defender 手動解除攔截。
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| 如果 Windows 安全性對 Original CNF 發出警示，請保持檔案封鎖狀態。請確認下載來源，並在執行前請執行器維護者檢查警示。
 Mods for CNF may not work yet. This has not been tested. ||| CNF 的模組可能暫時無法使用，尚未測試。
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods。如果缺失，啟動器會建立它。此處無法更改該資料夾。
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動查詢：%LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves。每臺電腦的標題 ID 不同，因此啟動器會自動為你查詢。此處無法更改該資料夾。
@@ -1021,6 +1021,8 @@ Wait until CNF has finished. ||| 請等待 CNF 完成。
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| 請先在設定中設定 Game Folder，game-dir.txt 將據此寫入。
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install 會下載 larp.zip 並解壓，同時用你的 Game Folder 寫入 game-dir.txt。Play 會執行 series-s.cmd 或 series-x.cmd。
 Downloads the newest larp.zip. ||| 下載最新的 larp.zip。
+Different build ||| 版本不同
+Installed build: {0}. Use Install to switch to {1}. ||| 已安裝的版本：{0}。按一下「安裝」切換至 {1}。
 Install save ||| 安裝存檔
 (applied) ||| （已應用）
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| 這將刪除 victory.exe 和整個資料夾 {0}，包括其設定、快取和存檔。繼續嗎？

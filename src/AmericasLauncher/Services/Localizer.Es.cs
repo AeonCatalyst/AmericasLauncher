@@ -1041,7 +1041,7 @@ Pipeline / shared cache for Larpcity ||| Pipeline / caché compartida de Larpcit
 Pipeline / shared cache for Larp-AMD ||| Pipeline / caché compartida de Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| Muestra el estado de Americas Launcher en Discord mientras el lanzador está abierto.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Muestra el nombre de la compilación activa en Discord mientras un juego está en ejecución. Desactívalo para mostrar solo GTA VI.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Se cree que el archivo de Original CNF contiene un virus por un falso positivo. En realidad es seguro. Debe quitar el bloqueo de Defender manualmente.
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| Si Seguridad de Windows muestra una alerta sobre Original CNF, mantén el archivo bloqueado. Comprueba el origen de la descarga y pide a los responsables del runner que revisen la alerta antes de ejecutarlo.
 Mods for CNF may not work yet. This has not been tested. ||| Los mods de CNF puede que aún no funcionen. No se ha probado.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. El launcher la crea si falta. La carpeta no se puede cambiar aquí.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. El ID del título es distinto en cada ordenador, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
@@ -1063,6 +1063,8 @@ Wait until CNF has finished. ||| Espera a que CNF termine.
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Primero define la Game Folder en Ajustes. Con ella se escribe game-dir.txt.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install descarga larp.zip, lo extrae y escribe game-dir.txt con tu Game Folder. Play ejecuta series-s.cmd o series-x.cmd.
 Downloads the newest larp.zip. ||| Descarga el larp.zip más reciente.
+Different build ||| Otra compilación
+Installed build: {0}. Use Install to switch to {1}. ||| Compilación instalada: {0}. Usa Instalar para cambiar a {1}.
 Install save ||| Instalar partida
 (applied) ||| (aplicado)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| Se borrarán victory.exe y toda la carpeta {0}, incluidos sus ajustes, caché y partidas. ¿Continuar?

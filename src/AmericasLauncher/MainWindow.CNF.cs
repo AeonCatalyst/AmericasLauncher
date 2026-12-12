@@ -2,7 +2,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using System.Windows;
@@ -49,6 +48,7 @@ public partial class MainWindow
     private bool _cnfBusy;
     private bool _cnfRunning;
     private bool _cnfConfiguring;
+    private bool _cnfRecoveryRequired;
     private string? _cnfNote;
     /// <summary>True when the last CNF request failed at the connection level (its site is unreachable).</summary>
     private bool _cnfUnreachable;
@@ -115,8 +115,7 @@ public partial class MainWindow
     internal static string CnfGimzzyFolder =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "gimzzylarp");
 
-    /// <summary>The default folder of the runner that is shown.</summary>
-    private static string CnfActiveDefaultFolder => CnfActive switch
+    private static string CnfDefaultFolderOf(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => CnfCommunityDefaultFolder,
         CnfRunner.Amd => CnfAmdDefaultFolder,
@@ -124,14 +123,7 @@ public partial class MainWindow
         _ => CnfDefaultFolder,
     };
 
-    /// <summary>The folder override of the runner that is shown ("" = its default folder).</summary>
-    private static string CnfActiveFolderOverride => CnfActive switch
-    {
-        CnfRunner.Community => CnfCommunityFolderOverride,
-        CnfRunner.Amd => CnfAmdFolderOverride,
-        CnfRunner.Gimzzy => "",
-        _ => CnfFolderOverride,
-    };
+    private static string CnfActiveDefaultFolder => CnfDefaultFolderOf(CnfActive);
 
     /// <summary>The folder name of the runner that is shown: CNF-Larp, CNF-Larp-Community or CNF-Larp-AMD.</summary>
     private static string CnfActiveFolderName => Path.GetFileName(CnfActiveDefaultFolder);
@@ -224,7 +216,10 @@ public partial class MainWindow
         var installed = CnfInstalled;
         var hasUpdate = _cnfLatestTag != null && installed && !string.IsNullOrEmpty(CnfActiveTag) && CnfIsNewerTag(_cnfLatestTag, CnfActiveTag);
 
+        var mismatch = !_cnfBusy && !_cnfRunning ? CommunityPlatformWarning() : null;
+        CnfPlatformBox.ToolTip = mismatch;
         if (_cnfNote != null) CnfStatusText.Text = _cnfNote;
+        else if (mismatch != null) CnfStatusText.Text = mismatch;
         else if (_cnfBusy) CnfStatusText.Text = "Working...";
         else if (_cnfRunning) CnfStatusText.Text = "Running...";
         else if (!installed) CnfStatusText.Text = "Not installed yet. Click Install.";
@@ -236,6 +231,7 @@ public partial class MainWindow
         var (pill, dot) = _cnfRunning ? ("Running...", "Accent.Light")
             : _cnfBusy ? ("Working...", "Accent.Light")
             : !installed ? ("Not installed", "Text.StatusIdle")
+            : mismatch != null ? ("Different build", "Status.Attention")
             : hasUpdate ? ("New Update Available", "Status.Attention")
             : ("Installed", "Status.SuccessVivid");
         CnfStatePill.Text = pill;
@@ -247,8 +243,6 @@ public partial class MainWindow
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
-        if (CnfSetDefaultFolderButton != null)
-            CnfSetDefaultFolderButton.Visibility = string.IsNullOrWhiteSpace(CnfActiveFolderOverride) ? Visibility.Collapsed : Visibility.Visible;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
@@ -315,7 +309,8 @@ public partial class MainWindow
         try
         {
             if (await (CnfIsCommunity ? CommunityFetchLatestAsync() : CnfFetchLatestAsync()))
-                _cnfNote = string.IsNullOrEmpty(CnfActiveTag) ? $"Latest release: {_cnfLatestTag}. Click Install to download it."
+                _cnfNote = CommunityPlatformWarning() != null ? null
+                    : string.IsNullOrEmpty(CnfActiveTag) ? $"Latest release: {_cnfLatestTag}. Click Install to download it."
                     : string.Equals(_cnfLatestTag, CnfActiveTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date ({_cnfLatestTag})."
                     : !CnfIsNewerTag(_cnfLatestTag!, CnfActiveTag) ? $"Up to date. Installed {CnfActiveTag} is newer than the stable release {_cnfLatestTag}."
                     : $"A new release is available ({CnfActiveTag} -> {_cnfLatestTag}). Click Install to update.";
@@ -326,8 +321,6 @@ public partial class MainWindow
             UpdateCnfState();
         }
     }
-
-    private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
 
     private void CnfCardOriginal_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
 
@@ -399,6 +392,7 @@ public partial class MainWindow
     {
         if (CnfPlatformBox == null) return;
         CnfPlatformBox.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
+        CnfPlatformBox.IsEnabled = !_cnfBusy && !_cnfRunning;
         ApplyCnfConsoleThumb(animate: false);
         var target = SelectedCommunityPlatform;
         foreach (System.Windows.Controls.ComboBoxItem item in CnfPlatformBox.Items)
@@ -415,9 +409,15 @@ public partial class MainWindow
     {
         if (CnfPlatformBox?.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
         var val = item.Content?.ToString() ?? "Windows-Nvidia";
-        if (string.Equals(_config.CnfCommunityPlatform, val, StringComparison.OrdinalIgnoreCase)) return;
+        if (string.Equals(SelectedCommunityPlatform, val, StringComparison.OrdinalIgnoreCase)) return;
+        if (_cnfBusy || _cnfRunning) { SyncCnfPlatformBox(); return; }
         _config.CnfCommunityPlatform = val;
         _configService.Save(_config);
+        // One release tag can have several incompatible FULL and UPDATE packages.
+        // Neither the earlier check result nor its URLs apply to the new choice.
+        _cnfLatestTag = _cnfLatestUrl = _cnfLatestUpdateUrl = _cnfNote = null;
+        _cnfUnreachable = false;
+        UpdateCnfState();
     }
 
     private void CnfCardAmd_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Amd);
@@ -529,11 +529,30 @@ public partial class MainWindow
         return true;
     }
 
-    /// <summary>Opens the given CNF section on the CNF page (as clicking its card does), so Quick Play works in that section.</summary>
-    private void OpenCnfSection(CnfRunner runner)
+    /// <summary>
+    /// True when the CNF page may work on the given version now. While CNF is installing, configuring or running, the
+    /// work in progress reads the shown version for its folder and its tag, so another version must not be shown
+    /// under it: that is refused with a message.
+    /// </summary>
+    private bool CnfCanWorkOn(CnfRunner runner)
     {
-        ShowCnfRunner(runner, clearUpdateUrl: false);
+        if (!_cnfBusy && !_cnfRunning) return true;
+        if (_cnfExpanded && CnfActive == runner) return true;
+        LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    /// <summary>Opens the given CNF section on the CNF page (as clicking its card does), so Quick Play works in that section.</summary>
+    /// <remarks>False, with the CNF page shown, when CNF is busy with another version. The version CNF is busy with is
+    /// shown as it is: its note and its release are not reset under the work in progress.</remarks>
+    private bool OpenCnfSection(CnfRunner runner)
+    {
+        var working = _cnfBusy || _cnfRunning;
+        if (working) CnfNavButton.IsChecked = true;   // the page keeps the version CNF is busy with
+        if (!CnfCanWorkOn(runner)) return false;
+        if (!working) ShowCnfRunner(runner, clearUpdateUrl: false);
         CnfNavButton.IsChecked = true;
+        return true;
     }
 
     /// <summary>A click on a version selects it. Clicking the shown one again keeps it: one version is always selected.</summary>
@@ -634,16 +653,12 @@ public partial class MainWindow
         UpdateCnfState();
         LoadCnfSettings();
         _ = RefreshStorageAsync();
+        RefreshFoldersPage();
     }
 
     private async void CnfCheckFolder_Click(object sender, RoutedEventArgs e)
     {
-        CnfGearMenu.IsOpen = false;
-        if (_cnfBusy || _cnfRunning)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
             Title = "Choose the CNF-Larp folder",
@@ -679,6 +694,8 @@ public partial class MainWindow
                 LocBox.Show($"A folder named CNF-Larp already exists in {parent}. Rename or move it first.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+            if (LocBox.Show($"Rename this folder and everything in it?\n\n{folder}\n\nNew name:\n{renamed}",
+                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             try { Directory.Move(folder, renamed); }
             catch (Exception ex)
             {
@@ -687,13 +704,19 @@ public partial class MainWindow
             }
             folder = renamed;
         }
+        if (!folder.Equals(CnfFolderPath, StringComparison.OrdinalIgnoreCase)) CnfActiveTag = "";
         CnfSetFolder(folder);
         // A folder added by hand counts as a first install: Play needs a tag, and configure.cmd runs in the log.
         if (string.IsNullOrEmpty(CnfActiveTag))
         {
             // Larpcity folders have a BUILD.txt whose first line names the version, e.g. "LarpCity v1.2.4 - Windows NVIDIA (UPDATE)".
             // That release counts as the installed build, so it shows as installed in Select Build(All).
-            var buildTag = CnfActive == CnfRunner.Community ? await CnfCommunityTagFromBuildFileAsync(folder) : "";
+            // The tag lookup can wait for GitHub. Pin the selected runner until it completes.
+            string buildTag;
+            _cnfBusy = true;
+            UpdateCnfState();
+            try { buildTag = CnfActive == CnfRunner.Community ? await CnfCommunityTagFromBuildFileAsync(folder) : ""; }
+            finally { _cnfBusy = false; }
             CnfActiveTag = buildTag.Length > 0 ? buildTag : "manual";
             _configService.Save(_config);
             UpdateCnfState();
@@ -726,13 +749,8 @@ public partial class MainWindow
 
     private async void CnfMoveFolder_Click(object sender, RoutedEventArgs e)
     {
-        CnfGearMenu.IsOpen = false;
-        if (_cnfBusy || _cnfRunning)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        var source = CnfFolderPath.TrimEnd('\\');
+        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
+        var source = Path.TrimEndingDirectorySeparator(CnfFolderPath);
         if (!Directory.Exists(source))
         {
             LocBox.Show("CNF is not installed here, so there is nothing to move.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -744,7 +762,7 @@ public partial class MainWindow
         var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where to move CNF-Larp" };
         if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
 
-        var parent = dlg.FolderName.TrimEnd('\\');
+        var parent = Path.TrimEndingDirectorySeparator(dlg.FolderName);
         if (string.Equals(parent, source, StringComparison.OrdinalIgnoreCase)
             || parent.StartsWith(source + "\\", StringComparison.OrdinalIgnoreCase))
         {
@@ -778,10 +796,10 @@ public partial class MainWindow
         try
         {
             win.Show();
-            var total = await System.Threading.Tasks.Task.Run(() => CnfFolderBytes(source));
-            await System.Threading.Tasks.Task.Run(() => CnfMoveTree(source, target, progress, total));
+            var total = await System.Threading.Tasks.Task.Run(() => FolderTransfer.Measure(source));
+            await System.Threading.Tasks.Task.Run(() => FolderTransfer.Move(source, target, progress, total));
         }
-        catch (CnfLeftoverException ex)
+        catch (FolderTransfer.LeftoverException ex)
         {
             leftover = ex.Message;
         }
@@ -810,94 +828,23 @@ public partial class MainWindow
         LocBox.Show($"CNF-Larp was moved to: {target}", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    private static long CnfFolderBytes(string folder) =>
-        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Sum(f =>
-        {
-            try { return new FileInfo(f).Length; }
-            catch { return 0L; }
-        });
-
-    private static void CnfMoveTree(string source, string target, IProgress<(long Done, long Total)> progress, long total)
+    private bool CanChangeCnfFolder()
     {
-        try
-        {
-            Directory.Move(source, target);
-            progress.Report((total, total));
-            return;
-        }
-        catch (IOException)
-        {
-            // The new place is on another drive: copy everything, then remove the old folder.
-        }
-        var done = new long[1];
-        try { CnfCopyDirectory(source, target, progress, total, done); }
-        catch
-        {
-            if (Directory.Exists(target)) Directory.Delete(target, true);
-            throw;
-        }
-        CnfDeleteOldFolder(source);
+        if (!_cnfBusy && !_cnfRunning && !_autoSaveBusy && !_mfgBusy && !_wsBusy) return true;
+        LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
     }
 
-    /// <summary>Thrown when the new copy is complete but the old folder could not be fully removed.</summary>
-    private sealed class CnfLeftoverException : IOException
+    private void ResetCnfFolder(CnfRunner runner)
     {
-        public CnfLeftoverException(string message) : base(message) { }
-    }
-
-    private static void CnfDeleteOldFolder(string folder)
-    {
-        var problems = new List<string>();
-        foreach (var file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
-        {
-            try
-            {
-                File.SetAttributes(file, FileAttributes.Normal);
-                File.Delete(file);
-            }
-            catch (Exception ex)
-            {
-                problems.Add(file + " (" + ex.Message + ")");
-            }
-        }
-        if (problems.Count == 0)
-        {
-            try { Directory.Delete(folder, true); }
-            catch (Exception ex) { problems.Add(folder + " (" + ex.Message + ")"); }
-        }
-        if (problems.Count > 0)
-            throw new CnfLeftoverException($"The old folder still has {problems.Count} item(s), for example: {problems[0]}. Delete it by hand.");
-    }
-
-    private static void CnfCopyDirectory(string from, string to, IProgress<(long Done, long Total)> progress, long total, long[] done)
-    {
-        Directory.CreateDirectory(to);
-        var buffer = new byte[1 << 20];
-        foreach (var file in Directory.GetFiles(from))
-        {
-            using var input = File.OpenRead(file);
-            using var output = File.Create(Path.Combine(to, Path.GetFileName(file)));
-            int read;
-            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                output.Write(buffer, 0, read);
-                done[0] += read;
-                progress.Report((done[0], total));
-            }
-        }
-        foreach (var dir in Directory.GetDirectories(from))
-            CnfCopyDirectory(dir, Path.Combine(to, Path.GetFileName(dir)), progress, total, done);
-    }
-
-    private void CnfSetDefaultFolder_Click(object sender, RoutedEventArgs e)
-    {
-        CnfGearMenu.IsOpen = false;
-        if (_cnfBusy || _cnfRunning)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        CnfSetFolder(CnfActiveDefaultFolder);
+        if (runner == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
+        var target = CnfDefaultFolderOf(runner);
+        if (LocBox.Show($"Use the default folder for {CnfDisplayName(runner)}?\n\n{target}\n\n" +
+                $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderOf(runner)}",
+                "Folders", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return;
+        ShowCnfRunner(runner);
+        CnfActiveTag = "";
+        CnfSetFolder(target);
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>
@@ -912,21 +859,35 @@ public partial class MainWindow
     private async void CnfInstallLast_Click(object sender, RoutedEventArgs e)
     {
         CnfInstallMenu.IsOpen = false;
+        if (_cnfBusy || _cnfRunning) return;
         if (_cnfLatestTag == null || _cnfLatestUrl == null)
         {
-            var found = CnfIsCommunity ? await CommunityFetchLatestAsync() : await CnfFetchLatestAsync();
-            if (!found) { UpdateCnfState(); return; }
+            // Busy while the release is looked up: no other version can be shown until the answer is back, so the
+            // release that is found is installed into the version it was asked for.
+            _cnfBusy = true;
+            _cnfNote = "Checking for updates...";
+            UpdateCnfState();
+            bool found;
+            try { found = CnfIsCommunity ? await CommunityFetchLatestAsync() : await CnfFetchLatestAsync(); }
+            finally { _cnfBusy = false; }
+            if (!found)
+            {
+                _quickSetupCnf = null;   // nothing was installed, so no setup waits on a later install
+                UpdateCnfState();
+                return;
+            }
+            _cnfNote = null;
         }
-        // An installed Windows NVIDIA build of Community CNF-Larp takes the small UPDATE zip. A first install, another
-        // build, or a folder that misses the files the update does not carry, takes the FULL zip, and so does an
-        // update that failed. Install old always takes the FULL zip.
+        // Only an existing installation for this platform can take its smaller UPDATE package.
         var tag = _cnfLatestTag!;
         var fullUrl = _cnfLatestUrl!;
-        if (CnfActive == CnfRunner.Community && _cnfLatestUpdateUrl != null && CommunityCanUpdate(CnfFolderPath))
+        if (CnfActive == CnfRunner.Community && _cnfLatestUpdateUrl != null && CommunityCanUpdate(CnfFolderPath, SelectedCommunityPlatform))
         {
             CnfLog($"Updating to {tag} with the UPDATE zip. The files it does not carry are kept.");
+            var setup = _quickSetupCnf;
             if (await CnfInstallAsync(tag, _cnfLatestUpdateUrl)) return;
-            if (_cnfBusy || _cnfRunning) return;
+            if (_cnfBusy || _cnfRunning || _cnfRecoveryRequired) return;
+            _quickSetupCnf = setup;
             CnfLog($"The UPDATE zip could not be installed ({_cnfNote}). Installing the FULL zip instead.");
         }
         await CnfInstallAsync(tag, fullUrl);
@@ -982,17 +943,18 @@ public partial class MainWindow
         }
 
         var win = NewDialog("Install an older version", 520, 560);
+        var matchingBuild = CnfActive != CnfRunner.Community || CommunityCanUpdate(CnfFolderPath, SelectedCommunityPlatform);
         var stack = new StackPanel();
         stack.Children.Add(Txt("Only Install \"Update\" if you have a full build!", 13, "Status.Attention"));
         foreach (var (tag, url, pre, baseLabel) in list)
         {
-            // The installed mark goes on the Windows FULL build of the installed tag only.
-            var isInstalled = string.Equals(tag, CnfActiveTag, StringComparison.OrdinalIgnoreCase)
-                              && (baseLabel == tag || baseLabel == tag + " Windows FULL");
+            var updateOnly = CnfActive == CnfRunner.Community && baseLabel.EndsWith(" UPDATE", StringComparison.OrdinalIgnoreCase);
+            var isInstalled = matchingBuild && !updateOnly && string.Equals(tag, CnfActiveTag, StringComparison.OrdinalIgnoreCase);
             var label = baseLabel + (pre ? "  (experimental)" : "") + (isInstalled ? "  (installed)" : "");
             var button = new Button
             {
                 Content = label,
+                IsEnabled = !updateOnly || matchingBuild,
                 Style = (Style)FindResource("SecondaryButton"),
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(14, 8, 14, 8),
@@ -1001,6 +963,8 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
+                // Choosing an older build must never pair its tag with a previously checked stable URL.
+                _cnfLatestTag = _cnfLatestUrl = _cnfLatestUpdateUrl = null;
                 await CnfInstallAsync(tag, url);
             };
             stack.Children.Add(button);
@@ -1049,8 +1013,10 @@ public partial class MainWindow
             return false;
         }
         var installed = false;
-        var zipPath = Path.Combine(Path.GetTempPath(),
-            CnfIsCommunity ? CommunityFileName(url) : "AmericasLauncher-larp.zip");
+        _cnfRecoveryRequired = false;
+        var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + ".zip");
+        var ownsDownload = false;
+        var gimzzy = CnfActive == CnfRunner.Gimzzy;
         var dir = CnfFolderPath;
         _cnfBusy = true;
         _cnfNote = "Downloading larp.zip...";
@@ -1060,49 +1026,31 @@ public partial class MainWindow
             using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
             {
                 resp.EnsureSuccessStatusCode();
-                await using var fs = File.Create(zipPath);
+                await using var fs = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                ownsDownload = true;
                 await resp.Content.CopyToAsync(fs);
             }
-            Directory.CreateDirectory(dir);
-            var root = Path.GetFullPath(dir) + Path.DirectorySeparatorChar;
-            if (CnfIsCommunity) CnfExtractUpdate(zipPath, dir);
-            else using (var zip = ZipFile.OpenRead(zipPath))
-            {
-                foreach (var entry in zip.Entries)
-                {
-                    var target = Path.GetFullPath(Path.Combine(dir, entry.FullName.Replace('\\', '/')));
-                    if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("unsafe path in the zip: " + entry.FullName);
-                    if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
-                    {
-                        Directory.CreateDirectory(target);
-                        continue;
-                    }
-                    if (CnfIsKeptFile(entry.FullName) && File.Exists(target)) continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    entry.ExtractToFile(target, overwrite: true);
-                }
-            }
-            if (CnfActive == CnfRunner.Gimzzy) GimzzyRedirectDataFolder(dir);
+            await Task.Run(() => RunnerPackage.Install(zipPath, dir, "bin/larp.exe", CnfIsKeptFile,
+                gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
             _configService.Save(_config);
-            _cnfLatestTag = tag;
             _cnfNote = null;
             installed = true;
             CnfLog($"Installed CNF {tag} into {dir}.");
             QuickSetupCnfConfiguring();
-            await CnfConfigureAsync();
-            if (_quickSetupCnf is { } quick) FinishQuickSetupCnf(quick);
+            EndQuickSetupCnf(await CnfConfigureAsync());
         }
         catch (Exception ex)
         {
+            _cnfRecoveryRequired = ex is RunnerPackage.RecoveryException;
             _quickSetupCnf = null;
             _cnfNote = "Install failed: " + ex.Message;
         }
         finally
         {
             _cnfBusy = false;
-            try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch (IOException) { }
+            try { if (ownsDownload) File.Delete(zipPath); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             UpdateCnfState();
         }
         return installed;
@@ -1118,6 +1066,10 @@ public partial class MainWindow
         // options.ini holds the frame rate and stream budget the user set: an update zip does not carry it either.
         return r.StartsWith("data/", StringComparison.OrdinalIgnoreCase)
             || r.StartsWith("mods/", StringComparison.OrdinalIgnoreCase)
+            || r.StartsWith("saves/", StringComparison.OrdinalIgnoreCase)
+            || r.StartsWith("saves.", StringComparison.OrdinalIgnoreCase)
+            || r.Equals("last-choice.txt", StringComparison.OrdinalIgnoreCase)
+            || r.Equals("game-dir.txt", StringComparison.OrdinalIgnoreCase)
             || r.Equals("options.ini", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -1177,18 +1129,43 @@ public partial class MainWindow
     /// passed as -GameDir, so its first question is never asked. Its other questions are answered in the box under the log.
     /// configure.cmd itself is not used: its final pause waits for a key that nobody can press here.
     /// </summary>
-    private async Task CnfConfigureAsync()
+    /// <returns>
+    /// True when configure ran to its end without an error, and when the release has no configure script to run.
+    /// False when it was stopped, failed or could not start.
+    /// </returns>
+    private async Task<bool> CnfConfigureAsync()
+    {
+        // Remembered across restarts: files in the folder do not tell whether configure ever finished.
+        var runner = CnfActive;
+        SetCnfConfigurePending(runner, true);
+        var configured = await CnfRunConfigureAsync();
+        SetCnfConfigurePending(runner, !configured);
+        return configured;
+    }
+
+    private bool CnfConfigureIsPending(CnfRunner runner) =>
+        _config.CnfConfigurePending.Contains(runner.ToString(), StringComparer.OrdinalIgnoreCase);
+
+    private void SetCnfConfigurePending(CnfRunner runner, bool pending)
+    {
+        if (CnfConfigureIsPending(runner) == pending) return;
+        _config.CnfConfigurePending.RemoveAll(name => string.Equals(name, runner.ToString(), StringComparison.OrdinalIgnoreCase));
+        if (pending) _config.CnfConfigurePending.Add(runner.ToString());
+        _configService.Save(_config);
+    }
+
+    private async Task<bool> CnfRunConfigureAsync()
     {
         var ps1 = Path.Combine(CnfFolderPath, "bin", "configure.ps1");
         if (!File.Exists(ps1))
         {
             CnfLog("bin\\configure.ps1 is not in the CNF folder, so nothing was configured.");
-            return;
+            return true;
         }
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
         {
             CnfShowBigWarning("Set the Game Folder in Settings first. configure.cmd asks for it as its first question.");
-            return;
+            return false;
         }
 
         var gameDir = _config.GameFolder.TrimEnd('\\');
@@ -1216,6 +1193,7 @@ public partial class MainWindow
         UpdateCnfState();
         CnfLog("> configure.cmd");
         string? lastShown = null;
+        var configured = false;
         try
         {
             // A finished line goes to the log once. The unfinished line (a question waiting for an answer) is shown in
@@ -1236,6 +1214,7 @@ public partial class MainWindow
                 send => { _cnfSend = send; }, cts.Token, partial: Partial);
             CnfLog($"configure finished with code {code}.");
             if (code == 0 && CnfActive == CnfRunner.Gimzzy) await GimzzyChooseCacheAsync();
+            configured = code == 0;
         }
         catch (OperationCanceledException)
         {
@@ -1256,6 +1235,7 @@ public partial class MainWindow
             UpdateCnfState();
             LoadCnfSettings();
         }
+        return configured;
     }
 
     /// <summary>Shows the question the script is waiting on (empty hides it). Called from the reading thread.</summary>

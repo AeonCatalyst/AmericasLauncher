@@ -1033,7 +1033,7 @@ Pipeline / shared cache for Larpcity ||| Larpcity 的管线/共享缓存
 Pipeline / shared cache for Larp-AMD ||| Larp-AMD 的管线/共享缓存
 Show your Americas Launcher status on Discord while the launcher is open. ||| 启动器打开时，在 Discord 上显示 Americas Launcher 状态。
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| 游戏运行时在 Discord 上显示当前版本名称。关闭后仅显示 GTA VI。
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Original CNF 文件因误报被认为含有病毒，实际上是安全的。请通过 Defender 手动解除拦截。
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| 如果 Windows 安全中心对 Original CNF 发出警报，请保持文件处于阻止状态。请核实下载来源，并在运行前请运行器维护者检查警报。
 Mods for CNF may not work yet. This has not been tested. ||| CNF 的模组可能暂时无法使用，尚未测试。
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods。如果缺失，启动器会创建它。此处无法更改该文件夹。
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找：%LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
@@ -1055,6 +1055,8 @@ Wait until CNF has finished. ||| 请等待 CNF 完成。
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| 请先在设置中设置 Game Folder，game-dir.txt 将据此写入。
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install 会下载 larp.zip 并解压，同时用你的 Game Folder 写入 game-dir.txt。Play 会运行 series-s.cmd 或 series-x.cmd。
 Downloads the newest larp.zip. ||| 下载最新的 larp.zip。
+Different build ||| 版本不同
+Installed build: {0}. Use Install to switch to {1}. ||| 已安装的版本：{0}。点击“安装”切换到 {1}。
 Install save ||| 安装存档
 (applied) ||| （已应用）
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| 这将删除 victory.exe 和整个文件夹 {0}，包括其设置、缓存和存档。继续吗？

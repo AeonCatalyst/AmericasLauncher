@@ -1032,7 +1032,7 @@ Pipeline / shared cache for Larpcity ||| Pipeline- / gedeelde cache voor Larpcit
 Pipeline / shared cache for Larp-AMD ||| Pipeline- / gedeelde cache voor Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| Toon je Americas Launcher-status op Discord terwijl de launcher open is.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Toon de naam van de actieve build op Discord terwijl een spel draait. Zet dit uit om alleen GTA VI te tonen.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Het originele CNF-bestand wordt als virus gemarkeerd door een false positive. Het is eigenlijk veilig, maar je moet de blokkering handmatig verwijderen in Windows Defender
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| Als Windows-beveiliging een waarschuwing geeft voor Original CNF, laat het bestand dan geblokkeerd. Controleer de downloadbron en vraag de beheerders van de runner om de melding te beoordelen voordat je het uitvoert.
 Mods for CNF may not work yet. This has not been tested. ||| Mods voor CNF werken misschien nog niet. Dit is niet getest.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. De launcher maakt hem aan als hij ontbreekt. De map kan hier niet worden gewijzigd.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gevonden: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. De titel-ID verschilt per computer, dus de launcher zoekt hem voor je op. De map kan hier niet worden gewijzigd.
@@ -1054,6 +1054,8 @@ Wait until CNF has finished. ||| Wacht tot CNF klaar is.
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Stel eerst de spelmap in bij Instellingen. game-dir.txt wordt daarmee geschreven.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Installeren downloadt larp.zip, pakt die uit en schrijft game-dir.txt met je spelmap. Spelen start series-s.cmd of series-x.cmd.
 Downloads the newest larp.zip. ||| Downloadt de nieuwste larp.zip.
+Different build ||| Andere build
+Installed build: {0}. Use Install to switch to {1}. ||| Geïnstalleerde build: {0}. Klik op Installeren om naar {1} te wisselen.
 Install save ||| Opslag installeren
 (applied) ||| (toegepast)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| Dit verwijdert victory.exe en de hele map {0}, inclusief de instellingen, cache en opslag. Doorgaan?

@@ -1031,7 +1031,7 @@ Pipeline / shared cache for Larpcity ||| Larpcity için pipeline / ortak önbell
 Pipeline / shared cache for Larp-AMD ||| Larp-AMD için pipeline / ortak önbellek
 Show your Americas Launcher status on Discord while the launcher is open. ||| Launcher açıkken Americas Launcher durumunu Discord'da göster.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Oyun çalışırken etkin derleme adını Discord'da göster. Yalnızca GTA VI göstermek için kapatın.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Orijinal CNF dosyası, yanlış pozitif bir sonuç nedeniyle virüs olarak işaretlenmiştir. Aslında güvenli bir dosyadır, ancak Windows Defender’daki engellemeyi manuel olarak kaldırmanız gerekmektedir.
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| Windows Güvenliği, Original CNF için uyarı verirse dosyanın engelini kaldırmayın. İndirme kaynağını kontrol edin ve çalıştırmadan önce geliştiricilerden uyarıyı incelemelerini isteyin.
 Mods for CNF may not work yet. This has not been tested. ||| CNF modları henüz çalışmayabilir. Test edilmedi.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Eksikse launcher oluşturur. Klasör burada değiştirilemez.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulunur: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden launcher onu sizin için bulur. Klasör burada değiştirilemez.
@@ -1053,6 +1053,8 @@ Wait until CNF has finished. ||| CNF bitene kadar bekleyin.
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Öncelikle Ayarlar'dan Oyun Klasörünü belirleyin. game-dir.txt dosyası bu bilgiyle birlikte yazılır.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install, larp.zip'i indirir, açar ve game-dir.txt'yi Game Folder'ınızla yazar. Play, series-s.cmd veya series-x.cmd'yi çalıştırır.
 Downloads the newest larp.zip. ||| En yeni larp.zip'i indirir.
+Different build ||| Farklı derleme
+Installed build: {0}. Use Install to switch to {1}. ||| Yüklü derleme: {0}. {1} sürümüne geçmek için Yükle’ye tıklayın.
 Install save ||| Kayıt kurulumu
 (applied) ||| (uygulandı)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| Bu işlem, victory.exe dosyasını ve {0} klasörünün tamamını (ayarları, önbelleği ve kaydedilmiş verileri dahil) silecektir. Devam etmek istiyor musunuz?

@@ -36,6 +36,12 @@ Fixed in an update. Update the launcher. ([#546](https://github.com/isaac-btw/Am
 **Vodka crashes with error -2005270523.**
 That number is Windows' "graphics device removed" error (`0x887A0005`): the graphics driver stopped or was reset while the game ran. There is no confirmed fix in the launcher yet. Please post your graphics card and driver version in [#699](https://github.com/isaac-btw/AmericasLauncher/discussions/699) instead of a new thread.
 
+**LarpCity shows the wrong build for my graphics card**
+
+Check the first line of `BUILD.txt` in the LarpCity folder. It tells you which package is installed. On **Launch → Larp Based → Larpcity (Community)**, choose the build for your graphics card. Changing this choice sets the next download. To replace the installed build, choose **Install → Stable Last**. A switch to another platform needs the full package, even when the version number is unchanged.
+
+For [v1.3.1](https://github.com/larpcity/larp/releases/tag/v1.3.1), the NVIDIA package ends in `-windows-FULL.zip`. The AMD and Intel Arc packages end in `-windows-amd-FULL.zip` and `-windows-arc-FULL.zip`. A different build is one thing to check after [a graphics device error](https://github.com/isaac-btw/AmericasLauncher/issues/784). The exit code alone does not identify the cause.
+
 **Ultrawide and other aspect ratios in Vodka.**
 Planned. ([#674](https://github.com/isaac-btw/AmericasLauncher/issues/674))
 

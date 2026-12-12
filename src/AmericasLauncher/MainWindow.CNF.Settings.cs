@@ -461,25 +461,32 @@ public partial class MainWindow
     private static bool CnfGameRunning(string folder, Action<Process>? onMatch = null)
     {
         var exe = Path.GetFullPath(Path.Combine(folder, "bin", "larp.exe"));
-        foreach (var process in Process.GetProcessesByName("larp"))
+        return CheckCnfProcesses(exe, Process.GetProcessesByName("larp"), onMatch);
+    }
+
+    private static bool CheckCnfProcesses(string exe, Process[] candidates, Action<Process>? onMatch)
+    {
+        var running = false;
+        foreach (var process in candidates)
         {
+            // GetProcessesByName returns an array of owned handles. Finish the scan even when the first
+            // copy is unreadable or an older game, since the newly started window can be further down.
             try
             {
-                if (!string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
-                    continue;
+                if (process.HasExited) continue;
+                var path = process.MainModule?.FileName;
+                if (path == null) { running = true; continue; }
+                if (!string.Equals(path, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                running = true;
                 onMatch?.Invoke(process);
-                return true;
             }
             catch (Exception)
             {
-                return true;
+                running = true;  // keep controls read-only if a matching name cannot be inspected
             }
-            finally
-            {
-                process.Dispose();
-            }
+            finally { process.Dispose(); }
         }
-        return false;
+        return running;
     }
 
     /// <summary>

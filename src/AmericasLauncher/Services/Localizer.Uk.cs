@@ -972,7 +972,7 @@ Pipeline / shared cache for Larpcity ||| Спільний кеш конвеєр�
 Pipeline / shared cache for Larp-AMD ||| Спільний кеш конвеєрів для Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| Показувати ваш статус Americas Launcher у Discord, поки лаунчер відкритий.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Показувати назву активної збірки в Discord, поки запущена гра. Вимкніть, щоб показувалося лише GTA VI.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Оригінальний файл CNF позначається як вірус через хибне спрацьовування. Насправді він безпечний, але блокування в Windows Defender потрібно зняти вручну
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| Якщо «Безпека Windows» попереджає про Original CNF, залиште файл заблокованим. Перевірте джерело завантаження й перед запуском попросіть розробників раннера розглянути попередження.
 Mods for CNF may not work yet. This has not been tested. ||| Моди для CNF можуть поки не працювати. Це не перевірялося.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. Лаунчер створює її, якщо її немає. Папку тут змінити не можна.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
@@ -994,6 +994,8 @@ Wait until CNF has finished. ||| Зачекайте, доки CNF заверши
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Спочатку вкажіть папку гри в Налаштуваннях. Вона записується в game-dir.txt.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує larp.zip, розпаковує його і записує game-dir.txt з вашою папкою гри. «Грати» запускає series-s.cmd або series-x.cmd.
 Downloads the newest larp.zip. ||| Завантажує найновіший larp.zip.
+Different build ||| Інша збірка
+Installed build: {0}. Use Install to switch to {1}. ||| Установлено збірку {0}. Натисніть «Установити», щоб перейти на {1}.
 Install save ||| Встановити збереження
 (applied) ||| (застосовано)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| Буде видалено victory.exe і всю папку {0}, зокрема її налаштування, кеш і збереження. Продовжити?

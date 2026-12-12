@@ -714,7 +714,7 @@ Pipeline / shared cache for Larpcity ||| แคช Pipeline / แคชที่
 Pipeline / shared cache for Larp-AMD ||| แคช Pipeline / แคชที่ใช้ร่วมกันของ Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| แสดงสถานะ Americas Launcher บน Discord ขณะที่เปิดตัวเรียกใช้งานอยู่
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| แสดงชื่อ Build ที่ใช้งานอยู่บน Discord ขณะที่เกมทำงานอยู่ ปิดเพื่อแสดงเฉพาะ GTA VI
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| ไฟล์ Original CNF ถูกสงสัยว่ามีไวรัสจากการตรวจจับผิดพลาด (false positive) จริง ๆ แล้วปลอดภัย กรุณาปลดการบล็อกใน Defender ด้วยตนเอง
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| หากความปลอดภัยของ Windows แจ้งเตือนเกี่ยวกับ Original CNF ให้คงการบล็อกไฟล์ไว้ ตรวจสอบแหล่งดาวน์โหลดและขอให้ผู้ดูแลรันเนอร์ตรวจสอบคำเตือนก่อนเรียกใช้
 Mods for CNF may not work yet. This has not been tested. ||| ม็อดสำหรับ CNF อาจยังใช้ไม่ได้ เนื่องจากยังไม่ได้ทดสอบ
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods หากไม่มี Launcher จะสร้างให้ ไม่สามารถเปลี่ยนโฟลเดอร์ได้ที่นี่
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| ค้นหาอัตโนมัติ: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves เนื่องจาก Title ID ของแต่ละเครื่องต่างกัน Launcher จะค้นหาให้ ไม่สามารถเปลี่ยนโฟลเดอร์ได้ที่นี่
@@ -736,6 +736,8 @@ Wait until CNF has finished. ||| รอจนกว่า CNF จะทำงา
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| ตั้งค่าโฟลเดอร์เกมในหน้าตั้งค่าก่อน ระบบจะบันทึกตำแหน่งลงใน game-dir.txt
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| การติดตั้งจะดาวน์โหลด larp.zip แตกไฟล์ และบันทึกตำแหน่งโฟลเดอร์เกมลงใน game-dir.txt ส่วนการเล่นจะเรียกใช้ series-s.cmd หรือ series-x.cmd
 Downloads the newest larp.zip. ||| ดาวน์โหลด larp.zip เวอร์ชันล่าสุด
+Different build ||| บิลด์ต่างกัน
+Installed build: {0}. Use Install to switch to {1}. ||| บิลด์ที่ติดตั้ง: {0} กดติดตั้งเพื่อเปลี่ยนเป็น {1}
 Install save ||| ติดตั้งเซฟเกม
 (applied) ||| (นำไปใช้แล้ว)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| การดำเนินการนี้จะลบ victory.exe และโฟลเดอร์ {0} ทั้งหมด รวมถึงการตั้งค่า แคช และเซฟเกม ต้องการดำเนินการต่อหรือไม่?

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
 using System.Windows;
 using AmericasLauncher.Services;
 using System.Windows.Controls;
@@ -154,7 +153,8 @@ public partial class MainWindow
         _foxBusy = true;
         _foxNote = null;
         SetFoxHoundProgress("Downloading FoxHound...");
-        var part = Path.Combine(Path.GetTempPath(), "AmericasLauncher-foxhound.zip");
+        var target = FoxHoundRoot;
+        var part = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-foxhound-{Guid.NewGuid():N}.zip");
         try
         {
             var (tag, url) = pickedTag == null || pickedUrl == null ? await GetLatestFoxHoundAsync() : (pickedTag, pickedUrl);
@@ -169,35 +169,11 @@ public partial class MainWindow
                 await input.CopyToAsync(output);
             }
 
-            // The old copy is replaced. Its settings are not in this folder (they are in %LOCALAPPDATA%\foxhound).
-            // The zip is unpacked beside it first: the old copy is only replaced by one that has Foxhound.exe.
             SetFoxHoundProgress("Unpacking...");
-            var staging = FoxHoundRoot + ".new";
-            await Task.Run(() =>
-            {
-                if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging);
-                Directory.CreateDirectory(staging);
-                try
-                {
-                    ZipFile.ExtractToDirectory(part, staging, overwriteFiles: true);
-
-                    // A zip that wraps everything in one folder is unpacked one level down instead.
-                    if (!File.Exists(Path.Combine(staging, "Foxhound.exe")))
-                    {
-                        var inner = Directory.GetDirectories(staging).FirstOrDefault(d => File.Exists(Path.Combine(d, "Foxhound.exe")));
-                        if (inner == null) throw new InvalidOperationException("Foxhound.exe was not found in the zip.");
-                        foreach (var entry in Directory.GetFileSystemEntries(inner))
-                            Directory.Move(entry, Path.Combine(staging, Path.GetFileName(entry)));
-                        Directory.Delete(inner);
-                    }
-                    FolderSwap.Replace(staging, FoxHoundRoot, ".old", keepAside: false);
-                }
-                catch
-                {
-                    try { if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging); } catch (IOException) { }
-                    throw;
-                }
-            });
+            if (target != FoxHoundRoot) throw new IOException("FoxHound's folder changed. Start the install again.");
+            var game = _config.GameFolder;
+            var gameExe = _config.GameExe;
+            await Task.Run(() => FoxHoundPackage.Install(part, target, game, gameExe, Paths.Root, AppContext.BaseDirectory));
 
             _config.FoxHoundTag = tag;
             _configService.Save(_config);

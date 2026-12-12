@@ -14,6 +14,11 @@ public sealed class AppConfig
     public LarpCityHdr? CommunityHdr { get; set; }
     public string CnfAmdTag { get; set; } = "";
     public string CnfGimzzyTag { get; set; } = "";
+    /// <summary>
+    /// CNF runners (Original, Community, Amd, Gimzzy) whose configure was started and did not finish. Their files are
+    /// in place, but the runner is not set up: Quick Play runs configure again before it calls the setup completed.
+    /// </summary>
+    public List<string> CnfConfigurePending { get; set; } = new();
     /// <summary>The community fix (larpcity/larp) applied to CNF's larp.exe; empty when none. Cleared when the normal runner is installed.</summary>
     public string CnfFixTag { get; set; } = "";
     /// <summary>The CNF-Larp folder the user chose or moved it to; empty = %LOCALAPPDATA%\CNF-Larp.</summary>

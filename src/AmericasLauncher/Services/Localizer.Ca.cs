@@ -998,7 +998,7 @@ Pipeline / shared cache for Larpcity ||| Pipeline / memòria cau compartida de L
 Pipeline / shared cache for Larp-AMD ||| Pipeline / memòria cau compartida de Larp-AMD
 Show your Americas Launcher status on Discord while the launcher is open. ||| Mostra l'estat de Americas Launcher en Discord mentre el llançador està obert.
 Show the active build name on Discord while a game is running. Turn this off to only show GTA VI. ||| Mostra el nom de la compilació activa en Discord mentre un joc està en execució. Desactiva-ho per a mostrar només GTA VI.
-The original CNF file is flagged as a virus due to a false positive. It is actually safe, but you need to remove the block in Windows Defender manually ||| Es creu que l'arxiu d'Original CNF conté un virus per un fals positiu. En realitat és segur. Ha de llevar el bloqueig de Defensar manualment.
+If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it. ||| Si la Seguretat del Windows alerta sobre Original CNF, mantén el fitxer bloquejat. Comprova l’origen de la baixada i demana als responsables del runner que revisin l’avís abans d’executar-lo.
 Mods for CNF may not work yet. This has not been tested. ||| Els mods de CNF pot ser que encara no funcionin. No s'ha provat.
 %LOCALAPPDATA%\CNF-Larp\mods. The launcher creates it if it is missing. The folder cannot be changed here. ||| %LOCALAPPDATA%\CNF-Larp\mods. El llançador la crea si mancada. La carpeta no es pot canviar aquí.
 Found automatically: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Es troba automàticament: %LOCALAPPDATA%\CNF-Larp\data\<TITLE_ID>\saves. El ID del títol és diferent en cada ordinador, així que el llançador el busca per tu. La carpeta no es pot canviar aquí.
@@ -1020,6 +1020,8 @@ Wait until CNF has finished. ||| Espera al fet que CNF acabi.
 Set the Game Folder in Settings first. game-dir.txt is written with it. ||| Primer defineix la Game Folder en Ajustos. Amb ella s'escriu game-dir.txt.
 Install downloads larp.zip, extracts it and writes game-dir.txt with your Game Folder. Play runs series-s.cmd or series-x.cmd. ||| Install descàrrega larp.zip, ho extreu i escriu game-dir.txt amb la teva Game Folder. Play executa series-s.cmd o series-x.cmd.
 Downloads the newest larp.zip. ||| Descàrrega el larp.zip més recent.
+Different build ||| Compilació diferent
+Installed build: {0}. Use Install to switch to {1}. ||| Compilació instal·lada: {0}. Prem Instal·la per canviar a {1}.
 Install save ||| Instal·lar partida
 (applied) ||| (aplicat)
 This deletes victory.exe and the whole folder {0}, including its settings, cache and saves. Continue? ||| S'esborraran victory.exe i tota la carpeta {0}, inclosos els seus ajustos, memòria cau i partides. Continuar?

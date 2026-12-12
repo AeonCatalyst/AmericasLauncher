@@ -60,17 +60,28 @@ public sealed class ConfigService
     /// </summary>
     public void Save(AppConfig config)
     {
+        try { SaveOrThrow(config); }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            SaveFailed?.Invoke(ex);
+        }
+    }
+
+    // Installation must be able to undo its file replacement if settings cannot be committed.
+    internal void SaveOrThrow(AppConfig config)
+    {
+        Directory.CreateDirectory(Paths.Root);
+        var temp = Paths.ConfigFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            Directory.CreateDirectory(Paths.Root);
-            var temp = Paths.ConfigFile + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(config, Options));
             if (File.Exists(Paths.ConfigFile)) File.Replace(temp, Paths.ConfigFile, BackupFile, ignoreMetadataErrors: true);
             else File.Move(temp, Paths.ConfigFile);
         }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        finally
         {
-            SaveFailed?.Invoke(ex);
+            try { File.Delete(temp); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
     }
 
