@@ -271,6 +271,10 @@ Game Folder ||| Папка игры
 Select Game Folder ||| Выбрать папку игры
 Game Executable ||| Исполняемый файл игры
 Select Game Exe ||| Выбрать exe игры
+In Settings, select the folder containing your game files. ||| В настройках выберите папку с файлами игры.
+In Settings, select the game's .exe file inside the Game Folder. ||| В настройках выберите файл .exe самой игры в папке игры.
+Use the folder containing this .exe as your new Game Folder? ||| Использовать папку с этим файлом .exe как новую папку игры?
+Open Settings ||| Открыть настройки
 Custom Runners ||| Свои раннеры
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Раннеры, которые вы добавили из списка запуска. Введите URL репозитория GitHub без «.git» в конце. Пример: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| Его имя и URL будут удалены. Установленные файлы сохранятся.

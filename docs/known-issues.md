@@ -19,6 +19,16 @@ Fixed after v3.0.1 ([#721](https://github.com/isaac-btw/AmericasLauncher/pull/72
 
 ## Install and build
 
+**Vodka stops at `LNK1104` or cannot open `msvcrt.lib`.**
+The C++ compiler can be present while its libraries are missing from the build environment. The launcher checks the x64 library and header folders if Visual Studio setup leaves them out. If Build still stops, open **Visual Studio Installer → Modify** for the Visual Studio or Build Tools installation you use. Select **Desktop development with C++**, the x64/x86 MSVC tools and a Windows 10 or 11 SDK. Finish installation, reopen the launcher and choose **Build** again. Your downloaded source can stay in place. ([#796](https://github.com/isaac-btw/AmericasLauncher/issues/796))
+
+**Vodka says “Git is unavailable” or shows only Install.**
+Update the launcher first. Open **Launch → Larp Based → Vodka**. If you already installed [Git for Windows](https://git-scm.com/downloads/win), select the runner again. The launcher checks the current PATH and the registered and standard Git folders. If your copy is elsewhere, add its `cmd` folder to PATH and reopen the launcher. Choose **Install Source** and wait until the download finishes before choosing **Build**. ([#795](https://github.com/isaac-btw/AmericasLauncher/discussions/795))
+
+**"The game exe must be inside the selected game folder."**
+
+Open **Settings** and choose **Game**. Use **Select Game Folder** to choose the folder containing your unpacked game files. Then use **Select Game Exe** to choose the game's own .exe file in that folder or a subfolder. If you moved the game, check both paths. A runner such as larp.exe and the launcher itself are separate programs. Leave them in their own folders. ([#781](https://github.com/isaac-btw/AmericasLauncher/discussions/781))
+
 **Vodka: "Command failed with exit code 255" during the build.**
 Fixed after v3.0.1. Update the launcher and build again. ([#693](https://github.com/isaac-btw/AmericasLauncher/issues/693))
 

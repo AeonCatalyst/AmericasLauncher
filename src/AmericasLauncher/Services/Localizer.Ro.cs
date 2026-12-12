@@ -239,6 +239,10 @@ Game Folder ||| Folderul jocului
 Select Game Folder ||| Selectează folderul jocului
 Game Executable ||| Executabilul jocului
 Select Game Exe ||| Selectează exe-ul jocului
+In Settings, select the folder containing your game files. ||| În Setări, selectează folderul care conține fișierele jocului.
+In Settings, select the game's .exe file inside the Game Folder. ||| În Setări, selectează fișierul .exe al jocului din folderul jocului.
+Use the folder containing this .exe as your new Game Folder? ||| Folosești folderul care conține acest fișier .exe ca nou folder al jocului?
+Open Settings ||| Deschide setările
 Custom Runners ||| Runnere personalizate
 Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Trei sloturi pentru runnerele dumneavoastră. Introduceți URL-ul depozitului GitHub fără .git la final. Exemplu: https://github.com/Marvisak/VIctory
 Recommended Settings & Launch Options ||| Setări recomandate și opțiuni de lansare

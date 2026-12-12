@@ -352,6 +352,7 @@ public sealed class LauncherUpdateService
     private static void Apply(string newRoot, string installDir)
     {
         var sources = Directory.EnumerateFiles(newRoot, "*", SearchOption.AllDirectories).ToList();
+
         var incomingList = Path.Combine(newRoot, "Data", "runners.json");
         if (File.Exists(incomingList))
         {

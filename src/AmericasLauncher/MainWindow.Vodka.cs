@@ -107,7 +107,7 @@ public partial class MainWindow
         InstallButton.Tag = "\uE90F";   // the wrench: a page runner selected before leaves its download icon here
         VodkaBuildDot.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
         InstallButton.ToolTip = !has ? "Install the source first."
-            : pending ? "New source is downloaded. Build it to get vodka.exe."
+            : pending ? (IsVodka(profile) ? "New source is downloaded. Build it to get vodka.exe." : "New source is downloaded. Click Build.")
             : "Already built. Update the source to build a newer version.";
         InstallButton.Opacity = pending ? 1 : 0.6;
         // Build is blue with the yellow dot once a new source is downloaded; otherwise the normal dock colour.
@@ -154,9 +154,10 @@ public partial class MainWindow
             Log("[!!] Could not read the releases from GitHub: " + ex.Message);
             return;
         }
+        if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
         if (tags.Count == 0)
         {
-            Log("[!!] Vodka has no published release yet.");
+            Log($"[!!] {profile.Name} has no published release yet.");
             return;
         }
         var picked = PickVodkaVersion(tags, VodkaSource.ReadState(RunnerService.SourceDir(profile)).Tag);
@@ -215,6 +216,7 @@ public partial class MainWindow
 
     private async Task RunVodkaSourceAsync(RunnerProfile profile, string channel, string? version)
     {
+        if (Selected != profile || !RunnerService.IsChannelRunner(profile) || Progress.IsIndeterminate || _launchCts != null) return;
         var state = VodkaSource.ReadState(RunnerService.SourceDir(profile));
         if (channel == VodkaSource.Version && RunnerService.HasSource(profile)
             && state.Channel == VodkaSource.Version
@@ -242,7 +244,7 @@ public partial class MainWindow
         finally
         {
             SetBusy(false);
-            ApplyActionButtons(profile);
+            UpdateRunnerLegendAndButtons(Selected);
             UpdateCnfCards();
         }
     }

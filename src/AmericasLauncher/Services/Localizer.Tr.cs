@@ -263,6 +263,10 @@ Game Folder ||| Oyun klasörü
 Select Game Folder ||| Oyun klasörünü seç
 Game Executable ||| Oyun exe'si
 Select Game Exe ||| Oyun exe'sini seç
+In Settings, select the folder containing your game files. ||| Ayarlardan oyun dosyalarını içeren klasörü seçin.
+In Settings, select the game's .exe file inside the Game Folder. ||| Ayarlardan oyun klasöründeki oyuna ait .exe dosyasını seçin.
+Use the folder containing this .exe as your new Game Folder? ||| Bu .exe dosyasının bulunduğu klasör yeni oyun klasörü olarak kullanılsın mı?
+Open Settings ||| Ayarları aç
 Custom Runners ||| Özel runner'lar
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Başlat listesinden eklediğiniz runner'lar. GitHub deposunun adresini sonunda .git olmadan girin. Örnek: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| Adı ve adresi silinir. Kurulu dosyalar korunur.

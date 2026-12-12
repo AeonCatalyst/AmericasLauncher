@@ -98,6 +98,8 @@ Everything is managed from the sidebar: **Home**, **Release Notes**, **Launch**,
 
 The launcher fetches the build tools a runner needs (Git, the Visual Studio Build Tools for C++, Rust and, for some runners, PowerShell 7) with winget on the first **Install**. A Windows permission prompt may appear.
 
+**Using a proxy or a private certificate authority?** Runner downloads use public repositories. To avoid sign-in prompts, Git runs without the system and global Git configuration. If your network requires a proxy or a CA bundle, set `HTTPS_PROXY` or `GIT_SSL_CAINFO` for the launcher process before opening it. Git also accepts proxy and CA overrides supplied through `GIT_CONFIG_COUNT`, including settings for a specific HTTPS address. Keep certificate verification enabled.
+
 ### Install and start
 
 1. Download `AmericasLauncher-vX.Y.Z-win-x64.zip` from the [Releases](https://github.com/isaac-btw/AmericasLauncher/releases/latest).

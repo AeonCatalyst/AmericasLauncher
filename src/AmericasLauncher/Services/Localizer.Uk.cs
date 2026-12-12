@@ -239,6 +239,10 @@ Game Folder ||| Папка гри
 Select Game Folder ||| Вибрати папку гри
 Game Executable ||| Exe-файл гри
 Select Game Exe ||| Вибрати exe-файл гри
+In Settings, select the folder containing your game files. ||| У налаштуваннях виберіть папку з файлами гри.
+In Settings, select the game's .exe file inside the Game Folder. ||| У налаштуваннях виберіть файл .exe самої гри в папці гри.
+Use the folder containing this .exe as your new Game Folder? ||| Використовувати папку з цим файлом .exe як нову папку гри?
+Open Settings ||| Відкрити налаштування
 Custom Runners ||| Власні ранери
 Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Три слоти для ваших власних ранерів. Введіть URL репозиторію GitHub без .git у кінці. Приклад: https://github.com/Marvisak/VIctory
 Recommended Settings & Launch Options ||| Рекомендовані налаштування та параметри запуску

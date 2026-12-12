@@ -271,6 +271,10 @@ Game Folder ||| Cartella del gioco
 Select Game Folder ||| Seleziona cartella del gioco
 Game Executable ||| Eseguibile del gioco
 Select Game Exe ||| Seleziona eseguibile del gioco
+In Settings, select the folder containing your game files. ||| Nelle impostazioni, seleziona la cartella che contiene i file del gioco.
+In Settings, select the game's .exe file inside the Game Folder. ||| Nelle impostazioni, seleziona il file .exe del gioco nella cartella del gioco.
+Use the folder containing this .exe as your new Game Folder? ||| Usare la cartella che contiene questo file .exe come nuova cartella del gioco?
+Open Settings ||| Apri impostazioni
 Custom Runners ||| Runner personalizzati
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runner che hai aggiunto dall'elenco Avvia. Inserisci l'URL del repository GitHub senza .git alla fine. Esempio: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| Nome e URL vengono cancellati. I file installati restano.

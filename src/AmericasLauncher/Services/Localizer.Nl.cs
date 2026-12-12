@@ -264,6 +264,10 @@ Game Folder ||| Spelmap
 Select Game Folder ||| Spelmap selecteren
 Game Executable ||| Spel-exe
 Select Game Exe ||| Spel-exe selecteren
+In Settings, select the folder containing your game files. ||| Kies in Instellingen de map met de spelbestanden.
+In Settings, select the game's .exe file inside the Game Folder. ||| Kies in Instellingen het .exe-bestand van het spel in de spelmap.
+Use the folder containing this .exe as your new Game Folder? ||| De map met dit .exe-bestand als nieuwe spelmap gebruiken?
+Open Settings ||| Instellingen openen
 Custom Runners ||| Aangepaste runners
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runners die je hebt toegevoegd vanuit de Start-lijst. Voer de GitHub-repository-URL in zonder .git aan het eind. Voorbeeld: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| De naam en URL worden gewist. Geïnstalleerde bestanden blijven bewaard.

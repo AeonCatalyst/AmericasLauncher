@@ -5,7 +5,7 @@ using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
-public enum UpdateStatus { NotInstalled, UpToDate, UpdateAvailable, Unknown }
+public enum UpdateStatus { NotInstalled, UpToDate, UpdateAvailable, Unknown, NotChecked }
 
 /// <summary>Installs requirements, downloads the runner's source with git and builds it.</summary>
 public sealed class RunnerService
@@ -188,13 +188,8 @@ public sealed class RunnerService
     }
 
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
-    public async Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default)
-    {
-        var dir = SourceDir(p);
-        if (!Directory.Exists(Path.Combine(dir, ".git"))) return "";
-        try { return await GetHeadAsync(dir, ct); }
-        catch { return ""; }
-    }
+    public Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default) =>
+        GetSourceVersionAsync(p, ct);
 
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
@@ -207,6 +202,7 @@ public sealed class RunnerService
 
         // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
+        if (await CustomSourceProblemAsync(p, ct) != null) return UpdateStatus.NotInstalled;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -241,6 +237,7 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -258,7 +255,7 @@ public sealed class RunnerService
                 bool gone;
                 lock (lines) gone = lines.Any(IsRepositoryGoneLine);
                 if (gone) return RunnerHealthState.Broken;
-                return IsInstalled(p) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+                return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
             }
 
             if (!IsInstalled(p))
@@ -267,9 +264,12 @@ public sealed class RunnerService
             if (IsChannelRunner(p))
             {
                 var vodkaStatus = await CheckVodkaAsync(p, cts.Token);
-                return vodkaStatus == UpdateStatus.UpdateAvailable
-                    ? RunnerHealthState.UpdateAvailable
-                    : RunnerHealthState.UpToDate;
+                return vodkaStatus switch
+                {
+                    UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
+                    UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
+                    _ => RunnerHealthState.Installed
+                };
             }
 
             var local = await GetHeadAsync(SourceDir(p), cts.Token, full: true);
@@ -280,35 +280,27 @@ public sealed class RunnerService
                     .FirstOrDefault(l => l.Length >= 40 && l[..40].All(Uri.IsHexDigit))?[..40] ?? "";
             }
 
-            if (local != "" && remote != "" && !string.Equals(local, remote, StringComparison.OrdinalIgnoreCase))
-                return RunnerHealthState.UpdateAvailable;
-
-            return RunnerHealthState.UpToDate;
+            if (local == "" || remote == "") return RunnerHealthState.Installed;
+            return string.Equals(local, remote, StringComparison.OrdinalIgnoreCase)
+                ? RunnerHealthState.UpToDate : RunnerHealthState.UpdateAvailable;
         }
         catch
         {
-            return IsInstalled(p) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+            return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
         }
     }
 
-    /// <summary>
-    /// Vodka: the update rule follows the channel. Stable: a new release is an update. Experimental: the build is
-    /// meant to be ahead of the release, so only a release that appeared after it was downloaded counts.
-    /// </summary>
+    /// <summary>Only the Stable channel follows GitHub's latest release.</summary>
     private async Task<UpdateStatus> CheckVodkaAsync(RunnerProfile p, CancellationToken ct)
     {
-        if (!HasSource(p)) return UpdateStatus.NotInstalled;
+        if (!HasSource(p)) return IsInstalled(p) ? UpdateStatus.Unknown : UpdateStatus.NotInstalled;
         var state = VodkaSource.ReadState(SourceDir(p));
-        if (state.Channel != VodkaSource.Stable) return UpdateStatus.UpToDate;   // Check for updates looks at Stable only
+        if (state.Channel != VodkaSource.Stable) return UpdateStatus.NotChecked;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
-        // Select Version compares against the newest release of any kind; a pre-release with nothing newer is "no update".
-        var latest = state.Channel == VodkaSource.Version
-            ? (await VodkaSource.ReleaseTagsAsync(p.GitUrl, cts.Token)).FirstOrDefault()?.Tag
-            : await VodkaSource.LatestReleaseTagAsync(p.GitUrl, cts.Token);
-        if (string.IsNullOrEmpty(latest)) return UpdateStatus.UpToDate;   // no release published yet
-        var seen = state.Channel == VodkaSource.Stable ? state.Tag : state.StableSeen;
-        return string.Equals(seen, latest, StringComparison.OrdinalIgnoreCase)
+        var latest = await VodkaSource.LatestReleaseTagAsync(p.GitUrl, cts.Token);
+        if (string.IsNullOrWhiteSpace(latest) || string.IsNullOrWhiteSpace(state.Tag)) return UpdateStatus.Unknown;
+        return string.Equals(state.Tag, latest, StringComparison.OrdinalIgnoreCase)
             ? UpdateStatus.UpToDate
             : UpdateStatus.UpdateAvailable;
     }
@@ -328,7 +320,8 @@ public sealed class RunnerService
         }
 
         var dir = SourceDir(p);
-        var previous = VodkaSource.ReadState(dir);   // read before anything is deleted
+        if (!CanUpdateSource(p, dir, log)) return false;
+        var previous = VodkaSource.ReadState(dir);
 
         string? latest;
         try
@@ -380,23 +373,12 @@ public sealed class RunnerService
             }
             var target = channel is VodkaSource.Stable or VodkaSource.Version ? $"refs/tags/{tag}"
                 : string.IsNullOrWhiteSpace(p.Branch) ? "origin/HEAD" : $"origin/{p.Branch}";
-            if (await ProcessRunner.RunAsync("git", $"reset --hard {target}", dir, log, ct) != 0)
-            {
-                log("[!!] git reset failed.");
-                return false;
-            }
+            if (!await SwitchSourceRevisionAsync(dir, target, log, ct)) return false;
         }
         else
         {
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);   // leftover from a failed clone
-            Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
             var branch = channel is VodkaSource.Stable or VodkaSource.Version ? tag : p.Branch;
-            var branchArg = string.IsNullOrWhiteSpace(branch) ? "" : $"--branch \"{branch}\" ";
-            if (await ProcessRunner.RunAsync("git", $"clone --depth 1 {branchArg}\"{p.GitUrl}\" \"{dir}\"", null, log, ct) != 0)
-            {
-                log("[!!] git clone failed.");
-                return false;
-            }
+            if (!await CloneSourceAsync(p, dir, branch, log, ct)) return false;
         }
 
         var after = await GetHeadAsync(dir, ct, full: true);
@@ -429,10 +411,121 @@ public sealed class RunnerService
 
     public static bool HasSource(RunnerProfile p) => Directory.Exists(Path.Combine(SourceDir(p), ".git"));
 
+    // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
+    // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
+    internal static async Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default)
+    {
+        if (!p.IsCustom) return null;
+        var url = p.GitUrl;
+        if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
+        var dir = SourceDir(p);
+        if (!HasSource(p))
+        {
+            try
+            {
+                if (!File.Exists(dir) && (!Directory.Exists(dir) || !Directory.EnumerateFileSystemEntries(dir).Any()))
+                    return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return "This Custom Runner folder is occupied and has no usable Git checkout. " +
+                "Keep your files by renaming the folder before using Update Source: " + dir;
+        }
+
+        var origin = (await ProcessRunner.RunAndCaptureAsync("git", "remote get-url --all origin", dir, ct)).Trim();
+        ct.ThrowIfCancellationRequested();
+        if (url != p.GitUrl || dir != SourceDir(p)) return "The Custom Runner changed. Try again.";
+        if (origin.Length == 0 || origin.Contains('\n'))
+            return "Could not verify a single Git origin for this Custom Runner. Check Git and the checkout in " + dir;
+        if (SameRepository(url, origin)) return null;
+        return "This Custom Runner's Git origin differs from the URL in Settings. Restore the previous URL or " +
+            "rename the folder to keep it, then use Update Source to download a fresh copy: " + dir;
+    }
+
+    private static bool SameRepository(string configured, string origin)
+    {
+        // Settings removes the trailing slash and .git. GitHub owner and repository names ignore
+        // case. On other hosts (and for local paths), distinct names can be separate repositories.
+        static string Normalize(string value)
+        {
+            value = value.Trim().TrimEnd('/');
+            if (!value.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)) return value;
+            if (value.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) value = value[..^4];
+            return value.ToUpperInvariant();
+        }
+        return Normalize(configured) == Normalize(origin);
+    }
+
+    private static bool CanUpdateSource(RunnerProfile p, string dir, Action<string> log)
+    {
+        if (string.IsNullOrWhiteSpace(p.Id) || p.Id.EndsWith('.') || p.Id.EndsWith(' ')
+            || p.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || !Path.IsPathFullyQualified(dir))
+        {
+            log("[!!] Invalid runner source folder. Check the runner ID and the runners folder in Settings.");
+            return false;
+        }
+        for (var part = new DirectoryInfo(Path.Combine(dir, ".git")); part != null; part = part.Parent)
+        {
+            if (part.LinkTarget == null && (!part.Exists || (part.Attributes & FileAttributes.ReparsePoint) == 0)) continue;
+            log("[!!] Cannot update a linked source folder: " + part.FullName);
+            return false;
+        }
+        if (!File.Exists(dir) && (!Directory.Exists(dir) || Directory.Exists(Path.Combine(dir, ".git"))
+            || !Directory.EnumerateFileSystemEntries(dir).Any()))
+            return true;
+        log("[!!] The source location is already in use and has no Git checkout. Your files are unchanged. " +
+            "Move or rename it before trying again: " + dir);
+        return false;
+    }
+
+    private static async Task<bool> SwitchSourceRevisionAsync(string dir, string target, Action<string> log, CancellationToken ct)
+    {
+        // A reset also clears the index. Never unstage the user's work, even on unrelated files.
+        if (await ProcessRunner.RunAsync("git", "diff --cached --quiet HEAD --", dir, log, ct) != 0)
+        {
+            log("[!!] Could not update the source. Check the Git output and any staged changes in " + dir);
+            return false;
+        }
+        // A file edited and then restored by hand has a new timestamp. Refresh the index's file
+        // information so --keep can distinguish that case from a conflicting local change.
+        if (await ProcessRunner.RunAsync("git", "update-index -q --refresh", dir, log, ct) == 0
+            && await ProcessRunner.RunAsync("git", $"reset --keep {target}", dir, log, ct) == 0) return true;
+        log("[!!] Could not update the source. Check the Git output above for conflicting local changes.");
+        return false;
+    }
+
+    private static async Task<bool> CloneSourceAsync(RunnerProfile p, string dir, string? branch, Action<string> log, CancellationToken ct)
+    {
+        // A missing .git is not proof that a folder was left behind by an earlier download.
+        // Stage beside the destination so a failed or cancelled clone never needs to clean it.
+        var wasEmpty = Directory.Exists(dir);
+        var staging = dir + "." + Guid.NewGuid().ToString("N") + ".partial";
+        Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
+        try
+        {
+            var branchArg = string.IsNullOrWhiteSpace(branch) ? "" : $"--branch \"{branch}\" ";
+            if (await ProcessRunner.RunAsync("git", $"clone --depth 1 {branchArg}-- \"{p.GitUrl}\" \"{staging}\"", null, log, ct) != 0)
+            {
+                log("[!!] git clone failed. Check the repository URL and branch. The launcher never asks for a GitHub login.");
+                return false;
+            }
+            ct.ThrowIfCancellationRequested();
+            if (!CanUpdateSource(p, dir, log)) return false;
+            if (wasEmpty && Directory.Exists(dir)) Directory.Delete(dir);  // never recursive
+            Directory.Move(staging, dir);
+            return true;
+        }
+        finally
+        {
+            try { if (Directory.Exists(staging)) DeleteDirectorySafe(staging); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            { log("[!] Could not remove the partial download: " + staging); }
+        }
+    }
+
     /// <summary>Short git revision of the downloaded source, or "" if there is none.</summary>
     public async Task<string> GetSourceVersionAsync(RunnerProfile p, CancellationToken ct = default)
     {
-        if (!HasSource(p)) return "";
+        if (!HasSource(p) || await CustomSourceProblemAsync(p, ct) != null) return "";
         try { return await GetHeadAsync(SourceDir(p), ct); }
         catch { return ""; }
     }
@@ -456,13 +549,18 @@ public sealed class RunnerService
         }
 
         var dir = SourceDir(p);
+        if (!CanUpdateSource(p, dir, log)) return false;
+        if (await CustomSourceProblemAsync(p, ct) is { } problem)
+        {
+            log("[!!] " + problem);
+            return false;
+        }
         var before = "";
         if (HasSource(p))
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
-            // Fetch then reset hard so diverging/rebased upstream branches never block the update.
-            // Runner source dirs are never modified by the launcher, so discarding local state is safe.
+            // Do not overwrite local work when the new revision changes the same files.
             if (await ProcessRunner.RunAsync("git", "fetch --prune origin", dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");
@@ -471,25 +569,12 @@ public sealed class RunnerService
             // Determine the upstream tracking branch (e.g. origin/main or origin/master)
             var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
             var upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
-            if (await ProcessRunner.RunAsync("git", $"reset --hard {upstream}", dir, log, ct) != 0)
-            {
-                log("[!!] git reset failed.");
-                return false;
-            }
+            if (!await SwitchSourceRevisionAsync(dir, upstream, log, ct)) return false;
         }
         else
         {
             log(reviewStep ? "=== Downloading source (nothing is built) ===" : "=== Downloading source ===");
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);   // leftover from a failed clone
-            Directory.CreateDirectory(Path.GetDirectoryName(dir)!);
-            var branchArg = string.IsNullOrWhiteSpace(p.Branch) ? "" : $"--branch \"{p.Branch}\" ";
-            if (await ProcessRunner.RunAsync("git", $"clone --depth 1 {branchArg}\"{p.GitUrl}\" \"{dir}\"", null, log, ct) != 0)
-            {
-                log("[!!] git clone failed.");
-                log("If it says the repository was not found, the runner may have been deleted or the URL is wrong " +
-                    "(for a Custom Runner, check the GitHub URL in Settings). The launcher never asks for a GitHub login.");
-                return false;
-            }
+            if (!await CloneSourceAsync(p, dir, p.Branch, log, ct)) return false;
         }
 
         var after = await GetHeadAsync(dir, ct, full: true);
@@ -541,10 +626,31 @@ public sealed class RunnerService
             return false;
         }
 
+        if (await CustomSourceProblemAsync(p, ct) is { } problem)
+        {
+            log("[!!] " + problem);
+            return false;
+        }
+
         // 1) Requirements (git, build tools, rust ...)
         log($"=== {p.Name}: checking requirements ===");
+        VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
+            if (p.Id == "vodka" && dependency.Check == "vsbuildtools")
+            {
+                // An old C++ workload is installed, but it cannot compile libdeflate. Do not silently modify it.
+                if (!await _dependencies.IsInstalledAsync(dependency, ct)
+                    && !await _dependencies.EnsureAsync(dependency, log, ct)) return false;
+                vodkaTools = await DependencyService.FindVodkaToolsetAsync(ct);
+                if (vodkaTools == null)
+                {
+                    log("[!!] Vodka needs Visual Studio 2019 16.8 or newer (MSVC 14.28+). Install or update the x64 C++ build tools in Visual Studio Installer, then click Build again.");
+                    return false;
+                }
+                log($"[ok] Vodka will use MSVC {vodkaTools.Version}.");
+                continue;
+            }
             if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
         }
         // Rust needs the MSVC linker AND the Windows SDK libraries; Build Tools installed by hand often lack the SDK.
@@ -572,13 +678,14 @@ public sealed class RunnerService
         log($"=== Building {after} from the local source (this can take several minutes) ===");
         var buildStart = DateTime.UtcNow;
         var buildEnv = await AgilityService.BuildEnvironmentAsync(log, dir, ct);
-        var vcvars = await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
-        // No vcvars64.bat (a Visual Studio layout that lacks it): LIB and INCLUDE are set from the MSVC and Windows SDK folders.
-        var manualEnv = vcvars == null ? DependencyService.FindMsvcEnvironment() : null;
-        if (vcvars == null && manualEnv == null)
-            log("[!!] vcvars64.bat was not found and the MSVC / Windows SDK folders could not be used: the build may fail to find link.exe or msvcrt.lib.");
-        else if (manualEnv != null)
-            log("[..] vcvars64.bat was not found: using the MSVC and Windows SDK folders directly.");
+        var vcvars = vodkaTools != null ? vodkaTools.Vcvars : await DependencyService.FindVcvars64Async(ct) ?? FindVcvars64();
+        var manualEnv = DependencyService.FindMsvcEnvironment(vcvars, vodkaTools?.DirectoryPath);
+        var needsMsvc = p.Dependencies.Any(d => d.Check == "vsbuildtools");
+        if (vodkaTools != null && vcvars == null && manualEnv == null)
+        {
+            log("[!!] Could not set up the selected MSVC toolset. Check the C++ tools and Windows SDK in Visual Studio Installer.");
+            return false;
+        }
         if (ProcessRunner.QuotedPathEntries() is var quoted and > 0)
             log($"[..] {quoted} entries of your PATH have stray quote marks (an installer wrote them wrong). They break vcvars64.bat, so they are left out for this build. Windows' own PATH is not changed.");
         var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
@@ -595,6 +702,7 @@ public sealed class RunnerService
             // which may not accept -HV 2021.
             if (dxc != null) dxcLine = $"set \"DXC={dxc}\"";
         }
+        string? bogdyOutput = null;
         foreach (var command in p.BuildCommands)
         {
             log($"> {command}");
@@ -602,17 +710,7 @@ public sealed class RunnerService
             // vcvars' own noise ("The system cannot find the file specified.") is hidden, and a missing LIB is reported.
             var lines = new List<string> { "@echo off", "chcp 65001 >NUL" };
             if (dxcLine != null) lines.Add(dxcLine);
-            if (vcvars != null)
-            {
-                lines.Add("set \"VSCMD_SKIP_SENDTELEMETRY=1\"");
-                lines.Add($"call \"{vcvars}\" >NUL 2>&1");
-                lines.Add("if not defined LIB echo [!!] vcvars did not set LIB: the Windows SDK or C++ tools are not installed correctly.");
-            }
-            if (manualEnv is { } env)
-            {
-                lines.Add($"set \"LIB={env.Lib};%LIB%\"");
-                lines.Add($"set \"INCLUDE={env.Include};%INCLUDE%\"");
-            }
+            MsvcEnvironment.AppendSetup(lines, vcvars, manualEnv, needsMsvc);
             // The build commands use "rustup" and "cargo +toolchain", which only rustup's proxies understand. Put
             // rustup's bin folder first so another cargo on PATH (Chocolatey, MSYS2, a standalone Rust) is not used.
             lines.Add("set \"AL_CARGO_BIN=%USERPROFILE%\\.cargo\\bin\"");
@@ -630,6 +728,8 @@ public sealed class RunnerService
             var duplicateSymbols = false;
             void BuildLog(string line)
             {
+                if (p.Id == "victory-bogdy" && BogdyBuild.OutputDirectory(line) is { } output)
+                    bogdyOutput = output;
                 if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
                     duplicateSymbols = true;
                 log(line);
@@ -654,7 +754,17 @@ public sealed class RunnerService
             }
         }
 
-        if (!IsInstalled(p))
+        if (p.Id == "victory-bogdy")
+        {
+            if (BogdyBuild.RelativeExe(dir, bogdyOutput) is not { } relative)
+            {
+                log(@"[!!] BUILD_AMD.ps1 did not report a usable victory-amd.exe under build\artifacts. Check the build log.");
+                return false;
+            }
+            File.WriteAllText(ExeMarkerPath(p), relative);
+            log($"[ok] Found the built exe: {relative}.");
+        }
+        else if (!IsInstalled(p))
         {
             // The build may have made the exe under another name (larp.exe, a custom name): use the new one.
             if (DetectBuiltExe(p, buildStart, log) is { } detected)
@@ -679,7 +789,9 @@ public sealed class RunnerService
         }
 
         config.InstalledVersions[p.Id] = after;
-        log($"[ok] {p.Name} is ready ({after}).");
+        log(p.IsCustom
+            ? $"[ok] {p.Name} compiled ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
+            : $"[ok] {p.Name} is ready ({after}).");
         return true;
     }
 

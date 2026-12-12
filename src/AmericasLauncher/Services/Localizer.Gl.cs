@@ -261,6 +261,10 @@ Game Folder ||| Cartafol do xogo
 Select Game Folder ||| Seleccionar cartafol do xogo
 Game Executable ||| Executable do xogo
 Select Game Exe ||| Seleccionar exe do xogo
+In Settings, select the folder containing your game files. ||| Na configuración, escolle o cartafol que contén os ficheiros do xogo.
+In Settings, select the game's .exe file inside the Game Folder. ||| Na configuración, escolle o ficheiro .exe do xogo dentro do cartafol do xogo.
+Use the folder containing this .exe as your new Game Folder? ||| Queres usar o cartafol que contén este .exe como novo cartafol do xogo?
+Open Settings ||| Abrir a configuración
 Custom Runners ||| Executores personalizados
 Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| Runners que engadiches desde a lista de Inicio. Introduce a URL do repositorio de GitHub sen «.git» ao final. Exemplo: https://github.com/Marvisak/VIctory
 Its name and URL are cleared. Installed files are kept. ||| Bórranse o seu nome e a súa URL. Os ficheiros instalados consérvanse.
