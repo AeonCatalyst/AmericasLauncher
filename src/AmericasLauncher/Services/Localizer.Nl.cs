@@ -1203,6 +1203,7 @@ Open its page: settings, updates and the log. ||| Opent de eigen pagina: instell
 Game Settings ||| Spelinstellingen
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Opent de GitHub-pagina van Vodka in je browser.
+Ultrawide (native) ||| Ultrabreed (standaardresolutie)
 Select Version ||| Versie kiezen
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Kies een GitHub-release, ook pre-releases. De commit ervan wordt gedownload en gebouwd.
 Checks whether a newer release or commit is available. ||| Controleert of er een nieuwere release of commit is.

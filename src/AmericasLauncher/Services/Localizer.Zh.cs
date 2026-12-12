@@ -1278,6 +1278,7 @@ Game Settings ||| 游戏设置
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| 您在此选择的主机版本会被保存，之后启动时将直接启动所选主机。您可以稍后在 Quick Play 右上角的设置中更改此选项。
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| 在浏览器中打开 Vodka 的 GitHub 页面。
+Ultrawide (native) ||| 超宽屏（原生）
 Select Version ||| 选择版本
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| 选择任意 GitHub 版本，包括预发布版。会下载并构建其提交。
 Checks whether a newer release or commit is available. ||| 检查是否有更新的版本或提交。

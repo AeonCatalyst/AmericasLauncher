@@ -1018,6 +1018,12 @@
                                                     <ComboBoxItem Content="1920x1080" Tag="1920x1080"/>
                                                     <ComboBoxItem Content="1664x936" Tag="1664x936"/>
                                                     <ComboBoxItem Content="1280x720" Tag="1280x720"/>
+                                                    <ComboBoxItem Content="3840x2400" Tag="3840x2400"/>
+                                                    <ComboBoxItem Content="2560x1600" Tag="2560x1600"/>
+                                                    <ComboBoxItem Content="1920x1200" Tag="1920x1200"/>
+                                                    <ComboBoxItem Content="1680x1050" Tag="1680x1050"/>
+                                                    <ComboBoxItem Content="1280x800" Tag="1280x800"/>
+                                                    <ComboBoxItem Content="Ultrawide (native)" Tag="ultrawide"/>
                                                 </ComboBox>
                                             </StackPanel>
                                         </StackPanel>

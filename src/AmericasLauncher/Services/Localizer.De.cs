@@ -1203,6 +1203,7 @@ Open its page: settings, updates and the log. ||| Öffnet die eigene Seite: Eins
 Game Settings ||| Spieleinstellungen
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Öffnet die GitHub-Seite von Vodka im Browser.
+Ultrawide (native) ||| Ultrawide (nativ)
 Select Version ||| Version wählen
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Wähle eine beliebige GitHub-Version, auch Vorabversionen. Ihr Commit wird heruntergeladen und gebaut.
 Checks whether a newer release or commit is available. ||| Prüft, ob eine neuere Version oder ein neuerer Commit verfügbar ist.

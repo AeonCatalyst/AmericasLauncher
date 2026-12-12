@@ -7,6 +7,14 @@ namespace AmericasLauncher.Services;
 
 public sealed class LaunchService
 {
+    // Vodka takes 16:10 sizes directly. Its native ultrawide mode instead reads the monitor's dimensions.
+    internal static void ApplyVodkaResolution(Dictionary<string, string?> env, string resolution)
+    {
+        if (resolution == "default" || env.ContainsKey("LARP_RESOLUTION")) return;
+        if (resolution == "ultrawide") env.TryAdd("LARP_ULTRAWIDE", "1");
+        else env["LARP_RESOLUTION"] = resolution;
+    }
+
     /// <summary>
     /// Starts the game with the runner's recommended settings for <paramref name="gpu"/> ("amd" or "nvidia"), under the
     /// user's own launch options (which win over the recommended ones).
@@ -55,9 +63,7 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log);
-        // Vodka's output size, chosen in the Runner Status panel. LARP_RESOLUTION takes a size from the game's list.
-        if (p.Id == "vodka" && resolution != "default" && !env.ContainsKey("LARP_RESOLUTION"))
-            env["LARP_RESOLUTION"] = resolution;
+        if (p.Id == "vodka") ApplyVodkaResolution(env, resolution);
         if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
             env["VICTORY_NO_WATCHDOG"] = "1";
         // Vodka: data and cache follow the folder chosen on the Folders page (LARP_DATA_DIR / LARP_CACHE_DIR).

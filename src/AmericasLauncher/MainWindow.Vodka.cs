@@ -247,7 +247,7 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The LARP_RESOLUTION Vodka starts with: "default" leaves the game's own saved size.</summary>
+    /// <summary>The selected output size or mode. "default" leaves the game's own saved size.</summary>
     private string ResolutionFor(RunnerProfile profile) =>
         IsVodka(profile) ? _config.Resolution.GetValueOrDefault("vodka", "default") : "default";
 

@@ -1283,6 +1283,7 @@ Game Settings ||| Ajustos del joc
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| La versió de consola que triïs aquí es desarà i els següents inicis obriran directament la consola seleccionada. Més endavant pots canviar aquesta opció a la configuració de dalt a la dreta de Quick Play.
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)
 Open Vodka's GitHub page in your browser. ||| Obre la pàgina de GitHub de Vodka al navegador.
+Ultrawide (native) ||| Ultrapanoràmic (natiu)
 Select Version ||| Tria una versió
 Pick any GitHub release, pre-releases included. Its commit is downloaded and built. ||| Tria qualsevol versió de GitHub, incloses les prèvies. Es descarrega i es compila el seu commit.
 Checks whether a newer release or commit is available. ||| Comprova si hi ha una versió o un commit més nou.
