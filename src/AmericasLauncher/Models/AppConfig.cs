@@ -131,6 +131,9 @@ public sealed class AppConfig
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
     public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
 
+    /// <summary>SumoNoir Achievements: runner key ("Vodka", "Community", "AMD", "MiniXS") -> installed release tag.</summary>
+    public Dictionary<string, string> AchievementsInstalled { get; set; } = new();
+
     /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
     public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
 }

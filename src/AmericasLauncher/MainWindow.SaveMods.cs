@@ -120,6 +120,7 @@ public partial class MainWindow
         RefreshWorldSmithPanel();
         RefreshMenyooPanel();
         RefreshKerosenePanel();
+        RefreshAchievementsPanel();
         RefreshMfgPanel();
         // The mods folder is never created here: it appears only when the runner makes it (or on install).
         _modsFolder = Path.Combine(VictoryHome(), "mods");
@@ -172,7 +173,7 @@ public partial class MainWindow
     private void ModsCommunityRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void ModsCommunityClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(CnfCommunityModsPath, "Larpcity (Community)", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyCommunity); _config.MfgUnlockerInstalled.Remove(WorldSmithKeyCommunity); });
+        ClearModsFolder(CnfCommunityModsPath, "Larpcity (Community)", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyCommunity); _config.AchievementsInstalled.Remove("Community"); _config.MfgUnlockerInstalled.Remove(WorldSmithKeyCommunity); });
 
     private void ModsAmdOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -182,7 +183,7 @@ public partial class MainWindow
     private void ModsAmdRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void ModsAmdClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(CnfAmdModsPath, "Larp-AMD", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyAmd); _config.MfgUnlockerInstalled.Remove(WorldSmithKeyAmd); });
+        ClearModsFolder(CnfAmdModsPath, "Larp-AMD", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyAmd); _config.AchievementsInstalled.Remove("AMD"); _config.MfgUnlockerInstalled.Remove(WorldSmithKeyAmd); });
 
     private void ModsGimzzyOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -205,7 +206,7 @@ public partial class MainWindow
     }
 
     private void ModsVodkaClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(RunnerService.VodkaModsDirectory, "Vodka", () => _config.WorldSmithInstalled.Remove(WorldSmithKeyVodka));
+        ClearModsFolder(RunnerService.VodkaModsDirectory, "Vodka", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyVodka); _config.AchievementsInstalled.Remove("Vodka"); });
 
     private void ModsVicClear_Click(object sender, RoutedEventArgs e) =>
         ClearModsFolder(_vicModsFolder, "VIctory Based Runners", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyVictory); _config.MfgUnlockerInstalled.Remove(WorldSmithKeyVictory); });
