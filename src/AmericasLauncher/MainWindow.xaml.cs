@@ -131,6 +131,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
+        Loaded += async (_, _) => await FindGameOnFirstStartAsync();
         Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
         UpdateRunnerLegendAndButtons(Selected);
@@ -2851,7 +2852,11 @@ public partial class MainWindow : Window
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
-        if (dlg.ShowDialog(this) == true) SaveGamePaths(dlg.FolderName, _config.GameExe);
+        if (dlg.ShowDialog(this) != true) return;
+        // The folder has the game in it: its exe is selected too, unless one inside this folder already is.
+        var exe = GamePaths.Problem(dlg.FolderName, _config.GameExe) == null ? _config.GameExe
+            : GameFinder.ExeIn(dlg.FolderName) ?? _config.GameExe;
+        SaveGamePaths(dlg.FolderName, exe);
     }
 
     private void BrowseExe_Click(object sender, RoutedEventArgs e)

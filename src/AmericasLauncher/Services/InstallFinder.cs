@@ -107,7 +107,28 @@ public static class InstallFinder
     /// and no folder is visited twice, so the folders people download to can be listed beside their drive.
     /// </summary>
     public static void Search(IEnumerable<string> roots, IReadOnlyDictionary<string, string> gitUrls,
-        Action<FoundInstall> found, Action<string>? visiting, CancellationToken ct, int maxDepth = 5)
+        Action<FoundInstall> found, Action<string>? visiting, CancellationToken ct, int maxDepth = 5) =>
+        Walk(roots, dir =>
+        {
+            var installs = Identify(dir, gitUrls);
+            foreach (var install in installs) found(install);
+            return installs.Count > 0;
+        }, visiting, ct, maxDepth);
+
+    /// <summary>Where a search starts: the folders people download to, then every fixed drive.</summary>
+    public static IReadOnlyList<string> DefaultRoots() =>
+        // Desktop, Downloads and Documents first: things sit deeper there than a whole-drive search goes.
+        new[]
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            }.Where(Directory.Exists)
+            .Concat(DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.RootDirectory.FullName))
+            .ToList();
+
+    /// <summary>The walk under a search: <paramref name="holds"/> says a folder has what is sought, so it is not entered.</summary>
+    internal static void Walk(IEnumerable<string> roots, Func<string, bool> holds, Action<string>? visiting, CancellationToken ct, int maxDepth)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var queue = new Queue<(string Dir, int Depth)>(roots.Where(r => r.Length > 0 && seen.Add(r)).Select(r => (r, 0)));
@@ -116,13 +137,7 @@ public static class InstallFinder
         {
             var (dir, depth) = queue.Dequeue();
             if (visited++ % 200 == 0) visiting?.Invoke(dir);
-            var installs = Identify(dir, gitUrls);
-            if (installs.Count > 0)
-            {
-                foreach (var install in installs) found(install);
-                continue;
-            }
-            if (depth >= maxDepth) continue;
+            if (holds(dir) || depth >= maxDepth) continue;
             foreach (var child in Children(dir).Where(seen.Add)) queue.Enqueue((child, depth + 1));
         }
     }

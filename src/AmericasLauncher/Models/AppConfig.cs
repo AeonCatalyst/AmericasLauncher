@@ -74,6 +74,9 @@ public sealed class AppConfig
 
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
+
+    /// <summary>The first-start search found the game and the player answered: it does not run by itself again.</summary>
+    public bool GameSearchDone { get; set; }
     public string SelectedRunnerId { get; set; } = "nvidia";
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
