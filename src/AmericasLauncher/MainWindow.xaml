@@ -1731,7 +1731,7 @@
                                                        Foreground="{DynamicResource Text.Heading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <TextBlock Grid.Column="1" Style="{StaticResource HomeRoadmapItem}" Margin="0" VerticalAlignment="Center"
-                                                   Text="Larp-dilih and Gimzzy runners will be added."/>
+                                                   Text="More runners will be added in the future."/>
                                     </Grid>
                                     <Grid Margin="0,16,0,0">
                                         <Grid.ColumnDefinitions>
@@ -1756,18 +1756,6 @@
                                         </Border>
                                         <TextBlock Grid.Column="1" Style="{StaticResource HomeRoadmapItem}" Margin="0" VerticalAlignment="Center"
                                                    Text="The Mods section will be improved and its mod list expanded."/>
-                                    </Grid>
-                                    <Grid Margin="0,16,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Style="{StaticResource HomeRoadmapIcon}">
-                                            <TextBlock Text="&#xE945;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                       Foreground="{DynamicResource Text.Heading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Grid.Column="1" Style="{StaticResource HomeRoadmapItem}" Margin="0" VerticalAlignment="Center"
-                                                   Text="Adding OptiScaler will be available from the mod list."/>
                                     </Grid>
                                     
                                 </StackPanel>
