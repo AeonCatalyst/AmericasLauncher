@@ -497,16 +497,13 @@ public partial class MainWindow : Window
     {
         if (nav == null || TitleSectionText == null) return;
         _titleNav = nav;
-        // The label is the last TextBlock that is not a badge (Folders has a "New" badge after its name).
-        // Launch's sub-pages (CNF, Darner, ...) hold a bare TextBlock instead of a StackPanel.
-        // Launch's sub-pages hold their name plus a short monogram for the collapsed rail, in a Grid.
-        var label = nav.Content switch
-        {
-            TextBlock only => only.Text,
-            Grid sub => sub.Children.OfType<TextBlock>().FirstOrDefault(t => !Equals(t.Tag, "Monogram"))?.Text,
-            Panel row => row.Children.OfType<TextBlock>().LastOrDefault(t => t.Text != "New")?.Text,
-            _ => null
-        };
+        // A nav item is a bare TextBlock or a panel (icon, label, badge). A label with a badge beside it sits in an inner
+        // StackPanel; the icon outside it is not the name. Sub-pages also hold a monogram for the collapsed rail.
+        var row = nav.Content as Panel;
+        var names = row?.Children.OfType<StackPanel>().FirstOrDefault() ?? row;
+        var label = nav.Content is TextBlock only
+            ? only.Text
+            : names?.Children.OfType<TextBlock>().LastOrDefault(t => !Equals(t.Tag, "Monogram") && t.Text != "New")?.Text;
         TitleSectionText.Text = string.IsNullOrWhiteSpace(label) ? "" : " - " + label;
     }
 
