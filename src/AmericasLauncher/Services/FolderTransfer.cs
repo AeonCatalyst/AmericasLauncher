@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using Windows.Win32;
+using Windows.Win32.Storage.FileSystem;
 
 namespace AmericasLauncher.Services;
 
@@ -8,7 +13,8 @@ internal static class FolderTransfer
 {
     internal sealed class LeftoverException(string message) : IOException(message);
 
-    private sealed record Entry(string RelativePath, bool Directory, long Length, DateTime Modified);
+    private sealed record Entry(string RelativePath, bool Directory, long Length, DateTime Modified, bool ReadOnly);
+    private readonly record struct FileId(uint Volume, ulong Index);
 
     private static void CheckPath(string path)
     {
@@ -28,11 +34,13 @@ internal static class FolderTransfer
         {
             foreach (var item in dir.EnumerateFileSystemInfos())
             {
+                // NTFS parent listings can report a stale directory timestamp on immediate rollback.
+                if (item is DirectoryInfo) item.Refresh();
                 if ((item.Attributes & FileAttributes.ReparsePoint) != 0)
                     throw new IOException("Cannot move a linked file or folder: " + item.FullName);
                 if (item is DirectoryInfo child) pending.Push(child);
                 yield return new Entry(Path.GetRelativePath(source, item.FullName), item is DirectoryInfo,
-                    item is FileInfo file ? file.Length : 0, item.LastWriteTimeUtc);
+                    item is FileInfo file ? file.Length : 0, item.LastWriteTimeUtc, item is FileInfo { IsReadOnly: true });
             }
         }
     }
@@ -72,6 +80,7 @@ internal static class FolderTransfer
     {
         CheckTarget(source, target, allowEmpty);
         var snapshot = ReadTree(source).OrderBy(entry => entry.RelativePath, StringComparer.Ordinal).ToArray();
+        var readOnlyFiles = new Dictionary<string, FileId>();
         var staging = Path.TrimEndingDirectorySeparator(target) + "." + Guid.NewGuid().ToString("N") + ".partial";
         Directory.CreateDirectory(staging);
         try
@@ -87,6 +96,7 @@ internal static class FolderTransfer
                     continue;
                 }
                 using var input = File.OpenRead(Path.Combine(source, item.RelativePath));
+                if (item.ReadOnly) readOnlyFiles.Add(item.RelativePath, Identity(input.SafeFileHandle, input.Name));
                 using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
                     int read;
@@ -99,6 +109,7 @@ internal static class FolderTransfer
                     if (output.Length != item.Length) throw new IOException("File size changed during the move: " + item.RelativePath);
                 }
                 File.SetLastWriteTimeUtc(path, item.Modified);
+                if (item.ReadOnly) new FileInfo(path).IsReadOnly = true;
             }
 
             if (!snapshot.SequenceEqual(ReadTree(source).OrderBy(item => item.RelativePath, StringComparer.Ordinal)))
@@ -109,7 +120,7 @@ internal static class FolderTransfer
         }
         catch
         {
-            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+            RunnerService.DeleteDirectorySafe(staging);
             throw;
         }
 
@@ -122,10 +133,12 @@ internal static class FolderTransfer
                 var path = Path.Combine(source, item.RelativePath);
                 CheckPath(Path.GetDirectoryName(path)!);
                 if (item.Directory) Directory.Delete(path);
+                else if (item.ReadOnly) DeleteReadOnlyOriginal(path, item, readOnlyFiles[item.RelativePath]);
                 else
                 {
                     var file = new FileInfo(path);
-                    if (file.LinkTarget != null || file.Length != item.Length || file.LastWriteTimeUtc != item.Modified)
+                    if ((file.Attributes & (FileAttributes.ReparsePoint | FileAttributes.ReadOnly)) != 0
+                        || file.Length != item.Length || file.LastWriteTimeUtc != item.Modified)
                         throw new IOException("File changed: " + path);
                     File.Delete(path);
                 }
@@ -136,5 +149,33 @@ internal static class FolderTransfer
         {
             throw new LeftoverException("The complete copy is at " + target + ". Some original files remain at " + source + ". " + ex.Message);
         }
+    }
+
+    private static FileId Identity(SafeFileHandle handle, string path)
+    {
+        if (handle.IsInvalid || !PInvoke.GetFileInformationByHandle(handle, out var info))
+            throw new IOException(new Win32Exception().Message + " " + path);
+        return new(info.dwVolumeSerialNumber, ((ulong)info.nFileIndexHigh << 32) | info.nFileIndexLow);
+    }
+
+    // Git marks its object packs read-only. Delete only the verified name without
+    // changing attributes on a locked file or any hard links in another checkout.
+    private static void DeleteReadOnlyOriginal(string path, Entry item, FileId copied)
+    {
+        using var handle = PInvoke.CreateFile(path, (uint)(FILE_ACCESS_RIGHTS.DELETE | FILE_ACCESS_RIGHTS.FILE_READ_ATTRIBUTES),
+            FILE_SHARE_MODE.FILE_SHARE_READ, null, FILE_CREATION_DISPOSITION.OPEN_EXISTING,
+            FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT, null);
+        if (Identity(handle, path) != copied
+            || (File.GetAttributes(handle) & (FileAttributes.ReadOnly | FileAttributes.ReparsePoint)) != FileAttributes.ReadOnly
+            || RandomAccess.GetLength(handle) != item.Length || File.GetLastWriteTimeUtc(handle) != item.Modified)
+            throw new IOException("File changed: " + path);
+        var disposition = new FILE_DISPOSITION_INFO_EX
+        {
+            Flags = FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_DELETE
+                | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE
+        };
+        if (!PInvoke.SetFileInformationByHandle(handle, FILE_INFO_BY_HANDLE_CLASS.FileDispositionInfoEx,
+                MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref disposition, 1))))
+            throw new IOException(new Win32Exception().Message + " " + path);
     }
 }

@@ -23,6 +23,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="RunnerListChecks" />
     <InternalsVisibleTo Include="PortwatchModsChecks" />
+    <InternalsVisibleTo Include="FolderTransferChecks" />
     <Content Include="Data\runners.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

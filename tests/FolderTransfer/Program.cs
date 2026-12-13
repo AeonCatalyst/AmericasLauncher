@@ -79,8 +79,68 @@ try
     Check(File.ReadAllText(Slot(destination)) == "player" && File.ReadAllText(Slot(source)) == "player");
     Check(File.ReadAllText(Path.Combine(destination, "new.txt")) == "new" && File.ReadAllText(existing) == "other");
     Console.WriteLine("Same-volume move and staged copy, cancellation, new source files, occupied destination, cleanup failure and empty directories passed.");
+
+    // Git marks its object files read-only on Windows. Exercise the cross-drive path on one volume.
+    var checkout = Path.Combine(root, "checkout");
+    var moved = Path.Combine(root, "moved");
+    var pack = Path.Combine(".git", "objects", "pack");
+    Directory.CreateDirectory(Path.Combine(checkout, pack));
+    string[] files = [Path.Combine(pack, "pack-a.idx"), Path.Combine(pack, "pack-a.pack"),
+        Path.Combine(pack, "pack-a.rev"), "read-only.txt"];
+    foreach (var name in files)
+    {
+        var file = new FileInfo(Path.Combine(checkout, name));
+        File.WriteAllText(file.FullName, name);
+        file.IsReadOnly = true;
+    }
+    bool Preserved(string dir) => files.All(name => new FileInfo(Path.Combine(dir, name)).IsReadOnly
+        && File.ReadAllText(Path.Combine(dir, name)) == name);
+    var bytes = FolderTransfer.Measure(checkout);
+    Reject(() => FolderTransfer.CopyThenRemove(checkout, moved, new Report(p =>
+    {
+        if (p.Done == bytes) throw new IOException("Interrupted after copying Git objects.");
+    }), bytes));
+    Check(Preserved(checkout) && !Directory.Exists(moved) && !Directory.EnumerateDirectories(root, "*.partial").Any());
+    FolderTransfer.CopyThenRemove(checkout, moved, quiet, bytes);
+    Check(!Directory.Exists(checkout) && Preserved(moved));
+    using (File.Open(Path.Combine(moved, "read-only.txt"), FileMode.Open, FileAccess.Read, FileShare.Read))
+    {
+        try
+        {
+            FolderTransfer.CopyThenRemove(moved, checkout, quiet, bytes);
+            throw new Exception("Expected a warning for a locked read-only file.");
+        }
+        catch (FolderTransfer.LeftoverException ex) { Check(ex.Message.Contains(moved) && ex.Message.Contains(checkout)); }
+    }
+    Check(Preserved(checkout) && Preserved(moved));
+    Console.WriteLine("Read-only Git packs and regular files, interrupted copy and genuine sharing violation passed.");
+
+    // A new read-only file can have the same size and timestamp as the one we copied.
+    var changing = Directory.CreateDirectory(Path.Combine(root, "changing")).FullName;
+    var original = Path.Combine(changing, "a.rev");
+    var copied = Path.Combine(root, "copied");
+    var aside = Path.Combine(root, "aside.rev");
+    File.WriteAllText(original, "old");
+    new FileInfo(original).IsReadOnly = true;
+    File.WriteAllText(Path.Combine(changing, "z"), "last");
+    try
+    {
+        FolderTransfer.CopyThenRemove(changing, copied, new Report(p =>
+        {
+            if (p.Done != p.Total) return;
+            File.Move(original, aside);
+            File.WriteAllText(original, "new");
+            File.SetLastWriteTimeUtc(original, File.GetLastWriteTimeUtc(aside));
+            new FileInfo(original).IsReadOnly = true;
+        }), FolderTransfer.Measure(changing));
+        throw new Exception("Expected a warning for a replaced read-only file.");
+    }
+    catch (FolderTransfer.LeftoverException) { }
+    Check(File.ReadAllText(original) == "new" && new FileInfo(original).IsReadOnly
+        && File.ReadAllText(Path.Combine(copied, "a.rev")) == "old");
+    Console.WriteLine("A read-only replacement with identical length and write time stayed untouched.");
 }
-finally { Directory.Delete(root, recursive: true); }
+finally { RunnerService.DeleteDirectorySafe(root); }
 
 sealed class Report(Action<(long Done, long Total)> report) : IProgress<(long Done, long Total)>
 {
