@@ -50,6 +50,7 @@ public partial class MainWindow
     /// </summary>
     private void ApplyCustomReleaseButton()
     {
+        ApplySteamButtons();
         if (CustomReleaseButton == null) return;
         var p = Selected;
         var installed = p is { IsCustom: true } ? RunnerService.ReadRelease(p) : null;

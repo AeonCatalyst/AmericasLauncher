@@ -1170,6 +1170,15 @@
                                                             Content="↻  Update Source" Visibility="Collapsed"
                                                             ToolTip="Download or update the runner's source with git. Nothing is built or run."
                                                             Click="UpdateSource_Click"/>
+                                                    <!-- Vodka only: starts the launcher from Steam with Steam Input (MainWindow.Steam.cs) -->
+                                                    <Button x:Name="SteamAddButton" Style="{StaticResource DockButton}" Tag="&#xE8A7;"
+                                                            Content="Add to Steam" Visibility="Collapsed"
+                                                            ToolTip="Add a Vodka shortcut to Steam. Steam must be closed while it is added."
+                                                            Click="SteamAdd_Click"/>
+                                                    <Button x:Name="SteamInputButton" Style="{StaticResource DockButton}" Tag="&#xE7FC;"
+                                                            Content="Steam Input" Visibility="Collapsed"
+                                                            ToolTip="Open Steam's controller settings for the Vodka shortcut."
+                                                            Click="SteamInput_Click"/>
                                                     <!-- Vodka only: Install / Update opens this menu -->
                                                     <Popup x:Name="VodkaSourceMenu" PlacementTarget="{Binding ElementName=UpdateSourceButton}" Placement="Bottom"
                                                            StaysOpen="False" AllowsTransparency="True">
