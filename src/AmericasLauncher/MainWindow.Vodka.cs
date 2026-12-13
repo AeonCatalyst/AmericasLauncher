@@ -47,10 +47,6 @@ public partial class MainWindow
         {
             VodkaSeriesSButton.IsChecked = ConsoleModeFor(profile!) != "x";
             VodkaSeriesXButton.IsChecked = ConsoleModeFor(profile!) == "x";
-            var saved = _config.Resolution.GetValueOrDefault("vodka", "default");
-            VodkaResolutionBox.SelectedItem = VodkaResolutionBox.Items.Cast<ComboBoxItem>()
-                .FirstOrDefault(i => string.Equals(i.Tag as string, saved, StringComparison.OrdinalIgnoreCase))
-                ?? VodkaResolutionBox.Items[0];
             RuntimeButton.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
@@ -254,17 +250,6 @@ public partial class MainWindow
     /// <summary>The selected output size or mode. "default" leaves the game's own saved size.</summary>
     private string ResolutionFor(RunnerProfile profile) =>
         IsVodka(profile) ? _config.Resolution.GetValueOrDefault("vodka", "default") : "default";
-
-    private void VodkaResolution_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (VodkaResolutionBox.SelectedItem is not ComboBoxItem item || item.Tag is not string value) return;
-        if (_config is null) return;
-        // Selecting a runner also selects its saved value: only a real change is saved and logged.
-        if (_config.Resolution.GetValueOrDefault("vodka", "default") == value) return;
-        _config.Resolution["vodka"] = value;
-        _configService.Save(_config);
-        Log($"Vodka resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
-    }
 
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>
     private void VodkaConsole_Click(object sender, RoutedEventArgs e)

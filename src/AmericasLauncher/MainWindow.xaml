@@ -1045,22 +1045,10 @@
                                                     <RadioButton x:Name="VodkaSeriesXButton" GroupName="VodkaConsole" Content="Series X" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
                                                 </StackPanel>
                                             </StackPanel>
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock Text="Resolution" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                                <ComboBox x:Name="VodkaResolutionBox" Style="{StaticResource ModernComboBox}" SelectionChanged="VodkaResolution_Changed">
-                                                    <ComboBoxItem Content="Default" ToolTip="Default (the game's saved setting)" Tag="default"/>
-                                                    <ComboBoxItem Content="Ultrawide (native)" Tag="ultrawide"/>
-                                                    <ComboBoxItem Content="3840x2160" Tag="3840x2160"/>
-                                                    <ComboBoxItem Content="2560x1440" Tag="2560x1440"/>
-                                                    <ComboBoxItem Content="1920x1080" Tag="1920x1080"/>
-                                                    <ComboBoxItem Content="1664x936" Tag="1664x936"/>
-                                                    <ComboBoxItem Content="1280x720" Tag="1280x720"/>
-                                                    <ComboBoxItem Content="3840x2400" Tag="3840x2400"/>
-                                                    <ComboBoxItem Content="2560x1600" Tag="2560x1600"/>
-                                                    <ComboBoxItem Content="1920x1200" Tag="1920x1200"/>
-                                                    <ComboBoxItem Content="1680x1050" Tag="1680x1050"/>
-                                                    <ComboBoxItem Content="1280x800" Tag="1280x800"/>
-                                                </ComboBox>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
+                                                <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource SecondaryButton}" Content="Game Settings"
+                                                        HorizontalAlignment="Left" Margin="0,0,0,0" Click="VodkaGameSettings_Click"
+                                                        ToolTip="Resolution and the game's graphics settings."/>
                                             </StackPanel>
                                         </Grid>
                                         <!-- Vodka only: two short notes -->
@@ -2996,6 +2984,21 @@
                                     </Border>
                                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                         <StackPanel>
+                                            <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1">
+                                                <StackPanel>
+                                                    <TextBlock Text="truekeys" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
+                                                    <WrapPanel Margin="0,10,0,0">
+                                                        <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka" Margin="2,0,0,0" Click="TrueKeysDelete_Click"/>
+                                                        <Button x:Name="TrueKeysInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="34" Margin="4,2,0,2" Click="TrueKeysInstall_Click"/>
+                                                    </WrapPanel>
+                                                    <DockPanel Margin="0,12,0,0">
+                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
+                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                        <TextBlock x:Name="TrueKeysStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+                                                </StackPanel>
+                                            </Border>
                                             <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                                 <StackPanel>
                                                     <TextBlock Text="World Smith Trainer VI" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
