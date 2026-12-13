@@ -8,11 +8,13 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// The truekeys card on the Mods page, for Vodka. The release's own installer does the work: the launcher downloads and
-/// checks the zip, extracts it, and runs "--install" or "--uninstall" on Vodka's game folder.
+/// checks the zip, extracts it, and runs "--install" or "--uninstall" on the game's folder. The launcher keeps the tag of
+/// the release it installed, so the card can tell when a newer one is out.
 /// </summary>
 public partial class MainWindow
 {
     private bool _trueKeysBusy;
+    private string? _trueKeysLatestTag;
 
     /// <summary>
     /// The game's folder, the one with the supported game.exe (the launcher's game setting). truekeys' installer looks
@@ -29,12 +31,61 @@ public partial class MainWindow
         if (TrueKeysStatusText == null) return;
         var dir = TrueKeysGameFolder();
         bool installed = dir != null && TrueKeysInstalledIn(dir);
-        TrueKeysStatusText.Text = dir == null ? "Set the game first: its folder and game.exe."
-            : installed ? "Installed in the game folder."
-            : "Not installed.";
+        var installedTag = _config.TrueKeysInstalledTag;
+        string text;
+        if (dir == null) text = "Set the game first: its folder and game.exe.";
+        else if (installed)
+        {
+            text = string.IsNullOrEmpty(installedTag) ? "Installed: version unknown." : $"Installed: {installedTag}.";
+            if (_trueKeysLatestTag != null)
+                text += string.Equals(installedTag, _trueKeysLatestTag, StringComparison.OrdinalIgnoreCase)
+                    ? " Up to date."
+                    : $" Newer version {_trueKeysLatestTag} is out: press Install.";
+        }
+        else
+        {
+            text = "Not installed.";
+            if (_trueKeysLatestTag != null) text += $" Latest version: {_trueKeysLatestTag}.";
+        }
+        TrueKeysStatusText.Text = text;
         TrueKeysInstallButton.IsEnabled = !_trueKeysBusy;
+        TrueKeysCheckButton.IsEnabled = !_trueKeysBusy;
         TrueKeysDeleteButton.IsEnabled = !_trueKeysBusy && installed;
         TrueKeysSettingsButton.IsEnabled = installed;
+    }
+
+    /// <summary>Asks GitHub for the newest truekeys release and shows whether it is newer than the installed one.</summary>
+    private async void TrueKeysCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_trueKeysBusy) return;
+        _trueKeysBusy = true;
+        RefreshTrueKeysPanel();
+        try
+        {
+            var release = await TrueKeysService.FetchLatestAsync();
+            _trueKeysLatestTag = release.Tag;
+            var installed = _config.TrueKeysInstalledTag;
+            if (string.IsNullOrEmpty(installed))
+                System.Windows.MessageBox.Show($"Latest version: {release.Tag}. Press Install to install it.", "truekeys",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            else if (string.Equals(installed, release.Tag, StringComparison.OrdinalIgnoreCase))
+                System.Windows.MessageBox.Show($"You have the latest version ({release.Tag}).", "truekeys",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            else
+                System.Windows.MessageBox.Show($"A newer version is out: {release.Tag} (you have {installed}). Press Install to update.",
+                    "truekeys", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            Log($"truekeys check: {ex.Message}");
+            System.Windows.MessageBox.Show("Could not check for updates: " + ex.Message, "truekeys",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _trueKeysBusy = false;
+            RefreshTrueKeysPanel();
+        }
     }
 
     /// <summary>Opens truekeys.ini (the bindings and settings) in the default editor.</summary>
@@ -90,11 +141,22 @@ public partial class MainWindow
         RefreshTrueKeysPanel();
         try
         {
-            var installer = install ? await TrueKeysInstallerAsync() : TrueKeysService.FindAnyInstaller() ?? await TrueKeysInstallerAsync();
+            string installer;
+            string? tag = null;
+            if (install)
+                (installer, tag) = await TrueKeysInstallerAsync();
+            else
+                installer = TrueKeysService.FindAnyInstaller() ?? (await TrueKeysInstallerAsync()).Installer;
+
             // The game runs under Vodka, so VODKA's own keyboard and mouse mode is switched off for truekeys (--vodka).
             var options = install ? new[] { "--vodka" } : Array.Empty<string>();
             var (code, output) = await TrueKeysInstallerRunAsync(installer, install ? "--install" : "--uninstall", dir, options);
             Log($"truekeys {(install ? "install" : "uninstall")} (exit {code}): {output}");
+            if (code == 0)
+            {
+                _config.TrueKeysInstalledTag = install ? tag ?? "" : "";
+                _configService.Save(_config);
+            }
             System.Windows.MessageBox.Show(string.IsNullOrWhiteSpace(output) ? "Done." : output, "truekeys",
                 MessageBoxButton.OK, code == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
@@ -114,13 +176,14 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Downloads the newest release and returns its installer. Asks first when the release has no hash list.</summary>
-    private async Task<string> TrueKeysInstallerAsync()
+    /// <summary>Downloads the newest release. Returns its installer and tag. Asks first when the release has no hash list.</summary>
+    private async Task<(string Installer, string Tag)> TrueKeysInstallerAsync()
     {
         var release = await TrueKeysService.FetchLatestAsync();
+        _trueKeysLatestTag = release.Tag;
         try
         {
-            return await TrueKeysService.PrepareAsync(release);
+            return (await TrueKeysService.PrepareAsync(release), release.Tag);
         }
         catch (TrueKeysService.UnverifiedReleaseException)
         {
@@ -128,7 +191,7 @@ public partial class MainWindow
                     "This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway?",
                     "truekeys", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 throw new OperationCanceledException();
-            return await TrueKeysService.PrepareAsync(release, allowUnverified: true);
+            return (await TrueKeysService.PrepareAsync(release, allowUnverified: true), release.Tag);
         }
     }
 
