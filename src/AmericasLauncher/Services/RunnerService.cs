@@ -27,12 +27,31 @@ public sealed class RunnerService
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
     public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
+
+    /// <summary>
+    /// Copies the player already had: runner id to its exe. They are only run. Building, updating and deleting stay
+    /// with the launcher's own SourceDir, so nothing in the player's folder is ever touched by those.
+    /// </summary>
+    public static Dictionary<string, string> Linked { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public static string? LinkedExe(RunnerProfile p) => Linked.TryGetValue(p.Id, out var exe) ? exe : null;
+
+    /// <summary>The folder the runner runs from: the player's copy, else the launcher's source folder.</summary>
+    public static string RunDir(RunnerProfile p) => LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : SourceDir(p);
+
+    private static bool RefuseLinked(RunnerProfile p, Action<string> log)
+    {
+        if (LinkedExe(p) is not { } exe) return false;
+        log($"[!!] {p.Name} runs from your own copy ({exe}), which the launcher does not build or update. " +
+            "Choose Manage, then Stop using this copy, to install it here.");
+        return true;
+    }
     /// <summary>
     /// The runner's exe. A build that produced a different file name (larp.exe, a custom name) is remembered in a
     /// small marker file in the source folder, so the name is found again on the next start.
     /// </summary>
     public static string ExePath(RunnerProfile p)
     {
+        if (LinkedExe(p) is { } linked) return linked;
         var rel = p.Exe;
         try
         {
@@ -196,6 +215,7 @@ public sealed class RunnerService
     /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
+        if (LinkedExe(p) != null) return IsInstalled(p) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
         if (IsChannelRunner(p))
         {
             try { return await CheckVodkaAsync(p, ct); }
@@ -239,6 +259,7 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
+        if (LinkedExe(p) != null) return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
         if (await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
@@ -314,6 +335,7 @@ public sealed class RunnerService
     public async Task<bool> UpdateVodkaSourceAsync(
         RunnerProfile p, string channel, Action<string> log, CancellationToken ct = default, string? version = null)
     {
+        if (RefuseLinked(p, log)) return false;
         log($"=== {p.Name}: checking git ===");
         foreach (var dependency in p.Dependencies.Where(d =>
                      string.Equals(d.Check, "command:git", StringComparison.OrdinalIgnoreCase)))
@@ -417,7 +439,7 @@ public sealed class RunnerService
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
     internal static async Task<string?> CustomSourceProblemAsync(RunnerProfile p, CancellationToken ct = default)
     {
-        if (!p.IsCustom) return null;
+        if (!p.IsCustom || LinkedExe(p) != null) return null;
         var url = p.GitUrl;
         if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
         var dir = SourceDir(p);
@@ -540,6 +562,7 @@ public sealed class RunnerService
     public async Task<bool> UpdateSourceAsync(
         RunnerProfile p, Action<string> log, bool reviewStep = true, CancellationToken ct = default)
     {
+        if (RefuseLinked(p, log)) return false;
         // With Review Before Build off this is only the first half of Install / Update: say nothing about reviewing.
         var notBuilt = reviewStep ? " Nothing was built." : "";
         // Only git is needed here; the build tools are installed by BuildAsync.
@@ -622,6 +645,7 @@ public sealed class RunnerService
     public async Task<bool> BuildAsync(
         RunnerProfile p, AppConfig config, Action<string> log, CancellationToken ct = default)
     {
+        if (RefuseLinked(p, log)) return false;
         if (!HasSource(p))
         {
             log($"[!!] {p.Name} has no source yet. Click 'Update Source' first.");

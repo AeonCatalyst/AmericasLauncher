@@ -300,7 +300,7 @@ public partial class MainWindow
         MiniXsService.BaseFolder = picked;
         _config.MiniXsFolder = picked;
         try { _configService.Save(_config); } catch { }
-        RefreshFoldersPage();
+        RefreshLocationBars();
         SyncPageRunnerStates();
     }
 

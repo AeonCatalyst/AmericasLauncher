@@ -49,11 +49,24 @@ public sealed class LaunchService
         // Disabled when GPU is "off" or for Darner (manages its own settings).
         var applyRecommended = useRecommended && gpu != "off" && !string.Equals(p.Id, "nvidia", StringComparison.OrdinalIgnoreCase);
         var preset = applyRecommended ? p.PresetFor(gpu) : null;
+        var runDir = RunnerService.RunDir(p);
+        var linked = RunnerService.LinkedExe(p) != null;
         var userOptions = options;
         var merged = new RunnerLaunchOptions();
         if (preset != null)
         {
-            foreach (var e in preset.Env) merged.Env[e.Name] = e.Value;
+            foreach (var e in preset.Env)
+            {
+                var value = e.Value;
+                // The player's own copy may be a plain release folder: its files sit beside the exe, and a
+                // recommended file or folder it does not have is left unset rather than pointed at nothing.
+                if (linked && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
+                {
+                    value = value.Replace(@"{sourceDir}\target\release", workDir).Replace("{sourceDir}", runDir);
+                    if (!File.Exists(value) && !Directory.Exists(value)) continue;
+                }
+                merged.Env[e.Name] = value;
+            }
             merged.ExtraArgs = preset.Args ?? "";
         }
         if (options != null)
@@ -64,11 +77,11 @@ public sealed class LaunchService
         }
         options = merged;
 
-        var env = LaunchOptionsService.ResolveEnv(options, RunnerService.SourceDir(p), gameFolder, gameExe, log);
+        var env = LaunchOptionsService.ResolveEnv(options, runDir, gameFolder, gameExe, log);
         if (p.Id == "vodka") ApplyVodkaResolution(env, resolution);
         if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
             env["VICTORY_NO_WATCHDOG"] = "1";
-        // Vodka: data and cache follow the folder chosen on the Folders page (LARP_DATA_DIR / LARP_CACHE_DIR).
+        // Vodka: data and cache follow the folder chosen for its saves (LARP_DATA_DIR / LARP_CACHE_DIR).
         if (p.Id == "vodka" && (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)))
         {
             if (!env.ContainsKey("LARP_CACHE_DIR")) env["LARP_CACHE_DIR"] = Path.Combine(RunnerService.VodkaRootDirectory, "cache");

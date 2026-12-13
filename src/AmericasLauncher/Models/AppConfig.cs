@@ -47,6 +47,12 @@ public sealed class AppConfig
 
     /// <summary>The folder MiniXS lives in (a minixs folder inside it). Empty = %LocalAppData%.</summary>
     public string MiniXsFolder { get; set; } = "";
+
+    /// <summary>A MiniXS folder the player already had. Empty: the launcher's own.</summary>
+    public string MiniXsLinkedDir { get; set; } = "";
+
+    /// <summary>Runners the player already had: runner id to its exe.</summary>
+    public Dictionary<string, string> LinkedRunners { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>

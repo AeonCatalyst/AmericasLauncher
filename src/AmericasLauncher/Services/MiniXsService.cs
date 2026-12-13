@@ -35,7 +35,10 @@ public static class MiniXsService
     /// <summary>The folder MiniXS is kept in (a minixs folder inside it). Empty = %LocalAppData%. Set from Settings and Folders' Move folder.</summary>
     public static string BaseFolder { get; set; } = "";
 
-    public static string Dir => Path.Combine(
+    /// <summary>A MiniXS folder the player already had; it wins over BaseFolder.</summary>
+    public static string LinkedDir { get; set; } = "";
+
+    public static string Dir => LinkedDir != "" ? LinkedDir : Path.Combine(
         string.IsNullOrWhiteSpace(BaseFolder) ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) : BaseFolder,
         "minixs");
     public static string Exe => Path.Combine(Dir, "MiniXS.exe");

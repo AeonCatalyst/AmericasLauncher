@@ -12,7 +12,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The Runtime page, laid out like the Folders page: one row per runner. Under each runner, its runtime components
+/// The Runtime page, one row per runner. Under each runner, its runtime components
 /// (DLSS, Streamline, FSR, XeSS, ...) with a check mark when every file matches its SHA-256, and an Install button for
 /// a missing one. The dot and the badge sum the components up: black = not installed, yellow = none complete,
 /// half yellow / half green = some, green = all.

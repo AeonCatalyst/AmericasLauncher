@@ -224,7 +224,7 @@ public partial class MainWindow
         }
         if (rows.Count == 0)
         {
-            LocBox.Show("No larp or Vodka runner with its game exe was found. Set the runner's folder first (Folders page).",
+            LocBox.Show("No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button).",
                 "GTA6 Custom Radio", MessageBoxButton.OK, MessageBoxImage.Information);
             return null;
         }

@@ -143,7 +143,7 @@ public partial class MainWindow
         if (box == null || open == null) return;
         box.Text = folder;
         // A CNF mods folder is made only once its runner is installed; before that the box just shows the path.
-        if (onlyWhenInstalled && !CnfRunnerInstalled(Path.GetDirectoryName(folder) ?? ""))
+        if (onlyWhenInstalled && !CnfFilesPresentIn(Path.GetDirectoryName(folder) ?? ""))
         {
             open.IsEnabled = Directory.Exists(folder);
             return;
@@ -239,7 +239,7 @@ public partial class MainWindow
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };
         return ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
-                _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)));
+                _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir).Concat(LinkedFolders())));
     }
 
     private bool ConfirmClearMods(string folder, string runner)
