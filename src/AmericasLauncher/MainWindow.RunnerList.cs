@@ -284,6 +284,15 @@ public partial class MainWindow
     private void ApplyPageRunnerUi()
     {
         if (PageRunnerOpenButton == null) return;
+        // Vodka and other source runners return early, so clear MiniXS controls before choosing the new layout.
+        if (!IsMiniXs(Selected))
+        {
+            MiniXsInstallMenu.IsOpen = false;
+            MiniXsCardRows.Visibility = Visibility.Collapsed;
+            MiniXsNotesCard.Visibility = Visibility.Collapsed;
+            MiniXsConsoleSwitch.Visibility = Visibility.Collapsed;
+        }
+
         var review = _config.ReviewBeforeBuild;
         var fox = IsFoxHound(Selected);
         // The gear on the banner is the gear on the card: the runner's settings or options.
@@ -391,13 +400,7 @@ public partial class MainWindow
         PlacePageConsoles();
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(page)) MiniXsApplyLaunchUi(installed, idle);
-        else
-        {
-            RuntimeButton.Visibility = Visibility.Collapsed;
-            MiniXsCardRows.Visibility = Visibility.Collapsed;
-            MiniXsNotesCard.Visibility = Visibility.Collapsed;
-            MiniXsConsoleSwitch.Visibility = Visibility.Collapsed;
-        }
+        else RuntimeButton.Visibility = Visibility.Collapsed;
         if (running) SetStatus("Running...", ThemeBrushes.Get("Accent.Light"));
         else if (busy) SetStatus("Working...", ThemeBrushes.Get("Accent.Light"));
         else if (installed) SetStatus("Installed", ThemeBrushes.Get("Status.SuccessVivid"));
