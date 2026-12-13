@@ -244,7 +244,6 @@ public partial class MainWindow
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
         CnfCheckButton.IsEnabled = !_cnfBusy && !_cnfRunning;
-        ApplyCnfSteamButton();
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();

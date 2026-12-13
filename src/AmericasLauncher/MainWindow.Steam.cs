@@ -6,7 +6,7 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// "Steam ▾" menus: Add to Steam writes a non-Steam shortcut that starts this launcher with "--play <runner> --exit-on-close",
+// Add to Steam writes a non-Steam shortcut that starts this launcher with "--play <runner> --exit-on-close",
 // so Steam Input applies to the launcher and to the game it starts. Launch page (Vodka, ReVIctory, MiniXS) and the
 // Larp Based page (Larpcity, Larp-AMD, Gimzzy) each have a menu.
 public partial class MainWindow
@@ -40,76 +40,6 @@ public partial class MainWindow
 
     private static string SteamQuotedExe() => "\"" + Environment.ProcessPath + "\"";
 
-    private void ApplySteamButtons(RunnerProfile? p)
-    {
-        if (SteamMenuButton == null || MiniXsSteamButton == null) return;
-        var key = SteamRunnerKey(p);
-        // The dock button sits last in the Launch action row; MiniXS has its own row, so it gets its own button.
-        SteamMenuButton.Visibility = key != null && !IsMiniXs(p) ? Visibility.Visible : Visibility.Collapsed;
-        MiniXsSteamButton.Visibility = key != null && IsMiniXs(p) ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    /// <summary>Called from the Larp Based page's refresh: the menu shows for the selected CNF runner (not Original CNF).</summary>
-    private void ApplyCnfSteamButton()
-    {
-        if (CnfSteamButton == null) return;
-        CnfSteamButton.Visibility = SteamCnfKey(CnfActive) != null ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void CloseSteamMenus()
-    {
-        SteamMenu.IsOpen = false;
-        MiniXsSteamMenu.IsOpen = false;
-        CnfSteamMenu.IsOpen = false;
-    }
-
-    private void SteamMenu_Click(object sender, RoutedEventArgs e)
-    {
-        if (SteamRunnerKey(Selected) == null) return;
-        var popup = ReferenceEquals(sender, MiniXsSteamButton) ? MiniXsSteamMenu : SteamMenu;
-        var open = !popup.IsOpen;
-        CloseSteamMenus();
-        popup.IsOpen = open;
-    }
-
-    private void CnfSteamMenu_Click(object sender, RoutedEventArgs e)
-    {
-        if (SteamCnfKey(CnfActive) == null) return;
-        var open = !CnfSteamMenu.IsOpen;
-        CloseSteamMenus();
-        CnfSteamMenu.IsOpen = open;
-    }
-
-    private void SteamAdd_Click(object sender, RoutedEventArgs e)
-    {
-        CloseSteamMenus();
-        var p = Selected;
-        if (p == null || SteamRunnerKey(p) is not { } key) return;
-        SteamAddTo(key, p.Name);
-    }
-
-    private void SteamInput_Click(object sender, RoutedEventArgs e)
-    {
-        CloseSteamMenus();
-        var p = Selected;
-        if (p == null || SteamRunnerKey(p) is not { } key) return;
-        SteamInputFor(key, p.Name);
-    }
-
-    private void CnfSteamAdd_Click(object sender, RoutedEventArgs e)
-    {
-        CloseSteamMenus();
-        if (SteamCnfKey(CnfActive) is not { } key) return;
-        SteamAddTo(key, CnfDisplayName(CnfActive));
-    }
-
-    private void CnfSteamInput_Click(object sender, RoutedEventArgs e)
-    {
-        CloseSteamMenus();
-        if (SteamCnfKey(CnfActive) is not { } key) return;
-        SteamInputFor(key, CnfDisplayName(CnfActive));
-    }
-
     private void SteamAddTo(string key, string runnerName)
     {
         var steam = SteamShortcuts.SteamDir();
@@ -140,20 +70,6 @@ public partial class MainWindow
         lines.Add("Start Steam again to see it in your library.");
         System.Windows.MessageBox.Show(string.Join(Environment.NewLine, lines), "Add to Steam",
             MessageBoxButton.OK, result.Errors.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
-    }
-
-    private void SteamInputFor(string key, string runnerName)
-    {
-        var id = SteamShortcuts.AppId(SteamQuotedExe(), SteamShortcutName(runnerName));
-        try
-        {
-            Process.Start(new ProcessStartInfo($"steam://controllerconfig/{id}") { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            System.Windows.MessageBox.Show("Could not open Steam Input: " + ex.Message, "Steam Input",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
     }
 
     /// <summary>The two Settings switches show ON or OFF in their text (the XAML text is only the start value).</summary>

@@ -1210,19 +1210,6 @@
                                                     <!-- Every runner but Vodka and VIctory-bogdy (they have their own): checks for a newer version -->
                                                     <Button x:Name="PageRunnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
                                                             Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
-                                                    <Button x:Name="SteamMenuButton" Style="{StaticResource DockButton}" Tag="&#xE8A7;" Content="Steam ▾"
-                                                            ToolTip="Add this runner to Steam, or open its Steam Input settings." Click="SteamMenu_Click"/>
-                                                    <Popup x:Name="SteamMenu" PlacementTarget="{Binding ElementName=SteamMenuButton}" Placement="Bottom"
-                                                           StaysOpen="False" AllowsTransparency="True">
-                                                        <Border Style="{StaticResource MenuSurface}">
-                                                            <StackPanel MinWidth="220">
-                                                                <Button Style="{StaticResource MenuItemButton}" Content="Add to Steam" Click="SteamAdd_Click"
-                                                                        ToolTip="Add a shortcut to Steam. Steam must be closed while it is added."/>
-                                                                <Button Style="{StaticResource MenuItemButton}" Content="Steam Input" Click="SteamInput_Click"
-                                                                        ToolTip="Open Steam's controller settings for the shortcut."/>
-                                                            </StackPanel>
-                                                        </Border>
-                                                    </Popup>
                                                 </WrapPanel>
                                             </Border>
                                         </WrapPanel>
@@ -1250,19 +1237,6 @@
                                                         </Border>
                                                     </Popup>
                                                     <Button x:Name="MiniXsCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="MiniXsCheck_Click"/>
-                                                    <Button x:Name="MiniXsSteamButton" Style="{StaticResource DockButton}" Tag="&#xE8A7;" Content="Steam ▾"
-                                                            ToolTip="Add this runner to Steam, or open its Steam Input settings." Click="SteamMenu_Click"/>
-                                                    <Popup x:Name="MiniXsSteamMenu" PlacementTarget="{Binding ElementName=MiniXsSteamButton}" Placement="Bottom"
-                                                           StaysOpen="False" AllowsTransparency="True">
-                                                        <Border Style="{StaticResource MenuSurface}">
-                                                            <StackPanel MinWidth="220">
-                                                                <Button Style="{StaticResource MenuItemButton}" Content="Add to Steam" Click="SteamAdd_Click"
-                                                                        ToolTip="Add a shortcut to Steam. Steam must be closed while it is added."/>
-                                                                <Button Style="{StaticResource MenuItemButton}" Content="Steam Input" Click="SteamInput_Click"
-                                                                        ToolTip="Open Steam's controller settings for the shortcut."/>
-                                                            </StackPanel>
-                                                        </Border>
-                                                    </Popup>
                                                 </WrapPanel>
                                             </Border>
                                         </StackPanel>
@@ -2632,19 +2606,6 @@
                                                             <Border Style="{StaticResource DockDivider}" Visibility="{Binding Visibility, ElementName=CnfPlatformBox}"/>
                                                             <Button x:Name="CnfInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾" Click="CnfInstall_Click"/>
                                                             <Button x:Name="CnfCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="CnfCheck_Click"/>
-                                                            <Button x:Name="CnfSteamButton" Style="{StaticResource DockButton}" Tag="&#xE8A7;" Content="Steam ▾"
-                                                                    ToolTip="Add this runner to Steam, or open its Steam Input settings." Click="CnfSteamMenu_Click"/>
-                                                            <Popup x:Name="CnfSteamMenu" PlacementTarget="{Binding ElementName=CnfSteamButton}" Placement="Bottom"
-                                                                   StaysOpen="False" AllowsTransparency="True">
-                                                              <Border Style="{StaticResource MenuSurface}">
-                                                                <StackPanel MinWidth="220">
-                                                                  <Button Style="{StaticResource MenuItemButton}" Content="Add to Steam" Click="CnfSteamAdd_Click"
-                                                                          ToolTip="Add a shortcut to Steam. Steam must be closed while it is added."/>
-                                                                  <Button Style="{StaticResource MenuItemButton}" Content="Steam Input" Click="CnfSteamInput_Click"
-                                                                          ToolTip="Open Steam's controller settings for the shortcut."/>
-                                                                </StackPanel>
-                                                              </Border>
-                                                            </Popup>
                                                         </WrapPanel>
                                                     </Border>
                                                     <Popup x:Name="CnfInstallMenu" PlacementTarget="{Binding ElementName=CnfInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">

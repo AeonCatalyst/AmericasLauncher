@@ -2850,7 +2850,6 @@ public partial class MainWindow : Window
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
     {
-        ApplySteamButtons(profile);   // first: a problem further down must not hide the Steam menu
         ApplyRunnerLegendAndButtons(profile);
         HideLinkedActions(profile);
         RefreshLocationBars();
