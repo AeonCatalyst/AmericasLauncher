@@ -631,7 +631,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| 自动模组安装器
+Mods Installer ||| 模组安装器
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Check for updates ||| 检查更新

@@ -547,7 +547,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| Instalator automat de moduri
+Mods Installer ||| Instalator de moduri
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Clear all mods ||| Golește toate modurile

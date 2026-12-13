@@ -577,7 +577,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| ติดตั้งม็อดอัตโนมัติ
+Mods Installer ||| ติดตั้งม็อด
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Clear all mods ||| ล้างม็อดทั้งหมด

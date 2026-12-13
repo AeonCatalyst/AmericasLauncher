@@ -632,7 +632,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| نصب‌کنندهٔ خودکار ماد
+Mods Installer ||| نصب‌کنندهٔ ماد
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Delete ||| حذف

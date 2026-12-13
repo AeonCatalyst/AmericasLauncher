@@ -2982,7 +2982,7 @@
                                     </Grid.RowDefinitions>
                                     <Border Style="{StaticResource PanelHeader}" Padding="18,18,18,6">
                                         <StackPanel>
-                                            <TextBlock Text="Auto Mod Installer" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="Mods Installer" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                             <Border Background="{DynamicResource Status.DangerSurface}" CornerRadius="10" Padding="14,12" Margin="0,14,0,0">
                                                 <DockPanel>
                                                     <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="15" Foreground="{DynamicResource Status.DangerText}" Margin="0,1,12,0" VerticalAlignment="Top"/>
