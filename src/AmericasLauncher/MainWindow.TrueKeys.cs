@@ -17,6 +17,7 @@ public partial class MainWindow
 {
     private bool _trueKeysBusy;
     private string? _trueKeysLatestTag;
+    private string? _trueKeysCheckError;
 
     /// <summary>
     /// The game's folder, the one with the supported game.exe (the launcher's game setting). truekeys' installer looks
@@ -49,6 +50,7 @@ public partial class MainWindow
             text = "Not installed.";
             if (_trueKeysLatestTag != null) text += $" Latest version: {_trueKeysLatestTag}.";
         }
+        if (_trueKeysCheckError != null) text = _trueKeysCheckError;
         TrueKeysStatusText.Text = text;
         TrueKeysInstallButton.IsEnabled = !_trueKeysBusy;
         TrueKeysCheckButton.IsEnabled = !_trueKeysBusy;
@@ -61,27 +63,17 @@ public partial class MainWindow
     {
         if (_trueKeysBusy) return;
         _trueKeysBusy = true;
+        _trueKeysCheckError = null;
         RefreshTrueKeysPanel();
         try
         {
             var release = await TrueKeysService.FetchLatestAsync();
             _trueKeysLatestTag = release.Tag;
-            var installed = _config.TrueKeysInstalledTag;
-            if (string.IsNullOrEmpty(installed))
-                System.Windows.MessageBox.Show($"Latest version: {release.Tag}. Press Install to install it.", "truekeys",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            else if (string.Equals(installed, release.Tag, StringComparison.OrdinalIgnoreCase))
-                System.Windows.MessageBox.Show($"You have the latest version ({release.Tag}).", "truekeys",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            else
-                System.Windows.MessageBox.Show($"A newer version is out: {release.Tag} (you have {installed}). Press Install to update.",
-                    "truekeys", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
             Log($"truekeys check: {ex.Message}");
-            System.Windows.MessageBox.Show("Could not check for updates: " + ex.Message, "truekeys",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            _trueKeysCheckError = "Could not check for updates: " + ex.Message;
         }
         finally
         {
