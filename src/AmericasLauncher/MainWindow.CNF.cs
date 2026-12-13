@@ -1274,6 +1274,10 @@ public partial class MainWindow
         var playKey = PlayKey(CnfActive);
         PlayTimeStart(playKey, CnfDisplayName(CnfActive));
         CnfLog($"> {script}");
+        HideRunProblem();
+        // The launcher does not know which exe configure.cmd was given; the Game Exe of Settings is the same dump.
+        var diagnosis = new RunDiagnosis(_config.GameExe);
+        int? gameCode = null;
         try
         {
             if (CnfActive == CnfRunner.Community && CnfTitleFolder() is { } title)
@@ -1284,8 +1288,10 @@ public partial class MainWindow
             {
                 CnfLog(line);
                 var plain = TerminalText.StripControlSequences(line).Trim();
-                var exited = System.Text.RegularExpressions.Regex.IsMatch(plain, @"^exit\s+-?\d+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-                             || plain.Contains("Press any key", StringComparison.OrdinalIgnoreCase);
+                diagnosis.Watch(plain);
+                var exit = System.Text.RegularExpressions.Regex.Match(plain, @"^exit\s+(-?\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (exit.Success && int.TryParse(exit.Groups[1].Value, out var reported)) gameCode = reported;
+                var exited = exit.Success || plain.Contains("Press any key", StringComparison.OrdinalIgnoreCase);
                 if (!autoStopped && exited)
                 {
                     autoStopped = true;
@@ -1304,6 +1310,7 @@ public partial class MainWindow
                 send => { _cnfSend = send; }, cts.Token,
                 environment: hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits));
             CnfLog(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
+            gameCode ??= code;
         }
         catch (OperationCanceledException)
         {
@@ -1323,6 +1330,8 @@ public partial class MainWindow
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
             if (PlayTimeStop(playKey) is { } played) CnfLog(played);
+            // No exit code: the player pressed Stop.
+            if (gameCode is { } ended) ShowRunProblem(diagnosis.Finish(ended), CnfLog);
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
             CommandLineGameEnded();
         }

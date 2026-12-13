@@ -109,8 +109,11 @@ public partial class MainWindow
                 ["VICTORY_DATA_DIR"] = Path.Combine(MiniXsService.Dir, "data"),
                 ["VICTORY_CACHE_DIR"] = Path.Combine(MiniXsService.Dir, "cache"),
             };
-            await ProcessRunner.RunAsync(MiniXsService.Exe, MiniXsService.PlayArguments(MiniXsGameExe, state.SeriesS), MiniXsService.Dir,
-                line => Log(line), CancellationToken.None, environment: env);
+            HideRunProblem();
+            var diagnosis = new RunDiagnosis(MiniXsGameExe);
+            var code = await ProcessRunner.RunAsync(MiniXsService.Exe, MiniXsService.PlayArguments(MiniXsGameExe, state.SeriesS), MiniXsService.Dir,
+                line => { Log(line); diagnosis.Watch(line); }, CancellationToken.None, environment: env);
+            ShowRunProblem(diagnosis.Finish(code), Log);
         }
         catch (Exception ex)
         {

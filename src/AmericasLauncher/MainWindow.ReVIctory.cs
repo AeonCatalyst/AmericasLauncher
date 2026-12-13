@@ -241,12 +241,15 @@ public partial class MainWindow
         {
             const string args = "";
             ReVIctoryLog($"> {exe} {args}".TrimEnd());
+            HideRunProblem();
+            var diagnosis = new RunDiagnosis(Path.Combine(Path.GetDirectoryName(exe)!, "game_scarlett_master.exe"));
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, args, Path.GetDirectoryName(exe), ReVIctoryLog,
+                exe, args, Path.GetDirectoryName(exe), line => { ReVIctoryLog(line); diagnosis.Watch(line); },
                 send => { _reviSend = send; },
                 cts.Token);
             _reviNote = $"victory.exe exited with code {code}.";
             ReVIctoryLog(_reviNote);
+            ShowRunProblem(diagnosis.Finish(code), ReVIctoryLog);
         }
         catch (OperationCanceledException)
         {
