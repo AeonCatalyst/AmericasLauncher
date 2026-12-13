@@ -1394,6 +1394,41 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| برای دریافت پشتیبانی به Discord ما بپیوندید
+# Save Backup, Steam, Install Release and the new mods
+Save Backup ||| پشتیبان‌گیری از ذخیره‌ها
+New Mods ||| مادهای جدید
+Resolution and the game's graphics settings. ||| وضوح تصویر و تنظیمات گرافیکی بازی.
+Install Release ▾ ||| نصب نسخهٔ منتشرشده ▾
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| یک بیلد آماده را از نسخه‌های منتشرشدهٔ مخزن در GitHub دریافت کنید. چیزی ساخته نمی‌شود.
+Install latest release ||| نصب جدیدترین نسخه
+The newest release with a Windows zip or exe. ||| جدیدترین نسخه‌ای که فایل zip یا exe ویندوز دارد.
+Choose a release ||| انتخاب نسخهٔ منتشرشده
+Pick any release, pre-releases included. ||| هر نسخه‌ای را انتخاب کنید، از جمله پیش‌نسخه‌ها.
+Download the runtime files MiniXS uses, into its folder. ||| فایل‌های Runtime موردنیاز MiniXS را در پوشهٔ آن دریافت کنید.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Direct3D Agility SDK وجود ندارد. برای فعال شدن «بازی»، آن را از Runtime دریافت کنید.
+Downloads the newest stable MiniXS.exe. ||| جدیدترین نسخهٔ پایدار MiniXS.exe را دریافت می‌کند.
+More runners will be added in the future. ||| اجراکننده‌های بیشتری در آینده اضافه می‌شوند.
+Vodka - Nvidia Only ||| Vodka - فقط Nvidia
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| کنترل با صفحه‌کلید و ماوس برای Vodka، از طریق نصب‌کنندهٔ خود نسخه. «نصب» جدیدترین نسخه را دریافت و بررسی می‌کند.
+Remove truekeys from Vodka ||| حذف truekeys از Vodka
+Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| منوی ترینر و بازی گروهی آنلاین (Co-Op) برای اجراکننده‌های DirectX 12. «نصب» می‌پرسد برای کدام اجراکننده است.
+Allow Co-Op ||| اجازهٔ بازی گروهی (Co-Op)
+Vice Mod + Custom Radio ||| Vice Mod + رادیوی سفارشی
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| ایستگاه خودتان را به چرخهٔ رادیو اضافه می‌کند: موسیقی محلی، YouTube، Plex یا Spotify. «نصب» نصب‌کنندهٔ سازنده را برای هر اجراکنندهٔ انتخاب‌شده اجرا می‌کند (اگر VISE نصب نباشد، آن هم نصب می‌شود). «حذف» موسیقی، تنظیمات و VISE شما را نگه می‌دارد.
+Music folder ||| پوشهٔ موسیقی
+Downloads the newest release and runs its installer. ||| جدیدترین نسخه را دریافت می‌کند و نصب‌کننده‌اش را اجرا می‌کند.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| اعلان باز شدن دستاوردها، فهرست پیشرفت و چک‌لیست 100%. فایل Achievements.dll را در اجراکننده‌هایی که انتخاب می‌کنید نصب می‌کند: Vodka، Community CNF-Larp، Larp-AMD و MiniXS. در بازی F11 را بزنید تا فهرست را ببینید.
+Downloads the newest Achievements.dll. ||| جدیدترین Achievements.dll را دریافت می‌کند.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| ماد گیم‌پلی برای VIctory، darner و اجراکننده‌های larp. «نصب» می‌پرسد برای کدام اجراکننده است.
+Find my game ||| پیدا کردن بازی من
+Show game name in Steam: OFF ||| نمایش نام بازی در Steam: خاموش
+Show game name in Steam: ON ||| نمایش نام بازی در Steam: روشن
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam این نام را برای میانبر Americas Launcher نشان می‌دهد. پس از تغییر آن، دوباره «افزودن اجراکننده به Steam» را بزنید.
+Game name shown in Steam ||| نام بازی در Steam
+Add your runner to steam ||| افزودن اجراکننده به Steam
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| یک میانبر به Steam اضافه می‌کند که لانچر را باز می‌کند. هنگام افزودن، Steam باید بسته باشد.
+Drop a runner folder to use it ||| یک پوشهٔ اجراکننده را اینجا رها کنید تا از آن استفاده شود
+Nothing is copied, moved or downloaded. ||| هیچ چیزی کپی، جابه‌جا یا دریافت نمی‌شود.
 # Portwatch Mods
 Browse Portwatch mods ||| مرور مادهای Portwatch
 Portwatch Mods ||| مادهای Portwatch

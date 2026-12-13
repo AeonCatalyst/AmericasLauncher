@@ -1626,6 +1626,41 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Приєднуйтеся до нашого Discord, щоб отримати допомогу
+# Save Backup, Steam, Install Release and the new mods
+Save Backup ||| Резервні копії збережень
+New Mods ||| Нові моди
+Resolution and the game's graphics settings. ||| Роздільна здатність і графічні налаштування гри.
+Install Release ▾ ||| Встановити реліз ▾
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| Завантажити готову збірку з релізів репозиторію на GitHub. Нічого не збирається.
+Install latest release ||| Встановити найновіший реліз
+The newest release with a Windows zip or exe. ||| Найновіший реліз із zip або exe для Windows.
+Choose a release ||| Вибрати реліз
+Pick any release, pre-releases included. ||| Виберіть будь-який реліз, зокрема попередні.
+Download the runtime files MiniXS uses, into its folder. ||| Завантажити Runtime-файли, які використовує MiniXS, у його папку.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Немає Direct3D Agility SDK. Завантажте його в «Runtime-файли», щоб увімкнути «Грати».
+Downloads the newest stable MiniXS.exe. ||| Завантажує найновішу стабільну версію MiniXS.exe.
+More runners will be added in the future. ||| Згодом буде додано більше ранерів.
+Vodka - Nvidia Only ||| Vodka - лише Nvidia
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| Керування клавіатурою й мишею для Vodka через власний інсталятор релізу. «Встановити» завантажує найновіший реліз і перевіряє його.
+Remove truekeys from Vodka ||| Вилучити truekeys з Vodka
+Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| Меню трейнера й онлайн-кооперативу для ранерів DirectX 12. «Встановити» запитує, для якого ранера.
+Allow Co-Op ||| Дозволити кооператив
+Vice Mod + Custom Radio ||| Vice Mod + власне радіо
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| Додає вашу власну станцію до колеса радіо: локальна музика, YouTube, Plex або Spotify. «Встановити» запускає інсталятор автора для кожного вибраного ранера (VISE теж встановлюється, якщо його немає). «Видалити» зберігає вашу музику, налаштування й VISE.
+Music folder ||| Папка з музикою
+Downloads the newest release and runs its installer. ||| Завантажує найновіший реліз і запускає його інсталятор.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| Сповіщення про відкриті досягнення, список прогресу й чекліст для 100%. Встановлює Achievements.dll у вибрані ранери: Vodka, Community CNF-Larp, Larp-AMD і MiniXS. Натисніть F11 у грі, щоб побачити список.
+Downloads the newest Achievements.dll. ||| Завантажує найновіший Achievements.dll.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| Мод ігрового процесу для VIctory, darner і larp-ранерів. «Встановити» запитує, для якого ранера.
+Find my game ||| Знайти мою гру
+Show game name in Steam: OFF ||| Показувати назву гри в Steam: ВИМК.
+Show game name in Steam: ON ||| Показувати назву гри в Steam: УВІМК.
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam показує цю назву для ярлика Americas Launcher. Після зміни знову натисніть «Додати ранер у Steam».
+Game name shown in Steam ||| Назва гри в Steam
+Add your runner to steam ||| Додати ранер у Steam
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Додає в Steam один ярлик, який відкриває лаунчер. Під час додавання Steam має бути закритий.
+Drop a runner folder to use it ||| Перетягніть сюди папку ранера, щоб використати її
+Nothing is copied, moved or downloaded. ||| Нічого не копіюється, не переміщується й не завантажується.
 # Portwatch Mods
 Browse Portwatch mods ||| Переглянути моди Portwatch
 Portwatch Mods ||| Моди Portwatch

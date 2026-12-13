@@ -1625,6 +1625,41 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| انضم إلى خادمنا على Discord للحصول على الدعم
+# Save Backup, Steam, Install Release and the new mods
+Save Backup ||| النسخ الاحتياطي للحفظ
+New Mods ||| مودات جديدة
+Resolution and the game's graphics settings. ||| الدقة وإعدادات الرسوميات في اللعبة.
+Install Release ▾ ||| تثبيت إصدار ▾
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| تنزيل نسخة جاهزة من إصدارات المستودع على GitHub. لا يُبنى أي شيء.
+Install latest release ||| تثبيت أحدث إصدار
+The newest release with a Windows zip or exe. ||| أحدث إصدار يحتوي على ملف zip أو exe لنظام Windows.
+Choose a release ||| اختيار إصدار
+Pick any release, pre-releases included. ||| اختر أي إصدار، بما فيها الإصدارات التجريبية.
+Download the runtime files MiniXS uses, into its folder. ||| تنزيل ملفات التشغيل التي يستخدمها MiniXS إلى مجلده.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Direct3D Agility SDK غير موجود. نزّله من «ملفات التشغيل» لتفعيل زر اللعب.
+Downloads the newest stable MiniXS.exe. ||| ينزّل أحدث إصدار مستقر من MiniXS.exe.
+More runners will be added in the future. ||| ستُضاف مشغّلات أخرى في المستقبل.
+Vodka - Nvidia Only ||| Vodka - لكروت Nvidia فقط
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| التحكم بلوحة المفاتيح والفأرة في Vodka عبر أداة التثبيت الخاصة بالإصدار. يُنزّل «تثبيت» أحدث إصدار ويتحقق منه.
+Remove truekeys from Vodka ||| إزالة truekeys من Vodka
+Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| قائمة مدرّب ولعب تعاوني عبر الإنترنت لمشغّلات DirectX 12. يسألك «تثبيت» عن المشغّل المقصود.
+Allow Co-Op ||| السماح باللعب التعاوني
+Vice Mod + Custom Radio ||| Vice Mod + راديو مخصص
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| يضيف محطتك الخاصة إلى عجلة الراديو: موسيقى محلية أو YouTube أو Plex أو Spotify. يشغّل «تثبيت» أداة التثبيت الخاصة بالمطوّر لكل مشغّل تختاره (ويُثبَّت VISE أيضًا إن لم يكن موجودًا). يحتفظ «حذف» بموسيقاك وإعداداتك وVISE.
+Music folder ||| مجلد الموسيقى
+Downloads the newest release and runs its installer. ||| ينزّل أحدث إصدار ويشغّل أداة التثبيت الخاصة به.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| إشعارات عند فتح الإنجازات، وقائمة بالتقدّم، وقائمة تحقق للوصول إلى 100%. يثبّت Achievements.dll في المشغّلات التي تختارها: Vodka وCommunity CNF-Larp وLarp-AMD وMiniXS. اضغط F11 داخل اللعبة لعرض القائمة.
+Downloads the newest Achievements.dll. ||| ينزّل أحدث نسخة من Achievements.dll.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| مود لأسلوب اللعب لمشغّلات VIctory وdarner وlarp. يسألك «تثبيت» عن المشغّل المقصود.
+Find my game ||| البحث عن لعبتي
+Show game name in Steam: OFF ||| إظهار اسم اللعبة في Steam: إيقاف
+Show game name in Steam: ON ||| إظهار اسم اللعبة في Steam: تشغيل
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| يعرض Steam هذا الاسم لاختصار Americas Launcher. بعد تغييره، اضغط «أضف المشغّل إلى Steam» مرة أخرى.
+Game name shown in Steam ||| اسم اللعبة الظاهر في Steam
+Add your runner to steam ||| أضف المشغّل إلى Steam
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| يضيف اختصارًا واحدًا إلى Steam يفتح اللانشر. يجب إغلاق Steam أثناء الإضافة.
+Drop a runner folder to use it ||| أفلِت مجلد مشغّل هنا لاستخدامه
+Nothing is copied, moved or downloaded. ||| لا يُنسخ أي شيء ولا يُنقل ولا يُنزَّل.
 # Portwatch Mods
 Browse Portwatch mods ||| تصفّح مودات Portwatch
 Portwatch Mods ||| مودات Portwatch
