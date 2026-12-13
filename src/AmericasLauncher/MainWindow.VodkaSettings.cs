@@ -85,25 +85,30 @@ public partial class MainWindow
         var ready = false;
 
         var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        stack.Children.Add(Txt("Resolution", 13, "Text.Heading"));
-        var resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 16) };
-        foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
-        var savedResolution = _config.Resolution.GetValueOrDefault("vodka", "default");
-        resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
-            .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
-            ?? resolution.Items[0];
-        resolution.SelectionChanged += (_, _) =>
-        {
-            if (!ready || resolution.SelectedItem is not ComboBoxItem item || item.Tag is not string value) return;
-            if (_config.Resolution.GetValueOrDefault("vodka", "default") == value) return;
-            _config.Resolution["vodka"] = value;
-            _configService.Save(_config);
-            Log($"Vodka resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
-        };
-        stack.Children.Add(resolution);
-
         stack.Children.Add(Txt("Graphics (settings.ini)", 13, "Text.Heading"));
         stack.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
+
+        // The resolution sits right after Window mode.
+        void AddResolution()
+        {
+            stack.Children.Add(Txt("Resolution", 13, "Text.Body"));
+            var resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
+            foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
+            var savedResolution = _config.Resolution.GetValueOrDefault("vodka", "default");
+            resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
+                .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
+                ?? resolution.Items[0];
+            resolution.SelectionChanged += (_, _) =>
+            {
+                if (!ready || resolution.SelectedItem is not ComboBoxItem item || item.Tag is not string value) return;
+                if (_config.Resolution.GetValueOrDefault("vodka", "default") == value) return;
+                _config.Resolution["vodka"] = value;
+                _configService.Save(_config);
+                Log($"Vodka resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
+            };
+            stack.Children.Add(resolution);
+        }
+
         foreach (var setting in GameSettings)
         {
             var current = ReadGameValue(text, setting.Key) ?? "default";
@@ -119,6 +124,7 @@ public partial class MainWindow
             };
             stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
             stack.Children.Add(box);
+            if (setting.Key == "display_mode") AddResolution();
         }
 
         var win = NewDialog("Game Settings", 560, 620);

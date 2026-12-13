@@ -1046,7 +1046,7 @@
                                                 </StackPanel>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
-                                                <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource SecondaryButton}" Content="Game Settings"
+                                                <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
                                                         HorizontalAlignment="Left" Margin="0,0,0,0" Click="VodkaGameSettings_Click"
                                                         ToolTip="Resolution and the game's graphics settings."/>
                                             </StackPanel>
@@ -1121,7 +1121,7 @@
                                             </Grid>
                                             <!-- MiniXS status line: shown in the card's legend text (MainWindow.MiniXs.cs) -->
                                             <TextBlock x:Name="MiniXsStatusText" Visibility="Collapsed"/>
-                                            <Button x:Name="RuntimeButton" Style="{StaticResource SecondaryButton}" Content="Runtime" Margin="0,0,10,8"
+                                            <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Runtime" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
                                                     Click="Runtime_Click"/>
                                                                                         <!-- Secondary actions share one dock; what shows depends on the runner (MainWindow.RunnerList.cs) -->
@@ -2984,21 +2984,6 @@
                                     </Border>
                                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                         <StackPanel>
-                                            <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,0,0,1">
-                                                <StackPanel>
-                                                    <TextBlock Text="truekeys" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
-                                                    <WrapPanel Margin="0,10,0,0">
-                                                        <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka" Margin="2,0,0,0" Click="TrueKeysDelete_Click"/>
-                                                        <Button x:Name="TrueKeysInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="34" Margin="4,2,0,2" Click="TrueKeysInstall_Click"/>
-                                                    </WrapPanel>
-                                                    <DockPanel Margin="0,12,0,0">
-                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
-                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
-                                                        <TextBlock x:Name="TrueKeysStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
-                                                    </DockPanel>
-                                                </StackPanel>
-                                            </Border>
                                             <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                                 <StackPanel>
                                                     <TextBlock Text="World Smith Trainer VI" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
@@ -3159,6 +3144,21 @@
                                                             <TextBlock x:Name="RadioRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>
                                                             <TextBlock x:Name="RadioStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,4,0,0"/>
                                                         </StackPanel>
+                                                    </DockPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"><Run>Truekeys-Only for </Run><Run Foreground="{DynamicResource Status.Attention}">Vodka</Run><Run> Runner</Run></TextBlock>
+                                                    <TextBlock Text="Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
+                                                    <WrapPanel Margin="0,10,0,0">
+                                                        <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka" Margin="2,0,0,0" Click="TrueKeysDelete_Click"/>
+                                                        <Button x:Name="TrueKeysInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="34" Margin="4,2,0,2" Click="TrueKeysInstall_Click"/>
+                                                    </WrapPanel>
+                                                    <DockPanel Margin="0,12,0,0">
+                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
+                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                        <TextBlock x:Name="TrueKeysStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
                                                     </DockPanel>
                                                 </StackPanel>
                                             </Border>
