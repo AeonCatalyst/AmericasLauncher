@@ -1605,6 +1605,209 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| لا يحمّل Gimzzy المودات بعد. الملفات في هذا المجلد ليس لها أي تأثير.
 Pipeline / shared cache for Vodka ||| كاش البايبلاين / الكاش المشترك لـ Vodka
 Interface size ||| حجم الواجهة
+# Save Backup: dialogs and status text
+Vodka's data folder (not set) ||| مجلد بيانات Vodka (غير محدد)
+{0}: no saves folder found. ||| {0}: لم يُعثر على مجلد saves.
+{0} has not changed since the last backup. ||| لم يتغير {0} منذ آخر نسخة احتياطية.
+{0} is being written by the game. The next check tries again. ||| اللعبة تكتب في {0} الآن. سيُعاد المحاولة في الفحص التالي.
+{0}: the saves folder is empty. ||| {0}: مجلد saves فارغ.
+Backed up {0}: {1}, {2}. ||| تم نسخ {0} احتياطيًا: {1}، {2}.
+Backed up {0}: {1}, {2}. The oldest backup made room. ||| تم نسخ {0} احتياطيًا: {1}، {2}. حُذفت أقدم نسخة احتياطية لإفساح المجال.
+Backed up {0}. ||| تم نسخ {0} احتياطيًا.
+Backed up {0}. The oldest backup made room. ||| تم نسخ {0} احتياطيًا. حُذفت أقدم نسخة احتياطية لإفساح المجال.
+{0} is already backed up ({1}). ||| لدى {0} نسخة احتياطية بالفعل ({1}).
+All {n0} slots are locked. Unlock or delete a backup to make room. ||| جميع الخانات ({n0}) مقفلة. ألغِ قفل نسخة احتياطية أو احذفها لإفساح المجال.
+No saves found yet. ||| لم يُعثر على ملفات حفظ بعد.
+{0}: automatic backup failed: {1} ||| {0}: فشل النسخ الاحتياطي التلقائي: {1}
+A backup is running. Try again in a moment. ||| يجري نسخ احتياطي الآن. حاول مرة أخرى بعد لحظة.
+{0} (launcher started): {1} ||| {0} (بدء اللانشر): {1}
+{0} (game closed): {1} ||| {0} (إغلاق اللعبة): {1}
+{0} (turned on): {1} ||| {0} (عند التفعيل): {1}
+{0} (every {n1} min): {2} ||| {0} (كل {n1} دقيقة): {2}
+Automatic backup ||| النسخ الاحتياطي التلقائي
+Looks in every runner for the best save (the most story progress, or the newest: see Best save) and keeps it in one of {n0} backup slots. Runs when the launcher starts, every few minutes, and after a game closes. An unchanged save is not backed up twice; when the slots are full, the oldest backup that is not locked makes room. ||| يبحث في كل مشغّل عن أفضل ملف حفظ (الأكثر تقدمًا في القصة أو الأحدث: انظر «أفضل ملف حفظ») ويحتفظ به في إحدى خانات النسخ الاحتياطي ({n0}). يعمل عند بدء اللانشر، وكل بضع دقائق، وبعد إغلاق اللعبة. لا يُنسخ ملف الحفظ نفسه مرتين دون تغيير؛ وعندما تمتلئ الخانات، تُحذف أقدم نسخة احتياطية غير مقفلة لإفساح المجال.
+Automatic backup: ON ||| النسخ الاحتياطي التلقائي: تشغيل
+Automatic backup: OFF ||| النسخ الاحتياطي التلقائي: إيقاف
+Most progress, then newest ||| الأكثر تقدمًا ثم الأحدث
+Newest, then most progress ||| الأحدث ثم الأكثر تقدمًا
+Only on start and after a game ||| عند البدء وبعد اللعب فقط
+Every {n0} minutes ||| كل {n0} دقيقة
+Best save ||| أفضل ملف حفظ
+No saves found yet. Start a runner and save the game once, or add a folder below. ||| لم يُعثر على ملفات حفظ بعد. شغّل مشغّلًا واحفظ اللعبة مرة واحدة، أو أضف مجلدًا أدناه.
+Best save now: {0} · {1} · {2} · saved {3} ||| أفضل ملف حفظ الآن: {0} · {1} · {2} · حُفظ {3}
+Back up best save now ||| انسخ أفضل ملف حفظ احتياطيًا الآن
+Backing up {0}... ||| جارٍ النسخ الاحتياطي لـ {0}...
+Open backups folder ||| فتح مجلد النسخ الاحتياطية
+Last check: {0} ||| آخر فحص: {0}
+Add folder ||| إضافة مجلد
+Add a saves folder the launcher does not know, e.g. a copy on another drive ||| أضف مجلد saves لا يعرفه اللانشر، مثل نسخة على قرص آخر
+Saves found ||| ملفات الحفظ التي عُثر عليها
+No saves folder yet: {0}. ||| لا يوجد مجلد saves بعد: {0}.
+A runner makes its saves folder (data\TITLE_ID\saves) the first time it runs. ||| ينشئ المشغّل مجلد saves الخاص به (data\TITLE_ID\saves) عند تشغيله أول مرة.
+Added folder ||| مجلد مضاف
+Could not read: {0} ||| تعذّرت القراءة: {0}
+No saves folder found in {0} ||| لم يُعثر على مجلد saves في {0}
+No save slots in this folder yet. ||| لا توجد خانات حفظ في هذا المجلد بعد.
+Last: {0} · {n1} save slot ||| الأخير: {0} · خانة حفظ واحدة ({n1})
+Last: {0} · {n1} save slots ||| الأخير: {0} · خانات الحفظ: {n1}
+untitled ||| بلا عنوان
+Restore ||| استعادة
+Unlock ||| إلغاء القفل
+Lock ||| قفل
+Manual ||| يدوي
+Locked ||| مقفلة
+Put this save back into a runner's saves folder ||| أعِد ملف الحفظ هذا إلى مجلد saves لأحد المشغّلات
+Locked: this backup is kept when the slots fill up. ||| مقفلة: تبقى هذه النسخة الاحتياطية عند امتلاء الخانات.
+Unlocked: this backup can make room for newer ones. ||| أُلغي القفل: يمكن حذف هذه النسخة الاحتياطية لإفساح المجال لنسخ أحدث.
+Let the rotation delete this backup when the slots are full ||| اسمح بحذف هذه النسخة الاحتياطية عند امتلاء الخانات
+Keep this backup: the rotation never deletes a locked backup ||| احتفظ بهذه النسخة الاحتياطية: لا تُحذف النسخ المقفلة أبدًا
+Empty slot ||| خانة فارغة
+Untitled save ||| ملف حفظ بلا عنوان
+Saved in game {0} · backed up {1} · {2} ||| حُفظ في اللعبة {0} · نُسخ احتياطيًا {1} · {2}
+Saved in game {0} · backed up {1} · {2} · Before restore ||| حُفظ في اللعبة {0} · نُسخ احتياطيًا {1} · {2} · قبل الاستعادة
+backed up {0} · {1} ||| نُسخ احتياطيًا {0} · {1}
+backed up {0} · {1} · Before restore ||| نُسخ احتياطيًا {0} · {1} · قبل الاستعادة
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| لم يُعثر على ملفات حفظ في ذلك المجلد. اختر مجلد saves، أو مجلد data الذي يحتوي على TITLE_ID\saves، أو مجلد المشغّل الذي يحتوي على data.
+Delete the backup "{0}" from {1}? This cannot be undone. ||| حذف النسخة الاحتياطية «{0}» من {1}؟ لا يمكن التراجع عن ذلك.
+This backup is locked. ||| هذه النسخة الاحتياطية مقفلة.
+Deleting... ||| جارٍ الحذف...
+Deleted the backup from {0}. ||| حُذفت النسخة الاحتياطية من {0}.
+Close the game first. A save cannot be restored while a game is running. ||| أغلق اللعبة أولًا. لا يمكن استعادة ملف حفظ أثناء تشغيل لعبة.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| لا يملك أي مشغّل مجلد saves بعد. شغّل مشغّلًا مرة واحدة ليُنشأ مجلد saves الخاص به (data\TITLE_ID\saves).
+Restore this save into {0}? ||| استعادة ملف الحفظ هذا إلى {0}؟
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| يُنسخ ملف الحفظ الحالي هناك احتياطيًا أولًا ثم يُستبدل. ويُحتفظ أيضًا بالمجلد المستبدل باسم saves.replaced حتى الاستعادة أو التثبيت التالي.
+Restoring into {0}... ||| جارٍ الاستعادة إلى {0}...
+Before restore ||| قبل الاستعادة
+Restored "{0}" into {1}. {2} ||| استُعيد «{0}» إلى {1}. {2}
+Restore "{0}" into: ||| استعادة «{0}» إلى:
+{0}  (where it came from) ||| {0}  (مصدره الأصلي)
+# Steam: dialogs and status text
+Add to Steam ||| إضافة إلى Steam
+Steam was not found on this computer (no SteamPath in the registry). ||| لم يُعثر على Steam على هذا الكمبيوتر (لا يوجد SteamPath في السجل).
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| أغلق Steam أولًا ثم حاول مرة أخرى. يعيد Steam كتابة ملف الاختصارات أثناء تشغيله، فيضيع التغيير.
+Added "{0}" to {n1} Steam account(s). ||| أُضيف «{0}» إلى حسابات Steam: {n1}.
+Updated "{0}" in {n1} Steam account(s). ||| حُدّث «{0}» في حسابات Steam: {n1}.
+No Steam account folder was found. ||| لم يُعثر على مجلد حساب Steam.
+Start Steam again to see it in your library. ||| شغّل Steam مرة أخرى لتراه في مكتبتك.
+# truekeys: dialogs and status text
+Set the game first: its folder and game.exe. ||| حدّد اللعبة أولًا: مجلدها وgame.exe.
+Installed: version unknown. ||| مثبّت: الإصدار غير معروف.
+Installed: version unknown. Up to date. ||| مثبّت: الإصدار غير معروف. محدَّث.
+Installed: {0}. Up to date. ||| مثبّت: {0}. محدَّث.
+Installed: version unknown. Newer version {0} is out: press Install. ||| مثبّت: الإصدار غير معروف. صدر إصدار أحدث {0}: اضغط «تثبيت».
+Installed: {0}. Newer version {1} is out: press Install. ||| مثبّت: {0}. صدر إصدار أحدث {1}: اضغط «تثبيت».
+Not installed. ||| غير مثبّت.
+Not installed. Latest version: {0}. ||| غير مثبّت. أحدث إصدار: {0}.
+truekeys is not installed in the game folder yet. ||| truekeys غير مثبّت في مجلد اللعبة بعد.
+Could not open truekeys.ini: {0} ||| تعذّر فتح truekeys.ini: {0}
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| إزالة truekeys من مجلد اللعبة؟ سيُحذف أيضًا ملف truekeys.ini (تعيينات المفاتيح الخاصة بك). انسخ هذا الملف أولًا إذا أردت الاحتفاظ به.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| حدّد اللعبة أولًا (مجلدها وgame.exe). يُثبَّت truekeys في مجلد اللعبة.
+Close the game first, then install or remove truekeys. ||| أغلق اللعبة أولًا، ثم ثبّت truekeys أو أزله.
+Done. ||| تم.
+VODKA's bindings.ini was not found, so VODKA's keyboard mode could not be switched off. Start VODKA once, then reinstall truekeys. ||| لم يُعثر على bindings.ini الخاص بـ VODKA، لذا تعذّر إيقاف وضع لوحة المفاتيح في VODKA. شغّل VODKA مرة واحدة، ثم أعد تثبيت truekeys.
+Could not change VODKA's bindings.ini: {0} ||| تعذّر تعديل bindings.ini الخاص بـ VODKA: {0}
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| لا يحتوي إصدار truekeys هذا على قائمة SHA-256، لذا لا يمكن التحقق من التنزيل. هل تريد تثبيته على أي حال؟
+truekeys-installer.exe did not start. ||| لم يبدأ truekeys-installer.exe.
+# Vodka Game Settings: dialogs and status text
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| لم تُنشئ اللعبة ملف إعداداتها بعد. شغّل اللعبة مرة واحدة (تشغيل اللعبة)، ثم افتح «إعدادات اللعبة» مجددًا.
+Graphics (settings.ini) ||| الرسوميات (settings.ini)
+Changes are saved at once. The game reads most of them while it runs. ||| تُحفظ التغييرات فورًا. وتقرأ اللعبة معظمها أثناء تشغيلها.
+Draw distance ||| مسافة الرؤية
+Crowd density ||| كثافة الحشود
+Traffic density ||| كثافة حركة المرور
+# Kerosene: dialogs and status text
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| لم يُعثر على مشغّل لديه ملف تشغيل اللعبة. حدّد مجلد المشغّل أولًا (أسفل زر اللعب الخاص به).
+Install Kerosene ||| تثبيت Kerosene
+Which runner is Kerosene for? ||| لأي مشغّل Kerosene؟
+Could not start the Kerosene script: {0} ||| تعذّر بدء سكربت Kerosene: {0}
+Kerosene log ||| سجل Kerosene
+Could not start the Kerosene script. ||| تعذّر بدء سكربت Kerosene.
+Finished. ||| انتهى.
+Downloading the newest Kerosene... ||| جارٍ تنزيل أحدث إصدار من Kerosene...
+Could not download Kerosene: {0} ||| تعذّر تنزيل Kerosene: {0}
+Running the Kerosene installer... ||| جارٍ تشغيل أداة تثبيت Kerosene...
+Kerosene is not installed for any runner. ||| Kerosene غير مثبّت لأي مشغّل.
+Delete Kerosene ||| حذف Kerosene
+Remove Kerosene from {n0} mods folder(s)? ||| إزالة Kerosene من مجلدات المودات ({n0})؟
+Kerosene.asi, ViceHook.dll and the larp loader (xinput1_4.dll) are deleted. ||| سيُحذف Kerosene.asi وViceHook.dll ومُحمّل larp ‏(xinput1_4.dll).
+The Kerosene folder (settings, bookmarks, outfits) is kept. ||| يُحتفظ بمجلد Kerosene (الإعدادات والإشارات المرجعية والأزياء).
+Removing Kerosene... ||| جارٍ إزالة Kerosene...
+Removed {n0} file(s). The Kerosene folder (settings, bookmarks, outfits) was kept. ||| أُزيلت الملفات: {n0}. احتُفظ بمجلد Kerosene (الإعدادات والإشارات المرجعية والأزياء).
+Could not remove: ||| تعذّرت إزالة:
+Close the game and try again. ||| أغلق اللعبة وحاول مرة أخرى.
+Removed. ||| أُزيل.
+Some files could not be removed. ||| تعذّرت إزالة بعض الملفات.
+Running the Kerosene updater... ||| جارٍ تشغيل أداة تحديث Kerosene...
+# Menyoo DX12: dialogs and status text
+Which runner is Menyoo for? ||| لأي مشغّل Menyoo؟
+Install Menyoo DX12 ||| تثبيت Menyoo DX12
+No runner with its game exe was found. Install the runner first, then try again. ||| لم يُعثر على مشغّل لديه ملف تشغيل اللعبة. ثبّت المشغّل أولًا، ثم حاول مرة أخرى.
+1   Trainer (solo mod menu) ||| 1   مدرّب (قائمة مودات للعب الفردي)
+2   Online Co-Op (shared world) ||| 2   لعب تعاوني عبر الإنترنت (عالم مشترك)
+3   Both (Trainer + Online Co-Op) ||| 3   كلاهما (مدرّب + لعب تعاوني عبر الإنترنت)
+Install mode ||| وضع التثبيت
+Could not start the Menyoo installer: {0} ||| تعذّر بدء أداة تثبيت Menyoo: {0}
+Menyoo DX12 log ||| سجل Menyoo DX12
+Could not start the installer. ||| تعذّر بدء أداة التثبيت.
+Downloading the newest Menyoo DX12... ||| جارٍ تنزيل أحدث إصدار من Menyoo DX12...
+Could not download Menyoo DX12: {0} ||| تعذّر تنزيل Menyoo DX12: {0}
+Running the Menyoo installer... ||| جارٍ تشغيل أداة تثبيت Menyoo...
+Update Menyoo DX12 ||| تحديث Menyoo DX12
+Menyoo DX12 is not installed for any runner. Use Install first. ||| Menyoo DX12 غير مثبّت لأي مشغّل. استخدم «تثبيت» أولًا.
+Running the Menyoo updater... ||| جارٍ تشغيل أداة تحديث Menyoo...
+Delete Menyoo DX12 ||| حذف Menyoo DX12
+Menyoo DX12 is not installed for any runner. ||| Menyoo DX12 غير مثبّت لأي مشغّل.
+Remove Menyoo DX12 from {0}? ||| إزالة Menyoo DX12 من {0}؟
+Running the Menyoo uninstaller... ||| جارٍ تشغيل أداة إزالة Menyoo...
+Preparing the Menyoo package... ||| جارٍ تجهيز حزمة Menyoo...
+Opening the Co-Op firewall rule... ||| جارٍ فتح قاعدة الجدار الناري للعب التعاوني...
+# Vice Mod + Custom Radio: dialogs and status text
+Could not read the Vice Mod + Custom Radio release page: {0} ||| تعذّرت قراءة صفحة إصدار Vice Mod + Custom Radio: {0}
+Could not open the music folder: {0} ||| تعذّر فتح مجلد الموسيقى: {0}
+Remove Vice Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| إزالة Vice Mod + Custom Radio من: {0}؟ يُحتفظ بموسيقاك وإعداداتك. ويبقى VISE مثبّتًا. أغلق اللعبة أولًا.
+Could not get the Vice Mod + Custom Radio installer to remove it: {0} ||| تعذّر الحصول على أداة تثبيت Vice Mod + Custom Radio لإزالته: {0}
+Remove Vice Mod + Custom Radio ||| إزالة Vice Mod + Custom Radio
+Running the Vice Mod + Custom Radio uninstaller... ||| جارٍ تشغيل أداة إزالة Vice Mod + Custom Radio...
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| لم يُعثر على مشغّل larp أو Vodka لديه ملف تشغيل اللعبة. حدّد مجلد المشغّل أولًا (أسفل زر اللعب الخاص به).
+Install into the plugins folder of: ||| التثبيت في مجلد plugins الخاص بـ:
+Could not read the Vice Mod + Custom Radio releases: {0} ||| تعذّرت قراءة إصدارات Vice Mod + Custom Radio: {0}
+No Vice Mod + Custom Radio release with {0} was found. ||| لم يُعثر على إصدار من Vice Mod + Custom Radio يحتوي على {0}.
+Install an older Vice Mod + Custom Radio ||| تثبيت إصدار أقدم من Vice Mod + Custom Radio
+Choose a Vice Mod + Custom Radio version to download: ||| اختر إصدار Vice Mod + Custom Radio الذي تريد تنزيله:
+Could not download Vice Mod + Custom Radio: {0} ||| تعذّر تنزيل Vice Mod + Custom Radio: {0}
+Running the Vice Mod + Custom Radio installer... ||| جارٍ تشغيل أداة تثبيت Vice Mod + Custom Radio...
+Could not start the Vice Mod + Custom Radio installer: {0} ||| تعذّر بدء أداة تثبيت Vice Mod + Custom Radio: {0}
+Vice Mod + Custom Radio log ||| سجل Vice Mod + Custom Radio
+# MiniXS: dialogs and status text
+Not installed. Click Install. ||| غير مثبّت. اضغط «تثبيت».
+Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| مثبّت: {0}. نزّل Direct3D Agility SDK من «ملفات التشغيل» أولًا، ويبقى زر اللعب معطّلًا حتى ذلك الحين.
+Installed: {0}. Set the Game Executable in Settings. ||| مثبّت: {0}. حدّد ملف تشغيل اللعبة في الإعدادات.
+unknown ||| غير معروف
+No stable release was found. ||| لم يُعثر على إصدار مستقر.
+No version was picked. ||| لم يُختر أي إصدار.
+Select MiniXS version ||| اختيار إصدار MiniXS
+Up to date: {0} is the newest stable release. ||| محدّث: {0} هو أحدث إصدار مستقر.
+Up to date: {0} is the newest release, pre-releases included. ||| محدّث: {0} هو أحدث إصدار، بما فيها الإصدارات التجريبية.
+New stable release: {0} -> {1}. Use Install to update. ||| إصدار مستقر جديد: {0} -> {1}. استخدم «تثبيت» للتحديث.
+New release: {0} -> {1}. Use Install to update. ||| إصدار جديد: {0} -> {1}. استخدم «تثبيت» للتحديث.
+Wait until MiniXS has finished. ||| انتظر حتى ينتهي MiniXS.
+Choose the folder for MiniXS (a minixs folder is created inside it) ||| اختر المجلد الخاص بـ MiniXS (سيُنشأ داخله مجلد minixs)
+The minixs folder in that location is not empty. Pick another folder. ||| مجلد minixs في ذلك الموقع ليس فارغًا. اختر مجلدًا آخر.
+Could not move the MiniXS folder: {0} ||| تعذّر نقل مجلد MiniXS: {0}
+Vodka's source is not downloaded. Pick Install Stable in the Vodka Install Source menu first. ||| لم يُنزَّل مصدر Vodka. اختر «تثبيت الإصدار المستقر» من قائمة مصدر تثبيت Vodka أولًا.
+Download all ||| تنزيل الكل
+Creates the "Larp (shader heap)" NVIDIA driver profile. Run it once, from an administrator console. ||| يُنشئ ملف تعريف برنامج تشغيل NVIDIA باسم «Larp (shader heap)». شغّله مرة واحدة من موجّه أوامر بصلاحيات المسؤول.
+NV-Profile did not start: {0} ||| لم يبدأ NV-Profile: {0}
+MiniXS runtime ||| ملفات تشغيل MiniXS
+# SumoNoir Achievements: dialogs and status text
+Could not read the SumoNoir Achievements release page: {0} ||| تعذّرت قراءة صفحة إصدار SumoNoir Achievements: {0}
+Delete Achievements.dll from: {0}? Other mods are not touched. Your progress and settings are kept. ||| حذف Achievements.dll من: {0}؟ لن تُمسّ المودات الأخرى. ويُحتفظ بتقدمك وإعداداتك.
+Install Achievements.dll into: ||| تثبيت Achievements.dll في:
+Could not read the SumoNoir Achievements releases: {0} ||| تعذّرت قراءة إصدارات SumoNoir Achievements: {0}
+No SumoNoir Achievements release with an Achievements.dll was found. ||| لم يُعثر على إصدار من SumoNoir Achievements يحتوي على Achievements.dll.
+Install an older SumoNoir Achievements ||| تثبيت إصدار أقدم من SumoNoir Achievements
+Choose a SumoNoir Achievements version to download: ||| اختر إصدار SumoNoir Achievements الذي تريد تنزيله:
+Could not install SumoNoir Achievements: {0} ||| تعذّر تثبيت SumoNoir Achievements: {0}
 # Play time
 Play time ||| وقت اللعب
 No play time yet. It is counted from Play until the game closes. ||| لا يوجد وقت لعب بعد. يُحسب من الضغط على تشغيل حتى تُغلق اللعبة.
