@@ -15,7 +15,7 @@ internal static class GamePaths
 
     // Players have picked the launcher or a runner as the game; the runner then only says it has no function table.
     private static readonly string[] NotTheGame =
-        { "AmericasLauncher.exe", "vodka.exe", "vodka-launcher.exe", "darner.exe", "victory.exe", "larp.exe", "MiniXS.exe", "foxhound.exe", "jaxe.exe" };
+        { "AmericasLauncher.exe", "vodka.exe", "vodka-launcher.exe", "darner.exe", "victory.exe", "larp.exe", "MiniXS.exe", "foxhound.exe" };
 
     internal const string RunnerAsGame =
         "Game Exe is the launcher or a runner, not the game. In Settings, select the game's own .exe (usually game_scarlett_master.exe).";

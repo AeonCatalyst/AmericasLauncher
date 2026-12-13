@@ -1922,30 +1922,6 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub обмежує запити. Спробуйте пізніше або відкрийте сторінку автора.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Раннер не має окремої папки модів. Перевірте налаштування чи інструкції автора.
 Wait for the current operation or game to finish. ||| Дочекайтеся завершення поточної операції або гри.
-# Jaxe
-  by MrEikka |||   від MrEikka
-by MrEikka ||| від MrEikka
-Choose a Jaxe release to download: ||| Виберіть реліз Jaxe для завантаження:
-Choose the new folder for Jaxe ||| Виберіть нову папку для Jaxe
-Close Jaxe first, then move its folder. ||| Спочатку закрийте Jaxe, потім перемістіть його папку.
-Could not start Jaxe: {0} ||| Не вдалося запустити Jaxe: {0}
-Downloading Jaxe... ||| Завантаження Jaxe...
-Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| Завантажує найновіший стабільний реліз Jaxe. Ваші налаштування, збереження, кеш шейдерів і журнали зберігаються.
-First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| Перший запуск: у вікні Jaxe виберіть папку гри та профіль відеокарти й натисніть там «Грати». Після цього «Грати» тут використовує ці налаштування.
-For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| Для відеокарт AMD Radeon (RX 6000 і новіші). Встановлення завантажує zip Jaxe і розпаковує його; під час оновлення ваші налаштування, збереження, кеш шейдерів і журнали зберігаються.
-Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| «Встановити останню» завантажує найновіший стабільний Jaxe. «Встановити стару» дає змогу вибрати будь-який реліз.
-Jaxe Settings ||| Налаштування Jaxe
-Jaxe is already running. ||| Jaxe вже запущено.
-Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe або його вікно лаунчера ще відкриті. Закрийте їх, потім встановіть знову.
-No releases with a jaxe zip were found. ||| Не знайдено релізів із zip Jaxe.
-Opening Jaxe's window... ||| Відкриття вікна Jaxe...
-Pick any Jaxe release. ||| Виберіть будь-який реліз Jaxe.
-Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| Гра запускається з вашими налаштуваннями Jaxe. Її журнал у папці logs Jaxe.
-Starts the game with the settings saved in Jaxe's own window. ||| Запускає гру з налаштуваннями, збереженими у власному вікні Jaxe.
-Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| Порада: першого разу натисніть шестірню, щоб відкрити вікно Jaxe, виберіть папку гри та профіль своєї відеокарти й натисніть там «Грати»: шейдери скомпілюються один раз. Після цього «Запустити гру» запускає гру з цими налаштуваннями.
-the download is incomplete ({n0} of {n1} bytes). ||| завантаження неповне ({n0} з {n1} байтів).
-the latest release has no jaxe zip. Use the Releases page. ||| в останньому релізі немає zip Jaxe. Скористайтеся сторінкою релізів.
-the zip has no jaxe launcher. ||| у zip немає лаунчера Jaxe.
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Додає вашу станцію до радіоколеса: локальна музика, YouTube, Plex або Spotify. «Install» запускає інсталятор автора для кожного обраного раннера (VISE теж встановлюється, якщо його немає). «Delete» зберігає вашу музику й налаштування. VISE також видаляється, якщо його не використовує жоден інший мод.
 custom3 ||| custom3
 dlaa ||| dlaa

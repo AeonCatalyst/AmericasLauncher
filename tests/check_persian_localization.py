@@ -59,7 +59,7 @@ unchanged = {
     "%LocalAppData%\\darner\\cache", "AMERICAS LAUNCHER", "Americas Launcher", "CNF", "DLSS", "Darner",
     "Català", "Galego", "English", "Español", "FoxHound", "Français", "Italiano", "Polski", "Português (BR)", "ReVIctory",
     "Series S", "Series X", "Xbox Series X", "Deutsch", "Nederlands", "Română", "Linux", "Windows-AMD", "Windows-Nvidia",
-    "Windows-Arc", "Larp-CNF", "Larp Based", "Vodka", "Gimzzy", "Runtime", "%LocalAppData%\\larp\\cache", "Jaxe", "JX",
+    "Windows-Arc", "Larp-CNF", "Larp Based", "Vodka", "Gimzzy", "Runtime", "%LocalAppData%\\larp\\cache",
 }
 # Names of runners, mods and apps.
 unchanged |= {"MiniXS", "Steam", "Kerosene", "Menyoo DX12", "SumoNoir Achievements"}

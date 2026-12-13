@@ -1437,30 +1437,6 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub istekleri sınırlıyor. Daha sonra yeniden deneyin veya geliştiricinin sayfasını açın.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Bu çalıştırıcının özel bir mod klasörü yok. Ayarlarını veya geliştiricinin yönergelerini kontrol edin.
 Wait for the current operation or game to finish. ||| Geçerli işlemin veya oyunun bitmesini bekleyin.
-# Jaxe
-  by MrEikka |||   MrEikka tarafından
-by MrEikka ||| MrEikka tarafından
-Choose a Jaxe release to download: ||| İndirmek için bir Jaxe sürümü seçin:
-Choose the new folder for Jaxe ||| Jaxe için yeni klasörü seçin
-Close Jaxe first, then move its folder. ||| Önce Jaxe'i kapatın, sonra klasörünü taşıyın.
-Could not start Jaxe: {0} ||| Jaxe başlatılamadı: {0}
-Downloading Jaxe... ||| Jaxe indiriliyor...
-Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| En yeni kararlı Jaxe sürümünü indirir. Ayarlarınız, kayıtlarınız, shader önbelleği ve günlükler korunur.
-First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| İlk başlatma: Jaxe penceresinde oyun klasörünü ve ekran kartı profilini seçip orada Oyna'ya basın. Bundan sonra buradaki Oyna bu ayarları kullanır.
-For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| AMD Radeon kartlar için (RX 6000 ve üstü). Kur, Jaxe zip'ini indirip açar; güncellemede ayarlarınız, kayıtlarınız, shader önbelleği ve günlükler korunur.
-Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| Son sürümü kur, en yeni kararlı Jaxe'i indirir. Eski sürümü kur, istediğiniz sürümü seçmenizi sağlar.
-Jaxe Settings ||| Jaxe Ayarları
-Jaxe is already running. ||| Jaxe zaten çalışıyor.
-Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe ya da başlatıcı penceresi hâlâ açık. Kapatın, sonra yeniden kurun.
-No releases with a jaxe zip were found. ||| jaxe zip'i içeren hiçbir sürüm bulunamadı.
-Opening Jaxe's window... ||| Jaxe penceresi açılıyor...
-Pick any Jaxe release. ||| Herhangi bir Jaxe sürümünü seçin.
-Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| Oyun Jaxe ayarlarınızla başlatılıyor. Günlüğü Jaxe'in logs klasöründe.
-Starts the game with the settings saved in Jaxe's own window. ||| Oyunu Jaxe'in kendi penceresinde kaydedilen ayarlarla başlatır.
-Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| İpucu: ilk seferde Jaxe penceresini açmak için dişli simgesine tıklayın, oyun klasörünü ve ekran kartınızın profilini seçip orada Oyna'ya basın: shader'lar bir kez derlenir. Bundan sonra Oyunu başlat oyunu bu ayarlarla başlatır.
-the download is incomplete ({n0} of {n1} bytes). ||| indirme eksik ({n0} / {n1} bayt).
-the latest release has no jaxe zip. Use the Releases page. ||| en son sürümde jaxe zip'i yok. Sürümler sayfasını kullanın.
-the zip has no jaxe launcher. ||| zip'te jaxe başlatıcısı yok.
 Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Steam'e, başlatıcıyı açan bir kısayol ekler. Eklenirken Steam kapalı olmalıdır.
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Radyo çarkına kendi istasyonunuzu ekler: yerel müzik, YouTube, Plex veya Spotify. Kur, seçilen her runner için yazarın kurucusunu çalıştırır (VISE yoksa o da kurulur). Sil, müziğinizi ve ayarlarınızı korur. Başka hiçbir mod kullanmıyorsa VISE de kaldırılır.
 Allow Co-Op ||| Co-Op'a izin ver

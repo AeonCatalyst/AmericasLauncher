@@ -1443,30 +1443,6 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| O S
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limita as solicitudes. Téntao máis tarde ou abre a páxina do creador.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner non ten un cartafol propio de mods. Revisa a configuración ou as instrucións do creador.
 Wait for the current operation or game to finish. ||| Agarda a que remate a operación actual ou o xogo.
-# Jaxe
-  by MrEikka |||   por MrEikka
-by MrEikka ||| por MrEikka
-Choose a Jaxe release to download: ||| Elixe unha versión de Jaxe para descargar:
-Choose the new folder for Jaxe ||| Elixe o novo cartafol de Jaxe
-Close Jaxe first, then move its folder. ||| Pecha Jaxe primeiro e despois move o seu cartafol.
-Could not start Jaxe: {0} ||| Non se puido iniciar Jaxe: {0}
-Downloading Jaxe... ||| Descargando Jaxe...
-Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| Descarga a última versión estable de Jaxe. Consérvanse a configuración, as partidas, a caché de shaders e os rexistros.
-First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| Primeiro inicio: elixe o cartafol do xogo e o perfil da tarxeta gráfica na xanela de Jaxe e preme Xogar alí. Despois, Xogar aquí usa esa configuración.
-For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| Para tarxetas AMD Radeon (RX 6000 e posteriores). Instalar descarga o zip de Jaxe e descomprímeo; ao actualizar consérvanse a configuración, as partidas, a caché de shaders e os rexistros.
-Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| Instalar a última descarga a versión estable máis recente de Jaxe. Instalar unha antiga permíteche elixir calquera versión.
-Jaxe Settings ||| Configuración de Jaxe
-Jaxe is already running. ||| Jaxe xa se está executando.
-Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe ou a súa xanela de lanzador aínda están abertos. Péchaos e volve instalar.
-No releases with a jaxe zip were found. ||| Non se atopou ningunha versión co zip de jaxe.
-Opening Jaxe's window... ||| Abrindo a xanela de Jaxe...
-Pick any Jaxe release. ||| Elixe calquera versión de Jaxe.
-Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| Iniciando o xogo coa túa configuración de Jaxe. O rexistro está no cartafol logs de Jaxe.
-Starts the game with the settings saved in Jaxe's own window. ||| Inicia o xogo coa configuración gardada na xanela propia de Jaxe.
-Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| Consello: a primeira vez, fai clic na engrenaxe para abrir a xanela de Jaxe, elixe o cartafol do xogo e o perfil da túa tarxeta gráfica e preme Xogar alí: compila os shaders unha soa vez. Despois, Iniciar xogo inicia o xogo con esa configuración.
-the download is incomplete ({n0} of {n1} bytes). ||| a descarga está incompleta ({n0} de {n1} bytes).
-the latest release has no jaxe zip. Use the Releases page. ||| a última versión non ten zip de jaxe. Usa a páxina de versións.
-the zip has no jaxe launcher. ||| o zip non contén o lanzador de jaxe.
 Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Engade un atallo a Steam que abre o lanzador. Steam ten que estar pechado mentres se engade.
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Engade a túa propia estación á roda de radio: música local, YouTube, Plex ou Spotify. Instalar executa o instalador do autor para cada runner escollido (VISE instálase tamén se falta). Eliminar conserva a túa música e os teus axustes. VISE elimínase tamén cando ningún outro mod o usa.
 Allow Co-Op ||| Permitir Co-Op

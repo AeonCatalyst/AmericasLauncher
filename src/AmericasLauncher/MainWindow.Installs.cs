@@ -24,7 +24,7 @@ public partial class MainWindow
 
     private bool InstallsBusy =>
         _launchCts != null || Progress.IsIndeterminate || _cnfRunning || _nvidiaRunning || _nvidiaBusy
-        || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _jaxeBusy || _vodkaMoving;
+        || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _vodkaMoving;
 
     private bool CanChangeInstall()
     {
@@ -83,9 +83,6 @@ public partial class MainWindow
         if (IsFoxHound(p))
             return FolderSpot("foxhound", "FoxHound", FoxHoundRoot, FoxHoundInstalled,
                 () => Pick("foxhound", "FoxHound", FoxHoundRoot), MoveFoxHoundFolder);
-        if (IsJaxe(p))
-            return FolderSpot("jaxe", "Jaxe", JaxeRoot, JaxeInstalled,
-                () => Pick("jaxe", "Jaxe", JaxeRoot), MoveJaxeFolder);
         if (IsReVIctory(p))
             return FolderSpot("revictory", "ReVIctory", _config.ReVIctoryFolder, ReVIctoryInstalled,
                 () => Pick("revictory", "ReVIctory", _config.ReVIctoryFolder),
@@ -289,7 +286,7 @@ public partial class MainWindow
         var found = InstallFinder.Find(runnerId, folder, RunnerRepositories());
         if (found != null) _ = Adopt(found);
         // Darner and ReVIctory download their exe into the chosen folder: an empty folder is a valid choice there.
-        else if (runnerId is "nvidia" or "revictory" or "foxhound" or "jaxe") _ = Adopt(new FoundInstall(runnerId, folder, ""));
+        else if (runnerId is "nvidia" or "revictory" or "foxhound") _ = Adopt(new FoundInstall(runnerId, folder, ""));
         else
             LocBox.Show(string.Format(Localizer.T("{0} is not in that folder. Pick the folder that holds its .exe."), name),
                 name, MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -328,12 +325,6 @@ public partial class MainWindow
                 FoxHoundFolderOverride = _config.FoxHoundFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateFoxHoundState();
-                break;
-            case "jaxe":
-                JaxeFolderOverride = _config.JaxeFolder = found.Folder;
-                _configService.Save(_config);
-                _jaxeNote = null;
-                UpdateJaxeState();
                 break;
             case "revictory":
                 _config.ReVIctoryFolder = found.Folder;
@@ -459,7 +450,6 @@ public partial class MainWindow
         InstallFinder.VictoryOwn => Localizer.T("VIctory build (not recognised)"),
         "nvidia" => "Darner",
         "foxhound" => "FoxHound",
-        "jaxe" => "Jaxe",
         "revictory" => "ReVIctory",
         "minixs" => "MiniXS",
         _ => _profiles.FirstOrDefault(p => p.Id == id)?.Name ?? id
@@ -479,7 +469,6 @@ public partial class MainWindow
             InstallFinder.CnfAmd => CnfFolderFor(CnfRunner.Amd),
             "nvidia" => _config.NvidiaFolder,
             "foxhound" => FoxHoundRoot,
-            "jaxe" => JaxeRoot,
             "revictory" => _config.ReVIctoryFolder,
             "minixs" => MiniXsService.Dir,
             _ => _profiles.FirstOrDefault(p => p.Id == f.RunnerId) is { } p

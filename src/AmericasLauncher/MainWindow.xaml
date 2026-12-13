@@ -1174,17 +1174,7 @@
                                                     <!-- Vodka only: a yellow dot next to Build when a downloaded source is not built yet -->
                                                     <Ellipse x:Name="VodkaBuildDot" Width="8" Height="8" Fill="{DynamicResource Status.Attention}" Margin="-6,0,6,0"
                                                              VerticalAlignment="Center" Visibility="Collapsed" ToolTip="New source is downloaded. Build it to get vodka.exe."/>
-                                                    <!-- FoxHound, Jaxe and ReVIctory: Install opens their menu here, under the button that was clicked -->
-                                                    <Popup x:Name="JaxeInstallMenu" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-                                                        <Border Style="{StaticResource MenuSurface}">
-                                                            <StackPanel MinWidth="170">
-                                                                <Button x:Name="JaxeInstallLastButton" Style="{StaticResource MenuItemButton}" Content="Install last"
-                                                                        ToolTip="Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept." Click="JaxeInstallLast_Click"/>
-                                                                <Button x:Name="JaxeInstallOldButton" Style="{StaticResource MenuItemButton}" Content="Install old"
-                                                                        ToolTip="Pick any Jaxe release." Click="JaxeInstallOld_Click"/>
-                                                            </StackPanel>
-                                                        </Border>
-                                                    </Popup>
+                                                    <!-- FoxHound and ReVIctory: Install opens their menu here, under the button that was clicked -->
                                                     <Popup x:Name="FoxHoundInstallMenu" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                         <Border Style="{StaticResource MenuSurface}">
                                                             <StackPanel MinWidth="170">
