@@ -37,7 +37,33 @@ public static class ProcessRunner
         env[$"GIT_CONFIG_VALUE_{keep}"] = "";
         env["GIT_CONFIG_COUNT"] = (keep + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         env["GIT_CONFIG_NOSYSTEM"] = "1";   // skips etc/gitconfig, where credential.helper=manager lives
-        env["GIT_CONFIG_GLOBAL"] = "NUL";   // skips the user's ~/.gitconfig (git 2.32+)
+        env["GIT_CONFIG_GLOBAL"] = EmptyGitConfigFile();   // in place of the user's ~/.gitconfig (git 2.32+)
+    }
+
+    /// <summary>
+    /// An empty file for git to read in place of the user's ~/.gitconfig. The device name "NUL" did that on most
+    /// PCs, but on some every git command stopped with "fatal: unable to access 'NUL': Invalid argument" before it
+    /// did anything, so no source could be downloaded. A real file is read by every git. It is emptied again if
+    /// something wrote to it, so a setting never carries over. "NUL" is only the answer when the file cannot be made.
+    /// </summary>
+    public static string EmptyGitConfigFile(string? folder = null)
+    {
+        folder ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "git");
+        var file = Path.Combine(folder, "empty.gitconfig");
+        try
+        {
+            var info = new FileInfo(file);
+            if (!info.Exists || info.Length != 0)
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllBytes(file, []);
+            }
+            return file;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return "NUL";
+        }
     }
 
     private static bool IsGitNetworkSetting(string key) =>
