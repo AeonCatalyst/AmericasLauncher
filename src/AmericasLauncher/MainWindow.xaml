@@ -1217,6 +1217,8 @@
                                                     <!-- Every runner but Vodka and VIctory-bogdy (they have their own): checks for a newer version -->
                                                     <Button x:Name="PageRunnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
                                                             Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
+                                                    <Button x:Name="UninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall"
+                                                            Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
                                                 </WrapPanel>
                                             </Border>
                                         </WrapPanel>
@@ -1875,6 +1877,7 @@
                                                             <Button x:Name="NvidiaPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
                                                             ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="NvidiaPreload_Click"/>
                                                             <Button x:Name="NvidiaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="NvidiaGameSettings_Click"/>
+                                                            <Button x:Name="NvidiaUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall Darner from your device." Click="NvidiaUninstall_Click"/>
                                                         </StackPanel>
                                                     </Border>
                                                 </WrapPanel>
@@ -2605,6 +2608,9 @@
                                                             <Button x:Name="CnfCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="CnfCheck_Click"/>
                                                             <Button x:Name="CnfGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="CnfGameSettings_Click"/>
                                                         </WrapPanel>
+                                                    </Border>
+                                                    <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8" Visibility="{Binding Visibility, ElementName=CnfUninstallButton}">
+                                                        <Button x:Name="CnfUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall this CNF runner from your device." Click="CnfUninstall_Click"/>
                                                     </Border>
                                                     <Popup x:Name="CnfInstallMenu" PlacementTarget="{Binding ElementName=CnfInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                       <Border Style="{StaticResource MenuSurface}">

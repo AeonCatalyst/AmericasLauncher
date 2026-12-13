@@ -5,6 +5,57 @@ namespace AmericasLauncher.Services;
 
 internal static class RunnerCleanup
 {
+    // Check both directions: deleting a child or an ancestor can remove part of a player-owned copy.
+    internal static bool OverlapsPlayerCopy(string path, IEnumerable<string> playerFolders)
+    {
+        if (!Path.IsPathFullyQualified(path)) return false;
+        try
+        {
+            var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            bool Overlaps(string copy) => AtOrUnder(full, copy) || AtOrUnder(copy, full);
+            foreach (var folder in playerFolders)
+            {
+                if (string.IsNullOrWhiteSpace(folder)) continue;
+                if (!Path.IsPathFullyQualified(folder)) return true;
+                var copy = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+                if (Overlaps(copy) || Overlaps(ResolveFolderAliases(copy))) return true;
+            }
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // If a link cannot be checked, do not risk deleting a player's install.
+            return true;
+        }
+    }
+
+    private static bool AtOrUnder(string path, string parent) =>
+        path.Equals(parent, StringComparison.OrdinalIgnoreCase)
+        || path.StartsWith(Path.EndsInDirectorySeparator(parent) ? parent : parent + Path.DirectorySeparatorChar,
+            StringComparison.OrdinalIgnoreCase);
+
+    private static string ResolveFolderAliases(string path, int remainingLinks = 32)
+    {
+        if (remainingLinks == 0) throw new IOException("Too many linked runner folders.");
+        var root = Path.GetPathRoot(path)!;
+        var current = root;
+        foreach (var segment in path[root.Length..].Split(
+                     [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, segment);
+            FileAttributes attributes;
+            try { attributes = File.GetAttributes(current); }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { continue; }
+            if ((attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                var target = Directory.ResolveLinkTarget(current, returnFinalTarget: true)
+                    ?? throw new IOException("Cannot resolve the linked runner folder: " + current);
+                current = ResolveFolderAliases(Path.TrimEndingDirectorySeparator(target.FullName), remainingLinks - 1);
+            }
+        }
+        return current;
+    }
+
     // Some runners store player files beside the compiled executable. A folder without
     // a top-level data directory can still contain saves, mods or a failed restore.
     internal static void RemoveBuild(string path)
@@ -50,9 +101,10 @@ internal static class RunnerCleanup
     {
         var name = entry.Name.ToLowerInvariant();
         if (entry is DirectoryInfo)
-            return name is "data" or "mods" or "saves" or "backup" or "backups"
+            return name is "data" or "mods" or "saves" or "backup" or "backups" or "settings"
                 || name.StartsWith("saves.", StringComparison.Ordinal);
-        return name.EndsWith(".sav", StringComparison.Ordinal) || name.EndsWith(".bak", StringComparison.Ordinal)
+        return name is "options.ini" or "last-choice.txt"
+            || name.EndsWith(".sav", StringComparison.Ordinal) || name.EndsWith(".bak", StringComparison.Ordinal)
             || (name.StartsWith("saves.", StringComparison.Ordinal) && name.EndsWith(".zip", StringComparison.Ordinal));
     }
 }
