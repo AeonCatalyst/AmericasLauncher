@@ -258,7 +258,10 @@ public partial class MainWindow
         }
     }
 
-    private void MiniXsRuntime_Click(object sender, RoutedEventArgs e) => ShowMiniXsRuntimeDialog();
+    private void MiniXsRuntime_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsMiniXs(Selected)) ShowMiniXsRuntimeDialog();
+    }
 
     /// <summary>Folders: Move folder. The minixs folder (MiniXS.exe, its runtimes and logs) moves into the folder picked.</summary>
     private void MoveMiniXsFolder()
