@@ -20,7 +20,8 @@ public static class VodkaSource
 
     private const string StateFile = ".launcher-source";
 
-    private static readonly HttpClient Http = CreateClient();
+    /// <summary>GitHub API answers (also used by <see cref="GitHubReleases"/>).</summary>
+    internal static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
     {

@@ -35,8 +35,12 @@ public sealed class RunnerService
     public static Dictionary<string, string> Linked { get; } = new(StringComparer.OrdinalIgnoreCase);
     public static string? LinkedExe(RunnerProfile p) => Linked.TryGetValue(p.Id, out var exe) ? exe : null;
 
-    /// <summary>The folder the runner runs from: the player's copy, else the launcher's source folder.</summary>
-    public static string RunDir(RunnerProfile p) => LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : SourceDir(p);
+    /// <summary>
+    /// The folder the runner runs from ({sourceDir} in launch options): the player's copy, else the installed release
+    /// (<see cref="UsesRelease"/>), else the launcher's source folder.
+    /// </summary>
+    public static string RunDir(RunnerProfile p) =>
+        LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : UsesRelease(p) ? ReleaseDir(p) : SourceDir(p);
 
     private static bool RefuseLinked(RunnerProfile p, Action<string> log)
     {
@@ -45,11 +49,17 @@ public sealed class RunnerService
             "Choose Manage, then Stop using this copy, to install it here.");
         return true;
     }
+
+    /// <summary>The runner's exe: the player's copy, else the installed release's when that is in use
+    /// (<see cref="UsesRelease"/>), else the built one (<see cref="SourceExePath"/> returns the player's copy first).</summary>
+    public static string ExePath(RunnerProfile p) =>
+        UsesRelease(p) ? Path.Combine(ReleaseDir(p), ReadRelease(p)!.Exe) : SourceExePath(p);
+
     /// <summary>
-    /// The runner's exe. A build that produced a different file name (larp.exe, a custom name) is remembered in a
+    /// The exe built from source. A build that produced a different file name (larp.exe, a custom name) is remembered in a
     /// small marker file in the source folder, so the name is found again on the next start.
     /// </summary>
-    public static string ExePath(RunnerProfile p)
+    public static string SourceExePath(RunnerProfile p)
     {
         if (LinkedExe(p) is { } linked) return linked;
         var rel = p.Exe;
@@ -138,6 +148,184 @@ public sealed class RunnerService
 
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
 
+    // ---- Installed from a GitHub release (Custom Runners) ----------------------------------------------------------
+
+    /// <summary>Where a runner's release is unpacked: beside the source folder, under "releases".</summary>
+    public static string ReleaseDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
+
+    private const string ReleaseStateFile = ".al-release.txt";
+
+    /// <summary>
+    /// The installed release: its tag, the exe (relative to <see cref="ReleaseDir"/>), the file it came from, whether it
+    /// was a pre-release, whether it is the copy Launch Game starts, and the repository it came from. A later Build from
+    /// source makes the build the active one; installing a release makes the release active again.
+    /// </summary>
+    public sealed record ReleaseState(string Tag, string Exe, string Asset, bool Prerelease, bool Active, string Url);
+
+    /// <summary>The installed release, or null when there is none or it came from another repository than the runner's URL now.</summary>
+    public static ReleaseState? ReadRelease(RunnerProfile p)
+    {
+        try
+        {
+            var file = Path.Combine(ReleaseDir(p), ReleaseStateFile);
+            if (!File.Exists(file)) return null;
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var line in File.ReadAllLines(file))
+            {
+                var i = line.IndexOf('=');
+                if (i > 0) values[line[..i].Trim()] = line[(i + 1)..].Trim();
+            }
+            string Get(string key) => values.TryGetValue(key, out var v) ? v : "";
+            if (Get("exe").Length == 0) return null;
+            var url = Get("url");
+            // A Custom Runner slot that was pointed at another repository: the old repository's release is not this runner.
+            if (url.Length > 0 && !string.Equals(VodkaSource.RepoPath(url) ?? url, VodkaSource.RepoPath(p.GitUrl) ?? p.GitUrl,
+                    StringComparison.OrdinalIgnoreCase))
+                return null;
+            return new ReleaseState(Get("tag"), Get("exe"), Get("asset"), Get("prerelease") == "1", Get("active") != "0", url);
+        }
+        catch { return null; }   // unreadable: as if no release were installed
+    }
+
+    private static void WriteRelease(RunnerProfile p, ReleaseState s) =>
+        File.WriteAllLines(Path.Combine(ReleaseDir(p), ReleaseStateFile), new[]
+        {
+            $"tag={s.Tag}", $"exe={s.Exe}", $"asset={s.Asset}",
+            $"prerelease={(s.Prerelease ? 1 : 0)}", $"active={(s.Active ? 1 : 0)}", $"url={s.Url}",
+        });
+
+    /// <summary>True when Launch Game starts the installed release (not a build from source).</summary>
+    public static bool UsesRelease(RunnerProfile p) =>
+        LinkedExe(p) == null && ReadRelease(p) is { Active: true } r && File.Exists(Path.Combine(ReleaseDir(p), r.Exe));
+
+    /// <summary>
+    /// Downloads a release file and installs it into <see cref="ReleaseDir"/>: a zip is unpacked (one wrapping folder
+    /// is skipped), an exe is saved as it is. Files the runner wrote into the old copy that the new one does not have
+    /// (its cache, data, logs ...) are kept. Afterwards Launch Game starts this release. Nothing is built.
+    /// Returns true when the runner is ready to launch.
+    /// </summary>
+    public async Task<bool> InstallReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
+        System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default)
+    {
+        if (RefuseLinked(p, log)) return false;
+        if (release.Usable is not { } asset)
+        {
+            log($"[!!] Release {release.Tag} has no Windows zip or exe to install.");
+            return false;
+        }
+
+        var root = ReleaseDir(p);
+        Directory.CreateDirectory(Path.GetDirectoryName(root)!);
+        var zip = asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+        // Downloaded beside the release folder (same drive), so a large zip does not fill the system drive's temp folder.
+        var download = Path.Combine(Path.GetDirectoryName(root)!, $"{p.Id}-download{(zip ? ".zip" : ".exe")}");
+        var size = asset.Size > 0 ? " (" + FormatBytes(asset.Size) + ")" : "";
+        var old = ReadRelease(p);   // null: nothing of this repository is in the folder, so nothing of it is kept
+        log($"=== {p.Name}: downloading release {release.Tag}: {asset.Name}{size} ===");
+        try
+        {
+            var lastStep = -1;
+            await ReleaseDownload.DownloadAsync(http, asset.Url, download, (read, total) =>
+            {
+                if (total is not > 0) return;
+                var step = (int)(read * 10 / total.Value);   // a line every 10 %
+                if (step == lastStep || step == 0) return;
+                lastStep = step;
+                log($"    {step * 10} %  ({FormatBytes(read)} of {FormatBytes(total.Value)})");
+            }, ct);
+
+            string exe;
+            if (zip)
+            {
+                log("Unpacking...");
+                // A zip that holds only one folder (Larp\...) is unpacked one level down.
+                await Task.Run(() => ReleaseDownload.UnpackInto(download, root,
+                    dir => !(Directory.GetFileSystemEntries(dir) is [var only] && Directory.Exists(only)),
+                    "The zip is empty.",
+                    // The player's files are carried over; programs come only from the new release.
+                    keepFromOld: old == null ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
+                                                              && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)), ct);
+                exe = FindReleaseExe(p, root)
+                      ?? throw new InvalidOperationException("the release zip has no .exe in it.");
+            }
+            else
+            {
+                if (old == null && Directory.Exists(root)) DeleteDirectorySafe(root);   // another repository's files
+                Directory.CreateDirectory(root);
+                var target = Path.Combine(root, asset.Name);
+                if (File.Exists(target)) File.Delete(target);
+                File.Move(download, target);
+                // An exe from an older release under another name would be started by nothing: remove it.
+                if (old != null && !string.Equals(old.Exe, asset.Name, StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(Path.Combine(root, old.Exe)))
+                    File.Delete(Path.Combine(root, old.Exe));
+                exe = asset.Name;
+            }
+
+            WriteRelease(p, new ReleaseState(release.Tag, exe, asset.Name, release.Prerelease, Active: true, p.GitUrl));
+            if (AgilityService.Needed)
+            {
+                if (AgilityService.HasExports(ExePath(p))) await AgilityService.EnsureRuntimeAsync(ExePath(p), log, ct);
+                else log("[!!] Windows 10: this release's exe has no D3D12 Agility SDK exports; it may fail with " +
+                         "\"the device supports SM 0x65 only\".");
+            }
+            log($"[ok] {p.Name} release {release.Tag} is installed in {root}.");
+            log($"     Launch Game starts {exe}. Nothing was built.");
+            return true;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            log("[!!] Release install failed: " + ex.Message);
+            return false;
+        }
+        finally
+        {
+            try { if (File.Exists(download)) File.Delete(download); } catch (IOException) { }
+        }
+    }
+
+    /// <summary>
+    /// The program in an unpacked release: an exe named like the runner's own (victory.exe) or its repository (larp.exe),
+    /// else the largest exe that is not an installer or helper. Relative to <paramref name="root"/>.
+    /// </summary>
+    private static string? FindReleaseExe(RunnerProfile p, string root)
+    {
+        var exes = Directory.GetFiles(root, "*.exe", SearchOption.AllDirectories)
+            .Select(f => new FileInfo(f))
+            .Where(f => !IsHelperExe(f.Name))
+            .OrderBy(f => Path.GetRelativePath(root, f.FullName).Count(c => c == Path.DirectorySeparatorChar))   // shallowest first
+            .ToList();
+        if (exes.Count == 0) return null;
+        var wanted = new[] { Path.GetFileName(p.Exe), (VodkaSource.RepoPath(p.GitUrl)?.Split('/')[1] ?? "") + ".exe" };
+        var pick = exes.FirstOrDefault(f => wanted.Any(w => w.Length > 4 && string.Equals(f.Name, w, StringComparison.OrdinalIgnoreCase)))
+                   ?? exes.OrderByDescending(f => f.Length).First();
+        return Path.GetRelativePath(root, pick.FullName);
+    }
+
+    private static bool IsHelperExe(string name)
+    {
+        var n = name.ToLowerInvariant();
+        return n.StartsWith("unins") || n.StartsWith("vc_redist") || n.Contains("setup") || n.Contains("installer")
+               || n.Contains("crashpad") || n.Contains("crash_handler") || n.Contains("updater");
+    }
+
+    /// <summary>
+    /// Compares the installed release with the latest one. A pre-release that is installed is compared with the newest
+    /// release of any kind; a stable one with the newest stable release.
+    /// </summary>
+    public static async Task<UpdateStatus> CheckReleaseAsync(RunnerProfile p, CancellationToken ct = default)
+    {
+        if (ReadRelease(p) is not { } installed) return UpdateStatus.NotInstalled;
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(TimeSpan.FromSeconds(20));
+        var latest = GitHubReleases.Latest(await GitHubReleases.ListAsync(p.GitUrl, cts.Token), installed.Prerelease);
+        if (latest == null) return UpdateStatus.Unknown;
+        return string.Equals(latest.Tag, installed.Tag, StringComparison.OrdinalIgnoreCase)
+            ? UpdateStatus.UpToDate
+            : UpdateStatus.UpdateAvailable;
+    }
+
     /// <summary>
     /// Stops every running process that was started from this runner's own built exe
     /// (e.g. a leftover victory.exe in the background). Processes with the same name that live
@@ -222,6 +410,13 @@ public sealed class RunnerService
             catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
         }
 
+        // Installed from a release: compared with the latest release, not with the source.
+        if (!sourceOnly && UsesRelease(p))
+        {
+            try { return await CheckReleaseAsync(p, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
+        }
+
         // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
         if (await CustomSourceProblemAsync(p, ct) != null) return UpdateStatus.NotInstalled;
@@ -260,7 +455,7 @@ public sealed class RunnerService
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
         if (LinkedExe(p) != null) return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
-        if (await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
+        if (!UsesRelease(p) && await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -283,6 +478,14 @@ public sealed class RunnerService
 
             if (!IsInstalled(p))
                 return RunnerHealthState.NotInstalled;
+
+            if (UsesRelease(p))
+            {
+                var releaseStatus = await CheckReleaseAsync(p, cts.Token);
+                return releaseStatus == UpdateStatus.UpdateAvailable
+                    ? RunnerHealthState.UpdateAvailable
+                    : RunnerHealthState.UpToDate;
+            }
 
             if (IsChannelRunner(p))
             {
@@ -687,14 +890,17 @@ public sealed class RunnerService
         var after = await GetHeadAsync(dir, ct);
         // Windows 10: a runner built before the launcher added the Agility SDK exports is built
         // again, though its source did not change (AgilityService).
-        var missingWindows10Support = AgilityService.Needed && IsInstalled(p) && !AgilityService.HasExports(ExePath(p));
-        if (IsInstalled(p) && !missingWindows10Support &&
+        // A release installed for this runner does not count here: only the exe built from source does.
+        bool Built() => File.Exists(SourceExePath(p));
+        var missingWindows10Support = AgilityService.Needed && Built() && !AgilityService.HasExports(SourceExePath(p));
+        if (Built() && !missingWindows10Support &&
             config.InstalledVersions.TryGetValue(p.Id, out var built) &&
             string.Equals(built, after, StringComparison.OrdinalIgnoreCase))
         {
             log($"Already built from this source ({after}).");
             // (A failed download is said in the log; the launch tries again.)
-            await AgilityService.EnsureRuntimeAsync(ExePath(p), log, ct);
+            await AgilityService.EnsureRuntimeAsync(SourceExePath(p), log, ct);
+            UseSourceBuild(p, log);
             return true;
         }
         if (missingWindows10Support)
@@ -790,7 +996,7 @@ public sealed class RunnerService
             File.WriteAllText(ExeMarkerPath(p), relative);
             log($"[ok] Found the built exe: {relative}.");
         }
-        else if (!IsInstalled(p))
+        else if (!Built())
         {
             // The build may have made the exe under another name (larp.exe, a custom name): use the new one.
             if (DetectBuiltExe(p, buildStart, log) is { } detected)
@@ -799,7 +1005,7 @@ public sealed class RunnerService
                 log($"[ok] Found the built exe: {detected}. It is used from now on.");
             }
         }
-        if (!IsInstalled(p))
+        if (!Built())
         {
             log($"[!!] Build finished, but '{p.Exe}' was not found.");
             return false;
@@ -807,18 +1013,34 @@ public sealed class RunnerService
 
         if (AgilityService.Needed)
         {
-            if (AgilityService.HasExports(ExePath(p)))
-                await AgilityService.EnsureRuntimeAsync(ExePath(p), log, ct);
+            if (AgilityService.HasExports(SourceExePath(p)))
+                await AgilityService.EnsureRuntimeAsync(SourceExePath(p), log, ct);
             else
                 log("[!!] Windows 10: the built runner has no D3D12 Agility SDK exports; it may fail with " +
                     "\"the device supports SM 0x65 only\" (not a Rust/cargo runner?).");
         }
 
         config.InstalledVersions[p.Id] = after;
+        UseSourceBuild(p, log);
         log(p.IsCustom
             ? $"[ok] {p.Name} compiled ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
             : $"[ok] {p.Name} is ready ({after}).");
         return true;
+    }
+
+    /// <summary>After a build from source, Launch Game starts the build instead of an installed release (which stays).</summary>
+    private static void UseSourceBuild(RunnerProfile p, Action<string> log)
+    {
+        if (ReadRelease(p) is not { Active: true } r) return;
+        try
+        {
+            WriteRelease(p, r with { Active = false });
+            log($"Launch Game now starts the build from source. Release {r.Tag} stays in {ReleaseDir(p)}; Install Release uses it again.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log("[!!] Could not switch from the installed release to the build: " + ex.Message);
+        }
     }
 
     private static async Task<string> GetHeadAsync(string dir, CancellationToken ct, bool full = false)

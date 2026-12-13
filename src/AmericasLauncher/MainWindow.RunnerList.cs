@@ -295,6 +295,7 @@ public partial class MainWindow
 
         var review = _config.ReviewBeforeBuild;
         var fox = IsFoxHound(Selected);
+        CustomReleaseButton.Visibility = Visibility.Collapsed;   // Custom Runners with releases only (set below)
         // The gear on the banner is the gear on the card: the runner's settings or options.
         RunnerGearButton.Visibility = Selected != null ? Visibility.Visible : Visibility.Collapsed;
         RunnerGearButton.ToolTip = fox ? "Settings"
@@ -345,6 +346,7 @@ public partial class MainWindow
             PageRunnerNoteText.Visibility = Visibility.Collapsed;
             System.Windows.Data.BindingOperations.ClearBinding(RunnerColorLegendText, TextBlock.TextProperty);
             PageRunnerEmptyState.Visibility = Visibility.Collapsed;   // the normal runners' log is back
+            ApplyCustomReleaseButton();
             PlacePageConsoles();
             SyncActionDock(LaunchActionDock);
             return;
@@ -597,7 +599,9 @@ public partial class MainWindow
         if (Selected is { IsPageRunner: false })
         {
             // A git runner: the same check as when its card is selected; the answer shows in the pill.
-            if (!Progress.IsIndeterminate && _launchCts == null) _ = RefreshVersionAsync();
+            // A Custom Runner also reads its GitHub releases again and compares the installed one with the latest.
+            if (!Progress.IsIndeterminate && _launchCts == null)
+                _ = Selected is { IsCustom: true } custom ? CheckCustomRunnerAsync(custom) : RefreshVersionAsync();
             return;
         }
         if (Selected is not { IsPageRunner: true } p) return;

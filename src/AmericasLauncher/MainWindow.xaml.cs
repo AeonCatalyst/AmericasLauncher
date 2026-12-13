@@ -1873,9 +1873,14 @@ public partial class MainWindow : Window
 
     private static RunnerStorageItem StorageItemFor(RunnerProfile p)
     {
+        // The source folder, and for a Custom Runner the release installed from GitHub too. The row's location is the
+        // source folder, or the release folder when only that one is there.
         var dir = RunnerService.SourceDir(p);
-        var exists = Directory.Exists(dir);
-        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(dir)) : "Not installed", exists, dir);
+        var release = RunnerService.ReleaseDir(p);
+        var dirs = new[] { dir, release }.Where(Directory.Exists).ToList();
+        var exists = dirs.Count > 0;
+        return new RunnerStorageItem(p, p.Name, exists ? RunnerService.FormatBytes(dirs.Sum(RunnerService.GetDirectorySize)) : "Not installed", exists,
+            Directory.Exists(dir) || !Directory.Exists(release) ? dir : release);
     }
 
     /// <summary>One CNF runner's row in Installed Runners: its own folder, deletable when it exists.</summary>
@@ -1928,11 +1933,20 @@ public partial class MainWindow : Window
         try
         {
             var dir = RunnerService.SourceDir(profile);
+            var release = RunnerService.ReleaseDir(profile);
             if (string.IsNullOrWhiteSpace(profile.Id) || profile.Id is "." or ".."
                 || profile.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return;
-            if (!dir.Equals(item.Location, StringComparison.OrdinalIgnoreCase)) { await RefreshStorageAsync(); return; }
-            var warning = $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.";
-            if (!await RemoveStorageFolderAsync(dir, warning, offerKeep: true)) return;
+            if (!dir.Equals(item.Location, StringComparison.OrdinalIgnoreCase) && !release.Equals(item.Location, StringComparison.OrdinalIgnoreCase))
+            { await RefreshStorageAsync(); return; }
+            var removed = false;
+            if (Directory.Exists(dir))
+                removed |= await RemoveStorageFolderAsync(dir,
+                    $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.", offerKeep: true);
+            // A Custom Runner's release from GitHub (releases\<id>) is its own folder.
+            if (Directory.Exists(release))
+                removed |= await RemoveStorageFolderAsync(release,
+                    $"Delete {profile.Name}'s installed release? Clearing the checkbox also removes saves, backups and mods.", offerKeep: true);
+            if (!removed) return;
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
 
@@ -2552,9 +2566,13 @@ public partial class MainWindow : Window
         // git takes a moment to answer: the card shown before must not leave its pill and version line on this one.
         VersionText.Text = "";
         SetStatus("", ThemeBrushes.Get("Text.StatusNone"));
+        if (profile.IsCustom) _ = LoadCustomReleasesAsync(profile);   // shows Install Release when the repository has releases
 
         try
         {
+            // A Custom Runner that runs its installed GitHub release: checked against the latest release (no git needed).
+            if (await RefreshReleaseVersionAsync(profile, ticket)) return;
+
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
             if (ticket != _refreshCounter) return;
             if (profile.IsCustom && !IsMissingCustomUrl(profile))
@@ -2663,6 +2681,7 @@ public partial class MainWindow : Window
             VodkaCheckButton.IsEnabled = !_checkingChannel && !Progress.IsIndeterminate && _launchCts == null;
         if (PageRunnerCheckButton != null && Selected is { IsPageRunner: false } p && !RunnerService.IsChannelRunner(p))
             PageRunnerCheckButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
+        SyncCustomReleaseButton();
     }
 
     /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
@@ -2795,8 +2814,8 @@ public partial class MainWindow : Window
             var before = p.HealthState;
             var dir = RunnerService.SourceDir(p);
             var state = await _runners.CheckHealthAsync(p);
-            // Source already updated but not built yet: show it like an update (yellow).
-            if (state is RunnerHealthState.UpToDate or RunnerHealthState.Installed && BuiltVersion(p) is { } built)
+            // Source already updated but not built yet: show it like an update (yellow). Not for a runner that runs its release.
+            if (state is RunnerHealthState.UpToDate or RunnerHealthState.Installed && !RunnerService.UsesRelease(p) && BuiltVersion(p) is { } built)
             {
                 var source = await _runners.GetSourceVersionAsync(p);
                 if (source != "" && !string.Equals(source, built, StringComparison.OrdinalIgnoreCase))
@@ -2839,10 +2858,16 @@ public partial class MainWindow : Window
         }
 
         var review = _config.ReviewBeforeBuild;
+        var release = profile.IsCustom && RunnerService.UsesRelease(profile);
+        var canRelease = CustomHasReleases(profile);
         RunnerColorLegendText.Text = profile.HealthState switch
         {
             RunnerHealthState.Installed => Localizer.T("Installed"),
             RunnerHealthState.UpToDate => "Green: Runner is installed and up to date.",
+            RunnerHealthState.UpdateAvailable when release => "Yellow: A newer release is available (Update Release).",
+            RunnerHealthState.NotInstalled when canRelease => review
+                ? "Black: Not installed. Install Release, or Update Source then Build."
+                : "Black: Not installed. Install Release, or Install / Update to build it.",
             RunnerHealthState.Broken => "Red: Runner repository was deleted or is no longer working.",
             RunnerHealthState.UpdateAvailable => review
                 ? "Yellow: New source upstream (Update Source), or downloaded but not built yet (Build)."
@@ -3068,7 +3093,7 @@ public partial class MainWindow : Window
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
         FlushLaunchOptionsSave();
 
-        if (profile.IsCustom)
+        if (profile.IsCustom && !RunnerService.UsesRelease(profile))   // a runner that runs its release does not use the source folder
         {
             var problem = await RunnerService.CustomSourceProblemAsync(profile);
             if (Selected != profile || _launchCts != null || Progress.IsIndeterminate) return;
@@ -3081,6 +3106,15 @@ public partial class MainWindow : Window
                 // Nothing downloaded yet: open the menu the first step is in, rather than only naming it.
                 Log($"{profile.Name} is not installed yet. Pick 'Install Stable' in the 'Install Source' menu, then click 'Build'.");
                 VodkaSourceMenu.IsOpen = true;
+                return;
+            }
+            if (CustomHasReleases(profile))
+            {
+                // The repository publishes ready-made builds: offer those first.
+                Log(_config.ReviewBeforeBuild
+                    ? "Click 'Install Release' first (a ready-made build from GitHub), or 'Update Source', then 'Build'."
+                    : "Click 'Install Release' first (a ready-made build from GitHub), or 'Install / Update' to build it.");
+                CustomRelease_Click(this, new RoutedEventArgs());
                 return;
             }
             Log(RunnerService.IsChannelRunner(profile) ? $"{profile.Name}'s source is downloaded but not built. Click 'Build' first."

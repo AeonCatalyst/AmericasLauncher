@@ -1136,6 +1136,24 @@
                                             <Border x:Name="LaunchActionDock" Style="{StaticResource ActionDock}" Margin="0,0,10,8">
                                                 <!-- Wraps: in a narrow window (or a long language) the last buttons go to a second line instead of being cut off -->
                                                 <WrapPanel>
+                                                    <!-- Custom Runners whose GitHub repository publishes releases: install a ready-made build (MainWindow.CustomRelease.cs) -->
+                                                    <Button x:Name="CustomReleaseButton" Style="{StaticResource DockButton}" Tag="&#xE896;"
+                                                            Content="Install Release ▾" Visibility="Collapsed"
+                                                            ToolTip="Download a ready-made build from the repository's GitHub releases. Nothing is built."
+                                                            Click="CustomRelease_Click"/>
+                                                    <Popup x:Name="CustomReleaseMenu" PlacementTarget="{Binding ElementName=CustomReleaseButton}" Placement="Bottom"
+                                                           StaysOpen="False" AllowsTransparency="True">
+                                                        <Border Style="{StaticResource MenuSurface}">
+                                                            <StackPanel MinWidth="220">
+                                                                <Button x:Name="CustomReleaseLatestButton" Style="{StaticResource MenuItemButton}"
+                                                                        Content="Install latest release" Click="CustomReleaseLatest_Click"
+                                                                        ToolTip="The newest release with a Windows zip or exe."/>
+                                                                <Button Style="{StaticResource MenuItemButton}"
+                                                                        Content="Choose a release" Click="CustomReleasePick_Click"
+                                                                        ToolTip="Pick any release, pre-releases included."/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Popup>
                                                     <!-- Shown only with "Review Before Build" on (Settings) -->
                                                     <Button x:Name="UpdateSourceButton" Style="{StaticResource DockButton}" Tag="&#xE72C;"
                                                             Content="↻  Update Source" Visibility="Collapsed"

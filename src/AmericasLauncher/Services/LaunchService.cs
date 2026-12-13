@@ -26,7 +26,8 @@ public sealed class LaunchService
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
         string resolution = "default", Action<RunProblem>? onProblem = null)
     {
-        if (await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
+        // A Custom Runner that runs its installed release does not use its source folder.
+        if (!RunnerService.UsesRelease(p) && await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
             throw new InvalidOperationException(problem);
         var exe = RunnerService.ExePath(p);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
