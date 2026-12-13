@@ -14,12 +14,12 @@ public partial class MainWindow
 {
     private bool _trueKeysBusy;
 
-    /// <summary>Vodka's game folder (where vodka.exe is), or null when Vodka is not set up.</summary>
-    private string? TrueKeysGameFolder()
-    {
-        var p = RuntimeVodkaProfile();
-        return p == null ? null : VodkaOutputDir(p);
-    }
+    /// <summary>
+    /// The game's folder, the one with the supported game.exe (the launcher's game setting). truekeys' installer looks
+    /// for that exe by its SHA-256 there; vodka.exe is the host and is not the game, so it is not used. Null when the game is not set.
+    /// </summary>
+    private string? TrueKeysGameFolder() =>
+        GamePathProblem() == null && Directory.Exists(_config.GameFolder) ? _config.GameFolder : null;
 
     private static bool TrueKeysInstalledIn(string dir) =>
         File.Exists(Path.Combine(dir, "truekeys.ini")) && File.Exists(Path.Combine(dir, "input_icons_truekeys.gfx"));
@@ -29,8 +29,8 @@ public partial class MainWindow
         if (TrueKeysStatusText == null) return;
         var dir = TrueKeysGameFolder();
         bool installed = dir != null && TrueKeysInstalledIn(dir);
-        TrueKeysStatusText.Text = dir == null ? "Vodka is not set up yet."
-            : installed ? "Installed in Vodka's game folder."
+        TrueKeysStatusText.Text = dir == null ? "Set the game first: its folder and game.exe."
+            : installed ? "Installed in the game folder."
             : "Not installed.";
         TrueKeysInstallButton.IsEnabled = !_trueKeysBusy;
         TrueKeysDeleteButton.IsEnabled = !_trueKeysBusy && installed;
@@ -41,7 +41,7 @@ public partial class MainWindow
     private async void TrueKeysDelete_Click(object sender, RoutedEventArgs e)
     {
         if (System.Windows.MessageBox.Show(
-                "Remove truekeys from Vodka's game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it.",
+                "Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it.",
                 "truekeys", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         await TrueKeysRunAsync(install: false);
     }
@@ -50,9 +50,9 @@ public partial class MainWindow
     {
         if (_trueKeysBusy) return;
         var dir = TrueKeysGameFolder();
-        if (dir == null || !File.Exists(Path.Combine(dir, "vodka.exe")))
+        if (dir == null)
         {
-            System.Windows.MessageBox.Show("Build or install Vodka first: truekeys goes into its game folder.", "truekeys",
+            System.Windows.MessageBox.Show("Set the game first (its folder and game.exe). truekeys goes into the game's folder.", "truekeys",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
