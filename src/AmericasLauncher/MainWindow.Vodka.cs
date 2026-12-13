@@ -500,6 +500,41 @@ public partial class MainWindow
         UpdateRuntimeButtonColor(profile);
     }
 
+    private bool _vodkaD3D12Downloading;
+
+    /// <summary>
+    /// vodka.exe asks Windows for the Agility SDK in the D3D12 folder beside it. Without D3D12Core.dll there,
+    /// Windows makes no D3D12 device (0x887E0003) and the game closes at once. So before Vodka starts, a missing
+    /// D3D12 runtime is downloaded the way the Runtime dialog does it. False: the game is not started.
+    /// </summary>
+    private async Task<bool> EnsureVodkaD3D12Async(RunnerProfile profile)
+    {
+        var d3d12 = VodkaRuntimes.First(r => r.Key == "D3D12");
+        var dir = VodkaOutputDir(profile);
+        if (dir != null && File.Exists(Path.Combine(dir, d3d12.Marker))) return true;
+        if (_vodkaD3D12Downloading) return false;   // a second click while it downloads
+
+        Log($"Vodka needs the {d3d12.Label} next to vodka.exe, and it is missing. Downloading it before the game starts...");
+        _vodkaD3D12Downloading = true;
+        try
+        {
+            // DownloadVodkaRuntimesAsync writes every line to the log already.
+            if (await DownloadVodkaRuntimesAsync(profile, [d3d12.Key], _ => { })) return true;
+        }
+        catch (Exception ex)
+        {
+            Log("ERROR: " + ex.Message);
+        }
+        finally
+        {
+            _vodkaD3D12Downloading = false;
+            UpdateRuntimeButtonColor(profile);
+        }
+
+        Log($"Vodka was not started: it cannot run without the {d3d12.Label}. Click 'Runtime' and install it.");
+        return false;
+    }
+
     /// <summary>Runs the repository's get-runtimes.ps1 for the given components, into the folder of vodka.exe.</summary>
     private async Task<bool> DownloadVodkaRuntimesAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination = null)
     {
