@@ -1363,5 +1363,29 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| De 
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub beperkt het aantal aanvragen. Probeer het later of open de pagina van de maker.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Deze runner heeft geen eigen modmap. Controleer de instellingen of lees de instructies van de maker.
 Wait for the current operation or game to finish. ||| Wacht tot de bewerking of het spel is afgelopen.
+# Jaxe
+  by MrEikka |||   door MrEikka
+by MrEikka ||| door MrEikka
+Choose a Jaxe release to download: ||| Kies een Jaxe-release om te downloaden:
+Choose the new folder for Jaxe ||| Kies de nieuwe map voor Jaxe
+Close Jaxe first, then move its folder. ||| Sluit eerst Jaxe en verplaats daarna de map.
+Could not start Jaxe: {0} ||| Kon Jaxe niet starten: {0}
+Downloading Jaxe... ||| Jaxe downloaden...
+Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| Downloadt de nieuwste stabiele Jaxe-release. Je instellingen, saves, shadercache en logs blijven bewaard.
+First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| Eerste start: kies in het Jaxe-venster de spelmap en het videokaartprofiel en druk daar op Spelen. Daarna gebruikt Spelen hier die instellingen.
+For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| Voor AMD Radeon-kaarten (RX 6000 en nieuwer). Installeren downloadt de Jaxe-zip en pakt die uit; bij een update blijven je instellingen, saves, shadercache en logs bewaard.
+Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| Nieuwste installeren downloadt de nieuwste stabiele Jaxe. Oudere installeren laat je elke release kiezen.
+Jaxe Settings ||| Jaxe-instellingen
+Jaxe is already running. ||| Jaxe draait al.
+Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe of het launchervenster is nog open. Sluit ze en installeer opnieuw.
+No releases with a jaxe zip were found. ||| Er zijn geen releases met een jaxe-zip gevonden.
+Opening Jaxe's window... ||| Jaxe-venster openen...
+Pick any Jaxe release. ||| Kies een Jaxe-release.
+Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| Het spel start met je Jaxe-instellingen. Het log staat in de map logs van Jaxe.
+Starts the game with the settings saved in Jaxe's own window. ||| Start het spel met de instellingen die in het Jaxe-venster zijn opgeslagen.
+Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| Tip: klik de eerste keer op het tandwiel om het venster van Jaxe te openen, kies de spelmap en het profiel van je videokaart en druk daar op Spelen: de shaders worden één keer gecompileerd. Daarna start Spel starten het spel met die instellingen.
+the download is incomplete ({n0} of {n1} bytes). ||| de download is onvolledig ({n0} van {n1} bytes).
+the latest release has no jaxe zip. Use the Releases page. ||| de nieuwste release heeft geen jaxe-zip. Gebruik de releasepagina.
+the zip has no jaxe launcher. ||| de zip bevat geen jaxe-launcher.
 """;
 }
