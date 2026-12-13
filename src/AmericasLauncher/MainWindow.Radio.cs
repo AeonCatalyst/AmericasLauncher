@@ -16,7 +16,7 @@ namespace AmericasLauncher;
 /// Auto Mod Installer (Mods page): GTA6 Custom Radio (kunaiss/GTA-6-Custom-Radio-Station). The release zip's own
 /// installer does the install, as the author describes it: Install-GTA6-Custom-Radio.cmd /install "&lt;runner folder&gt;"
 /// (adds /skipvise when VISE is already there). Files go to the plugins folder beside the runner's EXE. Delete runs
-/// the installer's /uninstall, which keeps your music, settings and VISE.
+/// the installer's /uninstall, which keeps your music and settings. VISE is removed too when no other mod uses it.
 /// </summary>
 public partial class MainWindow
 {
@@ -167,15 +167,22 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Delete: the installer's own /uninstall for each runner (keeps music, settings and VISE).</summary>
+    /// <summary>Delete: the installer's own /uninstall for each runner (keeps music and settings), then VISE where no other mod uses it.</summary>
     private void RadioDelete_Click(object sender, RoutedEventArgs e)
     {
         if (_radioBusy) return;
         var installed = RadioInstalledRows();
         if (installed.Count == 0) return;
-        if (LocBox.Show("Remove Vice Mod + Custom Radio from: " + string.Join(", ", installed.Select(r => r.T.Name)) +
-                "? Your music and settings are kept. VISE stays installed. Close the game first.",
-                "Vice Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        var plan = ViseRemovalPlan(installed.Select(r => (r.T, r.T.Folder()!)).ToList());
+        var viseGone = plan.Where(p => p.Remove).Select(p => p.T.Name).ToList();
+        var viseKept = plan.Where(p => !p.Remove).ToList();
+        var text = "Remove Vice Mod + Custom Radio from: " + string.Join(", ", installed.Select(r => r.T.Name)) +
+            "? Your music and settings are kept.";
+        if (viseGone.Count > 0) text += " VISE is removed too from: " + string.Join(", ", viseGone) + ".";
+        foreach (var k in viseKept)
+            text += $" VISE stays in {k.T.Name}, because other mods use it: " + string.Join(", ", k.Others) + ".";
+        text += " Close the game first.";
+        if (LocBox.Show(text, "Vice Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         _ = RadioUninstallAsync(installed.Select(r => (r.T, r.T.Folder()!)).ToList());
     }
@@ -197,11 +204,25 @@ public partial class MainWindow
             LocBox.Show("Could not get the Vice Mod + Custom Radio installer to remove it: " + ex.Message, "Vice Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        var calls = rows.Select(r => (Script: Path.Combine(pkg!, RadioInstaller), Args: new[] { "/uninstall", r.Folder })).ToList();
+        var viseRemove = ViseRemovalPlan(rows).Where(p => p.Remove).ToList();
+        if (viseRemove.Count > 0)
+        {
+            try
+            {
+                var viseScript = await ViseUninstallerAsync();
+                foreach (var p in viseRemove) calls.Add((viseScript, new[] { "/uninstall", p.Folder }));
+            }
+            catch (Exception ex)
+            {
+                Log($"[Radio] VISE was not removed: {ex.Message}");
+                LocBox.Show("VISE was not removed, because its installer could not be downloaded: " + ex.Message, "Vice Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
         _radioBusy = false;
-        var cmds = rows.Select(r => new[] { "/uninstall", r.Folder }).ToList();
         foreach (var r in rows) _config.RadioInstalled.Remove(r.T.Name);
         _configService.Save(_config);
-        RadioRun(pkg!, cmds, "Remove Vice Mod + Custom Radio", "Running the Vice Mod + Custom Radio uninstaller...");
+        RadioRunCalls(calls, pkg!, "Remove Vice Mod + Custom Radio", "Running the Vice Mod + Custom Radio uninstaller...");
     }
 
     /// <summary>Asks which runner(s) to install into. Installed runners start checked. Null when cancelled.</summary>
@@ -417,12 +438,15 @@ public partial class MainWindow
     /// Runs the installer's commands one after another in one console window (visible, so its prompts can be answered).
     /// The console's output goes to a transcript that the log window follows; it closes when the console does.
     /// </summary>
-    private void RadioRun(string folder, List<string[]> commands, string title, string status)
+    private void RadioRun(string folder, List<string[]> commands, string title, string status) =>
+        RadioRunCalls(commands.Select(c => (Script: Path.Combine(folder, RadioInstaller), Args: c)).ToList(), folder, title, status);
+
+    /// <summary>As <see cref="RadioRun"/>, with each command's own script (the radio's installer, or VISE's for its removal).</summary>
+    private void RadioRunCalls(List<(string Script, string[] Args)> commands, string folder, string title, string status)
     {
         Directory.CreateDirectory(MenyooService.LogDir);
         var log = Path.Combine(MenyooService.LogDir, $"radio-{DateTime.Now:yyyyMMdd-HHmmss}.log");
-        var script = Path.Combine(folder, RadioInstaller);
-        var calls = string.Join("; ", commands.Select(c => "& " + MenyooQuote(script) + " " + string.Join(" ", c.Select(MenyooQuote))));
+        var calls = string.Join("; ", commands.Select(c => "& " + MenyooQuote(c.Script) + " " + string.Join(" ", c.Args.Select(MenyooQuote))));
         var command = $"Start-Transcript -Path {MenyooQuote(log)} -Force | Out-Null; {calls}; Stop-Transcript | Out-Null";
         var psi = new ProcessStartInfo("powershell.exe") { UseShellExecute = true, WorkingDirectory = folder };
         psi.ArgumentList.Add("-NoProfile");
