@@ -191,7 +191,7 @@ public partial class MainWindow
     /// keyboard and mouse mode off. On uninstall it writes "Enabled = 1" at the top instead. Returns a note for the user when
     /// the file could not be changed, otherwise null.
     /// </summary>
-    private static string? SetVodkaBindingsEnabled(bool install)
+    private string? SetVodkaBindingsEnabled(bool install)
     {
         try
         {
