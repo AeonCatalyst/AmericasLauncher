@@ -32,8 +32,8 @@ public partial class MainWindow
     private static readonly TimeSpan SaveBackupStartDelay = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan SaveBackupAfterGameDelay = TimeSpan.FromSeconds(8);
 
-    private static string SaveBackupRoot => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "save-backups");
+    // Paths.Root, not %LOCALAPPDATA%: a portable launcher keeps its backups beside itself.
+    private static string SaveBackupRoot => Path.Combine(Paths.Root, "save-backups");
 
     private SaveBackupStore? _saveBackupStore;
     private SaveBackupStore BackupStore => _saveBackupStore ??= new SaveBackupStore(SaveBackupRoot);
