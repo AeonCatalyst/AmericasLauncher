@@ -2854,7 +2854,7 @@ public partial class MainWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Title = Localizer.T("Select the game exe (Game.exe)"),
+            Title = Localizer.T("Select the game exe (game_scarlett_master.exe)"),
             Filter = Localizer.T("Game executable (*.exe)") + "|*.exe"
         };
         if (Directory.Exists(_config.GameFolder)) dlg.InitialDirectory = _config.GameFolder;
@@ -2867,6 +2867,11 @@ public partial class MainWindow : Window
         {
             SetStatus(GamePaths.ChooseGameExe, ThemeBrushes.Get("Status.Danger"));
             return;
+        }
+        if (GamePaths.Is32BitProgram(exe))
+        {
+            LocBox.Show(GamePaths.NotThe64BitGame, "AmericasLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;   // the earlier choice stays
         }
 
         var folder = _config.GameFolder;

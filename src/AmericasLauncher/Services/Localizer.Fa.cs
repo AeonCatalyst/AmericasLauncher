@@ -345,7 +345,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| پوشهٔ دلخواه اجراکننده‌ها را انتخاب کنید
 Select Custom Pipeline / Shader Cache Directory ||| پوشهٔ دلخواه کش پایپ‌لاین / شیدر را انتخاب کنید
 Select the game folder ||| پوشهٔ بازی را انتخاب کنید
-Select the game exe (Game.exe) ||| فایل اجرایی بازی (Game.exe) را انتخاب کنید
+Select the game exe (game_scarlett_master.exe) ||| فایل اجرایی بازی (game_scarlett_master.exe) را انتخاب کنید
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| تنظیمات پیشنهادی برای Darner غیرفعال است؛ این اجراکننده تنظیمات خود را مدیریت می‌کند.
 GPU is set to Off — recommended settings are disabled. ||| کارت گرافیک روی «خاموش» است؛ تنظیمات پیشنهادی غیرفعال‌اند.
 This runner has no recommended settings. ||| این اجراکننده تنظیمات پیشنهادی ندارد.

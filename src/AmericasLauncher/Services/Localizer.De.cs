@@ -347,7 +347,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| Ordner für eigene Runner auswählen
 Select Custom Pipeline / Shader Cache Directory ||| Ordner für eigenen Pipeline-/Shader-Cache auswählen
 Select the game folder ||| Spielordner auswählen
-Select the game exe (Game.exe) ||| Spiel-EXE (Game.exe) auswählen
+Select the game exe (game_scarlett_master.exe) ||| Spiel-EXE (game_scarlett_master.exe) auswählen
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| Empfohlene Einstellungen sind für Darner deaktiviert (der Runner verwaltet seine eigenen Einstellungen).
 GPU is set to Off — recommended settings are disabled. ||| GPU ist auf Aus gesetzt – empfohlene Einstellungen sind deaktiviert.
 This runner has no recommended settings. ||| Dieser Runner hat keine empfohlenen Einstellungen.

@@ -317,7 +317,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| Selectează folderul runnerelor personalizate
 Select Custom Pipeline / Shader Cache Directory ||| Selectează folderul personalizat pentru cache-ul pipeline-urilor / shaderelor
 Select the game folder ||| Selectați folderul jocului
-Select the game exe (Game.exe) ||| Selectați exe-ul jocului (Game.exe)
+Select the game exe (game_scarlett_master.exe) ||| Selectați exe-ul jocului (game_scarlett_master.exe)
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| Setările recomandate sunt dezactivate pentru Darner (runnerul își gestionează propriile setări).
 GPU is set to Off — recommended settings are disabled. ||| Placa video este setată pe Dezactivată — setările recomandate sunt dezactivate.
 This runner has no recommended settings. ||| Acest runner nu are setări recomandate.
