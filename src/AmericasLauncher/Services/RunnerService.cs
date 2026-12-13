@@ -222,7 +222,9 @@ public sealed class RunnerService
                 await Task.Run(() => ReleaseDownload.UnpackInto(download, root,
                     dir => !(Directory.GetFileSystemEntries(dir) is [var only] && Directory.Exists(only)),
                     "The zip is empty.",
-                    keepFromOld: old == null ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)), ct);
+                    // The player's files are carried over; programs come only from the new release.
+                    keepFromOld: old == null ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
+                                                              && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)), ct);
                 exe = FindReleaseExe(p, root)
                       ?? throw new InvalidOperationException("the release zip has no .exe in it.");
             }

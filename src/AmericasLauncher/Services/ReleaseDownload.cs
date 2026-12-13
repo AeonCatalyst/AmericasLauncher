@@ -60,14 +60,15 @@ public static class ReleaseDownload
     /// one level down: <paramref name="isRoot"/> says whether a folder is the one that holds the program, and the
     /// first sub-folder for which it is true is used when the zip's top is not. <paramref name="keepFromOld"/> names
     /// the entries at the top of the old folder that move into the new one when the zip has none of that name
-    /// (settings, caches, saves the program wrote there).
+    /// (settings, caches, saves the program wrote there). If anything fails they are moved back first.
     /// </summary>
     public static void UnpackInto(string zip, string root, Func<string, bool> isRoot, string notFound,
         Func<string, bool>? keepFromOld = null)
     {
-        var staging = root + ".new";
-        if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging);
+        // A new name every time: a folder left by a failed restore is never cleared by the next install.
+        var staging = root + ".new." + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(staging);
+        var carried = new List<string>();
         try
         {
             ZipFile.ExtractToDirectory(zip, staging, overwriteFiles: true);
@@ -81,18 +82,32 @@ public static class ReleaseDownload
                 Directory.Delete(inner);
             }
 
-            if (keepFromOld != null) KeepFromOld(root, staging, keepFromOld);
+            if (keepFromOld != null) KeepFromOld(root, staging, keepFromOld, carried);
             FolderSwap.Replace(staging, root, ".old", keepAside: false);
         }
-        catch
+        catch (Exception error)
         {
-            try { if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging); } catch (IOException) { }
+            try
+            {
+                foreach (var name in carried)
+                    Directory.Move(Path.Combine(staging, name), Path.Combine(root, name));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new IOException("The release was not installed and some of your files could not be put back. " +
+                                      "They are in " + staging, new AggregateException(error, ex));
+            }
+            try { if (Directory.Exists(staging)) RunnerService.DeleteDirectorySafe(staging); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* only the new download is left */ }
             throw;
         }
     }
 
-    /// <summary>Moves the top-level entries of <paramref name="oldRoot"/> that the new copy lacks into it.</summary>
-    public static void KeepFromOld(string oldRoot, string newRoot, Func<string, bool> keep)
+    /// <summary>
+    /// Moves the top-level entries of <paramref name="oldRoot"/> that the new copy lacks into it, adding each name to
+    /// <paramref name="moved"/> as it goes. Directory.Move moves files as well as folders.
+    /// </summary>
+    private static void KeepFromOld(string oldRoot, string newRoot, Func<string, bool> keep, List<string> moved)
     {
         if (!Directory.Exists(oldRoot)) return;
         foreach (var entry in Directory.GetFileSystemEntries(oldRoot))
@@ -100,8 +115,8 @@ public static class ReleaseDownload
             var name = Path.GetFileName(entry);
             var target = Path.Combine(newRoot, name);
             if (!keep(name) || File.Exists(target) || Directory.Exists(target)) continue;
-            if (Directory.Exists(entry)) Directory.Move(entry, target);
-            else File.Move(entry, target);
+            Directory.Move(entry, target);
+            moved.Add(name);
         }
     }
 }
