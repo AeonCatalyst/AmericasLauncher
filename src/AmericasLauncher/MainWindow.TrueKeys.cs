@@ -89,7 +89,7 @@ public partial class MainWindow
         var file = dir == null ? null : Path.Combine(dir, "truekeys.ini");
         if (file == null || !File.Exists(file))
         {
-            System.Windows.MessageBox.Show("truekeys is not installed in the game folder yet.", "truekeys",
+            LocBox.Show("truekeys is not installed in the game folder yet.", "truekeys",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -99,7 +99,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show("Could not open truekeys.ini: " + ex.Message, "truekeys",
+            LocBox.Show("Could not open truekeys.ini: " + ex.Message, "truekeys",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -108,7 +108,7 @@ public partial class MainWindow
 
     private async void TrueKeysDelete_Click(object sender, RoutedEventArgs e)
     {
-        if (System.Windows.MessageBox.Show(
+        if (LocBox.Show(
                 "Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it.",
                 "truekeys", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         await TrueKeysRunAsync(install: false);
@@ -120,13 +120,13 @@ public partial class MainWindow
         var dir = TrueKeysGameFolder();
         if (dir == null)
         {
-            System.Windows.MessageBox.Show("Set the game first (its folder and game.exe). truekeys goes into the game's folder.", "truekeys",
+            LocBox.Show("Set the game first (its folder and game.exe). truekeys goes into the game's folder.", "truekeys",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (_launchCts != null)
         {
-            System.Windows.MessageBox.Show("Close the game first, then install or remove truekeys.", "truekeys",
+            LocBox.Show("Close the game first, then install or remove truekeys.", "truekeys",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -155,7 +155,7 @@ public partial class MainWindow
             if (bindingsNote != null) Log($"truekeys: {bindingsNote}");
             var text = string.IsNullOrWhiteSpace(output) ? "Done." : output;
             if (bindingsNote != null) text += "\n\n" + bindingsNote;
-            System.Windows.MessageBox.Show(text, "truekeys",
+            LocBox.Show(text, "truekeys",
                 MessageBoxButton.OK, code == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
         catch (OperationCanceledException)
@@ -165,7 +165,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             Log($"truekeys: {ex.Message}");
-            System.Windows.MessageBox.Show(ex.Message, "truekeys", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show(ex.Message, "truekeys", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -239,7 +239,7 @@ public partial class MainWindow
         }
         catch (TrueKeysService.UnverifiedReleaseException)
         {
-            if (System.Windows.MessageBox.Show(
+            if (LocBox.Show(
                     "This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway?",
                     "truekeys", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 throw new OperationCanceledException();
