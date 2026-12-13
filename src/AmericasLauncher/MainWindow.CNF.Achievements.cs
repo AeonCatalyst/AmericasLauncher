@@ -12,6 +12,7 @@ public partial class MainWindow
 {
     private void CnfAchievements_Click(object sender, RoutedEventArgs e)
     {
+        CnfGearMenu.IsOpen = false;
         if (CnfActive != CnfRunner.Community) return;
         // The bundled Series S/X scripts set LARP_DATA_DIR to this package's data folder.
         // An alternative folder is local to the viewer and never changes runner settings.

@@ -1342,7 +1342,6 @@ Open page ||| 開啟頁面
 Installed ||| 已安裝
 Has its own page: Launch > {0} ||| 有自己的頁面：啟動 > {0}
 Settings on its own page ||| 設定在專屬頁面
-UI design by ||| 介面設計：
 Open its page: settings, updates and the log. ||| 開啟它的頁面：設定、更新和記錄。
 Game Settings ||| 遊戲設定
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| 您在此選擇的主機版本會被儲存，之後啟動時將直接啟動所選主機。您可以稍後在 Quick Play 右上角的設定中變更此選項。

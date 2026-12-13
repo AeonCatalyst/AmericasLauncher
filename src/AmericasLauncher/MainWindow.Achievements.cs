@@ -136,7 +136,7 @@ public partial class MainWindow
     }
 
     private void AchievementsGitHub_Click(object sender, RoutedEventArgs e) =>
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(AchievementsPage) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(AchievementsPage);
 
     /// <summary>Deletes only Achievements.dll from the runners it is installed for.</summary>
     private void AchievementsDelete_Click(object sender, RoutedEventArgs e)

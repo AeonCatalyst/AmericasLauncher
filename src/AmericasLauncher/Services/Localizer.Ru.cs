@@ -1346,7 +1346,6 @@ Open page ||| Открыть страницу
 Installed ||| Установлен
 Has its own page: Launch > {0} ||| Есть своя страница: Запуск > {0}
 Settings on its own page ||| Настройки на своей странице
-UI design by ||| Дизайн интерфейса:
 Open its page: settings, updates and the log. ||| Открывает его страницу: настройки, обновления и журнал.
 Game Settings ||| Настройки игры
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Выбранная здесь версия консоли будет сохранена, и последующие запуски будут сразу открывать выбранную консоль. Эту настройку можно изменить позже в параметрах в правом верхнем углу Quick Play.

@@ -148,7 +148,7 @@ public partial class MainWindow
     }
 
     private void RadioGitHub_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(RadioPage) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(RadioPage);
 
     /// <summary>Opens the music folder of the first runner it is installed for (created when missing).</summary>
     private void RadioMusic_Click(object sender, RoutedEventArgs e)
@@ -396,6 +396,7 @@ public partial class MainWindow
             await using var fs = File.Create(zip);
             await resp.Content.CopyToAsync(fs);
         }
+        await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zip);
         ZipFile.ExtractToDirectory(zip, pkg);
         File.Delete(zip);
         var script = Directory.EnumerateFiles(pkg, RadioInstaller, SearchOption.AllDirectories)

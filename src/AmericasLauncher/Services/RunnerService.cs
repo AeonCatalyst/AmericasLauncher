@@ -233,6 +233,7 @@ public sealed class RunnerService
                 lastStep = step;
                 log($"    {step * 10} %  ({FormatBytes(read)} of {FormatBytes(total.Value)})");
             }, ct);
+            await DownloadCheck.EnsureFileAsync(http, asset.Url, download, ct);
 
             string exe;
             if (zip)

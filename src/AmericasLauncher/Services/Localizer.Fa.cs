@@ -1334,7 +1334,6 @@ Open page ||| باز کردن صفحه
 Installed ||| نصب شده
 Has its own page: Launch > {0} ||| صفحهٔ جداگانهٔ خود را دارد: اجرا > {0}
 Settings on its own page ||| تنظیمات در صفحهٔ خودش
-UI design by ||| طراحی رابط کاربری توسط
 Open its page: settings, updates and the log. ||| صفحهٔ آن را باز می‌کند: تنظیمات، به‌روزرسانی‌ها و گزارش.
 Game Settings ||| تنظیمات بازی
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| نسخه کنسولی که اینجا انتخاب می‌کنید ذخیره می‌شود و اجراهای بعدی مستقیماً همان کنسول را راه‌اندازی می‌کنند. بعداً می‌توانید این گزینه را از تنظیمات بالا سمت راست Quick Play تغییر دهید.

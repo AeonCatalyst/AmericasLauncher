@@ -1572,7 +1572,6 @@ Open page ||| Відкрити сторінку
 Installed ||| Встановлено
 Has its own page: Launch > {0} ||| Має власну сторінку: Запуск > {0}
 Settings on its own page ||| Налаштування на власній сторінці
-UI design by ||| Дизайн інтерфейсу:
 Open its page: settings, updates and the log. ||| Відкриває його сторінку: налаштування, оновлення та журнал.
 Game Settings ||| Налаштування гри
 Vodka (Inside of Launch page) ||| Vodka (на сторінці Запуск)
@@ -1584,7 +1583,6 @@ Larp-dilih and Gimzzy runners will be added. ||| Буде додано ране�
 Error fix ||| Виправлення помилок
 Open the LarpCity error guide ||| Відкрити посібник з помилок LarpCity
 Română ||| Română
-codepanda347 ||| codepanda347
 Install Stable ||| Встановити стабільну
 Install Experimental ||| Встановити експериментальну
 The commit of the latest GitHub release (recommended). ||| Коміт останнього релізу на GitHub (рекомендовано).

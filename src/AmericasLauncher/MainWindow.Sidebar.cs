@@ -221,7 +221,7 @@ public partial class MainWindow
         SidebarContent.MaxWidth = collapsed ? 48 : double.PositiveInfinity;
 
         // Category labels in the full menu; plain dividers between the same groups in the rail.
-        foreach (UIElement label in new UIElement[] { NavGeneralLabel, NavPlayLabel, NavLibraryLabel, NavMoreLabel })
+        foreach (UIElement label in new UIElement[] { NavPlayLabel, NavLibraryLabel, NavMoreLabel })
             label.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
         foreach (var divider in new[] { NavPlayDivider, NavLibraryDivider, NavMoreDivider })
             divider.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;

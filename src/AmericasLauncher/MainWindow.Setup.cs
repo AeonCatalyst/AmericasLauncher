@@ -269,7 +269,7 @@ public partial class MainWindow
         Place();
     }
 
-    /// <summary>The game picture (xbs_splash.png in the Game Folder): fills the Home banner once Quick Play is set up.</summary>
+    /// <summary>The Home banner: the game picture (xbs_splash.png in the Game Folder) once Quick Play is set up, else the launcher's own.</summary>
     private void UpdateQuickPlayImage()
     {
         var setupDone = OneClickProfile != null || OneClickCnf != null;
@@ -295,11 +295,18 @@ public partial class MainWindow
             return;
         }
         else hint = found ? "xbs_splash.png could not be read." : "xbs_splash.png was not found in the Game Folder.";
-        QuickPlayImage.Fill = null;
-        QuickPlayImage.Visibility = Visibility.Collapsed;
+        // No game picture yet: the launcher's own skyline, so Home is never an empty box.
+        QuickPlayImage.SizeChanged -= QuickPlayImage_SizeChanged;   // the splash's crop does not apply to it
+        QuickPlayImage.Fill = QuickPlayDefaultArt.Value;
+        QuickPlayImage.Visibility = Visibility.Visible;
         QuickPlayImageHint.Text = hint;
         QuickPlayImageHint.Visibility = Visibility.Visible;
     }
+
+    private static readonly Lazy<System.Windows.Media.ImageBrush> QuickPlayDefaultArt = new(() =>
+        new System.Windows.Media.ImageBrush(new System.Windows.Media.Imaging.BitmapImage(
+            new Uri("pack://application:,,,/AmericasLauncher;component/assets/background.jpg")))
+        { Stretch = System.Windows.Media.Stretch.UniformToFill });
 
     private bool _oneClickUpdateReady;   // the button says "Update" (a check found something)
 

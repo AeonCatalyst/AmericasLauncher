@@ -333,14 +333,14 @@ public partial class MainWindow
 
     private void KeroseneLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open(e.Uri.AbsoluteUri); }
         catch (System.ComponentModel.Win32Exception) { }
         e.Handled = true;
     }
 
     private void KeroseneGitHub_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://github.com/ACDevkit/Kerosene") { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://github.com/ACDevkit/Kerosene"); }
         catch (System.ComponentModel.Win32Exception) { }
     }
 }

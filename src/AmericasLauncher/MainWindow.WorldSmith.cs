@@ -139,7 +139,7 @@ public partial class MainWindow
     }
 
     private void WorldSmithGitHub_Click(object sender, RoutedEventArgs e) =>
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(WorldSmithPage) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(WorldSmithPage);
 
     /// <summary>Deletes only worldsmith.dll from the runners it is installed for.</summary>
     private void WorldSmithDelete_Click(object sender, RoutedEventArgs e)

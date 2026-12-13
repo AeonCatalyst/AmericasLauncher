@@ -1572,7 +1572,6 @@ Open page ||| Deschide pagina
 Installed ||| Instalat
 Has its own page: Launch > {0} ||| Are propria pagină: Lansare > {0}
 Settings on its own page ||| Setările sunt pe propria pagină
-UI design by ||| Design UI de
 Open its page: settings, updates and the log. ||| Deschide pagina sa: setări, actualizări și jurnal.
 Game Settings ||| Setările jocului
 Vodka (Inside of Launch page) ||| Vodka (în pagina Lansare)
@@ -1584,7 +1583,6 @@ Larp-dilih and Gimzzy runners will be added. ||| Vor fi adăugate runnerele Larp
 Error fix ||| Remediere erori
 Open the LarpCity error guide ||| Deschide ghidul de erori LarpCity
 Română ||| Română
-codepanda347 ||| codepanda347
 Install Stable ||| Instalează Stable
 Install Experimental ||| Instalează Experimental
 The commit of the latest GitHub release (recommended). ||| Commit-ul ultimei versiuni de pe GitHub (recomandat).
