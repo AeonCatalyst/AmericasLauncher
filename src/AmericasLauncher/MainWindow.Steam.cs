@@ -96,10 +96,19 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>The two Settings switches show ON or OFF in their text (the XAML text is only the start value).</summary>
+    private void SteamUpdateLabels()
+    {
+        if (SteamShowGameNameToggle == null || SteamShowRunnerNameToggle == null) return;
+        SteamShowGameNameToggle.Content = SteamShowGameNameToggle.IsChecked == true ? "Show game name in Steam: ON" : "Show game name in Steam: OFF";
+        SteamShowRunnerNameToggle.Content = SteamShowRunnerNameToggle.IsChecked == true ? "Show runner name in Steam: ON" : "Show runner name in Steam: OFF";
+    }
+
     private void SteamShowGameName_Changed(object sender, RoutedEventArgs e)
     {
         if (_config is null) return;
         var enabled = SteamShowGameNameToggle.IsChecked == true;
+        SteamUpdateLabels();
         if (_config.SteamShowGameName == enabled) return;
         _config.SteamShowGameName = enabled;
         _configService.Save(_config);
@@ -109,6 +118,7 @@ public partial class MainWindow
     {
         if (_config is null) return;
         var enabled = SteamShowRunnerNameToggle.IsChecked == true;
+        SteamUpdateLabels();
         if (_config.SteamShowRunnerName == enabled) return;
         _config.SteamShowRunnerName = enabled;
         _configService.Save(_config);

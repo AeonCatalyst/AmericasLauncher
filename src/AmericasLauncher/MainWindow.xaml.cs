@@ -120,6 +120,7 @@ public partial class MainWindow : Window
         SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;
         SteamShowRunnerNameToggle.IsChecked = _config.SteamShowRunnerName;
         SteamGameNameBox.Text = _config.SteamGameName;
+        SteamUpdateLabels();
         ApplyShowPreLaunchTips();
         ControllerNavToggle.IsChecked = _config.EnableControllerNavigation;
         ApplyControllerNav();
@@ -2849,8 +2850,8 @@ public partial class MainWindow : Window
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
     {
+        ApplySteamButtons(profile);   // first: a problem further down must not hide the Steam menu
         ApplyRunnerLegendAndButtons(profile);
-        ApplySteamButtons(profile);
         HideLinkedActions(profile);
         RefreshLocationBars();
     }
