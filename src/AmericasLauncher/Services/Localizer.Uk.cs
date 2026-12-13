@@ -1606,6 +1606,209 @@ The mods folder inside the Gimzzy folder. The launcher does not create it. The f
 Gimzzy does not load mods yet. Files in this folder have no effect. ||| Gimzzy поки не завантажує моди. Файли в цій папці ні на що не впливають.
 Pipeline / shared cache for Vodka ||| Спільний кеш конвеєрів для Vodka
 Interface size ||| Розмір інтерфейсу
+# Save Backup: dialogs and status text
+Vodka's data folder (not set) ||| Папка даних Vodka (не задано)
+{0}: no saves folder found. ||| {0}: папку saves не знайдено.
+{0} has not changed since the last backup. ||| {0} не змінився з часу останньої резервної копії.
+{0} is being written by the game. The next check tries again. ||| Гра зараз записує {0}. Наступна перевірка спробує знову.
+{0}: the saves folder is empty. ||| {0}: папка saves порожня.
+Backed up {0}: {1}, {2}. ||| Створено резервну копію {0}: {1}, {2}.
+Backed up {0}: {1}, {2}. The oldest backup made room. ||| Створено резервну копію {0}: {1}, {2}. Найстаріша копія звільнила місце.
+Backed up {0}. ||| Створено резервну копію {0}.
+Backed up {0}. The oldest backup made room. ||| Створено резервну копію {0}. Найстаріша копія звільнила місце.
+{0} is already backed up ({1}). ||| {0} вже має резервну копію ({1}).
+All {n0} slots are locked. Unlock or delete a backup to make room. ||| Усі слоти ({n0}) заблоковано. Розблокуйте або видаліть резервну копію, щоб звільнити місце.
+No saves found yet. ||| Збережень ще не знайдено.
+{0}: automatic backup failed: {1} ||| {0}: автоматичне резервне копіювання не вдалося: {1}
+A backup is running. Try again in a moment. ||| Триває резервне копіювання. Спробуйте ще раз за мить.
+{0} (launcher started): {1} ||| {0} (запуск лаунчера): {1}
+{0} (game closed): {1} ||| {0} (гру закрито): {1}
+{0} (turned on): {1} ||| {0} (увімкнено): {1}
+{0} (every {n1} min): {2} ||| {0} (кожні {n1} хв): {2}
+Automatic backup ||| Автоматичне резервне копіювання
+Looks in every runner for the best save (the most story progress, or the newest: see Best save) and keeps it in one of {n0} backup slots. Runs when the launcher starts, every few minutes, and after a game closes. An unchanged save is not backed up twice; when the slots are full, the oldest backup that is not locked makes room. ||| Шукає в усіх ранерах найкраще збереження (з найбільшим прогресом сюжету або найновіше: див. «Найкраще збереження») і зберігає його в одному з {n0} слотів резервних копій. Працює під час запуску лаунчера, кожні кілька хвилин і після закриття гри. Незмінене збереження не копіюється двічі; коли слоти заповнені, найстаріша незаблокована копія звільняє місце.
+Automatic backup: ON ||| Автоматичне резервне копіювання: УВІМК.
+Automatic backup: OFF ||| Автоматичне резервне копіювання: ВИМК.
+Most progress, then newest ||| Найбільший прогрес, потім найновіше
+Newest, then most progress ||| Найновіше, потім найбільший прогрес
+Only on start and after a game ||| Лише під час запуску й після гри
+Every {n0} minutes ||| Кожні {n0} хв
+Best save ||| Найкраще збереження
+No saves found yet. Start a runner and save the game once, or add a folder below. ||| Збережень ще не знайдено. Запустіть ранер і збережіть гру хоча б раз або додайте папку нижче.
+Best save now: {0} · {1} · {2} · saved {3} ||| Найкраще збереження зараз: {0} · {1} · {2} · збережено {3}
+Back up best save now ||| Створити резервну копію найкращого збереження зараз
+Backing up {0}... ||| Резервне копіювання {0}...
+Open backups folder ||| Відкрити папку резервних копій
+Last check: {0} ||| Остання перевірка: {0}
+Add folder ||| Додати папку
+Add a saves folder the launcher does not know, e.g. a copy on another drive ||| Додайте папку saves, про яку лаунчер не знає, наприклад копію на іншому диску
+Saves found ||| Знайдені збереження
+No saves folder yet: {0}. ||| Папки saves ще немає: {0}.
+A runner makes its saves folder (data\TITLE_ID\saves) the first time it runs. ||| Ранер створює свою папку saves (data\TITLE_ID\saves) під час першого запуску.
+Added folder ||| Додана папка
+Could not read: {0} ||| Не вдалося прочитати: {0}
+No saves folder found in {0} ||| Папку saves не знайдено в {0}
+No save slots in this folder yet. ||| У цій папці ще немає слотів збережень.
+Last: {0} · {n1} save slot ||| Останнє: {0} · слотів збережень: {n1}
+Last: {0} · {n1} save slots ||| Останнє: {0} · слоти збережень: {n1}
+untitled ||| без назви
+Restore ||| Відновити
+Unlock ||| Розблокувати
+Lock ||| Заблокувати
+Manual ||| Вручну
+Locked ||| Заблоковано
+Put this save back into a runner's saves folder ||| Повернути це збереження в папку saves ранера
+Locked: this backup is kept when the slots fill up. ||| Заблоковано: ця копія залишиться, коли слоти заповняться.
+Unlocked: this backup can make room for newer ones. ||| Розблоковано: ця копія може звільнити місце для новіших.
+Let the rotation delete this backup when the slots are full ||| Дозволити видаляти цю копію, коли слоти заповнені
+Keep this backup: the rotation never deletes a locked backup ||| Зберегти цю копію: заблоковані копії ніколи не видаляються
+Empty slot ||| Порожній слот
+Untitled save ||| Збереження без назви
+Saved in game {0} · backed up {1} · {2} ||| Збережено в грі {0} · копію створено {1} · {2}
+Saved in game {0} · backed up {1} · {2} · Before restore ||| Збережено в грі {0} · копію створено {1} · {2} · Перед відновленням
+backed up {0} · {1} ||| копію створено {0} · {1}
+backed up {0} · {1} · Before restore ||| копію створено {0} · {1} · Перед відновленням
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| У цій папці не знайдено збережень. Виберіть папку saves, папку data, у якій є TITLE_ID\saves, або папку ранера, у якій є data.
+Delete the backup "{0}" from {1}? This cannot be undone. ||| Видалити резервну копію «{0}» від {1}? Цю дію не можна скасувати.
+This backup is locked. ||| Ця резервна копія заблокована.
+Deleting... ||| Видалення...
+Deleted the backup from {0}. ||| Резервну копію від {0} видалено.
+Close the game first. A save cannot be restored while a game is running. ||| Спочатку закрийте гру. Збереження не можна відновити, поки гра запущена.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| Жоден ранер ще не має папки saves. Запустіть ранер один раз, щоб створилася його папка saves (data\TITLE_ID\saves).
+Restore this save into {0}? ||| Відновити це збереження в {0}?
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| Поточне збереження там спершу копіюється, а потім замінюється. Замінена папка також зберігається як saves.replaced до наступного відновлення або встановлення.
+Restoring into {0}... ||| Відновлення в {0}...
+Before restore ||| Перед відновленням
+Restored "{0}" into {1}. {2} ||| «{0}» відновлено в {1}. {2}
+Restore "{0}" into: ||| Відновити «{0}» в:
+{0}  (where it came from) ||| {0}  (звідки воно)
+# Steam: dialogs and status text
+Add to Steam ||| Додати в Steam
+Steam was not found on this computer (no SteamPath in the registry). ||| Steam не знайдено на цьому комп'ютері (у реєстрі немає SteamPath).
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Спочатку закрийте Steam, а потім спробуйте ще раз. Steam переписує файл ярликів, поки працює, тож зміну буде втрачено.
+Added "{0}" to {n1} Steam account(s). ||| «{0}» додано до облікових записів Steam: {n1}.
+Updated "{0}" in {n1} Steam account(s). ||| «{0}» оновлено в облікових записах Steam: {n1}.
+No Steam account folder was found. ||| Папку облікового запису Steam не знайдено.
+Start Steam again to see it in your library. ||| Запустіть Steam знову, щоб побачити його в бібліотеці.
+# truekeys: dialogs and status text
+Set the game first: its folder and game.exe. ||| Спочатку вкажіть гру: її папку та game.exe.
+Installed: version unknown. ||| Встановлено: версія невідома.
+Installed: version unknown. Up to date. ||| Встановлено: версія невідома. Актуальна версія.
+Installed: {0}. Up to date. ||| Встановлено: {0}. Актуальна версія.
+Installed: version unknown. Newer version {0} is out: press Install. ||| Встановлено: версія невідома. Вийшла новіша версія {0}: натисніть «Встановити».
+Installed: {0}. Newer version {1} is out: press Install. ||| Встановлено: {0}. Вийшла новіша версія {1}: натисніть «Встановити».
+Not installed. ||| Не встановлено.
+Not installed. Latest version: {0}. ||| Не встановлено. Найновіша версія: {0}.
+truekeys is not installed in the game folder yet. ||| truekeys ще не встановлено в папку гри.
+Could not open truekeys.ini: {0} ||| Не вдалося відкрити truekeys.ini: {0}
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| Вилучити truekeys з папки гри? Його truekeys.ini (ваші призначення клавіш) теж буде видалено. Скопіюйте цей файл, якщо хочете його зберегти.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| Спочатку вкажіть гру (її папку та game.exe). truekeys встановлюється в папку гри.
+Close the game first, then install or remove truekeys. ||| Спочатку закрийте гру, а потім встановіть або вилучіть truekeys.
+Done. ||| Готово.
+VODKA's bindings.ini was not found, so VODKA's keyboard mode could not be switched off. Start VODKA once, then reinstall truekeys. ||| bindings.ini від VODKA не знайдено, тому режим клавіатури VODKA не вдалося вимкнути. Запустіть VODKA один раз, а потім перевстановіть truekeys.
+Could not change VODKA's bindings.ini: {0} ||| Не вдалося змінити bindings.ini від VODKA: {0}
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Цей реліз truekeys не має списку SHA-256, тому завантаження не можна перевірити. Усе одно встановити?
+truekeys-installer.exe did not start. ||| truekeys-installer.exe не запустився.
+# Vodka Game Settings: dialogs and status text
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| Гра ще не створила файл налаштувань. Запустіть гру один раз (Запустити гру), а потім знову відкрийте «Налаштування гри».
+Graphics (settings.ini) ||| Графіка (settings.ini)
+Changes are saved at once. The game reads most of them while it runs. ||| Зміни зберігаються одразу. Більшість із них гра зчитує під час роботи.
+Draw distance ||| Дальність промальовування
+Crowd density ||| Щільність натовпу
+Traffic density ||| Щільність трафіку
+# Kerosene: dialogs and status text
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Не знайдено ранера з exe-файлом гри. Спочатку вкажіть папку ранера (під його кнопкою «Грати»).
+Install Kerosene ||| Встановити Kerosene
+Which runner is Kerosene for? ||| Для якого ранера Kerosene?
+Could not start the Kerosene script: {0} ||| Не вдалося запустити скрипт Kerosene: {0}
+Kerosene log ||| Журнал Kerosene
+Could not start the Kerosene script. ||| Не вдалося запустити скрипт Kerosene.
+Finished. ||| Завершено.
+Downloading the newest Kerosene... ||| Завантаження найновішого Kerosene...
+Could not download Kerosene: {0} ||| Не вдалося завантажити Kerosene: {0}
+Running the Kerosene installer... ||| Запуск інсталятора Kerosene...
+Kerosene is not installed for any runner. ||| Kerosene не встановлено для жодного ранера.
+Delete Kerosene ||| Видалити Kerosene
+Remove Kerosene from {n0} mods folder(s)? ||| Вилучити Kerosene з папок модів ({n0})?
+Kerosene.asi, ViceHook.dll and the larp loader (xinput1_4.dll) are deleted. ||| Kerosene.asi, ViceHook.dll і завантажувач larp (xinput1_4.dll) буде видалено.
+The Kerosene folder (settings, bookmarks, outfits) is kept. ||| Папка Kerosene (налаштування, закладки, вбрання) залишиться.
+Removing Kerosene... ||| Вилучення Kerosene...
+Removed {n0} file(s). The Kerosene folder (settings, bookmarks, outfits) was kept. ||| Вилучено файлів: {n0}. Папку Kerosene (налаштування, закладки, вбрання) збережено.
+Could not remove: ||| Не вдалося вилучити:
+Close the game and try again. ||| Закрийте гру й спробуйте ще раз.
+Removed. ||| Вилучено.
+Some files could not be removed. ||| Деякі файли не вдалося вилучити.
+Running the Kerosene updater... ||| Запуск оновлювача Kerosene...
+# Menyoo DX12: dialogs and status text
+Which runner is Menyoo for? ||| Для якого ранера Menyoo?
+Install Menyoo DX12 ||| Встановити Menyoo DX12
+No runner with its game exe was found. Install the runner first, then try again. ||| Не знайдено ранера з exe-файлом гри. Спочатку встановіть ранер, а потім спробуйте ще раз.
+1   Trainer (solo mod menu) ||| 1   Трейнер (меню модів для одиночної гри)
+2   Online Co-Op (shared world) ||| 2   Онлайн-кооператив (спільний світ)
+3   Both (Trainer + Online Co-Op) ||| 3   Обидва (трейнер + онлайн-кооператив)
+Install mode ||| Режим встановлення
+Could not start the Menyoo installer: {0} ||| Не вдалося запустити інсталятор Menyoo: {0}
+Menyoo DX12 log ||| Журнал Menyoo DX12
+Could not start the installer. ||| Не вдалося запустити інсталятор.
+Downloading the newest Menyoo DX12... ||| Завантаження найновішого Menyoo DX12...
+Could not download Menyoo DX12: {0} ||| Не вдалося завантажити Menyoo DX12: {0}
+Running the Menyoo installer... ||| Запуск інсталятора Menyoo...
+Update Menyoo DX12 ||| Оновити Menyoo DX12
+Menyoo DX12 is not installed for any runner. Use Install first. ||| Menyoo DX12 не встановлено для жодного ранера. Спочатку скористайтеся «Встановити».
+Running the Menyoo updater... ||| Запуск оновлювача Menyoo...
+Delete Menyoo DX12 ||| Видалити Menyoo DX12
+Menyoo DX12 is not installed for any runner. ||| Menyoo DX12 не встановлено для жодного ранера.
+Remove Menyoo DX12 from {0}? ||| Вилучити Menyoo DX12 з {0}?
+Running the Menyoo uninstaller... ||| Запуск деінсталятора Menyoo...
+Preparing the Menyoo package... ||| Підготовка пакета Menyoo...
+Opening the Co-Op firewall rule... ||| Відкриття правила брандмауера для кооперативу...
+# Vice Mod + Custom Radio: dialogs and status text
+Could not read the Vice Mod + Custom Radio release page: {0} ||| Не вдалося прочитати сторінку релізу Vice Mod + Custom Radio: {0}
+Could not open the music folder: {0} ||| Не вдалося відкрити папку з музикою: {0}
+Remove Vice Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Вилучити Vice Mod + Custom Radio з: {0}? Ваша музика й налаштування залишаться. VISE залишиться встановленим. Спочатку закрийте гру.
+Could not get the Vice Mod + Custom Radio installer to remove it: {0} ||| Не вдалося отримати інсталятор Vice Mod + Custom Radio, щоб вилучити його: {0}
+Remove Vice Mod + Custom Radio ||| Вилучити Vice Mod + Custom Radio
+Running the Vice Mod + Custom Radio uninstaller... ||| Запуск деінсталятора Vice Mod + Custom Radio...
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Не знайдено ранера larp або Vodka з exe-файлом гри. Спочатку вкажіть папку ранера (під його кнопкою «Грати»).
+Install into the plugins folder of: ||| Встановити в папку plugins:
+Could not read the Vice Mod + Custom Radio releases: {0} ||| Не вдалося прочитати релізи Vice Mod + Custom Radio: {0}
+No Vice Mod + Custom Radio release with {0} was found. ||| Не знайдено релізу Vice Mod + Custom Radio з {0}.
+Install an older Vice Mod + Custom Radio ||| Встановити старішу версію Vice Mod + Custom Radio
+Choose a Vice Mod + Custom Radio version to download: ||| Виберіть версію Vice Mod + Custom Radio для завантаження:
+Could not download Vice Mod + Custom Radio: {0} ||| Не вдалося завантажити Vice Mod + Custom Radio: {0}
+Running the Vice Mod + Custom Radio installer... ||| Запуск інсталятора Vice Mod + Custom Radio...
+Could not start the Vice Mod + Custom Radio installer: {0} ||| Не вдалося запустити інсталятор Vice Mod + Custom Radio: {0}
+Vice Mod + Custom Radio log ||| Журнал Vice Mod + Custom Radio
+# MiniXS: dialogs and status text
+Not installed. Click Install. ||| Не встановлено. Натисніть «Встановити».
+Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| Встановлено: {0}. Спочатку завантажте Direct3D Agility SDK у «Runtime-файли»; доти «Грати» буде вимкнено.
+Installed: {0}. Set the Game Executable in Settings. ||| Встановлено: {0}. Укажіть exe-файл гри в Налаштуваннях.
+unknown ||| невідомо
+No stable release was found. ||| Стабільного релізу не знайдено.
+No version was picked. ||| Версію не вибрано.
+Select MiniXS version ||| Вибрати версію MiniXS
+Up to date: {0} is the newest stable release. ||| Актуально: {0} — найновіший стабільний реліз.
+Up to date: {0} is the newest release, pre-releases included. ||| Актуально: {0} — найновіший реліз, зокрема серед попередніх.
+New stable release: {0} -> {1}. Use Install to update. ||| Новий стабільний реліз: {0} -> {1}. Оновіть кнопкою «Встановити».
+New release: {0} -> {1}. Use Install to update. ||| Новий реліз: {0} -> {1}. Оновіть кнопкою «Встановити».
+Wait until MiniXS has finished. ||| Зачекайте, доки MiniXS завершить роботу.
+Choose the folder for MiniXS (a minixs folder is created inside it) ||| Виберіть папку для MiniXS (усередині буде створено папку minixs)
+The minixs folder in that location is not empty. Pick another folder. ||| Папка minixs у цьому місці не порожня. Виберіть іншу папку.
+Could not move the MiniXS folder: {0} ||| Не вдалося перемістити папку MiniXS: {0}
+Vodka's source is not downloaded. Pick Install Stable in the Vodka Install Source menu first. ||| Вихідний код Vodka не завантажено. Спочатку виберіть «Встановити стабільну» у меню джерела встановлення Vodka.
+Download all ||| Завантажити все
+Creates the "Larp (shader heap)" NVIDIA driver profile. Run it once, from an administrator console. ||| Створює профіль драйвера NVIDIA «Larp (shader heap)». Запустіть його один раз із консолі адміністратора.
+NV-Profile did not start: {0} ||| NV-Profile не запустився: {0}
+MiniXS runtime ||| Runtime-файли MiniXS
+# SumoNoir Achievements: dialogs and status text
+Could not read the SumoNoir Achievements release page: {0} ||| Не вдалося прочитати сторінку релізу SumoNoir Achievements: {0}
+Delete Achievements.dll from: {0}? Other mods are not touched. Your progress and settings are kept. ||| Видалити Achievements.dll з: {0}? Інші моди не зачіпаються. Ваш прогрес і налаштування залишаться.
+Install Achievements.dll into: ||| Встановити Achievements.dll у:
+Could not read the SumoNoir Achievements releases: {0} ||| Не вдалося прочитати релізи SumoNoir Achievements: {0}
+No SumoNoir Achievements release with an Achievements.dll was found. ||| Не знайдено релізу SumoNoir Achievements з Achievements.dll.
+Install an older SumoNoir Achievements ||| Встановити старішу версію SumoNoir Achievements
+Choose a SumoNoir Achievements version to download: ||| Виберіть версію SumoNoir Achievements для завантаження:
+Could not install SumoNoir Achievements: {0} ||| Не вдалося встановити SumoNoir Achievements: {0}
 # Play time
 Play time ||| Час у грі
 No play time yet. It is counted from Play until the game closes. ||| Часу в грі поки немає. Він рахується від натискання «Грати» до закриття гри.
