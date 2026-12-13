@@ -329,6 +329,7 @@ public partial class MainWindow
                 LaunchButton.IsEnabled = LaunchButtonEnabled(Selected);   // Stop Game stays clickable while the game runs
                 LaunchButton.Style = (Style)FindResource(built ? "PatriotRedButton" : "DockButton");
                 PageRunnerEmptyState.Visibility = Visibility.Collapsed;
+                ApplySteamButtons();   // Vodka only: Add to Steam / Steam Input (MainWindow.Steam.cs)
                 PlacePageConsoles();
                 SyncActionDock(LaunchActionDock);
                 return;
