@@ -54,7 +54,10 @@ jobs:
         run: |
           $file = "release-notes/${{ github.ref_name }}.md"
           if (Test-Path $file) {
-            Copy-Item $file notes.md
+            # The note files link each name, which GitHub does not count as a mention. A bare "@name" is linked
+            # by GitHub and lists the person under the release's contributors.
+            (Get-Content $file -Raw -Encoding utf8) -replace '\[(@[\w-]+)\]\(https://github\.com/[\w-]+/?\)', '$1' |
+              Set-Content notes.md -Encoding utf8 -NoNewline
           } else {
             "See the README for installation instructions: https://github.com/${{ github.repository }}#readme" | Out-File notes.md -Encoding utf8
           }
