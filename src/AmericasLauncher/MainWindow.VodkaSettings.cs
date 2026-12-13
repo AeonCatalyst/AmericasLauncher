@@ -76,7 +76,7 @@ public partial class MainWindow
         var path = VodkaGameSettingsPath;
         if (!File.Exists(path))
         {
-            System.Windows.MessageBox.Show(
+            LocBox.Show(
                 "The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again.",
                 "Game Settings", MessageBoxButton.OK, MessageBoxImage.Information);
             return;

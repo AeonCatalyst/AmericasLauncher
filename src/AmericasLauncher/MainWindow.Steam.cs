@@ -25,13 +25,13 @@ public partial class MainWindow
         var steam = SteamShortcuts.SteamDir();
         if (steam == null)
         {
-            System.Windows.MessageBox.Show("Steam was not found on this computer (no SteamPath in the registry).",
+            LocBox.Show("Steam was not found on this computer (no SteamPath in the registry).",
                 "Add to Steam", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (SteamShortcuts.IsRunning())
         {
-            System.Windows.MessageBox.Show("Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost.",
+            LocBox.Show("Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost.",
                 "Add to Steam", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -48,7 +48,7 @@ public partial class MainWindow
         if (result.Added == 0 && result.Updated == 0 && result.Errors.Count == 0) lines.Add("No Steam account folder was found.");
         lines.AddRange(result.Errors);
         lines.Add("Start Steam again to see it in your library.");
-        System.Windows.MessageBox.Show(string.Join(Environment.NewLine, lines), "Add to Steam",
+        LocBox.Show(string.Join(Environment.NewLine, lines), "Add to Steam",
             MessageBoxButton.OK, result.Errors.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
     }
 
