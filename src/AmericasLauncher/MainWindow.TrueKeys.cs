@@ -34,6 +34,29 @@ public partial class MainWindow
             : "Not installed.";
         TrueKeysInstallButton.IsEnabled = !_trueKeysBusy;
         TrueKeysDeleteButton.IsEnabled = !_trueKeysBusy && installed;
+        TrueKeysSettingsButton.IsEnabled = installed;
+    }
+
+    /// <summary>Opens truekeys.ini (the bindings and settings) in the default editor.</summary>
+    private void TrueKeysSettings_Click(object sender, RoutedEventArgs e)
+    {
+        var dir = TrueKeysGameFolder();
+        var file = dir == null ? null : Path.Combine(dir, "truekeys.ini");
+        if (file == null || !File.Exists(file))
+        {
+            System.Windows.MessageBox.Show("truekeys is not installed in the game folder yet.", "truekeys",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try
+        {
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show("Could not open truekeys.ini: " + ex.Message, "truekeys",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private async void TrueKeysInstall_Click(object sender, RoutedEventArgs e) => await TrueKeysRunAsync(install: true);

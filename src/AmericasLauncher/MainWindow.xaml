@@ -3153,6 +3153,7 @@
                                                     <TextBlock Text="Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
                                                     <WrapPanel Margin="0,10,0,0">
                                                         <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka" Margin="2,0,0,0" Click="TrueKeysDelete_Click"/>
+                                                        <Button x:Name="TrueKeysSettingsButton" Style="{StaticResource CompactDockButton}" Tag="&#xE713;" Content="Open settings" Margin="4,2,0,2" Click="TrueKeysSettings_Click"/>
                                                         <Button x:Name="TrueKeysInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="34" Margin="4,2,0,2" Click="TrueKeysInstall_Click"/>
                                                     </WrapPanel>
                                                     <DockPanel Margin="0,12,0,0">
