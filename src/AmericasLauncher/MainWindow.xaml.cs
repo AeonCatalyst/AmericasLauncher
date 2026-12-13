@@ -546,7 +546,8 @@ public partial class MainWindow : Window
 
     private static System.Net.Http.HttpClient CreateHttp(TimeSpan timeout)
     {
-        // The handler turns a rate-limit answer of the GitHub API into an error that says so.
+        // When the GitHub API's request limit is used up, the handler answers a release check from GitHub's release
+        // pages, and turns any other request into an error that says so.
         var client = new System.Net.Http.HttpClient(new GitHubRateLimitHandler()) { Timeout = timeout };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         return client;
