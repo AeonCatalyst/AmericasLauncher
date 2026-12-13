@@ -156,9 +156,17 @@ public partial class MainWindow
         UpdateAutoSaveButtons();
     }
 
+    private bool CanModifyAutoSaves(string title)
+    {
+        if (!SaveRestoreBlockedByGameOrBusy()) return true;
+        LocBox.Show("Close any running game and wait for save or folder operations to finish first.", title,
+            MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
     private async void AutoSaveInstall_Click(object sender, RoutedEventArgs e)
     {
-        if (_autoSaveBusy) return;
+        if (!CanModifyAutoSaves("Auto Save")) return;
         if (AutoSaveListBox.SelectedItem is not AutoSaveItem save)
         {
             LocBox.Show("Choose a save in the list first.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -167,6 +175,8 @@ public partial class MainWindow
 
         // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
         var made = new List<string>();
+        _autoSaveBusy = true;
+        UpdateAutoSaveButtons();
         try
         {
             foreach (var label in AutoSaveAllLabels)
@@ -183,6 +193,11 @@ public partial class MainWindow
         {
             LocBox.Show("Could not make the saves.old backup: " + ex.Message, "Auto Save", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
+        }
+        finally
+        {
+            _autoSaveBusy = false;
+            UpdateAutoSaveButtons();
         }
         if (made.Count > 0)
         {
@@ -248,6 +263,7 @@ public partial class MainWindow
         }
 
         // 3) Download the zip and put its saves folder in place of the current one.
+        if (!CanModifyAutoSaves("Auto Save")) return;
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         var zipPath = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-save-{Guid.NewGuid():N}.zip");
@@ -266,14 +282,33 @@ public partial class MainWindow
                 await using var file = File.Create(zipPath);
                 await resp.Content.CopyToAsync(file);
             }
+            if (_playRuns.Count > 0 || LauncherBusyExcludingSaveOps || _saveBackupBusy || Progress.IsIndeterminate)
+            {
+                LocBox.Show("Install cancelled because a game, backup, or folder operation started while downloading.",
+                    "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+                AutoSaveInfoText.Text = "Install cancelled.";
+                return;
+            }
+            var disappeared = new List<string>();
             foreach (var label in targets)
             {
-                var saves = AutoSaveSavesFolder(label)!;
+                var saves = AutoSaveSavesFolder(label);
+                if (saves == null || !Directory.Exists(saves))
+                {
+                    disappeared.Add(label);
+                    continue;
+                }
                 await Task.Run(() => ReplaceSavesFolder(zipPath, saves));
+                _saveBackupSeen.TryRemove(saves, out _);
                 _config.AutoSaveInstalled[label] = save.Name;
                 done.Add(label);
             }
-            AutoSaveInfoText.Text = "Installed " + save.Name + " into " + string.Join(", ", done) + ".";
+            if (disappeared.Count > 0)
+                LocBox.Show("Skipped " + string.Join(", ", disappeared) + " because its saves folder is no longer available.",
+                    "Auto Save", MessageBoxButton.OK, MessageBoxImage.Warning);
+            AutoSaveInfoText.Text = done.Count > 0
+                ? "Installed " + save.Name + " into " + string.Join(", ", done) + "."
+                : "No saves were installed.";
         }
         catch (Exception ex)
         {
@@ -319,7 +354,7 @@ public partial class MainWindow
 
     private async void AutoSaveReSave_Click(object sender, RoutedEventArgs e)
     {
-        if (_autoSaveBusy) return;
+        if (!CanModifyAutoSaves("Re-Save")) return;
         if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
         var backups = new List<(string Label, string Saves, string Backup)>();
         foreach (var label in AutoSaveAllLabels)
@@ -347,23 +382,23 @@ public partial class MainWindow
         if (LocBox.Show(Localizer.T($"Restore the original saves for {names}?")
                 + "\n" + Localizer.T($"The oldest backup is from {oldest:g}.")
                 + "\n\n" + Localizer.T("Your current saves will move to saves.replaced and replace any previous copy there."),
-                "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                "Re-Save", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes
+            || !CanModifyAutoSaves("Re-Save"))
             return;
 
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
+        var done = new List<string>();
         try
         {
-            await Task.Run(() =>
+            foreach (var b in backups)
             {
-                foreach (var b in backups)
-                {
-                    FolderSwap.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix, keepAside: true);
-                }
-            });
-            foreach (var b in backups) _config.AutoSaveInstalled.Remove(b.Label);
-            _configService.Save(_config);
-            AutoSaveInfoText.Text = "Re-Saved: " + names + ".";
+                await Task.Run(() => FolderSwap.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix, keepAside: true));
+                _saveBackupSeen.TryRemove(b.Saves, out _);
+                _config.AutoSaveInstalled.Remove(b.Label);
+                done.Add(b.Label);
+            }
+            AutoSaveInfoText.Text = "Re-Saved: " + string.Join(", ", done) + ".";
         }
         catch (Exception ex)
         {
@@ -371,6 +406,7 @@ public partial class MainWindow
         }
         finally
         {
+            if (done.Count > 0) _configService.Save(_config);
             _autoSaveBusy = false;
             UpdateAutoSaveButtons();
             RebuildAutoSaveList();
@@ -380,14 +416,22 @@ public partial class MainWindow
     /// <summary>Copies the saves folder to saves.old. Written under a temporary name first, so a half copy is never taken for a backup.</summary>
     private static void CopyAutoSaveBackup(string saves, string backup)
     {
-        var temp = backup + ".tmp";
-        if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        var temp = backup + "." + Guid.NewGuid().ToString("N") + ".tmp";
         Directory.CreateDirectory(temp);
-        foreach (var dir in Directory.EnumerateDirectories(saves, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(saves, dir)));
-        foreach (var file in Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories))
-            File.Copy(file, Path.Combine(temp, Path.GetRelativePath(saves, file)), true);
-        Directory.Move(temp, backup);
+        try
+        {
+            foreach (var dir in Directory.EnumerateDirectories(saves, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(saves, dir)));
+            foreach (var file in Directory.EnumerateFiles(saves, "*", SearchOption.AllDirectories))
+                File.Copy(file, Path.Combine(temp, Path.GetRelativePath(saves, file)), true);
+            Directory.Move(temp, backup);
+        }
+        catch
+        {
+            try { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Collections.Concurrent;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -40,6 +41,7 @@ public partial class MainWindow
 
     /// <summary>One backup or restore at a time: the automatic backup waits for nothing, a button waits its turn.</summary>
     private readonly SemaphoreSlim _saveBackupGate = new(1, 1);
+    private bool _saveBackupBusy;
     private DispatcherTimer? _saveBackupTimer;
     private DispatcherTimer? _saveBackupSoon;
     private List<ScannedSource> _saveBackupScanned = new();
@@ -47,7 +49,10 @@ public partial class MainWindow
     private DateTime? _saveBackupLastCheck;
 
     /// <summary>Saves folder -> its fingerprint when it was last backed up (or found unchanged), so an idle check reads nothing.</summary>
-    private readonly Dictionary<string, SaveScanner.Fingerprint> _saveBackupSeen = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, SaveScanner.Fingerprint> _saveBackupSeen = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>True while another operation is actively mutating, moving, or deleting runner save folders.</summary>
+    private bool SaveBackupFolderConflict => _autoSaveBusy || _vodkaMoving || _cnfBusy || _storageDeleting;
 
     // ---- Sources ------------------------------------------------------------------------------------------------
 
@@ -62,7 +67,7 @@ public partial class MainWindow
             new("Original CNF", FindSavesFolderIn(Path.Combine(CnfOriginalFolder, "data")), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
             new("Larpcity (Community)", FindSavesFolderIn(Path.Combine(CnfCommunityFolder, "data")), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
             new("Larp-AMD", FindSavesFolderIn(Path.Combine(CnfAmdFolder, "data")), Path.Combine(CnfAmdFolder, "data"), false, AutoSaveAmd),
-            new("Gimzzy", FindSavesFolderIn(Path.Combine(CnfGimzzyFolder, "data")), Path.Combine(CnfGimzzyFolder, "data"), false, null),
+            new("Gimzzy", FindSavesFolderIn(Path.Combine(GimzzyDataRoot, "data")), Path.Combine(GimzzyDataRoot, "data"), false, AutoSaveGimzzy),
         };
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));
@@ -166,7 +171,8 @@ public partial class MainWindow
             if (!summary.HasSaves && summary.FileCount == 0) return source.Label + ": the saves folder is empty.";
             var hash = SaveScanner.ContentHash(snapshot);
             var result = BackupStore.Create(snapshot, source.Label, hash, summary, manual, note, saves);
-            _saveBackupSeen[saves] = before;
+            if (result.Outcome != SaveBackupStore.Outcome.AllLocked)
+                _saveBackupSeen[saves] = before;
             return result.Outcome switch
             {
                 SaveBackupStore.Outcome.Created => "Backed up " + source.Label + DescribeSave(summary)
@@ -204,8 +210,9 @@ public partial class MainWindow
     /// <summary>The automatic backup: scans every source, picks the best save and backs it up. Skipped when busy.</summary>
     private async Task AutoSaveBackupAsync(string reason)
     {
-        if (!_config.SaveBackupAuto) return;
+        if (!_config.SaveBackupAuto || SaveBackupFolderConflict) return;
         if (!await _saveBackupGate.WaitAsync(0)) return;   // a backup is running already
+        _saveBackupBusy = true;
         try
         {
             _saveBackupScanned = await ScanSourcesAsync(SaveBackupSources());
@@ -220,6 +227,7 @@ public partial class MainWindow
         }
         finally
         {
+            _saveBackupBusy = false;
             _saveBackupGate.Release();
         }
         await RefreshSaveBackupPageIfShownAsync();
@@ -231,14 +239,20 @@ public partial class MainWindow
         if (SaveBackupStatusText != null) SaveBackupStatusText.Text = text;
     }
 
-    /// <summary>Runs a button's work with the gate held; says so when a backup is already running.</summary>
-    private async Task RunSaveBackupActionAsync(string working, Func<Task<string>> action)
+    /// <summary>Runs a button's work with the gate held; says so when a backup or conflicting save/folder op is already running.</summary>
+    private async Task RunSaveBackupActionAsync(string working, Func<Task<string>> action, bool allowDuringFolderConflict = false)
     {
+        if (!allowDuringFolderConflict && SaveBackupFolderConflict)
+        {
+            SetSaveBackupStatus("Wait for the current save or folder operation to finish, then try again.");
+            return;
+        }
         if (!await _saveBackupGate.WaitAsync(0))
         {
             SetSaveBackupStatus("A backup is running. Try again in a moment.");
             return;
         }
+        _saveBackupBusy = true;
         try
         {
             SetSaveBackupStatus(working);
@@ -250,6 +264,7 @@ public partial class MainWindow
         }
         finally
         {
+            _saveBackupBusy = false;
             _saveBackupGate.Release();
         }
         await RefreshSaveBackupPageAsync();
@@ -314,7 +329,7 @@ public partial class MainWindow
     private async Task RefreshSaveBackupPageAsync()
     {
         if (SaveBackupPanel == null) return;
-        if (_saveBackupGate.CurrentCount > 0)   // not while a backup runs: it scans itself and refreshes after
+        if (_saveBackupGate.CurrentCount > 0 && !SaveBackupFolderConflict)   // not while a backup or save/folder op runs: avoid reading headers mid-swap
             _saveBackupScanned = await ScanSourcesAsync(SaveBackupSources());
         var backups = await Task.Run(() => BackupStore.List());
         var best = PickBestSave(_saveBackupScanned);
@@ -659,14 +674,17 @@ public partial class MainWindow
         {
             await Task.Run(() => BackupStore.Delete(e));
             return "Deleted the backup from " + e.CreatedUtc.ToLocalTime().ToString("g") + ".";
-        });
+        }, allowDuringFolderConflict: true);
     }
+
+    private bool SaveRestoreBlockedByGameOrBusy() =>
+        _playRuns.Count > 0 || LauncherBusy || Progress.IsIndeterminate;
 
     private async Task RestoreBackupAsync(SaveBackupStore.Entry e)
     {
-        if (_playRuns.Count > 0)
+        if (SaveRestoreBlockedByGameOrBusy())
         {
-            LocBox.Show("Close the game first. A save cannot be restored while a game is running.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Close any running game and wait for save or folder operations to finish before restoring.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var zip = BackupStore.PathOf(e);
@@ -692,22 +710,34 @@ public partial class MainWindow
                 "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
+        if (SaveRestoreBlockedByGameOrBusy())
+        {
+            LocBox.Show("Close any running game and wait for save or folder operations to finish before restoring.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
         await RunSaveBackupActionAsync("Restoring into " + target.Label + "...", async () =>
         {
+            if (_playRuns.Count > 0 || LauncherBusyExcludingSaveBackup || Progress.IsIndeterminate)
+                return "Restore cancelled: a game or another operation started.";
             // The safety backup may rotate the backup being restored away: restore from a copy of it.
-            var copy = Path.Combine(Path.GetTempPath(), "AmericasLauncher-restore-" + Guid.NewGuid().ToString("N")[..8] + ".zip");
-            File.Copy(zip, copy, true);
+            var copy = Path.Combine(Path.GetTempPath(), "AmericasLauncher-restore-" + Guid.NewGuid().ToString("N") + ".zip");
+            _autoSaveBusy = true;
             try
             {
+                File.Copy(zip, copy, true);
                 var safety = await BackupSourceCoreAsync(target, manual: true, note: "Before restore");
+                if (_playRuns.Count > 0 || LauncherBusyExcludingSaveOps || Progress.IsIndeterminate)
+                    return "Restore cancelled: a game or another operation started. " + safety;
                 await Task.Run(() => ReplaceSavesFolder(copy, target.Saves!));
-                _saveBackupSeen.Remove(target.Saves!);
+                _saveBackupSeen.TryRemove(target.Saves!, out _);
                 if (target.AutoSaveLabel != null && _config.AutoSaveInstalled.Remove(target.AutoSaveLabel)) _configService.Save(_config);
                 return "Restored \"" + (string.IsNullOrEmpty(e.Title) ? "save" : e.Title) + "\" into " + target.Label + ". " + safety;
             }
             finally
             {
-                try { File.Delete(copy); } catch { /* removed by Windows later */ }
+                _autoSaveBusy = false;
+                try { if (File.Exists(copy)) File.Delete(copy); } catch { /* removed by Windows later */ }
             }
         });
     }
