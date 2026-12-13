@@ -184,6 +184,10 @@ public partial class MainWindow : Window
         _logTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(50) };
         _logTimer.Tick += (_, _) =>
         {
+            // 20 passes a second while output arrives, 4 while the launcher is quiet.
+            var idle = _logQueue.IsEmpty && _nvidiaLogQueue.IsEmpty && _reviLogQueue.IsEmpty && _cnfLogQueue.IsEmpty;
+            var rate = TimeSpan.FromMilliseconds(idle ? 250 : 50);
+            if (_logTimer!.Interval != rate) _logTimer.Interval = rate;
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
             FlushLog(_reviLogQueue, ReVIctoryLogBox);
