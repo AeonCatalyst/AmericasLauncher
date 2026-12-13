@@ -30,7 +30,8 @@ public static class MiniXsService
         ("XeSS", "Intel XeSS SDK"),
     };
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(10) };
+    // The handler answers from GitHub's release pages when the API's request limit is used up.
+    private static readonly HttpClient Http = new(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(10) };
 
     /// <summary>The folder MiniXS is kept in (a minixs folder inside it). Empty = %LocalAppData%. Set from Settings and Folders' Move folder.</summary>
     public static string BaseFolder { get; set; } = "";

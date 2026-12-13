@@ -19,7 +19,8 @@ internal sealed record PortwatchAsset(string Repo, string Tag, string Name, long
 internal sealed class PortwatchClient
 {
     private const int MaxBytes = 128 * 1024 * 1024;
-    private static readonly HttpClient Shared = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+    // The outer handler answers a release check from GitHub's release pages when the API's request limit is used up.
+    private static readonly HttpClient Shared = new(new GitHubRateLimitHandler(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }));
     private readonly HttpClient _http;
     internal PortwatchClient(HttpClient? http = null) => _http = http ?? Shared;
 
