@@ -2938,13 +2938,15 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+                        <DockPanel x:Name="ModsHeader" Grid.Row="0" Margin="0,0,0,20">
                             <Border DockPanel.Dock="Right" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
                                 <TextBlock Text="New Mods" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                             </Border>
+                            <Button DockPanel.Dock="Right" x:Name="BrowsePortwatchButton" Content="Browse Portwatch mods"
+                                    Style="{StaticResource CompactPrimaryButton}" Margin="0,0,12,0" VerticalAlignment="Center" Click="BrowsePortwatch_Click"/>
                             <TextBlock Text="Mods" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <Grid Grid.Row="1" Margin="0,0,0,4">
+                        <Grid x:Name="ModsLibrary" Grid.Row="1" Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.12*"/>
                                 <ColumnDefinition Width="16"/>
@@ -3262,6 +3264,8 @@
                                 </Grid>
                             </Border>
                         </Grid>
+                        <ContentControl x:Name="PortwatchHost" Grid.RowSpan="2" Visibility="Collapsed" Focusable="False"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="0,0,0,4"/>
                     </Grid>
                 </ScrollViewer>
 

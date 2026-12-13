@@ -1628,5 +1628,63 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Приєднуйтеся до нашого Discord, щоб отримати допомогу
+# Portwatch Mods
+Browse Portwatch mods ||| Переглянути моди Portwatch
+Portwatch Mods ||| Моди Portwatch
+Search mods or creators ||| Пошук модів або авторів
+All categories ||| Усі категорії
+Most liked ||| Найпопулярніші
+Newest ||| Найновіші
+Mod menus ||| Меню модів
+Script hooks ||| Хуки скриптів
+Graphics ||| Графіка
+Fun ||| Розваги
+Multiplayer ||| Мережева гра
+Launchers ||| Лаунчери
+Choose a runner ||| Виберіть раннер
+No eligible runners ||| Немає доступних раннерів
+Only reported working ||| Лише з позитивними відгуками про роботу
+Creator’s page ↗ ||| Сторінка автора ↗
+Compatibility ||| Сумісність
+Positive reports / total reports ||| Позитивні звіти / усі звіти
+No compatibility reports yet. ||| Звітів про сумісність ще немає.
+Reported working ||| За відгуками працює
+No reports for this runner. Check compatibility with the creator. ||| Для цього раннера немає звітів. Уточніть сумісність в автора.
+Compatibility is uncertain. Check the creator’s instructions. ||| Сумісність під питанням. Перегляньте вказівки автора.
+Choose a runner in the built-in installer. ||| Виберіть раннер у вбудованому інсталяторі.
+Follow the creator’s setup instructions for this project. ||| Дотримуйтесь інструкцій автора з налаштування.
+Install a supported runner, then refresh. ||| Установіть підтримуваний раннер і оновіть список.
+Choose a runner to review the install. ||| Виберіть раннер для перегляду файлів.
+Open installer ||| Відкрити інсталятор
+Review install ||| Перевірити файли
+View project ||| Переглянути проєкт
+Review installation ||| Перевірка встановлення
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| Установлюйте моди лише від авторів, яким довіряєте. Моди можуть виконувати код під час запуску раннера.
+Files to add ||| Файли, що будуть додані
+Existing files will not be replaced. ||| Наявні файли не буде замінено.
+VIctory runners share their mods folder. ||| Раннери VIctory мають спільну папку модів.
+No matching mods. Try a different search or filter. ||| Модів не знайдено. Змініть запит або фільтр.
+See the creator’s page for details. ||| Подробиці на сторінці автора.
+Loading Portwatch mods… ||| Завантаження модів Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| Поточні звіти недоступні. Показано опублікований каталог Portwatch.
+Could not load the Portwatch catalog. ||| Не вдалося завантажити каталог Portwatch.
+Checking the latest release… ||| Перевірка останнього випуску…
+Choose the release file for your runner. ||| Виберіть файл випуску для свого раннера.
+Downloading and checking files… ||| Завантаження й перевірка файлів…
+Installing… ||| Встановлення…
+Cancelled. ||| Скасовано.
+The request timed out. Try again. ||| Час очікування вичерпано. Спробуйте ще раз.
+No published release was found. Open the creator’s page. ||| Немає опублікованих випусків. Відкрийте сторінку автора.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| Немає підтримуваного файлу із SHA-256. Відкрийте сторінку автора.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| Цей пакет потребує особливого налаштування. Інструкції є на сторінці автора.
+The runner changed or is busy. Check the selection and try again. ||| Раннер змінився або зайнятий. Перевірте вибір і спробуйте ще раз.
+This file already exists. No existing files will be replaced. ||| Цей файл уже існує. Наявні файли не буде замінено.
+Install VISE with the required plugins in this runner first. ||| Спочатку встановіть VISE з потрібними плагінами в цей раннер.
+This package needs ViceHook in the runner’s mods folder. ||| Для цього пакета потрібен ViceHook у папці модів раннера.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| Для цього ASI потрібен один розпізнаний завантажувач. Перегляньте інструкції автора щодо VISE або ViceHook.
+The download does not match GitHub’s SHA-256. No files were installed. ||| SHA-256 не збігається зі значенням на GitHub. Файли не встановлено.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub обмежує запити. Спробуйте пізніше або відкрийте сторінку автора.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Раннер не має окремої папки модів. Перевірте налаштування чи інструкції автора.
+Wait for the current operation or game to finish. ||| Дочекайтеся завершення поточної операції або гри.
 """;
 }

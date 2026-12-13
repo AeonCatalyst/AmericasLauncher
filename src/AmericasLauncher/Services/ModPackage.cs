@@ -34,14 +34,7 @@ internal static class ModPackage
                 using var input = entries[0].Open();
                 VerifiedZip.CopyChecked(entries[0], input, dll, new byte[81920]);
             }
-            // An HTTP success may be an HTML error page. Read headers only, never load downloaded code.
-            dll.Position = 0;
-            using var pe = new PEReader(dll, PEStreamOptions.LeaveOpen);
-            var headers = pe.PEHeaders;
-            if (!headers.IsDll || headers.PEHeader == null || headers.SectionHeaders.Length == 0 ||
-                headers.SectionHeaders.Any(s => s.PointerToRawData < 0 || s.SizeOfRawData < 0 ||
-                    (long)s.PointerToRawData + s.SizeOfRawData > dll.Length))
-                throw new InvalidDataException("The download is not a complete DLL.");
+            CheckDll(dll);
             return dll;
         }
         catch
@@ -57,6 +50,18 @@ internal static class ModPackage
                 throw new InvalidDataException("The download was incomplete.");
             output.Position = 0;
         }
+    }
+
+    internal static void CheckDll(Stream dll, bool requireX64 = false)
+    {
+        // An HTTP success may be an HTML error page. Read headers only, never load downloaded code.
+        dll.Position = 0;
+        using var pe = new PEReader(dll, PEStreamOptions.LeaveOpen);
+        var headers = pe.PEHeaders;
+        if ((requireX64 && headers.CoffHeader.Machine != Machine.Amd64) || !headers.IsDll || headers.PEHeader == null || headers.SectionHeaders.Length == 0 ||
+            headers.SectionHeaders.Any(s => s.PointerToRawData < 0 || s.SizeOfRawData < 0 ||
+                (long)s.PointerToRawData + s.SizeOfRawData > dll.Length))
+            throw new InvalidDataException("The download is not a complete DLL.");
     }
 
     private static string Target(string folder, string name)

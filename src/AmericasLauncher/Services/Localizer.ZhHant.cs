@@ -1385,5 +1385,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| 加入我們的 Discord 取得支援
+# Portwatch Mods
+Browse Portwatch mods ||| 瀏覽 Portwatch 模組
+Portwatch Mods ||| Portwatch 模組
+Search mods or creators ||| 搜尋模組或作者
+All categories ||| 所有類別
+Most liked ||| 最受歡迎
+Newest ||| 最新發布
+Mod menus ||| 模組選單
+Script hooks ||| 指令碼掛鉤
+Graphics ||| 畫面
+Fun ||| 趣味
+Multiplayer ||| 多人遊戲
+Launchers ||| 啟動器
+Other ||| 其他
+Choose a runner ||| 選擇執行器
+No eligible runners ||| 沒有可用的執行器
+Only reported working ||| 僅顯示使用者回報可用的模組
+Creator’s page ↗ ||| 作者頁面 ↗
+Compatibility ||| 相容性
+Positive reports / total reports ||| 可用回報數 / 回報總數
+No compatibility reports yet. ||| 尚無相容性回報。
+Reported working ||| 使用者回報可用
+No reports for this runner. Check compatibility with the creator. ||| 此執行器尚無回報，請向作者確認相容性。
+Compatibility is uncertain. Check the creator’s instructions. ||| 相容性尚不確定，請參閱作者的說明。
+Choose a runner in the built-in installer. ||| 請在內建安裝程式中選擇執行器。
+Follow the creator’s setup instructions for this project. ||| 請依照作者的說明設定此專案。
+Install a supported runner, then refresh. ||| 請先安裝支援的執行器，再重新整理。
+Choose a runner to review the install. ||| 選擇執行器以預覽安裝內容。
+Open installer ||| 開啟安裝程式
+Review install ||| 預覽安裝
+View project ||| 檢視專案
+Review installation ||| 確認安裝內容
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| 請只安裝來自可信任作者的模組。模組可在執行器啟動時執行程式碼。
+Files to add ||| 將新增的檔案
+Existing files will not be replaced. ||| 不會取代現有檔案。
+VIctory runners share their mods folder. ||| VIctory 系列執行器共用同一個模組資料夾。
+No matching mods. Try a different search or filter. ||| 找不到符合的模組，請變更關鍵字或篩選條件。
+See the creator’s page for details. ||| 詳情請參閱作者頁面。
+Loading Portwatch mods… ||| 正在載入 Portwatch 模組…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| 無法取得即時回報，目前顯示 Portwatch 已發布的目錄。
+Could not load the Portwatch catalog. ||| 無法載入 Portwatch 目錄。
+Checking the latest release… ||| 正在檢查最新版本…
+Choose the release file for your runner. ||| 請選擇適用於此執行器的發行檔案。
+Downloading and checking files… ||| 正在下載並驗證檔案…
+Installing… ||| 正在安裝…
+Cancelled. ||| 已取消。
+The request timed out. Try again. ||| 要求逾時，請再試一次。
+No published release was found. Open the creator’s page. ||| 找不到已發布的版本，請開啟作者頁面。
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| 找不到附有 SHA-256 雜湊值的支援檔案，請開啟作者頁面。
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| 此套件需要特殊設定，請參閱作者頁面的安裝說明。
+The runner changed or is busy. Check the selection and try again. ||| 執行器已變更或忙碌中，請確認選擇後再試一次。
+This file already exists. No existing files will be replaced. ||| 此檔案已存在。不會取代任何現有檔案。
+Install VISE with the required plugins in this runner first. ||| 請先為此執行器安裝 VISE 和必要的外掛程式。
+This package needs ViceHook in the runner’s mods folder. ||| 此套件需要在執行器的模組資料夾安裝 ViceHook。
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| 此 ASI 必須能辨識出單一載入器。請參閱作者關於 VISE 或 ViceHook 的說明。
+The download does not match GitHub’s SHA-256. No files were installed. ||| 下載檔案的 SHA-256 與 GitHub 提供的值不符，未安裝任何檔案。
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub 正在限制要求數量，請稍後再試或開啟作者頁面。
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此執行器沒有專用的模組資料夾，請檢查設定或參閱作者的說明。
+Wait for the current operation or game to finish. ||| 請等待目前的操作或遊戲結束。
 """;
 }

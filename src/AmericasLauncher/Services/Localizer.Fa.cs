@@ -1395,5 +1395,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| برای دریافت پشتیبانی به Discord ما بپیوندید
+# Portwatch Mods
+Browse Portwatch mods ||| مرور مادهای Portwatch
+Portwatch Mods ||| مادهای Portwatch
+Search mods or creators ||| جستجوی ماد یا سازنده
+All categories ||| همهٔ دسته‌ها
+Most liked ||| محبوب‌ترین
+Newest ||| جدیدترین
+Mod menus ||| منوهای ماد
+Script hooks ||| هوک‌های اسکریپت
+Graphics ||| گرافیک
+Fun ||| سرگرمی
+Multiplayer ||| چندنفره
+Launchers ||| لانچرها
+Other ||| سایر
+Choose a runner ||| رانر را انتخاب کنید
+No eligible runners ||| رانر مناسبی پیدا نشد
+Only reported working ||| فقط مادهایی که کاربران تأیید کرده‌اند
+Creator’s page ↗ ||| صفحهٔ سازنده ↗
+Compatibility ||| سازگاری
+Positive reports / total reports ||| گزارش‌های مثبت / کل گزارش‌ها
+No compatibility reports yet. ||| هنوز گزارشی دربارهٔ سازگاری نیست.
+Reported working ||| طبق گزارش‌ها کار می‌کند
+No reports for this runner. Check compatibility with the creator. ||| برای این رانر گزارشی نیست. سازگاری را از سازنده بپرسید.
+Compatibility is uncertain. Check the creator’s instructions. ||| سازگاری قطعی نیست. راهنمای سازنده را بخوانید.
+Choose a runner in the built-in installer. ||| در نصب‌کنندهٔ داخلی یک رانر انتخاب کنید.
+Follow the creator’s setup instructions for this project. ||| راهنمای راه‌اندازی سازنده را دنبال کنید.
+Install a supported runner, then refresh. ||| یک رانر پشتیبانی‌شده نصب و فهرست را تازه‌سازی کنید.
+Choose a runner to review the install. ||| برای بررسی نصب یک رانر انتخاب کنید.
+Open installer ||| باز کردن نصب‌کننده
+Review install ||| بررسی نصب
+View project ||| مشاهدهٔ پروژه
+Review installation ||| بررسی نصب
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| فقط مادهای سازندگان مورد اعتماد را نصب کنید. مادها ممکن است هنگام شروع رانر کد اجرا کنند.
+Files to add ||| فایل‌هایی که اضافه می‌شوند
+Existing files will not be replaced. ||| فایل‌های موجود جایگزین نمی‌شوند.
+VIctory runners share their mods folder. ||| رانرهای VIctory از یک پوشهٔ ماد مشترک استفاده می‌کنند.
+No matching mods. Try a different search or filter. ||| مادی پیدا نشد. جستجو یا فیلتر را تغییر دهید.
+See the creator’s page for details. ||| برای جزئیات به صفحهٔ سازنده بروید.
+Loading Portwatch mods… ||| در حال بارگیری مادهای Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| گزارش‌های زنده در دسترس نیستند. فهرست منتشرشدهٔ Portwatch نمایش داده می‌شود.
+Could not load the Portwatch catalog. ||| بارگیری فهرست Portwatch ممکن نبود.
+Checking the latest release… ||| در حال بررسی آخرین نسخه…
+Choose the release file for your runner. ||| فایل نسخهٔ مناسب رانر خود را انتخاب کنید.
+Downloading and checking files… ||| در حال دانلود و بررسی فایل‌ها…
+Installing… ||| در حال نصب…
+Cancelled. ||| لغو شد.
+The request timed out. Try again. ||| مهلت درخواست تمام شد. دوباره تلاش کنید.
+No published release was found. Open the creator’s page. ||| نسخهٔ منتشرشده‌ای پیدا نشد. صفحهٔ سازنده را باز کنید.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| فایل پشتیبانی‌شده‌ای با SHA-256 پیدا نشد. صفحهٔ سازنده را باز کنید.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| این بسته به تنظیمات ویژه نیاز دارد. راهنمای نصب را در صفحهٔ سازنده ببینید.
+The runner changed or is busy. Check the selection and try again. ||| رانر تغییر کرده یا مشغول است. انتخاب را بررسی و دوباره تلاش کنید.
+This file already exists. No existing files will be replaced. ||| این فایل از قبل وجود دارد. فایل‌های موجود جایگزین نمی‌شوند.
+Install VISE with the required plugins in this runner first. ||| ابتدا VISE و افزونه‌های لازم را در این رانر نصب کنید.
+This package needs ViceHook in the runner’s mods folder. ||| این بسته در پوشهٔ مادهای رانر به ViceHook نیاز دارد.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| این فایل ASI به یک بارگذار مشخص نیاز دارد. راهنمای سازنده دربارهٔ VISE یا ViceHook را بخوانید.
+The download does not match GitHub’s SHA-256. No files were installed. ||| مقدار SHA-256 با GitHub مطابقت ندارد. فایلی نصب نشد.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub تعداد درخواست‌ها را محدود کرده است. بعداً تلاش کنید یا به صفحهٔ سازنده بروید.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| این رانر پوشهٔ اختصاصی ماد ندارد. تنظیمات رانر یا راهنمای سازنده را بررسی کنید.
+Wait for the current operation or game to finish. ||| تا پایان عملیات فعلی یا خروج از بازی صبر کنید.
 """;
 }

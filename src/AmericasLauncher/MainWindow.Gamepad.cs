@@ -115,6 +115,11 @@ public partial class MainWindow
             DialogBack(dialog);
             return;
         }
+        if (PortwatchHost.Content is Controls.PortwatchBrowser browser && browser.IsVisible)
+        {
+            browser.GoBack();
+            return;
+        }
         if (Keyboard.FocusedElement is RadioButton focusedNav && NavButtons().Contains(focusedNav)) return;
         (NavButtons().FirstOrDefault(b => b.IsChecked == true) ?? HomeNavButton).Focus();
         ShowControllerFocus();

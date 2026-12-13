@@ -1385,5 +1385,64 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| Uniu-vos al nostre Discord per obtenir ajuda
+# Portwatch Mods
+Browse Portwatch mods ||| Explora els mods de Portwatch
+Portwatch Mods ||| Mods de Portwatch
+Search mods or creators ||| Cerca mods o creadors
+All categories ||| Totes les categories
+Most liked ||| Més populars
+Newest ||| Més recents
+Mod menus ||| Menús de mods
+Script hooks ||| Hooks de scripts
+Graphics ||| Gràfics
+Fun ||| Diversió
+Multiplayer ||| Multijugador
+Launchers ||| Llançadors
+Other ||| Altres
+Choose a runner ||| Tria un runner
+No eligible runners ||| Cap runner compatible
+Only reported working ||| Només els que funcionen segons els usuaris
+Creator’s page ↗ ||| Pàgina del creador ↗
+Compatibility ||| Compatibilitat
+Positive reports / total reports ||| Informes positius / total d’informes
+No compatibility reports yet. ||| Encara no hi ha informes de compatibilitat.
+Reported working ||| Funciona segons els usuaris
+No reports for this runner. Check compatibility with the creator. ||| No hi ha informes per a aquest runner. Consulta la compatibilitat amb el creador.
+Compatibility is uncertain. Check the creator’s instructions. ||| Compatibilitat incerta. Consulta les instruccions del creador.
+Choose a runner in the built-in installer. ||| Tria un runner a l’instal·lador integrat.
+Follow the creator’s setup instructions for this project. ||| Segueix les instruccions del creador per a aquest projecte.
+Install a supported runner, then refresh. ||| Instal·la un runner compatible i actualitza la llista.
+Choose a runner to review the install. ||| Tria un runner per revisar la instal·lació.
+Open installer ||| Obre l’instal·lador
+Review install ||| Revisa la instal·lació
+View project ||| Mostra el projecte
+Review installation ||| Revisa la instal·lació
+Only install mods from creators you trust. Mods can run code when you start the runner. ||| Instal·la només mods de creadors de confiança. Els mods poden executar codi quan s’inicia el runner.
+Files to add ||| Fitxers que s’afegiran
+Existing files will not be replaced. ||| No se substituiran els fitxers existents.
+VIctory runners share their mods folder. ||| Els runners de VIctory comparteixen la carpeta de mods.
+No matching mods. Try a different search or filter. ||| No s’ha trobat cap mod. Canvia la cerca o el filtre.
+See the creator’s page for details. ||| Consulta els detalls a la pàgina del creador.
+Loading Portwatch mods… ||| S’estan carregant els mods de Portwatch…
+Live reports are unavailable. Showing Portwatch’s published catalog. ||| Els informes en directe no estan disponibles. Es mostra el catàleg publicat per Portwatch.
+Could not load the Portwatch catalog. ||| No s’ha pogut carregar el catàleg de Portwatch.
+Checking the latest release… ||| S’està comprovant la versió més recent…
+Choose the release file for your runner. ||| Tria el fitxer de la versió per al teu runner.
+Downloading and checking files… ||| S’estan baixant i comprovant els fitxers…
+Installing… ||| S’està instal·lant…
+Cancelled. ||| S’ha cancel·lat.
+The request timed out. Try again. ||| S’ha esgotat el temps d’espera. Torna-ho a provar.
+No published release was found. Open the creator’s page. ||| No s’ha trobat cap versió publicada. Obre la pàgina del creador.
+No supported release file with a SHA-256 was found. Open the creator’s page. ||| No s’ha trobat cap fitxer compatible amb SHA-256. Obre la pàgina del creador.
+This package needs a custom setup. Open the creator’s page for installation instructions. ||| Aquest paquet requereix una configuració especial. Consulta les instruccions d’instal·lació del creador.
+The runner changed or is busy. Check the selection and try again. ||| El runner ha canviat o està ocupat. Revisa la selecció i torna-ho a provar.
+This file already exists. No existing files will be replaced. ||| Aquest fitxer ja existeix. No se substituirà cap fitxer existent.
+Install VISE with the required plugins in this runner first. ||| Primer instal·la VISE amb els connectors necessaris en aquest runner.
+This package needs ViceHook in the runner’s mods folder. ||| Aquest paquet necessita ViceHook a la carpeta de mods del runner.
+This ASI needs a single identifiable loader. Check the creator’s instructions for VISE or ViceHook. ||| Aquest ASI necessita un únic carregador identificable. Consulta les instruccions del creador per a VISE o ViceHook.
+The download does not match GitHub’s SHA-256. No files were installed. ||| El SHA-256 no coincideix amb el de GitHub. No s’ha instal·lat cap fitxer.
+GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limita les sol·licituds. Torna-ho a provar més tard o obre la pàgina del creador.
+This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Aquest runner no té una carpeta pròpia de mods. Revisa els paràmetres o les instruccions del creador.
+Wait for the current operation or game to finish. ||| Espera que acabi l’operació actual o el joc.
 """;
 }
