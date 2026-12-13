@@ -92,9 +92,17 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource FolderListCard}" Padding="8">
                     <Grid>
-                        <ListBox x:Name="Results" Style="{StaticResource SaveListStyle}" ItemContainerStyle="{StaticResource SaveListItem}"
+                        <ListBox x:Name="Results" Style="{StaticResource SaveListStyle}"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True"
                                  VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Mods" SelectionChanged="Results_Changed">
+                            <!-- A virtualized row can retain its wider layout after scrolling and resizing.
+                                 Keep the like count inside the space left by the vertical scrollbar. -->
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource SaveListItem}">
+                                    <Setter Property="HorizontalAlignment" Value="Left"/>
+                                    <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
                             <!-- The default Windows ListBox turns white while disabled. Retain the themed
                                  card and virtualized scrolling when a release is being checked. -->
                             <ListBox.Template>
