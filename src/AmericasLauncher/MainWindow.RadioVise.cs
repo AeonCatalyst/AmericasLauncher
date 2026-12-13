@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
 using System.IO.Compression;
+using System.Net.Http;
 using System.Linq;
 using System.Text.RegularExpressions;
 using AmericasLauncher.Services;
