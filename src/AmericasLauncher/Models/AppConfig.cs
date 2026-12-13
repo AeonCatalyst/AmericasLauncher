@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-only
 namespace AmericasLauncher.Models;
 
+/// <summary>The startup check only needs to remember the notice. Always fetch fresh download details.</summary>
+public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, bool UpdateAvailable)
+{
+    public bool CanReuse(DateTimeOffset now, string version, bool autoUpdate) =>
+        Version == version && now >= CheckedAt && now - CheckedAt < TimeSpan.FromHours(10)
+        && !(UpdateAvailable && autoUpdate);
+}
+
 public sealed class AppConfig
 {
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
@@ -14,6 +22,11 @@ public sealed class AppConfig
     public LarpCityHdr? CommunityHdr { get; set; }
     public string CnfAmdTag { get; set; } = "";
     public string CnfGimzzyTag { get; set; } = "";
+    /// <summary>
+    /// CNF runners (Original, Community, Amd, Gimzzy) whose configure was started and did not finish. Their files are
+    /// in place, but the runner is not set up: Quick Play runs configure again before it calls the setup completed.
+    /// </summary>
+    public List<string> CnfConfigurePending { get; set; } = new();
     /// <summary>The community fix (larpcity/larp) applied to CNF's larp.exe; empty when none. Cleared when the normal runner is installed.</summary>
     public string CnfFixTag { get; set; } = "";
     /// <summary>The CNF-Larp folder the user chose or moved it to; empty = %LOCALAPPDATA%\CNF-Larp.</summary>
@@ -31,6 +44,15 @@ public sealed class AppConfig
     /// <summary>Sidebar: the runner pages under Launch are folded away.</summary>
     public bool LaunchMenuCollapsed { get; set; }
     public string ReVIctoryFolder { get; set; } = "";
+
+    /// <summary>The folder MiniXS lives in (a minixs folder inside it). Empty = %LocalAppData%.</summary>
+    public string MiniXsFolder { get; set; } = "";
+
+    /// <summary>A MiniXS folder the player already had. Empty: the launcher's own.</summary>
+    public string MiniXsLinkedDir { get; set; } = "";
+
+    /// <summary>Runners the player already had: runner id to its exe.</summary>
+    public Dictionary<string, string> LinkedRunners { get; set; } = new();
     public string FoxHoundFolder { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
@@ -52,10 +74,15 @@ public sealed class AppConfig
 
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
+
+    /// <summary>The first-start search found the game and the player answered: it does not run by itself again.</summary>
+    public bool GameSearchDone { get; set; }
     public string SelectedRunnerId { get; set; } = "nvidia";
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
+    public bool LimitStartupChecks { get; set; }
+    public LauncherCheck? LastLauncherCheck { get; set; }
 
     /// <summary>Show "Playing Americas Launcher" as Discord Rich Presence while the launcher is running.</summary>
     public bool DiscordRpcEnabled { get; set; } = true;
@@ -72,6 +99,7 @@ public sealed class AppConfig
 
     /// <summary>Interface size in percent (50 to 100). Smaller fits a 4K TV set to 300% scaling.</summary>
     public double UiScale { get; set; } = 100;
+    public bool StartMaximized { get; set; }
 
     /// <summary>
     /// On (default): "Update Source" only downloads and "Build" only builds, so new runner code can be checked in between.
@@ -123,6 +151,12 @@ public sealed class AppConfig
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
     public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
+
+    /// <summary>SumoNoir Achievements: runner key ("Vodka", "Community", "AMD", "MiniXS") -> installed release tag.</summary>
+    public Dictionary<string, string> AchievementsInstalled { get; set; } = new();
+
+    /// <summary>GTA6 Custom Radio: runner key -> installed release tag.</summary>
+    public Dictionary<string, string> RadioInstalled { get; set; } = new();
 
     /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
     public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();

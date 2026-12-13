@@ -1,3 +1,7 @@
+<h3 align="center">☕ <a href="https://buymeacoffee.com/americaslauncher">BUY ME A COFFEE</a></h3>
+<p align="center"><b>You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!</b></p>
+<p align="center"><b><a href="docs/bnb-wallet.txt">BNB Smart Chain wallet (BEP-20)</a></b> (Only for AI membership purchases.)</p>
+
 <p align="center">
   <img src="docs/images/banner.svg" alt="Americas Launcher: the modern launcher for Windows" width="100%">
 </p>
@@ -50,9 +54,6 @@
   </tr>
 </table>
 
-<h3 align="center">☕ <a href="https://buymeacoffee.com/americaslauncher">BUY ME A COFFEE</a></h3>
-<p align="center"><b>You can buy me a coffee to support and develop Americas Launcher. Remember, the Launcher is free and will always remain free!</b></p>
-<p align="center"><b><a href="docs/bnb-wallet.txt">BNB Smart Chain wallet (BEP-20)</a></b> (Only for AI membership purchases.)</p>
 
 <p align="center">
   <b>English</b> | <a href="readme/README.tr.md">Türkçe</a> | <a href="readme/README.ru.md">Русский</a> | <a href="readme/README.zh.md">中文</a> | <a href="readme/README.es.md">Español</a> | <a href="readme/README.it.md">Italiano</a> | <a href="readme/README.pl.md">Polski</a> | <a href="readme/README.pt-BR.md">Português (BR)</a> | <a href="readme/README.hi.md">हिन्दी</a> | <a href="readme/README.uk.md">Українська</a> | <a href="readme/README.fr.md">Français</a> | <a href="readme/README.th.md">ไทย</a> | <a href="readme/README.ar.md">العربية</a>
@@ -96,6 +97,8 @@ Everything is managed from the sidebar: **Home**, **Release Notes**, **Launch**,
 | **Your own game files** | Unpacked in a folder on your PC |
 
 The launcher fetches the build tools a runner needs (Git, the Visual Studio Build Tools for C++, Rust and, for some runners, PowerShell 7) with winget on the first **Install**. A Windows permission prompt may appear.
+
+**Using a proxy or a private certificate authority?** Runner downloads use public repositories. To avoid sign-in prompts, Git runs without the system and global Git configuration. If your network requires a proxy or a CA bundle, set `HTTPS_PROXY` or `GIT_SSL_CAINFO` for the launcher process before opening it. Git also accepts proxy and CA overrides supplied through `GIT_CONFIG_COUNT`, including settings for a specific HTTPS address. Keep certificate verification enabled.
 
 ### Install and start
 
@@ -222,7 +225,10 @@ The Home screen lists the runners recommended for each graphics card:
 ### Save and Mods
 
 - **Save** shows the save folder of each runner. Darner and VIctory-based runners have their own cards, and each Larp runner has its own card. The cards are closed by default. The folder is found automatically; the **Open save folder** button opens it.
-- **Mods** shows the mods folder of the CNF runner and what is in it.
+- **Mods** shows the mod folders for your runners and the built-in mod installers.
+- In **Mods → Browse Portwatch mods**, search [Portwatch](https://portwatch-vi.xyz/mods/) by name or creator, filter by category and choose an installed runner. **Only reported working** shows projects where at least 75% of reports for that runner are positive. Check the number of reports and the creator’s instructions before you install.
+- **Review install** downloads a supported file from the creator’s latest stable GitHub release, checks its size and SHA-256, and previews each destination. Choose **Install** to add the files or **Cancel** to leave the runner unchanged. Existing files are preserved. VIctory runners share a mods folder.
+- Direct installs support standalone mod DLLs, ASI plugins, Luau scripts and ZIPs with recognized layouts. Some need VISE or ViceHook first. **Open installer** uses the launcher’s existing prompts for built-in mods. For custom setups, use **Creator’s page**. Only install mods from authors you trust. Mods can run code when the game starts.
 
 ### Port Status
 
@@ -241,6 +247,12 @@ Settings has four tabs: **Launcher updates**, **Game**, **Runners & Storage** an
 | **Recommended Settings & Launch Options** | What each runner's project recommends, for the GPU you choose on the Launch page. Your own launch options win over the recommended ones. |
 | **Storage & Cache** | Shows the disk space used by installed runners and the shader cache. **Cool Start (Reset)** removes all installed runners, the pipeline cache, the CNF runner folders and the ReVIctory folder, and clears the saved install state. Your Game Folder and Game Executable settings are kept, and so are the saves (`data`) and `mods` folders of every runner. In a runners folder you chose yourself, only the launcher's `sources` folder is removed. |
 | **Review Before Build** | Splits Install / Update into two steps: **Update Source** downloads the runner's code without building it, and **Build** builds the downloaded code. This lets you check the code before it is built. |
+
+### Portable launcher data
+
+Close the launcher and create an empty `portable.txt` next to `AmericasLauncher.exe` in a writable folder. The next start uses a separate `LauncherData` folder there for settings, logs, exported saves, downloaded source, the default pipeline cache, and the default Vodka and movable CNF folders. Remove the marker while the launcher is closed to switch back. Neither action copies or deletes your existing data.
+
+This setting covers the launcher and runners that support these folder choices. Fixed locations such as Gimzzy, Darner and ReVIctory, Windows components, and build tools can still use AppData. Custom folders and game paths keep their saved absolute paths. Check them after changing drives.
 
 ### Start a runner from a shortcut
 
