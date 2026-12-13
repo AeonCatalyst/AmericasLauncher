@@ -32,19 +32,31 @@ public partial class MainWindow
 
     private void ApplySteamButtons(RunnerProfile? p)
     {
-        if (SteamDockBorder == null) return;
-        SteamDockBorder.Visibility = SteamRunnerKey(p) != null ? Visibility.Visible : Visibility.Collapsed;
+        if (SteamMenuButton == null || MiniXsSteamButton == null) return;
+        var key = SteamRunnerKey(p);
+        // The dock button sits last in the Launch action row; MiniXS has its own row, so it gets its own button.
+        SteamMenuButton.Visibility = key != null && !IsMiniXs(p) ? Visibility.Visible : Visibility.Collapsed;
+        MiniXsSteamButton.Visibility = key != null && IsMiniXs(p) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void CloseSteamMenus()
+    {
+        SteamMenu.IsOpen = false;
+        MiniXsSteamMenu.IsOpen = false;
     }
 
     private void SteamMenu_Click(object sender, RoutedEventArgs e)
     {
         if (SteamRunnerKey(Selected) == null) return;
-        SteamMenu.IsOpen = !SteamMenu.IsOpen;
+        var popup = ReferenceEquals(sender, MiniXsSteamButton) ? MiniXsSteamMenu : SteamMenu;
+        var open = !popup.IsOpen;
+        CloseSteamMenus();
+        popup.IsOpen = open;
     }
 
     private void SteamAdd_Click(object sender, RoutedEventArgs e)
     {
-        SteamMenu.IsOpen = false;
+        CloseSteamMenus();
         var profile = Selected;
         var key = SteamRunnerKey(profile);
         if (profile == null || key == null) return;
@@ -81,7 +93,7 @@ public partial class MainWindow
 
     private void SteamInput_Click(object sender, RoutedEventArgs e)
     {
-        SteamMenu.IsOpen = false;
+        CloseSteamMenus();
         var profile = Selected;
         if (profile == null || SteamRunnerKey(profile) == null) return;
         var id = SteamShortcuts.AppId(SteamQuotedExe(), SteamShortcutName(profile));
