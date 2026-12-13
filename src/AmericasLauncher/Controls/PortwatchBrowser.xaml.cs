@@ -365,7 +365,7 @@ internal partial class PortwatchBrowser : UserControl
     private void Open(string? url)
     {
         if (url == null) return;
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open(url); }
         catch (Win32Exception ex) { Notify(ex.Message); }
     }
 }

@@ -1336,7 +1336,6 @@ Open page ||| Sayfayı aç
 Installed ||| Kurulu
 Has its own page: Launch > {0} ||| Kendi sayfası var: Başlat > {0}
 Settings on its own page ||| Ayarlar kendi sayfasında
-UI design by ||| Arayüz tasarımı:
 Open its page: settings, updates and the log. ||| Kendi sayfasını açar: ayarlar, güncellemeler ve günlük.
 Game Settings ||| Oyun ayarları
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Burada seçtiğiniz konsol sürümü kaydedilecek ve sonraki başlatmalar seçilen konsolu doğrudan açacak. Bu seçeneği daha sonra Quick Play'in sağ üstündeki ayarlardan değiştirebilirsiniz.

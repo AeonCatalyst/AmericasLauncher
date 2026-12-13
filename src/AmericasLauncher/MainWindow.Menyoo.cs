@@ -275,7 +275,7 @@ public partial class MainWindow
 
     private void MenyooLink_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open(e.Uri.AbsoluteUri); }
         catch (System.ComponentModel.Win32Exception) { }
         e.Handled = true;
     }
@@ -361,7 +361,7 @@ public partial class MainWindow
 
     private void MenyooGitHub_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://github.com/joeplenty/menyoo-dx12") { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://github.com/joeplenty/menyoo-dx12"); }
         catch (System.ComponentModel.Win32Exception) { }
     }
 }

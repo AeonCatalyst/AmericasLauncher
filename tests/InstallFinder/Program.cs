@@ -44,7 +44,13 @@ try
     var sandbar = InstallFinder.Identify(Dir("sb"), repositories);
     Check(sandbar is [{ RunnerId: "sandbar" }], "a SandBar checkout");
     Put("loose", "victory.exe");
-    Check(InstallFinder.Identify(Dir("loose"), repositories).Count == 3, "a lone victory.exe is ambiguous");
+    var loose = InstallFinder.Identify(Dir("loose"), repositories);
+    Check(loose is [{ RunnerId: InstallFinder.VictoryOwn }], "a lone victory.exe is listed once, not as three runners");
+    Check(InstallFinder.VictorySlots(loose[0]).SequenceEqual(new[] { "revictory", "sandbar", "victory-bogdy" }), "it can be any of them");
+    Check(InstallFinder.Find("sandbar", Dir("loose"), repositories)?.RunnerId == "sandbar", "picking it for one runner works");
+    Put("built", "target", "release", "victory.exe");
+    Check(InstallFinder.Find("revictory", Dir("built"), repositories) == null, "ReVIctory cannot use a source build");
+    Check(InstallFinder.Find("victory-bogdy", Dir("built"), repositories) != null, "a source runner can");
     Check(InstallFinder.Find("custom", Dir("loose"), repositories) != null, "a custom slot takes what was picked");
 
     // CNF variants come from what the build says, never from a folder that merely mentions amd.

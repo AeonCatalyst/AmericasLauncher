@@ -1346,7 +1346,6 @@ Open page ||| Ouvrir la page
 Installed ||| Installé
 Has its own page: Launch > {0} ||| A sa propre page : Lancer > {0}
 Settings on its own page ||| Réglages sur sa propre page
-UI design by ||| Design de l'interface par
 Open its page: settings, updates and the log. ||| Ouvre sa page : paramètres, mises à jour et journal.
 Game Settings ||| Paramètres du jeu
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| La version de console sélectionnée ici sera enregistrée, et les lancements suivants démarreront directement cette console. Vous pourrez modifier cette option plus tard dans les paramètres en haut à droite de Quick Play.

@@ -1342,7 +1342,6 @@ Open page ||| Abrir a páxina
 Installed ||| Instalado
 Has its own page: Launch > {0} ||| Ten a súa propia páxina: Iniciar > {0}
 Settings on its own page ||| Axustes na súa propia páxina
-UI design by ||| Deseño da interface por
 Open its page: settings, updates and the log. ||| Abre a súa páxina: axustes, actualizacións e o rexistro.
 Game Settings ||| Axustes do xogo
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| A versión de consola que escollas aquí gardarase e os seguintes inicios abrirán directamente a consola seleccionada. Máis tarde podes cambiar esta opción na configuración de arriba á dereita de Quick Play.

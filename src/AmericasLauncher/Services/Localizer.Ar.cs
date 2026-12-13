@@ -1571,7 +1571,6 @@ Open page ||| فتح الصفحة
 Installed ||| مثبّت
 Has its own page: Launch > {0} ||| له صفحة خاصة: التشغيل > {0}
 Settings on its own page ||| الإعدادات في صفحته الخاصة
-UI design by ||| تصميم الواجهة:
 Open its page: settings, updates and the log. ||| يفتح صفحته: الإعدادات والتحديثات والسجل.
 Game Settings ||| إعدادات اللعبة
 Vodka (Inside of Launch page) ||| Vodka (داخل صفحة التشغيل)
@@ -1583,7 +1582,6 @@ Larp-dilih and Gimzzy runners will be added. ||| ستُضاف مشغّلات Lar
 Error fix ||| إصلاح الأخطاء
 Open the LarpCity error guide ||| فتح دليل أخطاء LarpCity
 Română ||| Română
-codepanda347 ||| codepanda347
 Install Stable ||| تثبيت الإصدار المستقر
 Install Experimental ||| تثبيت الإصدار التجريبي
 The commit of the latest GitHub release (recommended). ||| الالتزام الخاص بأحدث إصدار على GitHub (موصى به).

@@ -40,6 +40,8 @@ public sealed class AppConfig
 
     /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
     public bool SidebarCollapsed { get; set; }
+    /// <summary>"New" tags the player has already opened (MainWindow.NewTags.cs).</summary>
+    public List<string> SeenNewTags { get; set; } = new();
 
     /// <summary>Sidebar: the runner pages under Launch are folded away.</summary>
     public bool LaunchMenuCollapsed { get; set; }

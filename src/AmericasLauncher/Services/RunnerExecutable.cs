@@ -9,7 +9,7 @@ namespace AmericasLauncher.Services;
 internal static class RunnerExecutable
 {
     internal static async Task InstallAsync(HttpClient client, string url, string target, Func<bool> current,
-        Action remember, Action<long, long?>? progress = null, CancellationToken token = default)
+        Action remember, Action<long, long?>? progress = null, CancellationToken token = default, Func<Stream, Task>? verify = null)
     {
         // The selected folder and game executable can change while an HTTP request is pending.
         (long Length, DateTime Modified)? CheckTarget()
@@ -58,6 +58,11 @@ internal static class RunnerExecutable
                     throw new InvalidDataException("The download is incomplete.");
                 copy.Position = 0;
                 CheckExecutable(copy);
+                if (verify != null)
+                {
+                    timeout.CancelAfter(Timeout.InfiniteTimeSpan);   // the player may be reading a question
+                    await verify(copy);
+                }
             }
 
             token.ThrowIfCancellationRequested();

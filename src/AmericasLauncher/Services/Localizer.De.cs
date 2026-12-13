@@ -1263,7 +1263,6 @@ Open page ||| Seite öffnen
 Installed ||| Installiert
 Has its own page: Launch > {0} ||| Hat eine eigene Seite: Starten > {0}
 Settings on its own page ||| Einstellungen auf eigener Seite
-UI design by ||| UI-Design von
 Open its page: settings, updates and the log. ||| Öffnet die eigene Seite: Einstellungen, Updates und das Log.
 Game Settings ||| Spieleinstellungen
 # Launcher 3.0 (Vodka, Gimzzy, Larp Based, interface size)

@@ -1337,7 +1337,6 @@ Open page ||| เปิดหน้า
 Installed ||| ติดตั้งแล้ว
 Has its own page: Launch > {0} ||| มีหน้าของตัวเอง: เปิดเกม > {0}
 Settings on its own page ||| ตั้งค่าในหน้าของตัวเอง
-UI design by ||| ออกแบบ UI โดย
 Open its page: settings, updates and the log. ||| เปิดหน้าของมัน: การตั้งค่า การอัปเดต และบันทึก
 Game Settings ||| ตั้งค่าเกม
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| เวอร์ชันคอนโซลที่คุณเลือกที่นี่จะถูกบันทึก และการเปิดครั้งต่อไปจะเปิดคอนโซลที่เลือกโดยตรง คุณเปลี่ยนตัวเลือกนี้ทีหลังได้จากการตั้งค่ามุมขวาบนของ Quick Play

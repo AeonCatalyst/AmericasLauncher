@@ -78,6 +78,7 @@ public partial class MainWindow
             var items = new List<RunnerProfile>(ordered);
             if (_config.AddedCustomRunners.Count < CustomIds.Length) items.Add(_addCustomItem);
 
+            ForgetSeenRunnerTags(items.OfType<RunnerProfile>());
             RunnerBox.ItemsSource = items;
             RunnerBox.SelectedItem = ordered.FirstOrDefault(p => SameId(p.Id, wanted)) ?? ordered.FirstOrDefault();
             UpdateCustomRunnerBlocks();
@@ -624,7 +625,7 @@ public partial class MainWindow
     /// <summary>Darner's releases page.</summary>
     private void NvidiaReleases_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo($"{NvidiaSite}/{NvidiaRepo}/releases") { UseShellExecute = true }); } catch { }
+        try { AmericasLauncher.Services.ExternalLink.Open($"{NvidiaSite}/{NvidiaRepo}/releases"); } catch { }
     }
 
     // ---- Page runner consoles on Launch --------------------------------------------------------------------------
@@ -690,6 +691,58 @@ public partial class MainWindow
             star.Focus();   // the card was rebuilt: keep keyboard and controller focus on its star
             if (nowFavorite) PopStar(star);
         });
+    }
+
+    /// <summary>As on Larp Based: a click on a runner's card also looks for updates, also on the one already shown.</summary>
+    private void RunnerBox_CardClicked(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ClickCount != 1) return;   // the second click of a double-click is not another request
+        Dispatcher.BeginInvoke(RunnerOpened, System.Windows.Threading.DispatcherPriority.Background);   // also the card already selected
+        for (var d = e.OriginalSource as DependencyObject; d != null && d != RunnerBox;
+             d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+        {
+            if (d is System.Windows.Controls.Primitives.ButtonBase) return;   // the star and the card's other buttons
+            if (d is System.Windows.Controls.ListBoxItem { DataContext: RunnerProfile { IsAddItem: false } profile })
+            {
+                var shown = profile == Selected;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    // Selecting a runner built from source already checks it; the others are checked here.
+                    if (Selected == profile && (shown || profile.IsPageRunner)) ClickCheckForUpdates();
+                }, System.Windows.Threading.DispatcherPriority.Background);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Presses the shown runner's own "Check for updates", only when the player could press it now.</summary>
+    private void ClickCheckForUpdates()
+    {
+        if (Selected is not { } p) return;
+        // Downloaded runners are looked up whether installed or not, as on Larp Based; never while one is working.
+        if (p.IsPageRunner)
+        {
+            if (!PageRunnerBusy(p)) PageRunnerCheck_Click(this, new RoutedEventArgs());
+            return;
+        }
+        var button = RunnerService.IsChannelRunner(p) ? VodkaCheckButton : PageRunnerCheckButton;
+        if (button is { IsEnabled: true, Visibility: Visibility.Visible })
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+    }
+
+    private string? _revealedRunnerId;
+
+    /// <summary>The banner's words rise and fade in when another runner is shown, on Launch and on Larp Based alike
+    /// (skipped when Windows animations are off).</summary>
+    private static void RevealBannerText(FrameworkElement text)
+    {
+        if (!SystemParameters.ClientAreaAnimation) return;
+        var shift = new TranslateTransform(0, 10);
+        text.RenderTransform = shift;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var time = TimeSpan.FromMilliseconds(220);
+        text.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time) { EasingFunction = ease });
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, time) { EasingFunction = ease });
     }
 
     /// <summary>A short scale pop on the star that was just filled (skipped when Windows animations are off).</summary>
