@@ -91,7 +91,9 @@ public partial class MainWindow
         try
         {
             var installer = install ? await TrueKeysInstallerAsync() : TrueKeysService.FindAnyInstaller() ?? await TrueKeysInstallerAsync();
-            var (code, output) = await TrueKeysInstallerRunAsync(installer, install ? "--install" : "--uninstall", dir);
+            // The game runs under Vodka, so VODKA's own keyboard and mouse mode is switched off for truekeys (--vodka).
+            var options = install ? new[] { "--vodka" } : Array.Empty<string>();
+            var (code, output) = await TrueKeysInstallerRunAsync(installer, install ? "--install" : "--uninstall", dir, options);
             Log($"truekeys {(install ? "install" : "uninstall")} (exit {code}): {output}");
             System.Windows.MessageBox.Show(string.IsNullOrWhiteSpace(output) ? "Done." : output, "truekeys",
                 MessageBoxButton.OK, code == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
@@ -130,7 +132,7 @@ public partial class MainWindow
         }
     }
 
-    private static async Task<(int Code, string Output)> TrueKeysInstallerRunAsync(string installer, string flag, string gameDir)
+    private static async Task<(int Code, string Output)> TrueKeysInstallerRunAsync(string installer, string flag, string gameDir, string[] options)
     {
         var psi = new ProcessStartInfo(installer)
         {
@@ -142,6 +144,7 @@ public partial class MainWindow
         };
         psi.ArgumentList.Add(flag);
         psi.ArgumentList.Add(gameDir);
+        foreach (var option in options) psi.ArgumentList.Add(option);
         using var proc = Process.Start(psi) ?? throw new InvalidOperationException("truekeys-installer.exe did not start.");
         var stdout = proc.StandardOutput.ReadToEndAsync();
         var stderr = proc.StandardError.ReadToEndAsync();
