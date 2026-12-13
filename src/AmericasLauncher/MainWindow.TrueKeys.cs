@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using AmericasLauncher.Services;
 
@@ -152,12 +154,16 @@ public partial class MainWindow
             var options = install ? new[] { "--vodka" } : Array.Empty<string>();
             var (code, output) = await TrueKeysInstallerRunAsync(installer, install ? "--install" : "--uninstall", dir, options);
             Log($"truekeys {(install ? "install" : "uninstall")} (exit {code}): {output}");
+            var bindingsNote = code == 0 ? SetVodkaBindingsEnabled(install) : null;
             if (code == 0)
             {
                 _config.TrueKeysInstalledTag = install ? tag ?? "" : "";
                 _configService.Save(_config);
             }
-            System.Windows.MessageBox.Show(string.IsNullOrWhiteSpace(output) ? "Done." : output, "truekeys",
+            if (bindingsNote != null) Log($"truekeys: {bindingsNote}");
+            var text = string.IsNullOrWhiteSpace(output) ? "Done." : output;
+            if (bindingsNote != null) text += "\n\n" + bindingsNote;
+            System.Windows.MessageBox.Show(text, "truekeys",
                 MessageBoxButton.OK, code == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
         catch (OperationCanceledException)
@@ -173,6 +179,60 @@ public partial class MainWindow
         {
             _trueKeysBusy = false;
             RefreshTrueKeysPanel();
+        }
+    }
+
+    /// <summary>VODKA's bindings.ini in its own release folder (the file VODKA reads for its keyboard and mouse mode).</summary>
+    private static string VodkaBindingsPath() =>
+        Path.Combine(RunnerService.EffectiveRunnersRoot, "sources", "vodka", "target", "release", "bindings.ini");
+
+    /// <summary>
+    /// Puts "Enabled = 0  # truekeys; before: ..." at the top of VODKA's bindings.ini on install, which switches VODKA's
+    /// keyboard and mouse mode off. On uninstall it writes "Enabled = 1" at the top instead. Returns a note for the user when
+    /// the file could not be changed, otherwise null.
+    /// </summary>
+    private static string? SetVodkaBindingsEnabled(bool install)
+    {
+        try
+        {
+            var path = VodkaBindingsPath();
+            if (!File.Exists(path))
+                return "VODKA's bindings.ini was not found, so VODKA's keyboard mode could not be switched off. Start VODKA once, then reinstall truekeys.";
+
+            var lines = File.ReadAllLines(path).ToList();
+            string? prior = null;
+            for (int i = lines.Count - 1; i >= 0; i--)
+            {
+                var line = lines[i].TrimStart();
+                if (!line.StartsWith("Enabled", StringComparison.OrdinalIgnoreCase) || !line.Contains('=')) continue;
+                if (lines[i].Contains("truekeys", StringComparison.OrdinalIgnoreCase))
+                {
+                    var m = Regex.Match(lines[i], @"before:\s*(.+)$");
+                    if (m.Success) prior ??= m.Groups[1].Value.Trim();
+                }
+                else
+                {
+                    prior ??= lines[i][(lines[i].IndexOf('=') + 1)..].Split('#')[0].Trim();
+                }
+                lines.RemoveAt(i);
+            }
+
+            if (install)
+            {
+                var before = string.IsNullOrEmpty(prior) ? "not set" : prior;
+                lines.Insert(0, $"Enabled = 0  # truekeys; before: {before}");
+            }
+            else
+            {
+                lines.Insert(0, "Enabled = 1");
+            }
+            File.WriteAllLines(path, lines);
+            Log($"truekeys: {(install ? "Enabled = 0" : "Enabled = 1")} written to {path}");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return "Could not change VODKA's bindings.ini: " + ex.Message;
         }
     }
 
