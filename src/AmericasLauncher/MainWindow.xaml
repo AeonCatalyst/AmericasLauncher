@@ -571,6 +571,17 @@
                                 <TextBlock Text="Save" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton x:Name="SaveBackupNavButton" GroupName="Nav"
+                                     Style="{StaticResource NavRadioStyle}" HorizontalContentAlignment="Stretch"
+                                     Checked="Nav_Checked">
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource NavIcon}" Text="&#xE777;"/>
+                                <TextBlock Text="Save Backup" VerticalAlignment="Center"/>
+                                <Border Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,4,0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                </Border>
+                            </DockPanel>
+                        </RadioButton>
                         <RadioButton x:Name="ModsNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}"
                                      Checked="Nav_Checked">
@@ -2931,6 +2942,23 @@
                         <Border Style="{StaticResource FolderListCard}">
                             <StackPanel x:Name="RuntimePanel"/>
                         </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <!-- VIEW: SAVE BACKUP (built in MainWindow.SaveBackup.cs) -->
+                <ScrollViewer x:Name="SaveBackupView" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,0,16">
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Save Backup" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource SubPageGearButton}"
+                                    ToolTip="Refresh" Click="SaveBackupRefresh_Click">
+                                <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"/>
+                            </Button>
+                        </Grid>
+                        <StackPanel x:Name="SaveBackupPanel"/>
                     </StackPanel>
                 </ScrollViewer>
                 <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="0,0,24,0" VerticalScrollBarVisibility="Disabled">

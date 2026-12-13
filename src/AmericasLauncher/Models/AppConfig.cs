@@ -136,6 +136,18 @@ public sealed class AppConfig
     /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
 
+    /// <summary>Save Backup: back up the best save on its own (on start, every few minutes, and when a game closes).</summary>
+    public bool SaveBackupAuto { get; set; } = true;
+
+    /// <summary>Save Backup: minutes between two checks while the launcher is open; 0 = only on start and when a game closes.</summary>
+    public int SaveBackupIntervalMinutes { get; set; } = 10;
+
+    /// <summary>Save Backup: which save is the best one, "progress" (most story progress, then newest) or "latest" (newest, then most progress).</summary>
+    public string SaveBackupPick { get; set; } = "progress";
+
+    /// <summary>Save Backup: folders the user added beside the runners' own saves folders.</summary>
+    public List<string> SaveBackupFolders { get; set; } = new();
+
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
     public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
