@@ -509,15 +509,7 @@ public partial class MainWindow
         win.Closed += (_, _) => cts.Cancel();
         win.Loaded += async (_, _) =>
         {
-            // Desktop, Downloads and Documents first: builds sit deeper there than a whole-drive search goes.
-            var roots = new[]
-                {
-                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
-                }.Where(Directory.Exists)
-                .Concat(DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.RootDirectory.FullName))
-                .ToList();
+            var roots = InstallFinder.DefaultRoots();
             try
             {
                 await Task.Run(() => InstallFinder.Search(roots, repositories,
