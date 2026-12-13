@@ -24,7 +24,7 @@ public sealed class LaunchService
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
-        string resolution = "default")
+        string resolution = "default", Action<RunProblem>? onProblem = null)
     {
         if (await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
             throw new InvalidOperationException(problem);
@@ -135,21 +135,21 @@ public sealed class LaunchService
         }
 
         // A runner can exit before its first log read. Drain its last error before reporting the exit.
-        _ = Task.Run(() => FollowGameAsync(process, p.Id == "vodka", log, onExited));
+        var diagnosis = new RunDiagnosis(gameExe);
+        _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct));
         return process;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
 
-    private static async Task FollowGameAsync(Process process, bool vodka, Action<string> log, Action? onExited)
+    private static async Task FollowGameAsync(Process process, RunDiagnosis diagnosis, Action<string> log,
+        Action? onExited, Action<RunProblem>? onProblem, CancellationToken stopped)
     {
         using var stop = new CancellationTokenSource();
-        var missingTable = false;
         var tail = TailAsync(GameLogPath, line =>
         {
             log(line);
-            if (vodka && line.Contains("no table of the pieces' functions for this build", StringComparison.OrdinalIgnoreCase))
-                missingTable = true;
+            diagnosis.Watch(line);
         }, stop.Token);
         try
         {
@@ -157,11 +157,10 @@ public sealed class LaunchService
             stop.Cancel();
             try { await tail.WaitAsync(TimeSpan.FromSeconds(2)); }
             catch (TimeoutException) { /* a busy log reader must not keep the launcher locked */ }
-            if (tail.IsCompletedSuccessfully && missingTable)
-                log("[!!] This version of Vodka has no function table for the selected game build. " +
-                    "Check the game executable in Settings, then update Vodka's source and build it again. " +
-                    "If it still fails, report the game build and Vodka version to the runner project.");
             log($"Process exited with code {process.ExitCode}.");
+            // A game the player stopped is not a failure.
+            if (!stopped.IsCancellationRequested && diagnosis.Finish(process.ExitCode) is { } problem)
+                onProblem?.Invoke(problem);
         }
         catch { /* the launcher or process was closed */ }
         finally

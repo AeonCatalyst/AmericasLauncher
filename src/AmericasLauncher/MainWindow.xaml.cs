@@ -980,6 +980,8 @@ public partial class MainWindow : Window
         DiscordRpcService.SetBuild("Darner");
         PlayTimeStart("nvidia", "Darner");
         NvidiaLog($"> {exe}");
+        HideRunProblem();
+        var diagnosis = new RunDiagnosis(Path.Combine(Path.GetDirectoryName(exe)!, "game_scarlett_master.exe"));
         // "Preload shaders" is for this start only.
         var preload = _preloadOnce;
         _preloadOnce = false;
@@ -990,12 +992,13 @@ public partial class MainWindow : Window
         try
         {
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), NvidiaLog,
+                exe, "", Path.GetDirectoryName(exe), line => { NvidiaLog(line); diagnosis.Watch(line); },
                 send => { _nvidiaSend = send; },
                 cts.Token,
                 // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
                 preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null);
             NvidiaLog($"darner.exe exited with code {code}.");
+            ShowRunProblem(diagnosis.Finish(code), NvidiaLog);
         }
         catch (OperationCanceledException)
         {
@@ -3078,6 +3081,7 @@ public partial class MainWindow : Window
         if (!ConfirmBeforeLaunch()) return;
 
         var cts = new CancellationTokenSource();
+        HideRunProblem();
         _launchCts = cts;
         _launchProfile = profile;
         DiscordRpcService.SetBuild(DiscordBuildName(profile));
@@ -3097,6 +3101,7 @@ public partial class MainWindow : Window
                         "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
                         sourceDir, Log, cts.Token);
                     Log($"PLAY_AMD.ps1 exited with code {code}.");
+                    ShowRunProblem(new RunDiagnosis(exe).Finish(code), Log);
                     EndLaunch(cts);
                     return;
                 }
@@ -3115,7 +3120,8 @@ public partial class MainWindow : Window
                 consoleMode: ConsoleModeFor(profile),
                 resolution: ResolutionFor(profile),
                 gpu: SelectedGpu,
-                useRecommended: _config.UseRecommended);
+                useRecommended: _config.UseRecommended,
+                onProblem: problem => ShowRunProblem(problem, Log));
 
             // Stop was clicked just as the game process was being started: close it right away.
             if (!ReferenceEquals(_launchCts, cts))
