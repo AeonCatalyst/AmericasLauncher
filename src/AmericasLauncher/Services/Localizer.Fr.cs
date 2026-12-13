@@ -1447,5 +1447,29 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| L�
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limite les requêtes. Réessayez plus tard ou consultez la page de l’auteur.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Ce runner n’a pas de dossier réservé aux mods. Vérifiez ses paramètres ou consultez les instructions de l’auteur.
 Wait for the current operation or game to finish. ||| Attendez la fin de l’opération en cours ou du jeu.
+# Jaxe
+  by MrEikka |||   par MrEikka
+by MrEikka ||| par MrEikka
+Choose a Jaxe release to download: ||| Choisissez une version de Jaxe à télécharger :
+Choose the new folder for Jaxe ||| Choisir le nouveau dossier de Jaxe
+Close Jaxe first, then move its folder. ||| Fermez d'abord Jaxe, puis déplacez son dossier.
+Could not start Jaxe: {0} ||| Impossible de lancer Jaxe : {0}
+Downloading Jaxe... ||| Téléchargement de Jaxe...
+Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| Télécharge la dernière version stable de Jaxe. Vos réglages, sauvegardes, cache de shaders et journaux sont conservés.
+First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| Premier lancement : choisissez le dossier du jeu et le profil de la carte graphique dans la fenêtre de Jaxe, puis appuyez sur Jouer là-bas. Ensuite, Jouer ici utilise ces réglages.
+For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| Pour les cartes AMD Radeon (RX 6000 et plus récentes). Installer télécharge le zip de Jaxe et le décompresse ; vos réglages, sauvegardes, cache de shaders et journaux sont conservés lors des mises à jour.
+Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| Installer la dernière télécharge la version stable la plus récente de Jaxe. Installer une ancienne vous laisse choisir n'importe quelle version.
+Jaxe Settings ||| Réglages de Jaxe
+Jaxe is already running. ||| Jaxe est déjà en cours d'exécution.
+Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe ou sa fenêtre de lanceur est encore ouvert. Fermez-les, puis réinstallez.
+No releases with a jaxe zip were found. ||| Aucune version avec le zip de jaxe n'a été trouvée.
+Opening Jaxe's window... ||| Ouverture de la fenêtre de Jaxe...
+Pick any Jaxe release. ||| Choisissez n'importe quelle version de Jaxe.
+Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| Lancement du jeu avec vos réglages Jaxe. Son journal se trouve dans le dossier logs de Jaxe.
+Starts the game with the settings saved in Jaxe's own window. ||| Lance le jeu avec les réglages enregistrés dans la fenêtre de Jaxe.
+Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| Astuce : la première fois, cliquez sur l'engrenage pour ouvrir la fenêtre de Jaxe, choisissez le dossier du jeu et le profil de votre carte graphique, puis appuyez sur Jouer là-bas : les shaders sont compilés une seule fois. Ensuite, Lancer le jeu démarre le jeu avec ces réglages.
+the download is incomplete ({n0} of {n1} bytes). ||| le téléchargement est incomplet ({n0} sur {n1} octets).
+the latest release has no jaxe zip. Use the Releases page. ||| la dernière version n'a pas de zip jaxe. Utilisez la page des versions.
+the zip has no jaxe launcher. ||| le zip ne contient pas le lanceur de jaxe.
 """;
 }

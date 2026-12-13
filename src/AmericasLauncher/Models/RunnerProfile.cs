@@ -114,12 +114,13 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
 
     /// <summary>
-    /// Darner, FoxHound and ReVIctory: they come as a release, so the generic runner code (git, build, launch) skips
-    /// them. Darner is installed, started and set up by its own page (Launch > Darner) and is listed on Launch too;
-    /// FoxHound and ReVIctory have no page and are handled on the Launch page alone.
+    /// Darner, FoxHound, Jaxe and ReVIctory: they come as a release, so the generic runner code (git, build, launch)
+    /// skips them. Darner is installed, started and set up by its own page (Launch > Darner) and is listed on Launch too;
+    /// FoxHound, Jaxe and ReVIctory have no page and are handled on the Launch page alone.
     /// </summary>
     [JsonIgnore] public bool IsPageRunner => Id.Equals("nvidia", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("foxhound", StringComparison.OrdinalIgnoreCase)
+        || Id.Equals("jaxe", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("revictory", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("minixs", StringComparison.OrdinalIgnoreCase);
 

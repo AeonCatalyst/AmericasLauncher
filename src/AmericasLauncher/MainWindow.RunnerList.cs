@@ -189,9 +189,9 @@ public partial class MainWindow
         _ = OnRunnerSelectionChangedAsync();
     }
 
-    // ---- Page runners: Darner, FoxHound, ReVIctory -----------------------------------------------------------------
+    // ---- Page runners: Darner, FoxHound, Jaxe, ReVIctory -----------------------------------------------------------
     // Runners that come as a release (no git, no build). Darner is also a page in the sidebar: that page installs,
-    // starts and sets it up, and the Launch panel only shows its state and calls the page's handlers. FoxHound and
+    // starts and sets it up, and the Launch panel only shows its state and calls the page's handlers. FoxHound, Jaxe and
     // ReVIctory have no page: their install menu, update check, settings, options and console are all on the Launch
     // panel, shown while their card is selected. CNF stays on its own page and is not listed.
 
@@ -199,6 +199,11 @@ public partial class MainWindow
     {
         Id = "foxhound", Name = "FoxHound", Author = "  by readmet3xt-lab",
         Notes = "Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)."
+    };
+    private readonly RunnerProfile _jaxeItem = new()
+    {
+        Id = "jaxe", Name = "Jaxe", Author = "  by MrEikka", IsNew = true,
+        Notes = "For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update."
     };
     private readonly RunnerProfile _reVIctoryItem = new()
     {
@@ -215,8 +220,12 @@ public partial class MainWindow
     private static bool IsMiniXs(RunnerProfile? p) => SameId(p?.Id, "minixs");
     private static bool IsFoxHound(RunnerProfile? p) => SameId(p?.Id, "foxhound");
     private static bool IsReVIctory(RunnerProfile? p) => SameId(p?.Id, "revictory");
+    private static bool IsJaxe(RunnerProfile? p) => SameId(p?.Id, "jaxe");
 
-    /// <summary>Darner (its entry in Data\runners.json), FoxHound and ReVIctory.</summary>
+    /// <summary>FoxHound and Jaxe: standalone programs with their own window. Not stopped from here, no console on Launch.</summary>
+    private static bool OwnWindowRunner(RunnerProfile? p) => IsFoxHound(p) || IsJaxe(p);
+
+    /// <summary>Darner (its entry in Data\runners.json), FoxHound, Jaxe and ReVIctory.</summary>
     private IEnumerable<RunnerProfile> PageRunners()
     {
         if (_profiles?.FirstOrDefault(IsNvidiaProfile) is { } darner)
@@ -225,6 +234,7 @@ public partial class MainWindow
             yield return darner;
         }
         yield return _foxHoundItem;
+        yield return _jaxeItem;
         yield return _reVIctoryItem;
         yield return _miniXsItem;
     }
@@ -234,19 +244,20 @@ public partial class MainWindow
         p.IsPageRunner ? PageRunnerInstalled(p) : _runners.IsInstalled(p);
 
     private bool PageRunnerInstalled(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? NvidiaInstalled : IsFoxHound(p) ? FoxHoundInstalled : IsMiniXs(p) ? MiniXsService.IsInstalled : ReVIctoryInstalled;
+        IsNvidiaProfile(p) ? NvidiaInstalled : IsFoxHound(p) ? FoxHoundInstalled : IsJaxe(p) ? JaxeInstalled : IsMiniXs(p) ? MiniXsService.IsInstalled : ReVIctoryInstalled;
 
     /// <summary>Downloading, checking or unpacking.</summary>
     private bool PageRunnerBusy(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? _nvidiaBusy : IsFoxHound(p) ? _foxBusy : IsMiniXs(p) ? (_mxBusy || _mxRunning) : _reviBusy;
+        IsNvidiaProfile(p) ? _nvidiaBusy : IsFoxHound(p) ? _foxBusy : IsJaxe(p) ? _jaxeBusy : IsMiniXs(p) ? (_mxBusy || _mxRunning) : _reviBusy;
 
-    /// <summary>Darner and ReVIctory run inside the launcher (with a log and an input line); FoxHound runs in its own window.</summary>
+    /// <summary>Darner and ReVIctory run inside the launcher (with a log and an input line); FoxHound and Jaxe run in their own window.</summary>
     private bool PageRunnerRunning(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? _nvidiaRunning : IsMiniXs(p) ? false : !IsFoxHound(p) && _reviRunning;   // MiniXS has no Stop
+        IsNvidiaProfile(p) ? _nvidiaRunning : IsMiniXs(p) ? false : !OwnWindowRunner(p) && _reviRunning;   // MiniXS has no Stop
 
     private (string Exe, string Tag) PageRunnerFiles(RunnerProfile p) =>
         IsNvidiaProfile(p) ? (NvidiaExe, _config.NvidiaTag)
         : IsFoxHound(p) ? (FoxHoundExe, _config.FoxHoundTag)
+        : IsJaxe(p) ? (JaxeExe, JaxeVersion.Length == 0 ? "" : "v" + JaxeVersion)
         : IsMiniXs(p) ? (MiniXsService.Exe, MiniXsService.LoadState().Tag ?? "")
         : (ReVIctoryExe, _config.ReVIctoryTag);
 
@@ -296,15 +307,18 @@ public partial class MainWindow
 
         var review = _config.ReviewBeforeBuild;
         var fox = IsFoxHound(Selected);
+        var jaxe = IsJaxe(Selected);
         CustomReleaseButton.Visibility = Visibility.Collapsed;   // Custom Runners with releases only (set below)
         // The gear on the banner is the gear on the card: the runner's settings or options.
         RunnerGearButton.Visibility = Selected != null ? Visibility.Visible : Visibility.Collapsed;
         RunnerGearButton.ToolTip = fox ? "Settings"
+            : jaxe ? "Jaxe Settings"
             : IsReVIctory(Selected) ? "More options"
             : Selected is { IsPageRunner: true } ? "Open its page: settings, updates and the log."
             : "Launch options for this runner";
         LaunchButton.ToolTip = fox && FoxHoundInstalled
-            ? "Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." : null;
+            ? "Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window."
+            : jaxe && JaxeInstalled ? "Starts the game with the settings saved in Jaxe's own window." : null;
         // Vodka and VIctory-Bogdy turn the primary button grey until they are built: every other runner gets it back.
         LaunchButton.Style = (Style)FindResource("PatriotRedButton");
         if (Selected is not { IsPageRunner: true } page)
@@ -369,7 +383,7 @@ public partial class MainWindow
         PageRunnerNoteText.Visibility = Visibility.Collapsed;
         // Darner and ReVIctory run inside the launcher: while one runs, the primary button stops it.
         VodkaCheckButton.Visibility = Visibility.Collapsed;
-        var stoppable = running && !IsFoxHound(page);
+        var stoppable = running && !OwnWindowRunner(page);
         LaunchButton.Content = stoppable ? "■  Stop Game" : installed ? "▶  Launch Game" : "Install";
         LaunchButton.IsEnabled = idle || stoppable;
         // Darner's Install goes to its page; FoxHound's and ReVIctory's opens their menu here (Install last / Install old).
@@ -377,6 +391,7 @@ public partial class MainWindow
         InstallButton.Tag = "\uE896";
         InstallButton.ToolTip = darner ? null
             : IsFoxHound(page) ? "Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included."
+            : IsJaxe(page) ? "Install last downloads the newest stable Jaxe. Install old lets you pick any release."
             : "Install last downloads the newest victory.exe. Install old lets you pick any release.";
         InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
         InstallButton.IsEnabled = idle;
@@ -393,13 +408,15 @@ public partial class MainWindow
         }
         else
         {
-            RunnerColorLegendText.Text = IsFoxHound(page) ? FoxHoundStatus : ReVIctoryStatus;   // replaces Darner's binding
+            RunnerColorLegendText.Text = IsFoxHound(page) ? FoxHoundStatus : IsJaxe(page) ? JaxeStatus : ReVIctoryStatus;   // replaces Darner's binding
         }
         // Only a real version is worth a line; "not installed" is already said above and "unknown" says nothing.
         var hasVersion = installed && !string.IsNullOrWhiteSpace(tag);
         VersionText.Text = hasVersion ? "Emulator version: " + tag : "";
         VersionText.Visibility = hasVersion ? Visibility.Visible : Visibility.Collapsed;
-        PageRunnerEmptyText.Text = Localizer.T("Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).");
+        PageRunnerEmptyText.Text = Localizer.T(IsJaxe(page)
+            ? "Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings."
+            : "Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).");
         PlacePageConsoles();
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(page)) MiniXsApplyLaunchUi(installed, idle);
@@ -418,6 +435,7 @@ public partial class MainWindow
     {
         if (!PageRunnerInstalled(p)) { PageRunnerInstall(p); return; }
         if (IsFoxHound(p)) { FoxHoundOpen_Click(this, new RoutedEventArgs()); return; }
+        if (IsJaxe(p)) { JaxePlay_Click(this, new RoutedEventArgs()); return; }
         if (PageRunnerRunning(p))
         {
             if (IsNvidiaProfile(p)) NvidiaStop_Click(this, new RoutedEventArgs());
@@ -443,7 +461,7 @@ public partial class MainWindow
         {
             if (IsNvidiaProfile(p)) { NvidiaInstall_Click(this, new RoutedEventArgs()); return; }
             if (!ReferenceEquals(Selected, p)) return;   // another card was picked meanwhile: its buttons are not this runner's
-            var menu = IsFoxHound(p) ? FoxHoundInstallMenu : IsMiniXs(p) ? MiniXsInstallMenu : ReVIctoryInstallMenu;
+            var menu = IsFoxHound(p) ? FoxHoundInstallMenu : IsJaxe(p) ? JaxeInstallMenu : IsMiniXs(p) ? MiniXsInstallMenu : ReVIctoryInstallMenu;
             menu.PlacementTarget = IsMiniXs(p) ? MiniXsInstallButton : InstallButton.IsVisible ? InstallButton : LaunchButton;
             menu.IsOpen = true;
         });
@@ -457,6 +475,7 @@ public partial class MainWindow
     {
         if (IsNvidiaProfile(p)) { NvidiaNavButton.IsChecked = true; return; }
         if (IsFoxHound(p)) { FoxHoundSettings_Click(this, new RoutedEventArgs()); return; }
+        if (IsJaxe(p)) { JaxeOpen_Click(this, new RoutedEventArgs()); return; }   // Jaxe's own window has every setting
         RunnerBox.SelectedItem = p;   // shows its banner, and the gear the menu opens beside
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
@@ -608,6 +627,7 @@ public partial class MainWindow
         if (Selected is not { IsPageRunner: true } p) return;
         if (IsNvidiaProfile(p)) NvidiaCheck_Click(sender, e);
         else if (IsFoxHound(p)) FoxHoundCheck_Click(sender, e);
+        else if (IsJaxe(p)) JaxeCheck_Click(sender, e);
         else if (IsMiniXs(p)) MiniXsCheck_Click(sender, e);
         else ReVIctoryCheck_Click(sender, e);
     }
@@ -617,6 +637,7 @@ public partial class MainWindow
     {
         if (Selected is not { IsPageRunner: true } p) return;
         if (IsFoxHound(p)) { FoxHoundReleases_Click(sender, e); return; }
+        if (IsJaxe(p)) { JaxeReleases_Click(sender, e); return; }
         if (!IsNvidiaProfile(p)) { ReVIctoryReleases_Click(sender, e); return; }
         NvidiaReleases_Click(sender, e);
     }
@@ -660,7 +681,7 @@ public partial class MainWindow
 
         PageRunnerConsoleHost.Visibility = darnerOnLaunch ? Visibility.Visible : Visibility.Collapsed;
         ReVIctoryConsoleHost.Visibility = IsReVIctory(page) ? Visibility.Visible : Visibility.Collapsed;
-        PageRunnerEmptyState.Visibility = IsFoxHound(page) ? Visibility.Visible : Visibility.Collapsed;
+        PageRunnerEmptyState.Visibility = OwnWindowRunner(page) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Open page on Launch: Darner's own page.</summary>

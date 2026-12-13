@@ -1438,5 +1438,29 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| 下
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub 正在限制请求，请稍后重试或打开作者主页。
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此运行器没有专用模组文件夹，请检查设置或查看作者的说明。
 Wait for the current operation or game to finish. ||| 请等待当前操作或游戏结束。
+# Jaxe
+  by MrEikka |||   作者：MrEikka
+by MrEikka ||| 作者：MrEikka
+Choose a Jaxe release to download: ||| 选择要下载的 Jaxe 版本：
+Choose the new folder for Jaxe ||| 选择 Jaxe 的新文件夹
+Close Jaxe first, then move its folder. ||| 请先关闭 Jaxe，再移动其文件夹。
+Could not start Jaxe: {0} ||| 无法启动 Jaxe：{0}
+Downloading Jaxe... ||| 正在下载 Jaxe...
+Downloads the newest stable Jaxe release. Your settings, saves, shader cache and logs are kept. ||| 下载最新的 Jaxe 稳定版。你的设置、存档、着色器缓存和日志会保留。
+First start: choose your game folder and graphics card profile in Jaxe's window, then press Play there. After that, Play here uses those settings. ||| 首次启动：请在 Jaxe 的窗口中选择游戏文件夹和显卡配置，然后在那里点击开始游戏。之后，这里的开始游戏会使用这些设置。
+For AMD Radeon cards (RX 6000 and newer). Install downloads the Jaxe zip and unpacks it; your settings, saves, shader cache and logs are kept when you update. ||| 适用于 AMD Radeon 显卡（RX 6000 及更新型号）。安装会下载 Jaxe 压缩包并解压；更新时会保留你的设置、存档、着色器缓存和日志。
+Install last downloads the newest stable Jaxe. Install old lets you pick any release. ||| 安装最新版会下载最新的 Jaxe 稳定版。安装旧版可让你选择任意版本。
+Jaxe Settings ||| Jaxe 设置
+Jaxe is already running. ||| Jaxe 已在运行。
+Jaxe or its launcher window is still open. Close them, then install again. ||| Jaxe 或其启动器窗口仍处于打开状态。请关闭后再重新安装。
+No releases with a jaxe zip were found. ||| 未找到包含 jaxe zip 的版本。
+Opening Jaxe's window... ||| 正在打开 Jaxe 窗口...
+Pick any Jaxe release. ||| 选择任意 Jaxe 版本。
+Starting the game with your Jaxe settings. Its log is in the logs folder of Jaxe. ||| 正在使用你的 Jaxe 设置启动游戏。日志位于 Jaxe 的 logs 文件夹。
+Starts the game with the settings saved in Jaxe's own window. ||| 使用 Jaxe 自己窗口中保存的设置启动游戏。
+Tip: the first time, click the gear to open Jaxe's window, pick your game folder and your graphics card's profile, and press Play there: it compiles the shaders once. After that, Launch Game starts the game with those settings. ||| 提示：首次使用时，请点击齿轮打开 Jaxe 窗口，选择游戏文件夹和你的显卡配置，并在那里点击开始游戏：着色器只会编译一次。之后，“启动游戏”会使用这些设置启动游戏。
+the download is incomplete ({n0} of {n1} bytes). ||| 下载不完整（{n0} / {n1} 字节）。
+the latest release has no jaxe zip. Use the Releases page. ||| 最新版本没有 jaxe zip。请使用发布页面。
+the zip has no jaxe launcher. ||| 压缩包中没有 jaxe 启动器。
 """;
 }

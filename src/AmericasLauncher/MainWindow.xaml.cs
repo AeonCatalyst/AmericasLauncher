@@ -68,6 +68,7 @@ public partial class MainWindow : Window
         CnfCommunityFolderOverride = _config.CnfCommunityFolder;
         CnfAmdFolderOverride = _config.CnfAmdFolder;
         FoxHoundFolderOverride = _config.FoxHoundFolder;
+        JaxeFolderOverride = _config.JaxeFolder;
         _profiles = ConfigService.LoadProfiles();
         foreach (var id in CustomIds)
         {
@@ -2190,7 +2191,7 @@ public partial class MainWindow : Window
         || _reviBusy || _reviRunning
         || _mxBusy || _mxRunning || _menyooBusy || _vodkaMoving
         || _storageDeleting || _runtimeDownloads > 0
-        || _foxBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
+        || _foxBusy || _jaxeBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
 
     /// <summary>
     /// Returns once nothing is running. An update restarts the launcher, so it waits here: closing the launcher in the
@@ -2485,7 +2486,7 @@ public partial class MainWindow : Window
     /// <summary>One line of the Runners card: the runner's name, its address and the page it opens.</summary>
     private sealed record RunnerLink(string Name, string Description, string Url);
 
-    /// <summary>Custom Runners first, then Darner, FoxHound, ReVIctory, CNF and VIctory - SandBar.</summary>
+    /// <summary>Custom Runners first, then Darner, FoxHound, Jaxe, ReVIctory, CNF and VIctory - SandBar.</summary>
     private List<RunnerLink> BuildRunnerLinks()
     {
         var links = new List<RunnerLink>();
@@ -2498,6 +2499,7 @@ public partial class MainWindow : Window
         {
             ("Darner", "https://git.gtahub.st/TrustNo1/Darner"),
             ("FoxHound", FoxHoundPage),
+            ("Jaxe", JaxePage),
             ("ReVIctory", "https://github.com/ReTerryDavis/ReVIctory"),
             ("CNF", CnfPage),
             ("VIctory - SandBar", "https://github.com/SandBar-developer/VIctory-SandBar"),
