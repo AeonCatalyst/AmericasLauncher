@@ -28,7 +28,25 @@ ProcessRunner.NoGitPrompts(env);
 Check(env["GIT_CONFIG_COUNT"] == "4", "Expected proxy, CA, scoped proxy and helper reset");
 Check(env["GIT_TERMINAL_PROMPT"] == "0" && env["GCM_INTERACTIVE"] == "never"
     && env["GIT_ASKPASS"] == "echo" && env["SSH_ASKPASS"] == "echo", "Prompts enabled");
-Check(env["GIT_CONFIG_NOSYSTEM"] == "1" && env["GIT_CONFIG_GLOBAL"] == "NUL", "Unexpected machine config");
+// Git reads an empty file of the launcher's in place of ~/.gitconfig. The device name "NUL" made git stop with
+// "unable to access 'NUL': Invalid argument" on some PCs.
+Check(env["GIT_CONFIG_NOSYSTEM"] == "1" && env["GIT_CONFIG_GLOBAL"] is { } globalConfig && Path.IsPathFullyQualified(globalConfig)
+    && File.Exists(globalConfig) && new FileInfo(globalConfig).Length == 0, "Unexpected machine config");
+var configFolder = Directory.CreateTempSubdirectory("empty-gitconfig-");
+try
+{
+    var made = ProcessRunner.EmptyGitConfigFile(Path.Combine(configFolder.FullName, "new folder"));
+    Check(File.Exists(made) && new FileInfo(made).Length == 0, "The empty config file was not created");
+    File.WriteAllText(made, "[credential]\n\thelper = manager\n");
+    Check(ProcessRunner.EmptyGitConfigFile(Path.GetDirectoryName(made)) == made && new FileInfo(made).Length == 0,
+        "A setting written to the empty config file was kept");
+    // A folder that cannot be made (a file is in its place): the previous value, not an exception.
+    Check(ProcessRunner.EmptyGitConfigFile(Path.Combine(made, "below a file")) == "NUL", "No fallback when the file cannot be made");
+}
+finally
+{
+    configFolder.Delete(true);
+}
 Check(env["HTTPS_PROXY"] == "http://proxy.invalid:8080" && env["GIT_SSL_CAINFO"] == @"C:\Test CA\cert.pem",
     "Environment settings changed");
 foreach (var count in new[] { null, "", "-1", "not a number", "2147483647" })
