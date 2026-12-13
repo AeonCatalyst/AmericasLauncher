@@ -427,6 +427,14 @@ public partial class MainWindow
     private void HomeRunnerChip_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button { Tag: string runner }) return;
+        if (runner == "minixs")
+        {
+            // MiniXS lives on the Launch page, so open that and select its card
+            LaunchNavButton.IsChecked = true;
+            if (RunnerBox.Items.OfType<RunnerProfile>().FirstOrDefault(IsMiniXs) is { } mini)
+                RunnerBox.SelectedItem = mini;
+            return;
+        }
         CnfNavButton.IsChecked = true;
         switch (runner)
         {

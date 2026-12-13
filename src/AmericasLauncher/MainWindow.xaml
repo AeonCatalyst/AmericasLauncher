@@ -1639,7 +1639,7 @@
                                             <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity in Larp Based" Click="HomeRunnerChip_Click"/>
                                             <Button Style="{StaticResource HomeRunnerChipLink}" Tag="original" Content="Original CNF in Larp Based" Click="HomeRunnerChip_Click"/>
                                             <Button Style="{StaticResource HomeRunnerChipLink}" Tag="gimzzy" Content="Gimzzy in Larp Based" Click="HomeRunnerChip_Click"/>
-                                            <Border Style="{StaticResource HomeRunnerChip}"><TextBlock Text="MiniXS"/></Border>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="minixs" Content="MiniXS" Click="HomeRunnerChip_Click"/>
                                         </WrapPanel>
                                     </Grid>
                                     <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,16,0,0"/>
@@ -1655,7 +1655,7 @@
                                         <WrapPanel Grid.Column="1">
                                             <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity in Larp Based" Click="HomeRunnerChip_Click"/>
                                             <Button Style="{StaticResource HomeRunnerChipLink}" Tag="amd" Content="Larp-AMD in Larp Based" Click="HomeRunnerChip_Click"/>
-                                            <Border Style="{StaticResource HomeRunnerChip}"><TextBlock Text="MiniXS"/></Border>
+                                            <Button Style="{StaticResource HomeRunnerChipLink}" Tag="minixs" Content="MiniXS" Click="HomeRunnerChip_Click"/>
                                         </WrapPanel>
                                     </Grid>
                                 </StackPanel>
