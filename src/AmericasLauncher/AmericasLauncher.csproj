@@ -8,7 +8,9 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>AmericasLauncher</AssemblyName>
     <RootNamespace>AmericasLauncher</RootNamespace>
-    <Version>2.5.1</Version>
+    <!-- Fallback only. Release builds pass -p:Version from the tag; local builds take it from the nearest git tag (below). -->
+    <_FallbackVersion>3.0.5</_FallbackVersion>
+    <Version>$(_FallbackVersion)</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>assets\americas-logo.ico</ApplicationIcon>
   </PropertyGroup>
@@ -36,5 +38,21 @@
     <Resource Include="assets\background.jpg" />
     <Resource Include="assets\americas-logo.ico" />
   </ItemGroup>
+
+  <!--
+    Local builds (dotnet run / build) use the nearest version tag (vX.Y.Z; other tags are skipped), such as v3.0.5, as the version, so the app and its
+    update check see the same version as the release. It runs only while Version is still the fallback, so a
+    -p:Version passed on the command line (release.yml) is kept. Without git, or with no vX.Y.Z tag, the fallback is used.
+  -->
+  <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(_FallbackVersion)'">
+    <Exec Command="git describe --tags --abbrev=0 --match &quot;[vV][0-9]*.[0-9]*.[0-9]*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_GitTag" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitTagExit" />
+    </Exec>
+    <PropertyGroup Condition="'$(_GitTagExit)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_GitTag)', '^[vV]?\d+\.\d+\.\d+$'))">
+      <Version>$(_GitTag.TrimStart('v').TrimStart('V'))</Version>
+    </PropertyGroup>
+  </Target>
 
 </Project>
