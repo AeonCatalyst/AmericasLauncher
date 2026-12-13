@@ -3067,7 +3067,7 @@
                                             <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="Vice Mod + Custom Radio" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it." Style="{StaticResource PanelNote}" TextWrapping="Wrap"/>
                                                     <WrapPanel Margin="0,10,0,0">
                                                         <Button x:Name="RadioCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="RadioCheck_Click"/>
                                                         <Button x:Name="RadioGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="RadioGitHub_Click"/>

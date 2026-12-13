@@ -518,7 +518,7 @@ Custom Runner ||| Власний ранер
 Auto Update failed: ||| Помилка автооновлення:
 Could not check for updates: ||| Не вдалося перевірити оновлення:
 Failed to load: ||| Не вдалося завантажити:
-Install failed: ||| Не вдалося встановити:
+Install failed:  ||| Не вдалося встановити: 
 Loaded from ||| Завантажено з
 Update failed: ||| Не вдалося оновити:
 Custom Runner 1 ||| Власний ранер 1
@@ -1946,5 +1946,106 @@ Tip: the first time, click the gear to open Jaxe's window, pick your game folder
 the download is incomplete ({n0} of {n1} bytes). ||| завантаження неповне ({n0} з {n1} байтів).
 the latest release has no jaxe zip. Use the Releases page. ||| в останньому релізі немає zip Jaxe. Скористайтеся сторінкою релізів.
 the zip has no jaxe launcher. ||| у zip немає лаунчера Jaxe.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Додає вашу станцію до радіоколеса: локальна музика, YouTube, Plex або Spotify. «Install» запускає інсталятор автора для кожного обраного раннера (VISE теж встановлюється, якщо його немає). «Delete» зберігає вашу музику й налаштування. VISE також видаляється, якщо його не використовує жоден інший мод.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| оригінал
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Choose the folder that has {0} ||| Оберіть папку, в якій є {0}
+Choose the parent folder of Vodka's data, cache or mods folder. ||| Оберіть батьківську папку для папки даних, кешу або модів Vodka.
+Continue? ||| Продовжити?
+Contributions ||| Внесок
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start завершено. Експорти збережень, дані, моди та користувацькі папки збережено.
+Could not download Kerosene:  ||| Не вдалося завантажити Kerosene: 
+Could not download Menyoo DX12:  ||| Не вдалося завантажити Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| Не вдалося завантажити Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Не вдалося отримати інсталятор Vice Mod + Custom Radio для видалення: 
+Could not install SumoNoir Achievements:  ||| Не вдалося встановити SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| Не вдалося перемістити папку MiniXS: 
+Could not move the Vodka folder:  ||| Не вдалося перемістити папку Vodka: 
+Could not open the music folder:  ||| Не вдалося відкрити папку з музикою: 
+Could not open truekeys.ini:  ||| Не вдалося відкрити truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| Не вдалося прочитати сторінку релізів SumoNoir Achievements: 
+Could not read the SumoNoir Achievements releases:  ||| Не вдалося прочитати релізи SumoNoir Achievements: 
+Could not read the Vice Mod + Custom Radio release page:  ||| Не вдалося прочитати сторінку релізів Vice Mod + Custom Radio: 
+Could not read the Vice Mod + Custom Radio releases:  ||| Не вдалося прочитати релізи Vice Mod + Custom Radio: 
+Could not start the Kerosene script:  ||| Не вдалося запустити скрипт Kerosene: 
+Could not start the Menyoo installer:  ||| Не вдалося запустити інсталятор Menyoo: 
+Could not start the Vice Mod + Custom Radio installer:  ||| Не вдалося запустити інсталятор Vice Mod + Custom Radio: 
+Delete Achievements.dll from:  ||| Видалити Achievements.dll з: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Завантажте файли середовища виконання, які використовує Vodka. "Download all" розміщує кожен файл поруч із vodka.exe.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Увімкнути моди для Darner? Darner завантажить кожну DLL зі своєї папки модів під час наступного запуску.
+Installs on this PC ||| Встановлюється на цей ПК
+Larp build (not recognised) ||| Збірка larp (не розпізнано)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| Перемістити папку Vodka
+No Vice Mod + Custom Radio release with  ||| Не знайдено жодного релізу Vice Mod + Custom Radio з 
+No default builds or caches to remove. Custom folders are kept. ||| Немає стандартних збірок чи кешів для видалення. Користувацькі папки зберігаються.
+No releases with a Windows zip or exe were found. ||| Не знайдено жодного релізу з zip або exe для Windows.
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| У цій папці раннера не знайдено. Перетягніть папку, де лежить .exe раннера.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| Нічого не знайдено. Перетягніть папку раннера на лаунчер.
+Pick a place outside the Vodka folder. ||| Оберіть місце поза папкою Vodka.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| Портативному режиму потрібна папка, в яку можна писати. Перемістіть лаунчер у папку із правом запису.
+Restore this save into  ||| Відновити це збереження в 
+Search finished. ||| Пошук завершено.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| Кілька раннерів використовують цю папку. Перед видаленням перевірте папку, показану під кнопкою Play кожного раннера.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| Щось пішло не так. Лаунчер залишається відкритим; перезапустіть його, якщо він працює не так, як очікувалося. Подробиці також є в crash.log.
+That folder is gone. ||| Цієї папки більше немає.
+The Vodka folder was moved to:  ||| Папку Vodka переміщено до: 
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| Гра знаходиться у кількох папках. Оберіть ту, в якій грати; змінити це можна в Settings.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| Гру не знайдено. Оберіть Game Folder і Game Executable самостійно.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| Лаунчер не знає цю збірку. Оберіть сторінку, яка має її запускати. Install або Update на цій сторінці замінить її файли, і лаунчер запитає перед цим.
+The save folder is gone. Start Vodka once, then press Refresh. ||| Папки збережень більше немає. Запустіть Vodka один раз, потім натисніть Refresh.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| Папки збережень більше немає. Запустіть раннер на основі Victory один раз, потім натисніть Refresh.
+The save folder is gone. Start the runner once, then press Refresh. ||| Папки збережень більше немає. Запустіть раннер один раз, потім натисніть Refresh.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| Налаштування не завершено: configure не закінчив роботу. Перевірте журнал, потім знову оберіть цю версію CNF у Quick Play, щоб запустити configure.
+This replaces the runner files in a folder you chose yourself: ||| Це замінить файли раннера в папці, яку ви обрали самостійно:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| Це запускає програму нижче через nvprofile. Змінює профіль драйвера NVIDIA для vodka.exe та будь-яких інших застосунків, які його використовують. Налаштування залишається після видалення Vodka.
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| Цей victory.exe не вказує, для якого він раннера. Оберіть раннер, який має його використовувати.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| Щоб додати папку CNF, яку ви завантажили самостійно, натисніть Choose folder під кнопкою Play або перетягніть папку на лаунчер.
+Use this folder for {0}? ||| Використовувати цю папку для {0}?
+VISE was not removed, because its installer could not be downloaded:  ||| VISE не видалено, оскільки його інсталятор не вдалося завантажити: 
+VIctory build (not recognised) ||| Збірка VIctory (не розпізнано)
+Vodka now uses  ||| Vodka тепер використовує 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| Дочекайтеся завершення поточної операції або гри, перш ніж змінювати Custom Runner.
+Wait for the current operation or game to finish before changing the folder. ||| Дочекайтеся завершення поточної операції або гри, перш ніж змінювати папку.
+Wait for the current operation or game to finish before deleting files. ||| Дочекайтеся завершення поточної операції або гри, перш ніж видаляти файли.
+Wait for the current operation or game to finish before resetting storage. ||| Дочекайтеся завершення поточної операції або гри, перш ніж скидати сховище.
+Which CNF version should Quick Play use? ||| Яку версію CNF має використовувати Quick Play?
+Which copy of the game? ||| Яка копія гри?
+Which runner is this? ||| Це який раннер?
+You can change it in Settings. ||| Це можна змінити в Settings.
+You have ||| У вас є
+Your game was found and selected: ||| Вашу гру знайдено й вибрано:
+is ready to install ||| готовий до встановлення
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} немає в цій папці. Оберіть папку, в якій лежить її .exe.
+Failed to delete Darner cache: ||| Не вдалося видалити кеш Darner:
+Failed to delete pipeline cache: ||| Не вдалося видалити кеш конвеєра:
+Re-Save brings back the saves from before Install for: ||| Re-Save повертає збереження, зроблені до встановлення, для:
+This deletes darner.exe and the whole folder ||| Це видаляє darner.exe і всю папку
+This deletes victory.exe and the whole folder ||| Це видаляє victory.exe і всю папку
 """;
 }

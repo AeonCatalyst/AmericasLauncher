@@ -543,7 +543,7 @@ Custom Runner ||| اجراکنندهٔ دلخواه
 Auto Update failed: ||| به‌روزرسانی خودکار ناموفق بود:
 Could not check for updates: ||| بررسی به‌روزرسانی‌ها ممکن نشد:
 Failed to load: ||| بارگذاری ناموفق بود:
-Install failed: ||| نصب ناموفق بود:
+Install failed:  ||| نصب ناموفق بود: 
 Loaded from ||| بارگذاری‌شده از
 Update failed: ||| به‌روزرسانی ناموفق بود:
 Checking the download... ||| در حال بررسی فایل دریافت‌شده...
@@ -1716,5 +1716,101 @@ Tip: the first time, click the gear to open Jaxe's window, pick your game folder
 the download is incomplete ({n0} of {n1} bytes). ||| دریافت ناقص است ({n0} از {n1} بایت).
 the latest release has no jaxe zip. Use the Releases page. ||| آخرین نسخه فایل zip مربوط به Jaxe ندارد. از صفحهٔ نسخه‌ها استفاده کنید.
 the zip has no jaxe launcher. ||| فایل zip لانچر Jaxe را ندارد.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| ایستگاه شخصی خودتان را به چرخ رادیو اضافه می‌کند: موسیقی محلی، YouTube، Plex یا Spotify. نصب، نصب‌کنندهٔ نویسنده را برای هر runner انتخاب‌شده اجرا می‌کند (در صورت نبودن VISE، آن هم نصب می‌شود). حذف، موسیقی و تنظیمات شما را نگه می‌دارد. اگر هیچ mod دیگری از VISE استفاده نکند، VISE هم حذف می‌شود.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| اصلی
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Choose the folder that has {0} ||| پوشه‌ای را که {0} در آن است انتخاب کنید
+Choose the parent folder of Vodka's data, cache or mods folder. ||| پوشهٔ والد داده، کش یا پوشهٔ mods مربوط به Vodka را انتخاب کنید.
+Continue? ||| ادامه می‌دهید؟
+Contributions ||| مشارکت‌ها
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start تمام شد. خروجی‌های ذخیره، داده‌ها، mod ها و پوشه‌های سفارشی شما نگه داشته شدند.
+Could not download Kerosene:  ||| Kerosene دانلود نشد: 
+Could not download Menyoo DX12:  ||| Menyoo DX12 دانلود نشد: 
+Could not download Vice Mod + Custom Radio:  ||| Vice Mod + Custom Radio دانلود نشد: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| نصب‌کنندهٔ Vice Mod + Custom Radio برای حذف آن دریافت نشد: 
+Could not install SumoNoir Achievements:  ||| SumoNoir Achievements نصب نشد: 
+Could not move the MiniXS folder:  ||| پوشهٔ MiniXS جابه‌جا نشد: 
+Could not move the Vodka folder:  ||| پوشهٔ Vodka جابه‌جا نشد: 
+Could not open the music folder:  ||| پوشهٔ موسیقی باز نشد: 
+Could not open truekeys.ini:  ||| truekeys.ini باز نشد: 
+Could not read the SumoNoir Achievements release page:  ||| صفحهٔ ریلیز SumoNoir Achievements خوانده نشد: 
+Could not read the SumoNoir Achievements releases:  ||| ریلیزهای SumoNoir Achievements خوانده نشدند: 
+Could not read the Vice Mod + Custom Radio release page:  ||| صفحهٔ ریلیز Vice Mod + Custom Radio خوانده نشد: 
+Could not read the Vice Mod + Custom Radio releases:  ||| ریلیزهای Vice Mod + Custom Radio خوانده نشدند: 
+Could not start the Kerosene script:  ||| اسکریپت Kerosene شروع نشد: 
+Could not start the Menyoo installer:  ||| نصب‌کنندهٔ Menyoo شروع نشد: 
+Could not start the Vice Mod + Custom Radio installer:  ||| نصب‌کنندهٔ Vice Mod + Custom Radio شروع نشد: 
+Delete Achievements.dll from:  ||| Achievements.dll را از این مسیر حذف کنید: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| فایل‌های runtime مورد استفادهٔ Vodka را دانلود کنید. «دانلود همه» هر فایل را کنار vodka.exe قرار می‌دهد.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| mod ها برای Darner فعال شوند؟ Darner در دفعهٔ بعدی اجرا، هر DLL موجود در پوشهٔ mods خود را بارگذاری می‌کند.
+Installs on this PC ||| روی این کامپیوتر نصب شده
+Larp build (not recognised) ||| Build لارپ (شناسایی نشد)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| جابه‌جایی پوشهٔ Vodka
+No Vice Mod + Custom Radio release with  ||| هیچ ریلیز Vice Mod + Custom Radio با 
+No default builds or caches to remove. Custom folders are kept. ||| هیچ build یا کش پیش‌فرضی برای حذف وجود ندارد. پوشه‌های سفارشی حفظ می‌شوند.
+No releases with a Windows zip or exe were found. ||| هیچ ریلیزی با فایل zip یا exe ویندوز پیدا نشد.
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| هیچ runnerی در این پوشه پیدا نشد. پوشه‌ای را که فایل .exe runner را دارد رها کنید.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| چیزی پیدا نشد. به‌جای آن، پوشهٔ runner را روی لانچر بکشید.
+Pick a place outside the Vodka folder. ||| یک مکان بیرون از پوشهٔ Vodka انتخاب کنید.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| حالت پرتابل به یک پوشهٔ قابل‌نوشتن نیاز دارد. لانچر را به پوشه‌ای منتقل کنید که بتوانید در آن بنویسید.
+Restore this save into  ||| بازیابی این ذخیره در 
+Search finished. ||| جستجو تمام شد.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| چند runner از این پوشه استفاده می‌کنند. پیش از حذف، پوشهٔ نمایش‌داده‌شده زیر دکمهٔ Play هر runner را بررسی کنید.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| مشکلی پیش آمد. لانچر باز می‌ماند؛ اگر رفتار غیرمنتظره داشت، آن را دوباره راه‌اندازی کنید. جزئیات در crash.log هم ثبت شده است.
+That folder is gone. ||| آن پوشه دیگر وجود ندارد.
+The Vodka folder was moved to:  ||| پوشهٔ Vodka به این مسیر منتقل شد: 
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| بازی در بیش از یک پوشه است. پوشه‌ای را که می‌خواهید با آن بازی کنید انتخاب کنید؛ می‌توانید آن را در تنظیمات تغییر دهید.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| بازی پیدا نشد. پوشهٔ بازی و فایل اجرایی بازی (Game Executable) را خودتان انتخاب کنید.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| لانچر این build را نمی‌شناسد. صفحه‌ای را انتخاب کنید که باید آن را اجرا کند. نصب یا به‌روزرسانی در آن صفحه فایل‌هایش را جایگزین می‌کند و لانچر پیش از آن می‌پرسد.
+The save folder is gone. Start Vodka once, then press Refresh. ||| پوشهٔ ذخیره وجود ندارد. یک بار Vodka را اجرا کنید، سپس Refresh را فشار دهید.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| پوشهٔ ذخیره وجود ندارد. یک بار یک runner مبتنی بر Victory را اجرا کنید، سپس Refresh را فشار دهید.
+The save folder is gone. Start the runner once, then press Refresh. ||| پوشهٔ ذخیره وجود ندارد. یک بار runner را اجرا کنید، سپس Refresh را فشار دهید.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| راه‌اندازی کامل نشد: configure تمام نشد. گزارش را بررسی کنید، سپس این نسخهٔ CNF را در Quick Play دوباره انتخاب کنید تا configure دوباره اجرا شود.
+This replaces the runner files in a folder you chose yourself: ||| این کار فایل‌های runner را در پوشه‌ای که خودتان انتخاب کرده‌اید جایگزین می‌کند:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| این برنامهٔ زیر را با nvprofile اجرا می‌کند. پروفایل درایور NVIDIA را برای vodka.exe و هر برنامهٔ دیگری که آن را به اشتراک می‌گذارد تغییر می‌دهد. این تنظیم پس از حذف Vodka باقی می‌ماند.
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| این victory.exe مشخص نمی‌کند متعلق به کدام runner است. runnerای را که باید از آن استفاده کند انتخاب کنید.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| برای افزودن پوشهٔ CNF که خودتان دانلود کرده‌اید، روی «انتخاب پوشه» زیر دکمهٔ Play کلیک کنید، یا پوشه را روی لانچر رها کنید.
+Use this folder for {0}? ||| از این پوشه برای {0} استفاده شود؟
+VISE was not removed, because its installer could not be downloaded:  ||| VISE حذف نشد، چون نصب‌کنندهٔ آن دانلود نشد: 
+VIctory build (not recognised) ||| Build VIctory (شناسایی نشد)
+Vodka now uses  ||| Vodka اکنون از این استفاده می‌کند 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| پیش از تغییر Custom Runner، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Wait for the current operation or game to finish before changing the folder. ||| پیش از تغییر پوشه، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Wait for the current operation or game to finish before deleting files. ||| پیش از حذف فایل‌ها، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Wait for the current operation or game to finish before resetting storage. ||| پیش از بازنشانی فضای ذخیره‌سازی، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Which CNF version should Quick Play use? ||| Quick Play باید از کدام نسخهٔ CNF استفاده کند؟
+Which copy of the game? ||| کدام نسخهٔ بازی؟
+Which runner is this? ||| این runner کدام است؟
+You can change it in Settings. ||| می‌توانید آن را در تنظیمات تغییر دهید.
+You have ||| شما دارید
+Your game was found and selected: ||| بازی شما پیدا و انتخاب شد:
+is ready to install ||| آماده نصب است
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} در این پوشه نیست. پوشه‌ای را که فایل .exe آن را دارد انتخاب کنید.
 """;
 }

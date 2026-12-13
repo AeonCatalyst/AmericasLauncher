@@ -518,7 +518,7 @@ Custom Runner ||| مشغّل مخصص
 Auto Update failed: ||| فشل التحديث التلقائي:
 Could not check for updates: ||| تعذّر البحث عن تحديثات:
 Failed to load: ||| فشل التحميل:
-Install failed: ||| فشل التثبيت:
+Install failed:  ||| فشل التثبيت: 
 Loaded from ||| تم التحميل من
 Update failed: ||| فشل التحديث:
 Custom Runner 1 ||| المشغّل المخصص 1
@@ -1945,5 +1945,106 @@ Tip: the first time, click the gear to open Jaxe's window, pick your game folder
 the download is incomplete ({n0} of {n1} bytes). ||| التنزيل غير مكتمل ({n0} من {n1} بايت).
 the latest release has no jaxe zip. Use the Releases page. ||| أحدث إصدار لا يحتوي على ملف Jaxe مضغوط. استخدم صفحة الإصدارات.
 the zip has no jaxe launcher. ||| الملف المضغوط لا يحتوي على لانشر Jaxe.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| يضيف محطتك الخاصة إلى عجلة الراديو: موسيقى محلية أو YouTube أو Plex أو Spotify. يشغّل التثبيت مُثبِّت المؤلف لكل مشغّل مختار (يُثبَّت VISE أيضًا إذا كان مفقودًا). يحتفظ الحذف بموسيقاك وإعداداتك. يُزال VISE أيضًا عندما لا يستخدمه أي مود آخر.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| original
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Choose the folder that has {0} ||| اختر المجلد الذي يحتوي على {0}
+Choose the parent folder of Vodka's data, cache or mods folder. ||| اختر المجلد الأب لبيانات Vodka أو ذاكرته المؤقتة أو مجلد المودات الخاص به.
+Continue? ||| متابعة؟
+Contributions ||| المساهمات
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| انتهى Cool Start. تم الاحتفاظ بعمليات تصدير حفظك وبياناتك والمودات والمجلدات المخصصة.
+Could not download Kerosene:  ||| تعذر تنزيل Kerosene: 
+Could not download Menyoo DX12:  ||| تعذر تنزيل Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| تعذر تنزيل Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| تعذر الحصول على مُثبِّت Vice Mod + Custom Radio لإزالته: 
+Could not install SumoNoir Achievements:  ||| تعذر تثبيت SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| تعذر نقل مجلد MiniXS: 
+Could not move the Vodka folder:  ||| تعذر نقل مجلد Vodka: 
+Could not open the music folder:  ||| تعذر فتح مجلد الموسيقى: 
+Could not open truekeys.ini:  ||| تعذر فتح truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| تعذر قراءة صفحة إصدارات SumoNoir Achievements: 
+Could not read the SumoNoir Achievements releases:  ||| تعذر قراءة إصدارات SumoNoir Achievements: 
+Could not read the Vice Mod + Custom Radio release page:  ||| تعذر قراءة صفحة إصدارات Vice Mod + Custom Radio: 
+Could not read the Vice Mod + Custom Radio releases:  ||| تعذر قراءة إصدارات Vice Mod + Custom Radio: 
+Could not start the Kerosene script:  ||| تعذر تشغيل سكربت Kerosene: 
+Could not start the Menyoo installer:  ||| تعذر تشغيل مُثبِّت Menyoo: 
+Could not start the Vice Mod + Custom Radio installer:  ||| تعذر تشغيل مُثبِّت Vice Mod + Custom Radio: 
+Delete Achievements.dll from:  ||| احذف Achievements.dll من: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| حمّل ملفات التشغيل التي يستخدمها Vodka. يضع "تنزيل الكل" كل ملف بجوار vodka.exe.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| هل تفعّل المودات لـ Darner؟ سيحمّل Darner كل ملف DLL في مجلد المودات الخاص به في المرة القادمة التي يبدأ فيها.
+Installs on this PC ||| مثبّت على هذا الجهاز
+Larp build (not recognised) ||| بناء larp (غير معروف)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| نقل مجلد Vodka
+No Vice Mod + Custom Radio release with  ||| لم يُعثر على إصدار Vice Mod + Custom Radio يحتوي على 
+No default builds or caches to remove. Custom folders are kept. ||| لا توجد بناءات افتراضية أو ذاكرات مؤقتة لإزالتها. المجلدات المخصصة محفوظة.
+No releases with a Windows zip or exe were found. ||| لم يُعثر على إصدارات تحتوي على ملف zip أو exe لنظام Windows.
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| لم يُعثر على أي مشغّل في هذا المجلد. اسحب المجلد الذي يحتوي على ملف .exe الخاص بالمشغّل.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| لم يُعثر على شيء. اسحب مجلد المشغّل إلى المشغّل بدلًا من ذلك.
+Pick a place outside the Vodka folder. ||| اختر مكانًا خارج مجلد Vodka.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| يحتاج الوضع المحمول إلى مجلد قابل للكتابة. انقل المشغّل إلى مجلد يمكنك الكتابة فيه.
+Restore this save into  ||| استعادة هذا الحفظ إلى 
+Search finished. ||| انتهى البحث.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| يستخدم عدة مشغّلات هذا المجلد. تحقق من المجلد الظاهر تحت زر التشغيل لكل مشغّل قبل الحذف.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| حدث خطأ ما. يبقى المشغّل مفتوحًا؛ أعد تشغيله إذا لم يعمل كما هو متوقع. التفاصيل موجودة أيضًا في crash.log.
+That folder is gone. ||| هذا المجلد لم يعد موجودًا.
+The Vodka folder was moved to:  ||| تم نقل مجلد Vodka إلى: 
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| توجد اللعبة في أكثر من مجلد. اختر المجلد الذي تريد اللعب منه؛ يمكنك تغييره في الإعدادات.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| لم يُعثر على اللعبة. اختر مجلد اللعبة وملف تشغيل اللعبة بنفسك.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| المشغّل لا يعرف هذا البناء. اختر الصفحة التي يجب أن تشغّله. سيؤدي التثبيت أو التحديث في تلك الصفحة إلى استبدال ملفاتها، وسيسألك المشغّل قبل ذلك.
+The save folder is gone. Start Vodka once, then press Refresh. ||| مجلد الحفظ لم يعد موجودًا. شغّل Vodka مرة واحدة ثم اضغط تحديث.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| مجلد الحفظ لم يعد موجودًا. شغّل مشغّلًا مبنيًا على Victory مرة واحدة ثم اضغط تحديث.
+The save folder is gone. Start the runner once, then press Refresh. ||| مجلد الحفظ لم يعد موجودًا. شغّل المشغّل مرة واحدة ثم اضغط تحديث.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| لم يكتمل الإعداد: لم ينتهِ configure. تحقق من السجل، ثم اختر إصدار CNF هذا في اللعب السريع لتشغيل configure مرة أخرى.
+This replaces the runner files in a folder you chose yourself: ||| يستبدل هذا ملفات المشغّل في مجلد اخترته بنفسك:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| هذا يشغّل البرنامج التالي باستخدام nvprofile. يغيّر ملف تعريف برنامج تشغيل NVIDIA لـ vodka.exe وأي تطبيقات أخرى تشاركه. يبقى الإعداد بعد إلغاء تثبيت Vodka.
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| لا يحدد ملف victory.exe هذا أي مشغّل هو. اختر المشغّل الذي يجب أن يستخدمه.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| لإضافة مجلد CNF نزّلته بنفسك، اضغط اختيار مجلد أسفل زر التشغيل أو اسحب المجلد إلى المشغّل.
+Use this folder for {0}? ||| هل تستخدم هذا المجلد لـ {0}؟
+VISE was not removed, because its installer could not be downloaded:  ||| لم تتم إزالة VISE، لأنه تعذر تنزيل مُثبِّته: 
+VIctory build (not recognised) ||| بناء VIctory (غير معروف)
+Vodka now uses  ||| يستخدم Vodka الآن 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| انتظر حتى تنتهي العملية أو اللعبة الحالية قبل تغيير Custom Runner.
+Wait for the current operation or game to finish before changing the folder. ||| انتظر حتى تنتهي العملية أو اللعبة الحالية قبل تغيير المجلد.
+Wait for the current operation or game to finish before deleting files. ||| انتظر حتى تنتهي العملية أو اللعبة الحالية قبل حذف الملفات.
+Wait for the current operation or game to finish before resetting storage. ||| انتظر حتى تنتهي العملية أو اللعبة الحالية قبل إعادة ضبط التخزين.
+Which CNF version should Quick Play use? ||| أي إصدار من CNF يجب أن يستخدمه اللعب السريع؟
+Which copy of the game? ||| أي نسخة من اللعبة؟
+Which runner is this? ||| أي مشغّل هذا؟
+You can change it in Settings. ||| يمكنك تغييره في الإعدادات.
+You have ||| لديك
+Your game was found and selected: ||| تم العثور على لعبتك وتحديدها:
+is ready to install ||| جاهز للتثبيت
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} ليس في ذلك المجلد. اختر المجلد الذي يحتوي على ملف .exe الخاص به.
+Failed to delete Darner cache: ||| فشل حذف ذاكرة Darner المؤقتة:
+Failed to delete pipeline cache: ||| فشل حذف ذاكرة خط المعالجة المؤقتة:
+Re-Save brings back the saves from before Install for: ||| إعادة الحفظ تستعيد الحفظات من ما قبل التثبيت لـ:
+This deletes darner.exe and the whole folder ||| يحذف هذا darner.exe والمجلد بأكمله
+This deletes victory.exe and the whole folder ||| يحذف هذا victory.exe والمجلد بأكمله
 """;
 }
