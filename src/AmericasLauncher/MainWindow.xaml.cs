@@ -118,7 +118,6 @@ public partial class MainWindow : Window
         ApplyReviewBeforeBuild();
         ShowPreLaunchTipsToggle.IsChecked = _config.ShowPreLaunchTips;
         SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;
-        SteamShowRunnerNameToggle.IsChecked = _config.SteamShowRunnerName;
         SteamGameNameBox.Text = _config.SteamGameName;
         SteamUpdateLabels();
         ApplyShowPreLaunchTips();

@@ -53,8 +53,7 @@ public static class SteamShortcuts
     public sealed record AddResult(int Added, int Updated, List<string> Errors);
 
     /// <summary>
-    /// Adds the shortcut to every account. A shortcut with the same exe and launch options (the same runner) is replaced,
-    /// so a changed name is picked up.
+    /// Adds the shortcut to every account. Earlier shortcuts to the same launcher are replaced, so a changed name is picked up.
     /// </summary>
     public static AddResult AddShortcut(string steam, string quotedExe, string quotedStartDir, string name, string launchOptions)
     {
@@ -110,8 +109,7 @@ public static class SteamShortcuts
     }
 
     private static bool IsSame(List<Node> entry, string quotedExe, string launchOptions) =>
-        string.Equals(Str(entry, "exe"), quotedExe, StringComparison.OrdinalIgnoreCase)
-        && string.Equals(Str(entry, "LaunchOptions"), launchOptions, StringComparison.Ordinal);
+        string.Equals(Str(entry, "exe"), quotedExe, StringComparison.OrdinalIgnoreCase);   // any earlier shortcut to this launcher
 
     private static string? Str(List<Node> l, string name) =>
         l.FirstOrDefault(n => n.Type == TypeString && n.Name == name)?.Value as string;

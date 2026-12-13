@@ -3318,6 +3318,7 @@
                             <RadioButton GroupName="SettingsJump" Style="{StaticResource SettingsJumpPill}" Content="Launcher updates" Tag="SettingsUpdatesHeading" Click="SettingsJump_Click" IsChecked="True"/>
                             <RadioButton GroupName="SettingsJump" Style="{StaticResource SettingsJumpPill}" Content="Game" Tag="SettingsGameHeading" Click="SettingsJump_Click"/>
                             <RadioButton GroupName="SettingsJump" Style="{StaticResource SettingsJumpPill}" Content="Runners &amp; Storage" Tag="SettingsRunnersHeading" Click="SettingsJump_Click"/>
+                            <RadioButton GroupName="SettingsJump" Style="{StaticResource SettingsJumpPill}" Content="Steam" Tag="SettingsSteamHeading" Click="SettingsJump_Click"/>
                             <RadioButton GroupName="SettingsJump" Style="{StaticResource SettingsJumpPill}" Content="General" Tag="SettingsGeneralHeading" Click="SettingsJump_Click"/>
                         </WrapPanel>
                     </StackPanel>
@@ -3959,6 +3960,32 @@
                                 </Border>
                             </StackPanel>
                             <StackPanel>
+                                <TextBlock x:Name="SettingsSteamHeading" Text="Steam" Style="{StaticResource SettingsGroupHeading}"/>
+                                <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <Border Padding="20,14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="260"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ToggleButton x:Name="SteamShowGameNameToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE7FC;"
+                                                              Content="Show game name in Steam: OFF" IsChecked="False"
+                                                              ToolTip="Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it."
+                                                              Checked="SteamShowGameName_Changed" Unchecked="SteamShowGameName_Changed" Padding="0"/>
+                                                <TextBox x:Name="SteamGameNameBox" Grid.Column="1" VerticalAlignment="Center" Padding="8,6"
+                                                         ToolTip="Game name shown in Steam" TextChanged="SteamGameName_Changed"/>
+                                            </Grid>
+                                        </Border>
+                                        <Border Padding="20,14">
+                                            <Button x:Name="SteamAddRunnerButton" Style="{StaticResource SecondaryButton}" Content="Add your runner to steam"
+                                                    HorizontalAlignment="Left" Click="SteamAddRunner_Click"
+                                                    ToolTip="Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added."/>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                                                        <StackPanel>
                                 <TextBlock x:Name="SettingsGeneralHeading" Text="General" Style="{StaticResource SettingsGroupHeading}"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
                                     <StackPanel>
@@ -4055,27 +4082,7 @@
                                                       Unchecked="DiscordRpcShowBuild_Changed" Padding="70,12,20,14"/>
                                     </StackPanel>
                                 </Border>
-                                <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="260"/>
-                                            </Grid.ColumnDefinitions>
-                                            <ToggleButton x:Name="SteamShowGameNameToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE7FC;"
-                                                          Content="Show game name in Steam: OFF" IsChecked="False"
-                                                          ToolTip="Steam shows this name before the runner name, for example &quot;Grand Theft Auto 6 | Vodka&quot;. Click Add to Steam again after changing it."
-                                                          Checked="SteamShowGameName_Changed" Unchecked="SteamShowGameName_Changed"/>
-                                            <TextBox x:Name="SteamGameNameBox" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,20,0" Padding="8,6"
-                                                     ToolTip="Game name shown in Steam" TextChanged="SteamGameName_Changed"/>
-                                        </Grid>
-                                        <ToggleButton x:Name="SteamShowRunnerNameToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE7FC;"
-                                                      Content="Show runner name in Steam: ON" IsChecked="True"
-                                                      ToolTip="Adds the runner name after the game name in Steam. Off: only the game name is shown."
-                                                      Checked="SteamShowRunnerName_Changed" Unchecked="SteamShowRunnerName_Changed"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
+                                </StackPanel>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>
