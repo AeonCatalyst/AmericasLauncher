@@ -1049,6 +1049,7 @@
                                                 <TextBlock Text="Resolution" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
                                                 <ComboBox x:Name="VodkaResolutionBox" Style="{StaticResource ModernComboBox}" SelectionChanged="VodkaResolution_Changed">
                                                     <ComboBoxItem Content="Default" ToolTip="Default (the game's saved setting)" Tag="default"/>
+                                                    <ComboBoxItem Content="Ultrawide (native)" Tag="ultrawide"/>
                                                     <ComboBoxItem Content="3840x2160" Tag="3840x2160"/>
                                                     <ComboBoxItem Content="2560x1440" Tag="2560x1440"/>
                                                     <ComboBoxItem Content="1920x1080" Tag="1920x1080"/>
@@ -1059,7 +1060,6 @@
                                                     <ComboBoxItem Content="1920x1200" Tag="1920x1200"/>
                                                     <ComboBoxItem Content="1680x1050" Tag="1680x1050"/>
                                                     <ComboBoxItem Content="1280x800" Tag="1280x800"/>
-                                                    <ComboBoxItem Content="Ultrawide (native)" Tag="ultrawide"/>
                                                 </ComboBox>
                                             </StackPanel>
                                         </Grid>
