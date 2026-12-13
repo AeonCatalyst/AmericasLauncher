@@ -6,26 +6,36 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// "Steam ▾" menu for the Launch page: Add to Steam writes a non-Steam shortcut that starts this launcher with
-// "--play <runner> --exit-on-close", so Steam Input applies to the launcher and to the game it starts.
+// "Steam ▾" menus: Add to Steam writes a non-Steam shortcut that starts this launcher with "--play <runner> --exit-on-close",
+// so Steam Input applies to the launcher and to the game it starts. Launch page (Vodka, ReVIctory, MiniXS) and the
+// Larp Based page (Larpcity, Larp-AMD, Gimzzy) each have a menu.
 public partial class MainWindow
 {
     private const string SteamLaunchSuffix = " --exit-on-close";
 
-    /// <summary>The runner's id for --play, or null when the runner has no Steam shortcut.</summary>
+    /// <summary>The Launch page runner's id for --play, or null when the runner has no Steam shortcut.</summary>
     private static string? SteamRunnerKey(RunnerProfile? p)
     {
         if (p == null) return null;
         var id = (p.Id ?? "").ToLowerInvariant().Replace(':', '-');
-        return id is "vodka" or "minixs" or "revictory" or "cnf-community" or "cnf-amd" or "cnf-gimzzy" ? id : null;
+        return id is "vodka" or "minixs" or "revictory" ? id : null;
     }
 
+    /// <summary>The Larp Based page's runner id for --play (Original CNF has no Steam shortcut).</summary>
+    private static string? SteamCnfKey(CnfRunner r) => r switch
+    {
+        CnfRunner.Community => "cnf-community",
+        CnfRunner.Amd => "cnf-amd",
+        CnfRunner.Gimzzy => "cnf-gimzzy",
+        _ => null
+    };
+
     /// <summary>The shortcut name: the game name and/or the runner name, as the two Settings switches say.</summary>
-    private string SteamShortcutName(RunnerProfile p)
+    private string SteamShortcutName(string runnerName)
     {
         var game = (_config.SteamGameName ?? "").Trim();
-        if (!_config.SteamShowGameName || game.Length == 0) return p.Name;
-        return _config.SteamShowRunnerName ? $"{game} | {p.Name}" : game;
+        if (!_config.SteamShowGameName || game.Length == 0) return runnerName;
+        return _config.SteamShowRunnerName ? $"{game} | {runnerName}" : game;
     }
 
     private static string SteamQuotedExe() => "\"" + Environment.ProcessPath + "\"";
@@ -39,10 +49,18 @@ public partial class MainWindow
         MiniXsSteamButton.Visibility = key != null && IsMiniXs(p) ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Called from the Larp Based page's refresh: the menu shows for the selected CNF runner (not Original CNF).</summary>
+    private void ApplyCnfSteamButton()
+    {
+        if (CnfSteamButton == null) return;
+        CnfSteamButton.Visibility = SteamCnfKey(CnfActive) != null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void CloseSteamMenus()
     {
         SteamMenu.IsOpen = false;
         MiniXsSteamMenu.IsOpen = false;
+        CnfSteamMenu.IsOpen = false;
     }
 
     private void SteamMenu_Click(object sender, RoutedEventArgs e)
@@ -54,13 +72,46 @@ public partial class MainWindow
         popup.IsOpen = open;
     }
 
+    private void CnfSteamMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (SteamCnfKey(CnfActive) == null) return;
+        var open = !CnfSteamMenu.IsOpen;
+        CloseSteamMenus();
+        CnfSteamMenu.IsOpen = open;
+    }
+
     private void SteamAdd_Click(object sender, RoutedEventArgs e)
     {
         CloseSteamMenus();
-        var profile = Selected;
-        var key = SteamRunnerKey(profile);
-        if (profile == null || key == null) return;
+        var p = Selected;
+        if (p == null || SteamRunnerKey(p) is not { } key) return;
+        SteamAddTo(key, p.Name);
+    }
 
+    private void SteamInput_Click(object sender, RoutedEventArgs e)
+    {
+        CloseSteamMenus();
+        var p = Selected;
+        if (p == null || SteamRunnerKey(p) is not { } key) return;
+        SteamInputFor(key, p.Name);
+    }
+
+    private void CnfSteamAdd_Click(object sender, RoutedEventArgs e)
+    {
+        CloseSteamMenus();
+        if (SteamCnfKey(CnfActive) is not { } key) return;
+        SteamAddTo(key, CnfDisplayName(CnfActive));
+    }
+
+    private void CnfSteamInput_Click(object sender, RoutedEventArgs e)
+    {
+        CloseSteamMenus();
+        if (SteamCnfKey(CnfActive) is not { } key) return;
+        SteamInputFor(key, CnfDisplayName(CnfActive));
+    }
+
+    private void SteamAddTo(string key, string runnerName)
+    {
         var steam = SteamShortcuts.SteamDir();
         if (steam == null)
         {
@@ -77,7 +128,7 @@ public partial class MainWindow
 
         var exe = Environment.ProcessPath ?? "";
         var dir = Path.GetDirectoryName(exe) ?? "";
-        var name = SteamShortcutName(profile);
+        var name = SteamShortcutName(runnerName);
         var result = SteamShortcuts.AddShortcut(steam, SteamQuotedExe(), "\"" + dir + "\"", name,
             $"--play {key}{SteamLaunchSuffix}");
 
@@ -91,12 +142,9 @@ public partial class MainWindow
             MessageBoxButton.OK, result.Errors.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
     }
 
-    private void SteamInput_Click(object sender, RoutedEventArgs e)
+    private void SteamInputFor(string key, string runnerName)
     {
-        CloseSteamMenus();
-        var profile = Selected;
-        if (profile == null || SteamRunnerKey(profile) == null) return;
-        var id = SteamShortcuts.AppId(SteamQuotedExe(), SteamShortcutName(profile));
+        var id = SteamShortcuts.AppId(SteamQuotedExe(), SteamShortcutName(runnerName));
         try
         {
             Process.Start(new ProcessStartInfo($"steam://controllerconfig/{id}") { UseShellExecute = true });
