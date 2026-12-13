@@ -7,6 +7,14 @@ namespace AmericasLauncher.Services;
 
 public sealed class LaunchService
 {
+    // Vodka takes 16:10 sizes directly. Its native ultrawide mode instead reads the monitor's dimensions.
+    internal static void ApplyVodkaResolution(Dictionary<string, string?> env, string resolution)
+    {
+        if (resolution == "default" || env.ContainsKey("LARP_RESOLUTION")) return;
+        if (resolution == "ultrawide") env.TryAdd("LARP_ULTRAWIDE", "1");
+        else env["LARP_RESOLUTION"] = resolution;
+    }
+
     /// <summary>
     /// Starts the game with the runner's recommended settings for <paramref name="gpu"/> ("amd" or "nvidia"), under the
     /// user's own launch options (which win over the recommended ones).
@@ -18,6 +26,9 @@ public sealed class LaunchService
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
         string resolution = "default")
     {
+        // A Custom Runner that runs its installed release does not use its source folder.
+        if (!RunnerService.UsesRelease(p) && await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
+            throw new InvalidOperationException(problem);
         var exe = RunnerService.ExePath(p);
         if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
         if (!Directory.Exists(gameFolder)) throw new DirectoryNotFoundException("Game folder not found: " + gameFolder);
@@ -55,23 +66,22 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, RunnerService.InstallDir(p), gameFolder, gameExe, log);
-        // Vodka's output size, chosen in the Runner Status panel. LARP_RESOLUTION takes a size from the game's list.
-        if (p.Id == "vodka" && resolution != "default" && !env.ContainsKey("LARP_RESOLUTION"))
-            env["LARP_RESOLUTION"] = resolution;
+        if (p.Id == "vodka") ApplyVodkaResolution(env, resolution);
         if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
             env["VICTORY_NO_WATCHDOG"] = "1";
         // Vodka: data and cache follow the folder chosen on the Folders page (LARP_DATA_DIR / LARP_CACHE_DIR).
-        if (p.Id == "vodka" && !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot))
+        if (p.Id == "vodka" && (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)))
         {
-            if (!env.ContainsKey("LARP_CACHE_DIR")) env["LARP_CACHE_DIR"] = Path.Combine(RunnerService.VodkaRoot, "cache");
-            if (!env.ContainsKey("LARP_DATA_DIR")) env["LARP_DATA_DIR"] = Path.Combine(RunnerService.VodkaRoot, "data");
+            if (!env.ContainsKey("LARP_CACHE_DIR")) env["LARP_CACHE_DIR"] = Path.Combine(RunnerService.VodkaRootDirectory, "cache");
+            if (!env.ContainsKey("LARP_DATA_DIR")) env["LARP_DATA_DIR"] = Path.Combine(RunnerService.VodkaRootDirectory, "data");
         }
+        if (p.Id == "vodka") UseLocalVodkaShaders(workDir, env, log);
         // Vodka: by itself it reads mods only from a mods folder beside vodka.exe (inside the build output). The
         // launcher's mods folder is given with LARP_MODS_DIR, so the mods survive a rebuild and the Mods page finds them.
         if (p.Id == "vodka" && !env.ContainsKey("LARP_MODS_DIR"))
             env["LARP_MODS_DIR"] = RunnerService.VodkaModsDirectory;
-        if (!string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot) && !env.ContainsKey("VICTORY_CACHE_DIR"))
-            env["VICTORY_CACHE_DIR"] = RunnerService.CustomCacheRoot;
+        if ((Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot)) && !env.ContainsKey("VICTORY_CACHE_DIR"))
+            env["VICTORY_CACHE_DIR"] = RunnerService.PipelineCacheDir;
         if (preset != null)
             log($"Recommended settings: {p.Name} / {(gpu == "nvidia" ? "Nvidia" : gpu == "amd" ? "AMD" : "any card")} ({preset.Env.Count} variable(s)" +
                 (string.IsNullOrWhiteSpace(preset.Args) ? "" : $", arguments: {preset.Args}") + ")");
@@ -114,34 +124,54 @@ public sealed class LaunchService
         psi.Environment["AL_LOG"] = GameLogPath;
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
-        var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
-        var tailDone = new CancellationTokenSource();
-        Task? tail = null;
-        process.Exited += (_, _) =>
+        var process = new Process { StartInfo = psi };
+        try
         {
-            try
-            {
-                tailDone.Cancel();
-                tail?.Wait(2000);
-                log($"Process exited with code {process.ExitCode}.");
-            }
-            catch { /* ignore if window already closed */ }
-
-            try { onExited?.Invoke(); }
-            catch { /* ignore if window already closed */ }
-        };
-
-        if (!process.Start())
+            if (!process.Start()) throw new InvalidOperationException("Failed to start the process.");
+        }
+        catch
         {
             process.Dispose();
-            throw new InvalidOperationException("Failed to start the process.");
+            throw;
         }
 
-        tail = Task.Run(() => TailAsync(GameLogPath, log, tailDone.Token));
+        // A runner can exit before its first log read. Drain its last error before reporting the exit.
+        _ = Task.Run(() => FollowGameAsync(process, p.Id == "vodka", log, onExited));
         return process;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
+
+    private static async Task FollowGameAsync(Process process, bool vodka, Action<string> log, Action? onExited)
+    {
+        using var stop = new CancellationTokenSource();
+        var missingTable = false;
+        var tail = TailAsync(GameLogPath, line =>
+        {
+            log(line);
+            if (vodka && line.Contains("no table of the pieces' functions for this build", StringComparison.OrdinalIgnoreCase))
+                missingTable = true;
+        }, stop.Token);
+        try
+        {
+            await process.WaitForExitAsync();
+            stop.Cancel();
+            try { await tail.WaitAsync(TimeSpan.FromSeconds(2)); }
+            catch (TimeoutException) { /* a busy log reader must not keep the launcher locked */ }
+            if (tail.IsCompletedSuccessfully && missingTable)
+                log("[!!] This version of Vodka has no function table for the selected game build. " +
+                    "Check the game executable in Settings, then update Vodka's source and build it again. " +
+                    "If it still fails, report the game build and Vodka version to the runner project.");
+            log($"Process exited with code {process.ExitCode}.");
+        }
+        catch { /* the launcher or process was closed */ }
+        finally
+        {
+            stop.Cancel();
+            try { onExited?.Invoke(); }
+            catch { /* the window is closing */ }
+        }
+    }
 
     /// <summary>Follows the game's log file and passes new lines to <paramref name="log"/>. Drains what is left when cancelled.</summary>
     private static async Task TailAsync(string path, Action<string> log, CancellationToken stop)
@@ -159,6 +189,30 @@ public sealed class LaunchService
             }
         }
         catch { /* the log is only a convenience; never affect the game */ }
+    }
+
+    // A manual Cargo build can leave the replacement shaders in target\shader-replace. Vodka looks
+    // beside the exe and two levels above it, so a target\release build misses that folder (#693).
+    private static void UseLocalVodkaShaders(string workDir, IDictionary<string, string?> env, Action<string> log)
+    {
+        const string key = "LARP_SHADER_REPLACE";
+        if (env.ContainsKey(key) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key))) return;
+        var target = Directory.GetParent(workDir);
+        if (target?.Parent == null || !target.Name.Equals("target", StringComparison.OrdinalIgnoreCase)) return;
+        const string name = "shader-replace";
+        var fallback = Path.Combine(target.FullName, name);
+        if (Directory.Exists(Path.Combine(workDir, name)) || Directory.Exists(Path.Combine(target.Parent.FullName, name))
+            || !Directory.Exists(fallback)) return;
+        try
+        {
+            if (!Directory.EnumerateFiles(fallback, "*.dxil").Any()) return;
+            env[key] = fallback;
+            log("Using replacement shaders from " + fallback);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log("Could not check Vodka's replacement shaders: " + ex.Message);
+        }
     }
 
     private static string FormatArgs(string template, string gameFolder, string gameExe) =>

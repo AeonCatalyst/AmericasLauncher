@@ -80,12 +80,17 @@ public partial class MainWindow
 
     private static UIElement DialogLayout(IEnumerable<UIElement> body, params Button[] buttons)
     {
+        var stack = new StackPanel();
+        foreach (var e in body) stack.Children.Add(e);
+        return DialogLayout(stack, buttons);
+    }
+
+    private static UIElement DialogLayout(UIElement body, params Button[] buttons)
+    {
         var grid = new Grid { Margin = new Thickness(20) };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var stack = new StackPanel();
-        foreach (var e in body) stack.Children.Add(e);
-        grid.Children.Add(stack);
+        grid.Children.Add(body);
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         foreach (var b in buttons) bar.Children.Add(b);
         Grid.SetRow(bar, 1);
@@ -115,8 +120,8 @@ public partial class MainWindow
 
     private CnfRunner? OneClickCnf => QuickCnfRunner(_config.OneClickRunnerId);
 
-    /// <summary>The Game Folder and the Game Executable are both chosen in Settings.</summary>
-    private bool GameSetupDone => !string.IsNullOrWhiteSpace(_config.GameFolder) && !string.IsNullOrWhiteSpace(_config.GameExe);
+    /// <summary>The selected executable exists inside the selected game folder.</summary>
+    private bool GameSetupDone => GamePathProblem() == null;
 
     /// <summary>Settings: the label and the Game Folder card turn red while the Game Folder or the Game Executable is missing.</summary>
     private void UpdateGameSetupIndicators()
@@ -136,30 +141,45 @@ public partial class MainWindow
         }
     }
 
-    private string? _bannerArtFile;
+    private (string File, DateTime Modified, long Length) _splashFile;
+    private System.Windows.Media.Imaging.BitmapImage? _splashImage;
+    private ImageSource? _bannerArt;
     private bool _bannerArtApplied;
 
-    /// <summary>Reads a picture from the Game Folder (the launcher ships no game art), or null when it is not there.</summary>
-    private System.Windows.Media.Imaging.BitmapImage? LoadGameImage(string fileName)
+    /// <summary>Prefer the existing root layout. Some installations keep the image under game instead.</summary>
+    private System.Windows.Media.Imaging.BitmapImage? LoadGameSplash(out bool found)
     {
-        if (string.IsNullOrEmpty(_config.GameFolder)) return null;
-        var file = Path.Combine(_config.GameFolder, fileName);
-        if (!File.Exists(file)) return null;
-        try
+        found = false;
+        if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Path.IsPathFullyQualified(_config.GameFolder))
+            return _splashImage = null;
+        foreach (var name in new[] { "xbs_splash.png", @"game\xbs_splash.png" })
         {
-            var bmp = new System.Windows.Media.Imaging.BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;   // the file is not locked
-            bmp.UriSource = new Uri(file, UriKind.Absolute);
-            bmp.EndInit();
-            bmp.Freeze();
-            return bmp;
+            try
+            {
+                var file = new FileInfo(Path.Combine(_config.GameFolder, name));
+                if (!file.Exists) continue;
+                found = true;
+                var stamp = (file.FullName, file.LastWriteTimeUtc, file.Length);
+                if (_splashImage != null && stamp == _splashFile) return _splashImage;
+
+                // Avoid WPF's URI cache when the game replaces an image at the same path.
+                using var stream = file.OpenRead();
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.StreamSource = stream;
+                bmp.EndInit();
+                bmp.Freeze();
+                _splashFile = stamp;
+                return _splashImage = bmp;
+            }
+            catch (Exception) { /* An unreadable root image must not hide a working nested one. */ }
         }
-        catch (Exception) { return null; }
+        return _splashImage = null;
     }
 
     /// <summary>The cover art the launcher was built with (assets\covers\cover.png or .jpg), or null when there is none.</summary>
-    private static System.Windows.Media.Imaging.BitmapImage? LoadCoverArt() => CoverArt.Value;
+    internal static System.Windows.Media.Imaging.BitmapImage? LoadCoverArt() => CoverArt.Value;
 
     private static readonly Lazy<System.Windows.Media.Imaging.BitmapImage?> CoverArt = new(ReadCoverArt);
 
@@ -184,24 +204,21 @@ public partial class MainWindow
 
     /// <summary>Launch, CNF and the runner pages show the cover art, else the game's own splash (xbs_splash.png in the Game
     /// Folder). Without either the banners are a plain dark surface.</summary>
-    private void UpdateBannerArt()
+    private void UpdateBannerArt(ImageSource? art)
     {
         if (LaunchBannerArt == null || CnfBannerArt == null) return;
-        string? file = string.IsNullOrEmpty(_config.GameFolder) ? null : Path.Combine(_config.GameFolder, "xbs_splash.png");
-        if (_bannerArtApplied && file == _bannerArtFile) return;
+        if (_bannerArtApplied && ReferenceEquals(art, _bannerArt)) return;
         _bannerArtApplied = true;
-        _bannerArtFile = file;
+        _bannerArt = art;
 
         if (LoadCoverArt() is { } cover)
         {
-            ShowCoverArt(LaunchBanner, LaunchBannerArt, cover);
-            ShowCoverArt(CnfBanner, CnfBannerArt, cover);
-            ShowCoverArt(NvidiaBanner, NvidiaBannerArt, cover);
+            ApplyKeyArt(cover);
             return;
         }
-        var art = LoadGameImage("xbs_splash.png");
         if (art == null)
         {
+            LaunchBannerArt.ImageSource = CnfBannerArt.ImageSource = NvidiaBannerArt.ImageSource = null;
             LaunchBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
             CnfBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
             NvidiaBanner.SetResourceReference(BackgroundProperty, "Surface.Card");
@@ -215,24 +232,6 @@ public partial class MainWindow
         PinBannerArt(CnfBanner, CnfBannerArt, art, 1400, 0.5, -40, 160);
         NvidiaBanner.Background = NvidiaBannerArt;
         PinBannerArt(NvidiaBanner, NvidiaBannerArt, art, 1400, 0.5, -40);
-    }
-
-    /// <summary>The whole cover picture, never cropped, against the banner's right side (the name and buttons are on the
-    /// left), under a lighter wash than the game's splash gets.</summary>
-    private static void ShowCoverArt(System.Windows.Controls.Border banner, System.Windows.Media.ImageBrush brush,
-                                     System.Windows.Media.ImageSource cover)
-    {
-        brush.ImageSource = cover;
-        brush.Stretch = System.Windows.Media.Stretch.Uniform;
-        brush.AlignmentX = System.Windows.Media.AlignmentX.Right;
-        brush.AlignmentY = System.Windows.Media.AlignmentY.Center;
-        System.Windows.Media.RenderOptions.SetBitmapScalingMode(banner, System.Windows.Media.BitmapScalingMode.HighQuality);
-        banner.Background = brush;
-        var wash = new System.Windows.Media.LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-        foreach (var (alpha, offset) in new[] { (0xE6, 0.0), (0x99, 0.2), (0x4D, 0.35), (0x00, 0.55) })
-            wash.GradientStops.Add(new System.Windows.Media.GradientStop(
-                System.Windows.Media.Color.FromArgb((byte)alpha, 0x10, 0x10, 0x14), offset));
-        banner.Resources["Surface.BannerContent"] = wash;
     }
 
     /// <summary>Draws the art at a fixed width (in DIPs), centred in its banner, instead of stretching it to the banner:
@@ -273,37 +272,29 @@ public partial class MainWindow
     /// <summary>The game picture (xbs_splash.png in the Game Folder): fills the Home banner once Quick Play is set up.</summary>
     private void UpdateQuickPlayImage()
     {
-        UpdateBannerArt();
-        if (QuickPlayImage == null) return;
         var setupDone = OneClickProfile != null || OneClickCnf != null;
-        string? file = null;
+        var cover = LoadCoverArt();
+        bool found = false;
+        var bmp = cover == null || (GameSetupDone && setupDone) ? LoadGameSplash(out found) : null;
+        UpdateBannerArt(cover ?? bmp);
+        if (QuickPlayImage == null) return;
         string hint;
         if (!GameSetupDone)
             hint = "Choose the Game Folder and the Game Executable in Settings. The game picture will show here once Quick Play is set up.";
         else if (!setupDone)
             hint = "The game picture will show here after the Quick Play setup.";
-        else
+        else if (bmp != null)
         {
-            file = Path.Combine(_config.GameFolder, "xbs_splash.png");
-            if (!File.Exists(file)) { file = null; hint = "xbs_splash.png was not found in the Game Folder."; }
-            else hint = "";
+            // Cut from the picture's exact centre (ApplyQuickPlayCrop), not from the top left.
+            QuickPlayImage.Fill = new System.Windows.Media.ImageBrush(bmp);
+            QuickPlayImage.SizeChanged -= QuickPlayImage_SizeChanged;
+            QuickPlayImage.SizeChanged += QuickPlayImage_SizeChanged;
+            ApplyQuickPlayCrop();
+            QuickPlayImage.Visibility = Visibility.Visible;
+            QuickPlayImageHint.Visibility = Visibility.Collapsed;
+            return;
         }
-        if (file != null)
-        {
-            var bmp = LoadGameImage("xbs_splash.png");
-            if (bmp != null)
-            {
-                // Cut from the picture's exact centre (ApplyQuickPlayCrop), not from the top left.
-                QuickPlayImage.Fill = new System.Windows.Media.ImageBrush(bmp);
-                QuickPlayImage.SizeChanged -= QuickPlayImage_SizeChanged;
-                QuickPlayImage.SizeChanged += QuickPlayImage_SizeChanged;
-                ApplyQuickPlayCrop();
-                QuickPlayImage.Visibility = Visibility.Visible;
-                QuickPlayImageHint.Visibility = Visibility.Collapsed;
-                return;
-            }
-            hint = "xbs_splash.png could not be read.";
-        }
+        else hint = found ? "xbs_splash.png could not be read." : "xbs_splash.png was not found in the Game Folder.";
         QuickPlayImage.Fill = null;
         QuickPlayImage.Visibility = Visibility.Collapsed;
         QuickPlayImageHint.Text = hint;
@@ -429,16 +420,16 @@ public partial class MainWindow
     /// <summary>Installs the chosen CNF version (when it is not there yet); its configure then finishes the setup.</summary>
     private void StartCnfQuickSetup(CnfRunner r)
     {
-        if (!GameSetupDone)
+        if (GamePathProblem() is { } problem)
         {
-            LocBox.Show("Choose the Game Folder and the Game Executable in Settings first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
-            SettingsNavButton.IsChecked = true;
+            LocBox.Show(problem, "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowGameSettings();
             return;
         }
-        OpenCnfSection(r);
-        if (CnfFilesPresent)
+        if (!OpenCnfSection(r)) return;   // CNF is busy with another version: that one stays the shown one
+        if (CnfFilesPresent && !CnfConfigureIsPending(r))
         {
-            FinishQuickSetupCnf(r);   // already installed: nothing to download or configure
+            FinishQuickSetupCnf(r);   // already installed and configured: nothing to download or configure
             return;
         }
         if (_cnfBusy || _cnfRunning)
@@ -447,7 +438,39 @@ public partial class MainWindow
             return;
         }
         _quickSetupCnf = r;
-        CnfInstallLast_Click(this, new RoutedEventArgs());
+        if (CnfFilesPresent) ConfigureQuickSetupCnf();   // installed, but its configure was stopped or failed: only that is run again
+        else CnfInstallLast_Click(this, new RoutedEventArgs());
+    }
+
+    /// <summary>Runs configure for a CNF version whose files are already there, and ends the setup by its result.</summary>
+    private async void ConfigureQuickSetupCnf()
+    {
+        try
+        {
+            QuickSetupCnfConfiguring();
+            EndQuickSetupCnf(await CnfConfigureAsync());
+        }
+        catch (Exception ex)
+        {
+            _quickSetupCnf = null;
+            CnfLog("ERROR: " + ex.Message);
+        }
+    }
+
+    /// <summary>Ends a Quick Play setup that waited on configure: completed when configure finished, not completed otherwise.</summary>
+    private void EndQuickSetupCnf(bool configured)
+    {
+        if (_quickSetupCnf is not { } quick) return;
+        if (configured) FinishQuickSetupCnf(quick);
+        else FailQuickSetupCnf();
+    }
+
+    /// <summary>Configure was stopped or failed: the setup is not saved, and the user is told how to finish it.</summary>
+    private void FailQuickSetupCnf()
+    {
+        _quickSetupCnf = null;
+        LocBox.Show("The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again.",
+            "Quick Play", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     /// <summary>Called when the CNF configure starts: Original CNF needs its answers from the log, so the user is pointed there.</summary>
@@ -543,7 +566,7 @@ public partial class MainWindow
             var remove = new Button { Content = "Remove", Style = (Style)FindResource("QuietDangerButton"), HorizontalAlignment = HorizontalAlignment.Left };
             remove.Click += (_, _) =>
             {
-                if (!ConfirmRemoveRunner(win)) return;
+                if (CustomRunnerInUse() || !ConfirmRemoveRunner(win)) return;
                 removeRequested = true;
                 win.Close();
             };
@@ -577,7 +600,8 @@ public partial class MainWindow
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);
             _oneClickUpdateReady = false;
-            if (!IsNvidiaProfile(profile)) RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
+            if (!IsNvidiaProfile(profile) && !IsVodka(profile))
+                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
             UpdateOneClickState();
             OneClickStatusText.Text = "Setup saved. Press Check Update.";
         }
@@ -652,8 +676,7 @@ public partial class MainWindow
                 LocBox.Show("Enter the GitHub URL of this Custom Runner first.", "Custom Runner", MessageBoxButton.OK, MessageBoxImage.Information);
                 return false;
             }
-            SaveCustomUrl(profile.Id);
-            return true;
+            return SaveCustomUrl(profile.Id);
         }
         FlushLaunchOptionsSave();
         return true;
@@ -665,7 +688,7 @@ public partial class MainWindow
     {
         if (OneClickCnf is { } cr)
         {
-            OpenCnfSection(cr);   // the CNF page checks for the update and shows the result there
+            if (!OpenCnfSection(cr)) return;   // the CNF page checks for the update and shows the result there
             CnfCheck_Click(this, new RoutedEventArgs());
             return;
         }
@@ -683,9 +706,8 @@ public partial class MainWindow
             }
             else
             {
-                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-                LaunchNavButton.IsChecked = true;   // the log is on the Launch page
-                if (_config.ReviewBeforeBuild) UpdateSource_Click(this, new RoutedEventArgs());
+                if (!ShowLaunchRunner(p)) return;
+                if (_config.ReviewBeforeBuild || RunnerService.IsChannelRunner(p)) UpdateSource_Click(this, new RoutedEventArgs());
                 else Install_Click(this, new RoutedEventArgs());
             }
             return;
@@ -701,6 +723,7 @@ public partial class MainWindow
                 else
                 {
                     var latest = (await GetLatestNvidiaAsync()).Tag;
+                    if (OneClickProfile != p) return;
                     if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
                     else if (!string.Equals(latest, _config.NvidiaTag, StringComparison.OrdinalIgnoreCase))
                     { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
@@ -714,8 +737,10 @@ public partial class MainWindow
             else
             {
                 var st = await _runners.CheckForUpdateAsync(p);
+                if (OneClickProfile != p) return;
                 switch (st)
                 {
+                    case UpdateStatus.NotChecked: OneClickStatusText.Text = Localizer.T("Installed"); break;
                     case UpdateStatus.UpToDate: OneClickStatusText.Text = "Up to date."; break;
                     case UpdateStatus.UpdateAvailable: _oneClickUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
                     case UpdateStatus.NotInstalled: _oneClickUpdateReady = true; OneClickStatusText.Text = "Not installed yet. Press Update to download it, then Build."; break;
@@ -725,7 +750,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            OneClickStatusText.Text = "Could not check: " + ex.Message;
+            if (OneClickProfile == p) OneClickStatusText.Text = "Could not check: " + ex.Message;
         }
         finally
         {
@@ -742,16 +767,36 @@ public partial class MainWindow
     private bool OneClickBusy(RunnerProfile p)
     {
         var busy = IsNvidiaProfile(p) ? _nvidiaBusy || _nvidiaRunning : Progress.IsIndeterminate || _launchCts != null;
+        if (IsVodka(p)) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;
+    }
+
+    // Quick Play and --play must open the right page before using its buttons. Vodka is only in the
+    // runner list while its Larp Based card is shown. Never act on a fallback card.
+    private bool ShowLaunchRunner(RunnerProfile profile)
+    {
+        if (IsVodka(profile))
+        {
+            if (_cnfBusy || _cnfRunning || _vodkaMoving) return false;
+            CnfNavButton.IsChecked = true;
+            SetVodkaOnCnf(true);
+        }
+        else
+        {
+            LaunchNavButton.IsChecked = true;
+            var item = _launchProfiles.FirstOrDefault(x => SameId(x.Id, profile.Id));
+            if (item == null) return false;
+            RunnerBox.SelectedItem = item;
+        }
+        return SameId(Selected?.Id, profile.Id);
     }
 
     private void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
         if (OneClickProfile is not { } p || IsNvidiaProfile(p)) return;
         if (OneClickBusy(p)) return;
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-        LaunchNavButton.IsChecked = true;
+        if (!ShowLaunchRunner(p)) return;
         Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
     }
 
@@ -772,8 +817,7 @@ public partial class MainWindow
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(x => x.Id == p.Id);
-        LaunchNavButton.IsChecked = true;
+        if (!ShowLaunchRunner(p)) return;
         Launch_Click(this, new RoutedEventArgs());
     }
 
@@ -802,7 +846,7 @@ public partial class MainWindow
     {
         OneClickPlayMenu.IsOpen = false;
         if (OneClickCnf is not { } r) return;
-        OpenCnfSection(r);
+        if (!OpenCnfSection(r)) return;
         if (seriesS) CnfPlayS_Click(this, new RoutedEventArgs());
         else CnfPlayX_Click(this, new RoutedEventArgs());
     }

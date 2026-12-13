@@ -161,7 +161,7 @@ public partial class MainWindow
             var line = new DockPanel();
             var box = new TextBox { Padding = new Thickness(8, 4, 8, 4), VerticalContentAlignment = VerticalAlignment.Center };
             LabelCnfInput(box, caption);
-            var save = new Button { Content = "Save" };
+            var save = new Button { Content = "Apply" };
             var auto = new Button { Content = "Auto", ToolTip = "Use the current display value" };
             foreach (var button in new[] { auto, save })
             {
@@ -421,7 +421,7 @@ public partial class MainWindow
     {
         var (row, caption) = CnfLabel(parent, label, hint);
         var line = new DockPanel();
-        var button = new Button { Content = "Save", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(7, 2, 7, 2) };
+        var button = new Button { Content = "Apply", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(7, 2, 7, 2) };
         NameCnfButton(button, caption);
         DockPanel.SetDock(button, Dock.Right);
         line.Children.Add(button);
@@ -461,25 +461,32 @@ public partial class MainWindow
     private static bool CnfGameRunning(string folder, Action<Process>? onMatch = null)
     {
         var exe = Path.GetFullPath(Path.Combine(folder, "bin", "larp.exe"));
-        foreach (var process in Process.GetProcessesByName("larp"))
+        return CheckCnfProcesses(exe, Process.GetProcessesByName("larp"), onMatch);
+    }
+
+    private static bool CheckCnfProcesses(string exe, Process[] candidates, Action<Process>? onMatch)
+    {
+        var running = false;
+        foreach (var process in candidates)
         {
+            // GetProcessesByName returns an array of owned handles. Finish the scan even when the first
+            // copy is unreadable or an older game, since the newly started window can be further down.
             try
             {
-                if (!string.Equals(process.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase))
-                    continue;
+                if (process.HasExited) continue;
+                var path = process.MainModule?.FileName;
+                if (path == null) { running = true; continue; }
+                if (!string.Equals(path, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                running = true;
                 onMatch?.Invoke(process);
-                return true;
             }
             catch (Exception)
             {
-                return true;
+                running = true;  // keep controls read-only if a matching name cannot be inspected
             }
-            finally
-            {
-                process.Dispose();
-            }
+            finally { process.Dispose(); }
         }
-        return false;
+        return running;
     }
 
     /// <summary>

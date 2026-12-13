@@ -160,8 +160,9 @@ public partial class MainWindow
             return;
         }
 
-        var target = Path.Combine(_config.GameFolder, ReVIctoryExeName);
-        var part = target + ".part";
+        var folder = _config.GameFolder;
+        var target = Path.Combine(folder, ReVIctoryExeName);
+        var previous = (_config.ReVIctoryFolder, _config.ReVIctoryTag);
         _reviBusy = true;
         _reviNote = "Downloading victory.exe...";
         UpdateReVIctoryState();
@@ -171,11 +172,19 @@ public partial class MainWindow
             if (releaseTag == null || downloadUrl == null) (tag, url) = await GetLatestReVIctoryAsync();
             else (tag, url) = (releaseTag, downloadUrl);
 
-            await ReleaseDownload.DownloadAsync(NvidiaHttp, url, target);   // via victory.exe.part
-
-            _config.ReVIctoryFolder = _config.GameFolder;
-            _config.ReVIctoryTag = tag;
-            _configService.Save(_config);
+            await RunnerExecutable.InstallAsync(NvidiaHttp, url, target,
+                () => folder == _config.GameFolder && previous == (_config.ReVIctoryFolder, _config.ReVIctoryTag)
+                    && !_reviRunning && IsRunnerDestination(target),
+                () =>
+                {
+                    (_config.ReVIctoryFolder, _config.ReVIctoryTag) = (folder, tag);
+                    try { _configService.SaveOrThrow(_config); }
+                    catch
+                    {
+                        (_config.ReVIctoryFolder, _config.ReVIctoryTag) = previous;
+                        throw;
+                    }
+                });
             _reviNote = null;
         }
         catch (Exception ex)
@@ -184,7 +193,6 @@ public partial class MainWindow
         }
         finally
         {
-            try { if (File.Exists(part)) File.Delete(part); } catch (IOException) { }
             _reviBusy = false;
             UpdateReVIctoryState();
         }
@@ -339,10 +347,11 @@ public partial class MainWindow
         if (_reviBusy || _reviRunning) { LocBox.Show("Stop the game before deleting victory.exe.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         var exe = ReVIctoryExe;
         if (exe == "" || !File.Exists(exe)) { LocBox.Show("There is no victory.exe to delete yet. Install the runner first.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        if (!StorageIdle() || !ConfirmRemoval("Delete only victory.exe? Other files are kept.", exe)
+            || !StorageIdle() || exe != ReVIctoryExe || !CanDeleteRunnerExe(exe)) return;
         try
         {
             File.Delete(exe);
-            if (File.Exists(exe + ".part")) File.Delete(exe + ".part");
             _config.ReVIctoryTag = "";
             _configService.Save(_config);
         }
@@ -350,7 +359,7 @@ public partial class MainWindow
         UpdateReVIctoryState();
     }
 
-    /// <summary>Gear > Delete everything about ReVIctory: victory.exe and the revictory folder in %LOCALAPPDATA%.</summary>
+    /// <summary>Gear > Uninstall ReVIctory: keep player files by default.</summary>
     private void ReVIctoryDeleteAll_Click(object sender, RoutedEventArgs e)
     {
         ReVIctoryGearMenu.IsOpen = false;
@@ -358,13 +367,12 @@ public partial class MainWindow
         var local = ReVIctoryLocalFolder;
         var exe = ReVIctoryExe;
         if (exe == "" && !Directory.Exists(local)) { LocBox.Show("There is nothing to delete yet. Install the runner first.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-        if (LocBox.Show("This deletes victory.exe and the whole folder " + local + ", including its settings, cache and saves. Continue?",
-                "ReVIctory", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
         {
+            if (!ConfirmRunnerRemoval("ReVIctory", exe, local, out var preserve) || exe != ReVIctoryExe) return;
             if (exe != "" && File.Exists(exe)) File.Delete(exe);
-            if (exe != "" && File.Exists(exe + ".part")) File.Delete(exe + ".part");
-            RunnerService.DeleteDirectorySafe(local);
+            if (preserve && Directory.Exists(local)) DeleteKeepingSavesAndMods(local);
+            else RunnerService.DeleteDirectorySafe(local);
             _config.ReVIctoryTag = "";
             _config.ReVIctoryFolder = "";
             _configService.Save(_config);

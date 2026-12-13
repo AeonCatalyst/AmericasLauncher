@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
 using System.Windows;
 using AmericasLauncher.Services;
 using System.Windows.Controls;
@@ -154,7 +153,8 @@ public partial class MainWindow
         _foxBusy = true;
         _foxNote = null;
         SetFoxHoundProgress("Downloading FoxHound...");
-        var part = Path.Combine(Path.GetTempPath(), "AmericasLauncher-foxhound.zip");
+        var target = FoxHoundRoot;
+        var part = Path.Combine(Path.GetTempPath(), $"AmericasLauncher-foxhound-{Guid.NewGuid():N}.zip");
         try
         {
             var (tag, url) = pickedTag == null || pickedUrl == null ? await GetLatestFoxHoundAsync() : (pickedTag, pickedUrl);
@@ -163,11 +163,11 @@ public partial class MainWindow
 
             await ReleaseDownload.DownloadAsync(NvidiaHttp, url, part);
 
-            // The old copy is replaced. Its settings are not in this folder (they are in %LOCALAPPDATA%\foxhound).
-            // The zip is unpacked beside it first: the old copy is only replaced by one that has Foxhound.exe.
             SetFoxHoundProgress("Unpacking...");
-            await Task.Run(() => ReleaseDownload.UnpackInto(part, FoxHoundRoot,
-                dir => File.Exists(Path.Combine(dir, "Foxhound.exe")), "Foxhound.exe was not found in the zip."));
+            if (target != FoxHoundRoot) throw new IOException("FoxHound's folder changed. Start the install again.");
+            var game = _config.GameFolder;
+            var gameExe = _config.GameExe;
+            await Task.Run(() => FoxHoundPackage.Install(part, target, game, gameExe, Paths.Root, AppContext.BaseDirectory));
 
             _config.FoxHoundTag = tag;
             _configService.Save(_config);
