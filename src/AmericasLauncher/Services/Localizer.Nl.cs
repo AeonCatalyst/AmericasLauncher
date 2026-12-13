@@ -347,7 +347,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| Map voor aangepaste runners selecteren
 Select Custom Pipeline / Shader Cache Directory ||| Map voor aangepaste pipeline- / shadercache selecteren
 Select the game folder ||| Selecteer de spelmap
-Select the game exe (Game.exe) ||| Selecteer de spel-exe (Game.exe)
+Select the game exe (game_scarlett_master.exe) ||| Selecteer de spel-exe (game_scarlett_master.exe)
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| Aanbevolen instellingen zijn uitgeschakeld voor Darner (de runner beheert zijn eigen instellingen).
 GPU is set to Off — recommended settings are disabled. ||| GPU staat op Uit — aanbevolen instellingen zijn uitgeschakeld.
 This runner has no recommended settings. ||| Deze runner heeft geen aanbevolen instellingen.

@@ -50,7 +50,7 @@ public partial class MainWindow
         }
         if (rows.Count == 0)
         {
-            LocBox.Show("No runner with its game exe was found. Set the runner's folder first (Folders page).",
+            LocBox.Show("No runner with its game exe was found. Set the runner's folder first (under its Play button).",
                 "Install Kerosene", MessageBoxButton.OK, MessageBoxImage.Information);
             return null;
         }

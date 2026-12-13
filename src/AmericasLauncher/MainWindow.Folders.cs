@@ -12,196 +12,9 @@ using Microsoft.Win32;
 
 namespace AmericasLauncher;
 
-// Folders page: one section per runner with the folder it uses, Add local folder and Move folder.
-// Adding a folder makes it the place updates and saves use from then on.
+// Moving a runner's folders, and Vodka's separate folder for saves, cache and mods.
 public partial class MainWindow
 {
-    private void RefreshFoldersPage()
-    {
-        if (FoldersPanel == null) return;
-        FoldersPanel.Children.Clear();
-
-        var cnfRunners = new[]
-        {
-            (CnfRunner.Original, "Original CNF"),
-            (CnfRunner.Community, "Larpcity (Community)"),
-            (CnfRunner.Amd, "Larp-AMD"),
-            (CnfRunner.Gimzzy, "Gimzzy"),
-        };
-        foreach (var (runner, title) in cnfRunners)
-        {
-            var r = runner;
-            var folder = CnfFolderOf(r);
-            if (r == CnfRunner.Gimzzy)
-            {
-                // Gimzzy reads from its fixed AppData directory. A move would leave the build behind.
-                AddFolderSection(title, folder, CnfBuildInfo(folder), null, null, addEnabled: false);
-                continue;
-            }
-            AddFolderSection(title, folder, CnfBuildInfo(folder),
-                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfCheckFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                () => { if (!CanChangeCnfFolder()) return; ShowCnfRunner(r); CnfMoveFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-                reset: folder.Equals(CnfDefaultFolderOf(r), StringComparison.OrdinalIgnoreCase) ? null : () => ResetCnfFolder(r));
-        }
-
-        // Darner has two folders, each with its own section, so every button works on the folder its section shows.
-        // darner.exe is in the game folder: Add local folder and Move folder are about that one.
-        AddFolderSection("Darner", _config.NvidiaFolder, null,
-            () => { NvidiaChangeFolder_Click(this, new RoutedEventArgs()); Refresh(); },
-            () => MoveRunnerExe(_config.NvidiaFolder, "darner.exe", f => _config.NvidiaFolder = f));
-        // Moving the data in Darner's F1 menu does not move its mods directory.
-        var data = DarnerDataHome();
-        var modsHome = VictoryHome();
-        if (string.Equals(data, Path.Combine(modsHome, "data"), StringComparison.OrdinalIgnoreCase))
-            AddFolderSection("Darner saves and mods", modsHome, null, null, null, addEnabled: false);
-        else
-        {
-            AddFolderSection("Darner · " + Localizer.T("Save"), data ?? "", null, null, null, addEnabled: false);
-            AddFolderSection("Darner · " + Localizer.T("Mods"), Path.Combine(modsHome, "mods"), null, null, null, addEnabled: false);
-        }
-
-        // This location belongs to the player. Installing or removing the source does not move their saves.
-        AddFolderSection("Vodka", RunnerService.VodkaRootDirectory, "Saves, cache and mods", AddVodkaFolder, MoveVodkaFolder,
-            reset: string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ? null : ResetVodkaFolder, moveWhenMissing: true);
-
-        // MiniXS: its folder (MiniXS.exe, runtimes, logs and saves). Move folder moves it and Install then uses the new place.
-        AddFolderSection("MiniXS", MiniXsService.Dir, null, null, MoveMiniXsFolder, addEnabled: false);
-
-        AddFolderSection("FoxHound", FoxHoundRoot, null,
-            () =>
-            {
-                if (_foxBusy) return;
-                var picked = PickFolder("Choose the folder for FoxHound", FoxHoundRoot);
-                if (picked == null || _foxBusy) return;
-                FoxHoundFolderOverride = picked;
-                _config.FoxHoundFolder = picked;
-                _configService.Save(_config);
-                UpdateFoxHoundState();
-                Refresh();
-            },
-            MoveFoxHoundFolder);
-
-        AddFolderSection("ReVIctory", _config.ReVIctoryFolder, null,
-            () =>
-            {
-                var picked = PickFolder("Choose the folder with your game files and victory.exe", _config.ReVIctoryFolder);
-                if (picked == null) return;
-                _config.ReVIctoryFolder = picked;
-                _configService.Save(_config);
-                UpdateReVIctoryState();
-                Refresh();
-            },
-            () => MoveRunnerExe(_config.ReVIctoryFolder, "victory.exe", f => _config.ReVIctoryFolder = f));
-
-        void Refresh() => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(RefreshFoldersPage));
-    }
-
-    private void FoldersRefresh_Click(object sender, RoutedEventArgs e) => RefreshFoldersPage();
-
-    /// <summary>The folder a CNF runner uses: its override, or its default folder.</summary>
-    private static string CnfFolderOf(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Community => CnfCommunityFolder,
-        CnfRunner.Amd => CnfAmdFolder,
-        CnfRunner.Gimzzy => CnfGimzzyFolder,
-        _ => string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride,
-    };
-
-    /// <summary>True when the game files of a CNF runner are in the folder (the same check as Installed).</summary>
-    private static bool CnfRunnerInstalled(string folder) => CnfFilesPresentIn(folder);
-
-    /// <summary>"Build: vX.Y.Z" from the version on the first line of BUILD.txt; "Not installed" when the runner is not there.</summary>
-    private static string CnfBuildInfo(string folder)
-    {
-        if (!CnfRunnerInstalled(folder)) return "Not installed";
-        string first;
-        try { first = File.ReadLines(Path.Combine(folder, "BUILD.txt")).FirstOrDefault() ?? ""; }
-        catch { first = ""; }
-        var m = System.Text.RegularExpressions.Regex.Match(first, @"v?\d+(?:\.\d+)+");
-        return "Build: " + (m.Success ? m.Value : "unknown");
-    }
-
-    private void AddFolderSection(string title, string folder, string? info, Action? add, Action? move, bool addEnabled = true,
-        Action? reset = null, bool moveWhenMissing = false)
-    {
-        var exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
-
-        // Left: a status dot, the runner and its build, then the folder path (mono, selectable) or "Folder not found".
-        var head = new StackPanel { Orientation = Orientation.Horizontal };
-        head.Children.Add(new TextBlock { Text = title, Style = (Style)FindResource("FolderRowTitle"), FontSize = 14 });
-        if (!string.IsNullOrEmpty(info))
-            head.Children.Add(new Border
-            {
-                Background = ThemeBrushes.Get("Surface.Elevated"),
-                CornerRadius = new CornerRadius(6),
-                Padding = new Thickness(7, 1, 7, 2),
-                Margin = new Thickness(10, 0, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = info, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Secondary") }
-            });
-
-        var card = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        card.Children.Add(head);
-        if (exists || reset != null)
-            card.Children.Add(new TextBox { Text = folder, FlowDirection = FlowDirection.LeftToRight, Style = (Style)FindResource("FolderPathBox"), Margin = new Thickness(0, 4, 0, 0) });
-        if (!exists)
-            card.Children.Add(new TextBlock { Text = "Folder not found", FontSize = 12, Foreground = ThemeBrushes.Get("Status.Attention"), Margin = new Thickness(0, 4, 0, 0) });
-
-        var dot = new System.Windows.Shapes.Ellipse
-        {
-            Width = 8, Height = 8, Margin = new Thickness(0, 6, 14, 0), VerticalAlignment = VerticalAlignment.Top,
-            Fill = ThemeBrushes.Get(exists ? "Status.SuccessVivid" : "Status.Attention")
-        };
-
-        // Right: the three actions as flat icon + label buttons (the runner pages' dock buttons, without the dock).
-        Button DockButton(string text, string glyph, bool enabled, Action? onClick)
-        {
-            var b = new Button { Content = Localizer.T(text), Tag = glyph, Style = (Style)FindResource("DockButton"), IsEnabled = enabled };
-            b.Click += (_, _) => onClick?.Invoke();
-            return b;
-        }
-        if (reset != null)
-        {
-            var resetButton = DockButton("Reset path", "\uE777", true, reset);
-            resetButton.HorizontalAlignment = HorizontalAlignment.Left;
-            card.Children.Add(resetButton);
-        }
-        var actions = new StackPanel { Orientation = Orientation.Horizontal };
-        actions.Children.Add(DockButton("Add local folder", "\uE8F4", addEnabled, add));
-        actions.Children.Add(DockButton("Move folder", "\uE8DE", (exists || moveWhenMissing) && move != null, move));
-        actions.Children.Add(DockButton("Open folder", "\uE838", exists, () =>
-        {
-            // The folder may have been deleted since this page was drawn: check again, never start a missing path.
-            if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
-            {
-                LocBox.Show("The folder is gone. Start the runner once, then reopen this page.", title, MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-            try { Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true }); }
-            catch (Exception ex) { LocBox.Show("Could not open the folder: " + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Warning); }
-        }));
-        var buttons = new Border { Margin = new Thickness(24, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = actions };
-
-        var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(card, 1);
-        Grid.SetColumn(buttons, 2);
-        row.Children.Add(dot);
-        row.Children.Add(card);
-        row.Children.Add(buttons);
-
-        // A hairline above every row but the first.
-        FoldersPanel.Children.Add(new Border
-        {
-            BorderBrush = ThemeBrushes.Get("Border.Divider"),
-            BorderThickness = new Thickness(0, FoldersPanel.Children.Count == 0 ? 0 : 1, 0, 0),
-            Padding = new Thickness(22, 16, 16, 16),
-            Child = row
-        });
-    }
-
     private static string? PickFolder(string title, string current)
     {
         var dlg = new OpenFolderDialog
@@ -242,7 +55,7 @@ public partial class MainWindow
         _configService.Save(_config);
         UpdateNvidiaState();
         UpdateReVIctoryState();
-        RefreshFoldersPage();
+        RefreshLocationBars();
     }
 
     /// <summary>Vodka's pipeline / shader cache: the cache folder inside the Vodka folder.</summary>
@@ -296,7 +109,7 @@ public partial class MainWindow
         RefreshVodkaSavePage();
         RefreshModsPage();
         UpdateAutoSaveButtons();
-        RefreshFoldersPage();
+        RefreshLocationBars();
     }
 
     /// <summary>
@@ -439,7 +252,7 @@ public partial class MainWindow
         if (error != null)
         {
             LocBox.Show("Could not move the Vodka folder: " + error, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
-            RefreshFoldersPage();
+            RefreshLocationBars();
             return;
         }
         SetVodkaFolder(picked);
@@ -473,6 +286,6 @@ public partial class MainWindow
         _config.FoxHoundFolder = target;
         _configService.Save(_config);
         UpdateFoxHoundState();
-        RefreshFoldersPage();
+        RefreshLocationBars();
     }
 }

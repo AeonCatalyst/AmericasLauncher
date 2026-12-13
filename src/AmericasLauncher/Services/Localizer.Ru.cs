@@ -354,7 +354,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| Выберите папку для своих раннеров
 Select Custom Pipeline / Shader Cache Directory ||| Выберите папку для кэша конвейеров / шейдеров
 Select the game folder ||| Выберите папку игры
-Select the game exe (Game.exe) ||| Выберите exe игры (Game.exe)
+Select the game exe (game_scarlett_master.exe) ||| Выберите exe игры (game_scarlett_master.exe)
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| Для Darner рекомендуемые настройки отключены (раннер управляет настройками сам).
 GPU is set to Off — recommended settings are disabled. ||| GPU выключен — рекомендуемые настройки отключены.
 This runner has no recommended settings. ||| У этого раннера нет рекомендуемых настроек.

@@ -105,10 +105,10 @@ public partial class MainWindow
         _glowTimer.Tick += (_, _) => { foreach (var g in _glows) if (_glowRandom.NextDouble() < 0.6) Wander(g.Blob, g.LeftEdge); };
         _glowTimer.Start();
         foreach (var g in _glows) Wander(g.Blob, g.LeftEdge);
-        StateChanged += (_, _) =>
-        {
-            if (WindowState == WindowState.Minimized) _glowTimer.Stop(); else _glowTimer.Start();
-        };
+        // Drift only while the launcher is in front. A moving glow keeps the graphics card drawing, also behind a
+        // running game; the shapes finish their last move and then rest.
+        Deactivated += (_, _) => _glowTimer.Stop();
+        Activated += (_, _) => _glowTimer.Start();
     }
 
     private void AddGlow(byte r, byte g, byte b, double w, double h, bool leftEdge, double yFraction)
@@ -254,7 +254,7 @@ public partial class MainWindow
     private IEnumerable<ContentControl> SidebarNavItems() => new ContentControl[]
     {
         HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, NvidiaNavButton,
-        SaveNavButton, ModsNavButton, FoldersNavButton, RuntimeNavButton, DownloadGameNavButton, PortStatusNavButton,
+        SaveNavButton, ModsNavButton, RuntimeNavButton, DownloadGameNavButton, PortStatusNavButton,
         SettingsNavButton
     };
 

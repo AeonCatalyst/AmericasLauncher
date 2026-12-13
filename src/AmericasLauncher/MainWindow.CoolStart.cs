@@ -57,7 +57,7 @@ public partial class MainWindow
         if (!Directory.Exists(path) || !AtOrUnder(path, Paths.DataHome) || ProtectedStoragePath(path)) return false;
         foreach (var other in new[] { _config.GameFolder, _config.GameExe, _config.NvidiaFolder, _config.ReVIctoryFolder,
                      RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot, RunnerService.VodkaRoot, FoxHoundFolderOverride,
-                     CnfFolderOverride, CnfCommunityFolderOverride, CnfAmdFolderOverride })
+                     CnfFolderOverride, CnfCommunityFolderOverride, CnfAmdFolderOverride }.Concat(LinkedFolders()))
         {
             if (AtOrUnder(path, other) || AtOrUnder(other, path)) return false;
         }

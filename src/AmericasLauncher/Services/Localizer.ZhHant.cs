@@ -344,7 +344,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| 選擇自訂執行器目錄
 Select Custom Pipeline / Shader Cache Directory ||| 選擇自訂管線 / 著色器快取目錄
 Select the game folder ||| 選擇遊戲資料夾
-Select the game exe (Game.exe) ||| 選擇遊戲執行檔（Game.exe）
+Select the game exe (game_scarlett_master.exe) ||| 選擇遊戲執行檔（game_scarlett_master.exe）
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| Darner 的建議設定已停用（執行器自行管理設定）。
 GPU is set to Off — recommended settings are disabled. ||| GPU 已設為關閉——建議設定已停用。
 This runner has no recommended settings. ||| 此執行器沒有建議設定。

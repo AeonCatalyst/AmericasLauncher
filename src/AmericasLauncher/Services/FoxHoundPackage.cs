@@ -18,7 +18,7 @@ internal static class FoxHoundPackage
         }
     }
 
-    // Add local folder can point at a directory containing files the launcher doesn't own.
+    // Choose folder can point at a directory containing files the launcher doesn't own.
     // Only replace files shipped in this ZIP. Never swap out the whole directory or reuse .old / .new.
     internal static void Install(string archive, string target, params string[] protectedPaths)
     {
@@ -33,7 +33,7 @@ internal static class FoxHoundPackage
         if (Directory.Exists(target) && !File.Exists(Path.Combine(target, Exe)) &&
             new DirectoryInfo(target).EnumerateFileSystemInfos().Any(item => item is not DirectoryInfo ||
                 item.Name.ToLowerInvariant() is not ("saves" or "data" or "mods")))
-            throw new IOException("Choose an empty folder or a folder containing Foxhound.exe on the Folders page.");
+            throw new IOException("Choose an empty folder or a folder containing Foxhound.exe.");
 
         var work = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
         var incoming = Path.Combine(work, "package");

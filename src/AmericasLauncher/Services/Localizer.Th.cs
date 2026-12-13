@@ -345,7 +345,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| เลือกโฟลเดอร์ Runner แบบกำหนดเอง
 Select Custom Pipeline / Shader Cache Directory ||| เลือกโฟลเดอร์แคช Pipeline / Shader แบบกำหนดเอง
 Select the game folder ||| เลือกโฟลเดอร์เกม
-Select the game exe (Game.exe) ||| เลือกไฟล์เปิดเกม (Game.exe)
+Select the game exe (game_scarlett_master.exe) ||| เลือกไฟล์เปิดเกม (game_scarlett_master.exe)
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| ปิดการตั้งค่าที่แนะนำสำหรับ Darner (Runner จัดการการตั้งค่าเอง)
 GPU is set to Off — recommended settings are disabled. ||| GPU ถูกตั้งเป็นปิด จึงไม่ใช้การตั้งค่าที่แนะนำ
 This runner has no recommended settings. ||| Runner นี้ไม่มีการตั้งค่าที่แนะนำ

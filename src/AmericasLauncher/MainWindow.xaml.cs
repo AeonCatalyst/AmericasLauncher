@@ -59,6 +59,8 @@ public partial class MainWindow : Window
 
         _config = _configService.Load();
         MiniXsService.BaseFolder = _config.MiniXsFolder;
+        MiniXsService.LinkedDir = _config.MiniXsLinkedDir;
+        foreach (var (id, exe) in _config.LinkedRunners) RunnerService.Linked[id] = exe;
         ApplySidebarState(animate: false);
         Loaded += (_, _) => StartSidebarGlow();
         _configService.SaveFailed += ConfigSaveFailed;
@@ -129,6 +131,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
+        Loaded += async (_, _) => await FindGameOnFirstStartAsync();
         Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
         UpdateRunnerLegendAndButtons(Selected);
@@ -184,6 +187,10 @@ public partial class MainWindow : Window
         _logTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(50) };
         _logTimer.Tick += (_, _) =>
         {
+            // 20 passes a second while output arrives, 4 while the launcher is quiet.
+            var idle = _logQueue.IsEmpty && _nvidiaLogQueue.IsEmpty && _reviLogQueue.IsEmpty && _cnfLogQueue.IsEmpty;
+            var rate = TimeSpan.FromMilliseconds(idle ? 250 : 50);
+            if (_logTimer!.Interval != rate) _logTimer.Interval = rate;
             FlushLog(_logQueue, LogBox);
             FlushLog(_nvidiaLogQueue, NvidiaLogBox);
             FlushLog(_reviLogQueue, ReVIctoryLogBox);
@@ -464,7 +471,7 @@ public partial class MainWindow : Window
             {
                 _storageDeleting = false;
                 IsEnabled = true;
-                RefreshFoldersPage();
+                RefreshLocationBars();
                 RefreshCnfPaths();
                 UpdateCnfState();
                 UpdateFoxHoundState();
@@ -493,16 +500,13 @@ public partial class MainWindow : Window
     {
         if (nav == null || TitleSectionText == null) return;
         _titleNav = nav;
-        // The label is the last TextBlock that is not a badge (Folders has a "New" badge after its name).
-        // Launch's sub-pages (CNF, Darner, ...) hold a bare TextBlock instead of a StackPanel.
-        // Launch's sub-pages hold their name plus a short monogram for the collapsed rail, in a Grid.
-        var label = nav.Content switch
-        {
-            TextBlock only => only.Text,
-            Grid sub => sub.Children.OfType<TextBlock>().FirstOrDefault(t => !Equals(t.Tag, "Monogram"))?.Text,
-            Panel row => row.Children.OfType<TextBlock>().LastOrDefault(t => t.Text != "New")?.Text,
-            _ => null
-        };
+        // A nav item is a bare TextBlock or a panel (icon, label, badge). A label with a badge beside it sits in an inner
+        // StackPanel; the icon outside it is not the name. Sub-pages also hold a monogram for the collapsed rail.
+        var row = nav.Content as Panel;
+        var names = row?.Children.OfType<StackPanel>().FirstOrDefault() ?? row;
+        var label = nav.Content is TextBlock only
+            ? only.Text
+            : names?.Children.OfType<TextBlock>().LastOrDefault(t => !Equals(t.Tag, "Monogram") && t.Text != "New")?.Text;
         TitleSectionText.Text = string.IsNullOrWhiteSpace(label) ? "" : " - " + label;
     }
 
@@ -979,6 +983,8 @@ public partial class MainWindow : Window
         DiscordRpcService.SetBuild("Darner");
         PlayTimeStart("nvidia", "Darner");
         NvidiaLog($"> {exe}");
+        HideRunProblem();
+        var diagnosis = new RunDiagnosis(Path.Combine(Path.GetDirectoryName(exe)!, "game_scarlett_master.exe"));
         // "Preload shaders" is for this start only.
         var preload = _preloadOnce;
         _preloadOnce = false;
@@ -989,12 +995,13 @@ public partial class MainWindow : Window
         try
         {
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), NvidiaLog,
+                exe, "", Path.GetDirectoryName(exe), line => { NvidiaLog(line); diagnosis.Watch(line); },
                 send => { _nvidiaSend = send; },
                 cts.Token,
                 // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
                 preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null);
             NvidiaLog($"darner.exe exited with code {code}.");
+            ShowRunProblem(diagnosis.Finish(code), NvidiaLog);
         }
         catch (OperationCanceledException)
         {
@@ -1452,7 +1459,7 @@ public partial class MainWindow : Window
     {
         UpdateTitleSection(sender as RadioButton);
         _ = Dispatcher.BeginInvoke(PlacePageConsoles);   // Darner's console: back on its page, or on Launch
-        if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null || FoldersView == null) return;
+        if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) UpdateOneClickState();
@@ -1464,8 +1471,6 @@ public partial class MainWindow : Window
         if (ModsNavButton.IsChecked != true && PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
         RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
-        FoldersView.Visibility = FoldersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1967,7 +1972,7 @@ public partial class MainWindow : Window
             .Count(path => AtOrUnder(path, folder) || AtOrUnder(folder, path));
         if (matches > 1)
         {
-            LocBox.Show("Several runners use this folder. Check their paths on the Folders page before deleting it.",
+            LocBox.Show("Several runners use this folder. Check the folder shown under each runner's Play button before deleting it.",
                 "Delete", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -2830,6 +2835,13 @@ public partial class MainWindow : Window
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
     {
+        ApplyRunnerLegendAndButtons(profile);
+        HideLinkedActions(profile);
+        RefreshLocationBars();
+    }
+
+    private void ApplyRunnerLegendAndButtons(RunnerProfile? profile)
+    {
         ApplyActionButtons(profile);
         if (profile == null)
         {
@@ -2869,14 +2881,18 @@ public partial class MainWindow : Window
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
-        if (dlg.ShowDialog(this) == true) SaveGamePaths(dlg.FolderName, _config.GameExe);
+        if (dlg.ShowDialog(this) != true) return;
+        // The folder has the game in it: its exe is selected too, unless one inside this folder already is.
+        var exe = GamePaths.Problem(dlg.FolderName, _config.GameExe) == null ? _config.GameExe
+            : GameFinder.ExeIn(dlg.FolderName) ?? _config.GameExe;
+        SaveGamePaths(dlg.FolderName, exe);
     }
 
     private void BrowseExe_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog
         {
-            Title = Localizer.T("Select the game exe (Game.exe)"),
+            Title = Localizer.T("Select the game exe (game_scarlett_master.exe)"),
             Filter = Localizer.T("Game executable (*.exe)") + "|*.exe"
         };
         if (Directory.Exists(_config.GameFolder)) dlg.InitialDirectory = _config.GameFolder;
@@ -2889,6 +2905,11 @@ public partial class MainWindow : Window
         {
             SetStatus(GamePaths.ChooseGameExe, ThemeBrushes.Get("Status.Danger"));
             return;
+        }
+        if (GamePaths.Is32BitProgram(exe))
+        {
+            LocBox.Show(GamePaths.NotThe64BitGame, "AmericasLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;   // the earlier choice stays
         }
 
         var folder = _config.GameFolder;
@@ -2959,6 +2980,7 @@ public partial class MainWindow : Window
         if (Selected is not { } profile) return;
         if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
         if (!RequireGamePaths()) return;
+        if (RunnerService.LinkedExe(profile) != null) return;
         if (RunnerService.IsChannelRunner(profile))
         {
             if (!RunnerService.HasSource(profile))
@@ -3064,7 +3086,7 @@ public partial class MainWindow : Window
             StopGame();
             return;
         }
-        if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (Folders page)
+        if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (location bar)
 
         if (Selected is not { } profile) return;
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
@@ -3111,6 +3133,7 @@ public partial class MainWindow : Window
         if (!ConfirmBeforeLaunch()) return;
 
         var cts = new CancellationTokenSource();
+        HideRunProblem();
         _launchCts = cts;
         _launchProfile = profile;
         DiscordRpcService.SetBuild(DiscordBuildName(profile));
@@ -3121,7 +3144,7 @@ public partial class MainWindow : Window
         {
             if (string.Equals(profile.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase))
             {
-                var sourceDir = RunnerService.SourceDir(profile);
+                var sourceDir = RunnerService.RunDir(profile);
                 var playScript = Path.Combine(sourceDir, "scripts", "PLAY_AMD.ps1");
                 if (File.Exists(playScript))
                 {
@@ -3130,6 +3153,7 @@ public partial class MainWindow : Window
                         "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
                         sourceDir, Log, cts.Token);
                     Log($"PLAY_AMD.ps1 exited with code {code}.");
+                    ShowRunProblem(new RunDiagnosis(exe).Finish(code), Log);
                     EndLaunch(cts);
                     return;
                 }
@@ -3148,7 +3172,8 @@ public partial class MainWindow : Window
                 consoleMode: ConsoleModeFor(profile),
                 resolution: ResolutionFor(profile),
                 gpu: SelectedGpu,
-                useRecommended: _config.UseRecommended);
+                useRecommended: _config.UseRecommended,
+                onProblem: problem => ShowRunProblem(problem, Log));
 
             // Stop was clicked just as the game process was being started: close it right away.
             if (!ReferenceEquals(_launchCts, cts))

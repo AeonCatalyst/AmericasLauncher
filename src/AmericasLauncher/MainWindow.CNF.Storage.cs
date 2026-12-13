@@ -13,7 +13,7 @@ public partial class MainWindow
             StringComparison.OrdinalIgnoreCase)).ToArray();
         if (runners.Length != 1 || CnfDisplayName(runners[0]) != name || !CnfFilesPresentIn(folder)
             || !Path.IsPathFullyQualified(folder) || Directory.GetParent(folder) == null)
-            throw new IOException("Check the runner paths on the Folders page before removing this installation.");
+            throw new IOException("Check the runner paths under each runner's Play button before removing this installation.");
         var runner = runners[0];
         var custom = runner switch
         {

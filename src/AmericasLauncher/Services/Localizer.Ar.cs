@@ -317,7 +317,7 @@ Splits Install / Update into Update Source (downloads the runner with git, build
 Select Custom Runners Directory ||| اختر مجلد المشغّلات المخصص
 Select Custom Pipeline / Shader Cache Directory ||| اختر مجلد كاش البايبلاين / الشيدرات المخصص
 Select the game folder ||| اختر مجلد اللعبة
-Select the game exe (Game.exe) ||| اختر ملف تشغيل اللعبة (Game.exe)
+Select the game exe (game_scarlett_master.exe) ||| اختر ملف تشغيل اللعبة (game_scarlett_master.exe)
 Recommended settings are disabled for Darner (the runner manages its own settings). ||| الإعدادات الموصى بها معطّلة لـ Darner (المشغّل يدير إعداداته بنفسه).
 GPU is set to Off — recommended settings are disabled. ||| كرت الشاشة على وضع الإيقاف — الإعدادات الموصى بها معطّلة.
 This runner has no recommended settings. ||| لا توجد إعدادات موصى بها لهذا المشغّل.
