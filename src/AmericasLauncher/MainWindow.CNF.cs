@@ -46,6 +46,7 @@ public partial class MainWindow
     private const string CnfZipName = "larp.zip";
 
     private bool _cnfBusy;
+    private bool _cnfKeptFiles;   // the player declined to have their own folder overwritten
     private bool _cnfRunning;
     private bool _cnfConfiguring;
     private bool _cnfRecoveryRequired;
@@ -207,7 +208,7 @@ public partial class MainWindow
             CnfManualHintText.Visibility = unreachable ? Visibility.Visible : Visibility.Collapsed;
             if (unreachable && CnfManualHintText.Inlines.Count == 0)
             {
-                CnfManualHintText.Inlines.Add(new System.Windows.Documents.Run(Localizer.T("To add a CNF folder you downloaded yourself, open the Folders page in the left sidebar, find the CNF section, and click Add local folder."))
+                CnfManualHintText.Inlines.Add(new System.Windows.Documents.Run(Localizer.T("To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher."))
                     { Foreground = Themed("Status.Attention") });
                 CnfManualHintText.Inlines.Add(new System.Windows.Documents.Run(" " + Localizer.T("(please extract the file from the zip)"))
                     { Foreground = Themed("Text.Muted") });
@@ -660,7 +661,7 @@ public partial class MainWindow
         UpdateCnfState();
         LoadCnfSettings();
         _ = RefreshStorageAsync();
-        RefreshFoldersPage();
+        RefreshLocationBars();
     }
 
     private async void CnfCheckFolder_Click(object sender, RoutedEventArgs e)
@@ -673,7 +674,12 @@ public partial class MainWindow
         };
         if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
 
-        var folder = dlg.FolderName;
+        await AdoptCnfFolder(dlg.FolderName);
+    }
+
+    /// <summary>Uses a CNF-Larp folder for the version that is shown. False when it is not one, or the player declines.</summary>
+    private async Task<bool> AdoptCnfFolder(string folder)
+    {
         var looksLikeCnf = File.Exists(Path.Combine(folder, "bin", "larp.exe"))
             || File.Exists(Path.Combine(folder, "series-s.cmd"))
             || File.Exists(Path.Combine(folder, "series-x.cmd"));
@@ -688,7 +694,7 @@ public partial class MainWindow
         {
             LocBox.Show("This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd.",
                 "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            return false;
         }
         // The original CNF folder is always used as CNF-Larp: rename it when it has another name.
         // Larpcity and Larp-AMD keep the chosen folder as it is.
@@ -699,15 +705,15 @@ public partial class MainWindow
             if (Directory.Exists(renamed) || File.Exists(renamed))
             {
                 LocBox.Show($"A folder named CNF-Larp already exists in {parent}. Rename or move it first.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                return false;
             }
             if (LocBox.Show($"Rename this folder and everything in it?\n\n{folder}\n\nNew name:\n{renamed}",
-                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+                    "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return false;
             try { Directory.Move(folder, renamed); }
             catch (Exception ex)
             {
                 LocBox.Show("Could not rename the folder to CNF-Larp: " + ex.Message, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                return false;
             }
             folder = renamed;
         }
@@ -729,6 +735,7 @@ public partial class MainWindow
             UpdateCnfState();
         }
         await CnfConfigureAsync();
+        return true;
     }
 
     /// <summary>Release tag matching the version on the first line of a folder's BUILD.txt, or "" when there is none.</summary>
@@ -847,7 +854,7 @@ public partial class MainWindow
         if (runner == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
         var target = CnfDefaultFolderOf(runner);
         if (LocBox.Show($"Use the default folder for {CnfDisplayName(runner)}?\n\n{target}\n\n" +
-                $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderOf(runner)}",
+                $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderFor(runner)}",
                 "Folders", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return;
         ShowCnfRunner(runner);
         CnfActiveTag = "";
@@ -893,7 +900,7 @@ public partial class MainWindow
             CnfLog($"Updating to {tag} with the UPDATE zip. The files it does not carry are kept.");
             var setup = _quickSetupCnf;
             if (await CnfInstallAsync(tag, _cnfLatestUpdateUrl)) return;
-            if (_cnfBusy || _cnfRunning || _cnfRecoveryRequired) return;
+            if (_cnfBusy || _cnfRunning || _cnfRecoveryRequired || _cnfKeptFiles) return;
             _quickSetupCnf = setup;
             CnfLog($"The UPDATE zip could not be installed ({_cnfNote}). Installing the FULL zip instead.");
         }
@@ -1020,6 +1027,19 @@ public partial class MainWindow
             return false;
         }
         var installed = false;
+        _cnfKeptFiles = false;
+        // A folder the player chose may hold their own build: never replace it without asking.
+        if (CnfActive != CnfRunner.Gimzzy && CnfFilesPresent
+            && !CnfFolderPath.Equals(CnfDefaultFolderOf(CnfActive), StringComparison.OrdinalIgnoreCase)
+            && LocBox.Show(Localizer.T("This replaces the runner files in a folder you chose yourself:") + "\n\n" + CnfFolderPath
+                    + "\n" + InstallFinder.Describe(CnfFolderPath) + "\n\n" + Localizer.T("Continue?"),
+                "CNF", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            _cnfKeptFiles = true;
+            _quickSetupCnf = null;
+            UpdateCnfState();
+            return false;
+        }
         _cnfRecoveryRequired = false;
         var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + ".zip");
         var ownsDownload = false;

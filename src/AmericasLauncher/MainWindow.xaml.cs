@@ -59,6 +59,8 @@ public partial class MainWindow : Window
 
         _config = _configService.Load();
         MiniXsService.BaseFolder = _config.MiniXsFolder;
+        MiniXsService.LinkedDir = _config.MiniXsLinkedDir;
+        foreach (var (id, exe) in _config.LinkedRunners) RunnerService.Linked[id] = exe;
         ApplySidebarState(animate: false);
         Loaded += (_, _) => StartSidebarGlow();
         _configService.SaveFailed += ConfigSaveFailed;
@@ -468,7 +470,7 @@ public partial class MainWindow : Window
             {
                 _storageDeleting = false;
                 IsEnabled = true;
-                RefreshFoldersPage();
+                RefreshLocationBars();
                 RefreshCnfPaths();
                 UpdateCnfState();
                 UpdateFoxHoundState();
@@ -1456,7 +1458,7 @@ public partial class MainWindow : Window
     {
         UpdateTitleSection(sender as RadioButton);
         _ = Dispatcher.BeginInvoke(PlacePageConsoles);   // Darner's console: back on its page, or on Launch
-        if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null || FoldersView == null) return;
+        if (LaunchView == null || ReleaseNotesView == null || PortStatusView == null || SettingsView == null || NvidiaView == null || CnfView == null || HomeView == null || SaveView == null || ModsView == null) return;
         FlushLaunchOptionsSave();   // an edit made just before leaving Settings is saved
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) UpdateOneClickState();
@@ -1468,8 +1470,6 @@ public partial class MainWindow : Window
         if (ModsNavButton.IsChecked != true && PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
         RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
-        FoldersView.Visibility = FoldersNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (FoldersNavButton.IsChecked == true) RefreshFoldersPage();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -1957,7 +1957,7 @@ public partial class MainWindow : Window
             .Count(path => AtOrUnder(path, folder) || AtOrUnder(folder, path));
         if (matches > 1)
         {
-            LocBox.Show("Several runners use this folder. Check their paths on the Folders page before deleting it.",
+            LocBox.Show("Several runners use this folder. Check the folder shown under each runner's Play button before deleting it.",
                 "Delete", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -2815,6 +2815,13 @@ public partial class MainWindow : Window
 
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
     {
+        ApplyRunnerLegendAndButtons(profile);
+        HideLinkedActions(profile);
+        RefreshLocationBars();
+    }
+
+    private void ApplyRunnerLegendAndButtons(RunnerProfile? profile)
+    {
         ApplyActionButtons(profile);
         if (profile == null)
         {
@@ -2938,6 +2945,7 @@ public partial class MainWindow : Window
         if (Selected is not { } profile) return;
         if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
         if (!RequireGamePaths()) return;
+        if (RunnerService.LinkedExe(profile) != null) return;
         if (RunnerService.IsChannelRunner(profile))
         {
             if (!RunnerService.HasSource(profile))
@@ -3043,7 +3051,7 @@ public partial class MainWindow : Window
             StopGame();
             return;
         }
-        if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (Folders page)
+        if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (location bar)
 
         if (Selected is not { } profile) return;
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
@@ -3092,7 +3100,7 @@ public partial class MainWindow : Window
         {
             if (string.Equals(profile.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase))
             {
-                var sourceDir = RunnerService.SourceDir(profile);
+                var sourceDir = RunnerService.RunDir(profile);
                 var playScript = Path.Combine(sourceDir, "scripts", "PLAY_AMD.ps1");
                 if (File.Exists(playScript))
                 {
