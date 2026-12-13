@@ -34,9 +34,6 @@ public static class SteamShortcuts
     /// <summary>The shortcut's app id Steam derives from its quoted exe path and its name (CRC-32, high bit set).</summary>
     public static uint AppId(string quotedExe, string name) => Crc32(Encoding.UTF8.GetBytes(quotedExe + name)) | 0x80000000u;
 
-    /// <summary>The 64-bit game id used in steam:// links for a shortcut.</summary>
-    public static ulong GameId(uint appId) => ((ulong)appId << 32) | 0x02000000UL;
-
     /// <summary>The shortcuts.vdf of every account that has a userdata folder. Missing config folders are created.</summary>
     public static List<string> ShortcutFiles(string steam)
     {
@@ -52,12 +49,16 @@ public static class SteamShortcuts
         return list;
     }
 
-    public sealed record AddResult(int Added, int AlreadyThere, List<string> Errors);
+    /// <summary>Added: new shortcuts. Updated: an existing shortcut for the same exe and options was replaced (its name may have changed).</summary>
+    public sealed record AddResult(int Added, int Updated, List<string> Errors);
 
-    /// <summary>Adds the shortcut to every account. An entry with the same exe and options is not added twice.</summary>
+    /// <summary>
+    /// Adds the shortcut to every account. A shortcut with the same exe and launch options (the same runner) is replaced,
+    /// so a changed name is picked up.
+    /// </summary>
     public static AddResult AddShortcut(string steam, string quotedExe, string quotedStartDir, string name, string launchOptions)
     {
-        int added = 0, present = 0;
+        int added = 0, updated = 0;
         var errors = new List<string>();
         foreach (var file in ShortcutFiles(steam))
         {
@@ -67,13 +68,9 @@ public static class SteamShortcuts
                 var shortcuts = top.FirstOrDefault(n => n.Type == TypeMap && n.Name == "shortcuts")?.Value as List<Node>
                     ?? throw new InvalidDataException("no shortcuts section");
 
-                bool exists = shortcuts.Where(e => e.Value is List<Node>).Any(e =>
-                {
-                    var l = (List<Node>)e.Value;
-                    return string.Equals(Str(l, "exe"), quotedExe, StringComparison.OrdinalIgnoreCase)
-                        && string.Equals(Str(l, "LaunchOptions"), launchOptions, StringComparison.Ordinal);
-                });
-                if (exists) { present++; continue; }
+                int before = shortcuts.Count;
+                shortcuts.RemoveAll(e => e.Value is List<Node> l && IsSame(l, quotedExe, launchOptions));
+                bool replaced = shortcuts.Count != before;
 
                 var appId = AppId(quotedExe, name);
                 var entry = new List<Node>
@@ -96,20 +93,25 @@ public static class SteamShortcuts
                     new(TypeString, "FlatpakAppID", ""),
                     new(TypeMap, "tags", new List<Node>())
                 };
-                shortcuts.Add(new Node(TypeMap, shortcuts.Count.ToString(), entry));
+                shortcuts.Add(new Node(TypeMap, "", entry));
+                for (int i = 0; i < shortcuts.Count; i++) shortcuts[i] = shortcuts[i] with { Name = i.ToString() };
 
                 if (File.Exists(file))
                     File.Copy(file, file + ".bak-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), overwrite: false);
                 File.WriteAllBytes(file, WriteFile(top));
-                added++;
+                if (replaced) updated++; else added++;
             }
             catch (Exception ex)
             {
                 errors.Add($"{file}: {ex.Message}");
             }
         }
-        return new AddResult(added, present, errors);
+        return new AddResult(added, updated, errors);
     }
+
+    private static bool IsSame(List<Node> entry, string quotedExe, string launchOptions) =>
+        string.Equals(Str(entry, "exe"), quotedExe, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(Str(entry, "LaunchOptions"), launchOptions, StringComparison.Ordinal);
 
     private static string? Str(List<Node> l, string name) =>
         l.FirstOrDefault(n => n.Type == TypeString && n.Name == name)?.Value as string;

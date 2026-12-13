@@ -92,6 +92,9 @@ public sealed class AppConfig
     public bool DiscordRpcShowBuild { get; set; } = true;
     /// <summary>Shows the "Before you launch" tips before the game starts. Turned off from the dialog or in Settings.</summary>
     public bool ShowPreLaunchTips { get; set; } = true;
+    public bool SteamShowGameName { get; set; }
+    public string SteamGameName { get; set; } = "Grand Theft Auto 6";
+    public bool SteamShowRunnerName { get; set; } = true;
 
     /// <summary>Xbox (XInput) controller moves focus and clicks in the launcher. Paused while a game runs.</summary>
     public bool EnableControllerNavigation { get; set; } = true;

@@ -117,6 +117,9 @@ public partial class MainWindow : Window
         ReviewBeforeBuildToggle.IsChecked = _config.ReviewBeforeBuild;
         ApplyReviewBeforeBuild();
         ShowPreLaunchTipsToggle.IsChecked = _config.ShowPreLaunchTips;
+        SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;
+        SteamShowRunnerNameToggle.IsChecked = _config.SteamShowRunnerName;
+        SteamGameNameBox.Text = _config.SteamGameName;
         ApplyShowPreLaunchTips();
         ControllerNavToggle.IsChecked = _config.EnableControllerNavigation;
         ApplyControllerNav();
@@ -2847,6 +2850,7 @@ public partial class MainWindow : Window
     private void UpdateRunnerLegendAndButtons(RunnerProfile? profile)
     {
         ApplyRunnerLegendAndButtons(profile);
+        ApplySteamButtons(profile);
         HideLinkedActions(profile);
         RefreshLocationBars();
     }

@@ -5,28 +5,49 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Vodka only: "Add to Steam" writes a non-Steam shortcut that starts this launcher with "--play vodka --exit-on-close",
-// so Steam Input applies to the launcher and to the game it starts. "Steam Input" opens Steam's controller settings for it.
+// "Steam ▾" menu for the Launch page: Add to Steam writes a non-Steam shortcut that starts this launcher with
+// "--play <runner> --exit-on-close", so Steam Input applies to the launcher and to the game it starts.
 public partial class MainWindow
 {
-    private const string SteamVodkaName = "Vodka";
-    private const string SteamVodkaArgs = "--play vodka --exit-on-close";
+    private const string SteamLaunchSuffix = " --exit-on-close";
+
+    /// <summary>The runner's id for --play, or null when the runner has no Steam shortcut.</summary>
+    private static string? SteamRunnerKey(RunnerProfile? p)
+    {
+        if (p == null) return null;
+        var id = (p.Id ?? "").ToLowerInvariant().Replace(':', '-');
+        return id is "vodka" or "minixs" or "revictory" or "cnf-community" or "cnf-amd" or "cnf-gimzzy" ? id : null;
+    }
+
+    /// <summary>The shortcut name: the game name and/or the runner name, as the two Settings switches say.</summary>
+    private string SteamShortcutName(RunnerProfile p)
+    {
+        var game = (_config.SteamGameName ?? "").Trim();
+        if (!_config.SteamShowGameName || game.Length == 0) return p.Name;
+        return _config.SteamShowRunnerName ? $"{game} | {p.Name}" : game;
+    }
 
     private static string SteamQuotedExe() => "\"" + Environment.ProcessPath + "\"";
 
-    private static uint SteamVodkaAppId() =>
-        SteamShortcuts.AppId(SteamQuotedExe(), SteamVodkaName);
-
-    private void ApplySteamButtons()
+    private void ApplySteamButtons(RunnerProfile? p)
     {
-        if (SteamAddButton == null || SteamInputButton == null) return;
-        var show = Selected != null && IsVodka(Selected);
-        SteamAddButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        SteamInputButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (SteamDockBorder == null) return;
+        SteamDockBorder.Visibility = SteamRunnerKey(p) != null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SteamMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (SteamRunnerKey(Selected) == null) return;
+        SteamMenu.IsOpen = !SteamMenu.IsOpen;
     }
 
     private void SteamAdd_Click(object sender, RoutedEventArgs e)
     {
+        SteamMenu.IsOpen = false;
+        var profile = Selected;
+        var key = SteamRunnerKey(profile);
+        if (profile == null || key == null) return;
+
         var steam = SteamShortcuts.SteamDir();
         if (steam == null)
         {
@@ -43,21 +64,26 @@ public partial class MainWindow
 
         var exe = Environment.ProcessPath ?? "";
         var dir = Path.GetDirectoryName(exe) ?? "";
-        var result = SteamShortcuts.AddShortcut(steam, SteamQuotedExe(), "\"" + dir + "\"", SteamVodkaName, SteamVodkaArgs);
+        var name = SteamShortcutName(profile);
+        var result = SteamShortcuts.AddShortcut(steam, SteamQuotedExe(), "\"" + dir + "\"", name,
+            $"--play {key}{SteamLaunchSuffix}");
 
         var lines = new List<string>();
-        if (result.Added > 0) lines.Add($"Added to {result.Added} Steam account(s).");
-        if (result.AlreadyThere > 0) lines.Add($"Already there in {result.AlreadyThere} account(s).");
-        if (result.Added == 0 && result.AlreadyThere == 0 && result.Errors.Count == 0) lines.Add("No Steam account folder was found.");
+        if (result.Added > 0) lines.Add($"Added \"{name}\" to {result.Added} Steam account(s).");
+        if (result.Updated > 0) lines.Add($"Updated \"{name}\" in {result.Updated} Steam account(s).");
+        if (result.Added == 0 && result.Updated == 0 && result.Errors.Count == 0) lines.Add("No Steam account folder was found.");
         lines.AddRange(result.Errors);
-        lines.Add("Start Steam again. The shortcut is named \"Vodka\" in your library.");
+        lines.Add("Start Steam again to see it in your library.");
         System.Windows.MessageBox.Show(string.Join(Environment.NewLine, lines), "Add to Steam",
             MessageBoxButton.OK, result.Errors.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
     }
 
     private void SteamInput_Click(object sender, RoutedEventArgs e)
     {
-        var id = SteamVodkaAppId();
+        SteamMenu.IsOpen = false;
+        var profile = Selected;
+        if (profile == null || SteamRunnerKey(profile) == null) return;
+        var id = SteamShortcuts.AppId(SteamQuotedExe(), SteamShortcutName(profile));
         try
         {
             Process.Start(new ProcessStartInfo($"steam://controllerconfig/{id}") { UseShellExecute = true });
@@ -67,5 +93,32 @@ public partial class MainWindow
             System.Windows.MessageBox.Show("Could not open Steam Input: " + ex.Message, "Steam Input",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private void SteamShowGameName_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_config is null) return;
+        var enabled = SteamShowGameNameToggle.IsChecked == true;
+        if (_config.SteamShowGameName == enabled) return;
+        _config.SteamShowGameName = enabled;
+        _configService.Save(_config);
+    }
+
+    private void SteamShowRunnerName_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_config is null) return;
+        var enabled = SteamShowRunnerNameToggle.IsChecked == true;
+        if (_config.SteamShowRunnerName == enabled) return;
+        _config.SteamShowRunnerName = enabled;
+        _configService.Save(_config);
+    }
+
+    private void SteamGameName_Changed(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (_config is null || SteamGameNameBox is null) return;
+        var text = SteamGameNameBox.Text.Trim();
+        if (_config.SteamGameName == text) return;
+        _config.SteamGameName = text;
+        _configService.Save(_config);
     }
 }
