@@ -1594,5 +1594,47 @@ Your game was found and selected: ||| 已找到並選取你的遊戲:
 is ready to install ||| 已準備好安裝
 truekeys is not installed in the game folder yet. ||| truekeys 尚未安裝到遊戲資料夾中。
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在該資料夾中。請選擇含有其 .exe 的資料夾。
+Select your language ||| 選擇您的語言
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| 歡迎使用 Americas Launcher。本啟動器會自動設定、更新、建置並啟動 Xbox Series X|S (GDK) 相容層。本專案僅適用於您合法擁有且已在自己電腦上解壓的遊戲。Americas Launcher 不包含、不下載，也不散布遊戲、金鑰或主機 SDK 檔案。
+Lets Start: ||| 開始吧：
+Select Game folder and exe: ||| 選擇遊戲資料夾和 exe：
+We recommend selecting the game folder and exe. ||| 建議選擇遊戲資料夾和 exe。
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| 遊戲 exe 必須直接位於遊戲資料夾中。如果不在，請先把遊戲 exe 移到遊戲資料夾中。
+Let's begin ||| 開始吧
+Welcome to ||| 歡迎使用
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| 按「開始遊戲」即可用你的執行器啟動遊戲。如果你略過了執行器，請先在這裡按「開始配置」。
+Install, update and start the other runners. ||| 安裝、更新並啟動其他執行器。
+Add mods to your runners and open their mod folders. ||| 為執行器新增模組並開啟模組資料夾。
+Change the game folder, the exe, the language and more. ||| 變更遊戲資料夾、exe、語言等。
+You can choose them on the first page of this setup. ||| 你可以在本設定的第一頁選擇它們。
+Set folder and exe ||| 資料夾和 exe
+How to use ||| 使用方法
+empty ||| 空
+Back ||| 返回
+Skip ||| 略過
+Finish ||| 完成
+Welcome ||| 歡迎
+to ||| 使用
+Setup your Runner ||| 設定您的 Runner
+Xbox console ||| Xbox 主機
+Resolution ||| 解析度
+Installing ||| 正在安裝
+Install Done ||| 安裝完成
+Building ||| 正在建置
+Build Done ||| 建置完成
+The install did not finish. Check the log. ||| 安裝未完成，請查看記錄。
+The build did not finish. Check the log. ||| 建置未完成，請查看記錄。
+Building can take 5 to 10 minutes. Please wait. ||| 建置可能需要 5 到 10 分鐘，請耐心等待。
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS 會安裝最新的穩定版本，無需建置。
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| 點選下方的 runner 來設定您的 runner，或點選 其他 runner 安裝其他 runner。
+Other runners ||| 其他 runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| 此執行器原始碼中的部分檔案在本機上被修改過，而更新也會變更這些檔案：
+Replace them with the new version? A copy of your files is saved first. ||| 要用新版本取代它們嗎？會先儲存一份你的檔案副本。
+Uninstall ||| 解除安裝
+Uninstall this recomp from your device. ||| 從你的裝置解除安裝此 recomp。
+Uninstall Darner from your device. ||| 從你的裝置解除安裝 Darner。
+Uninstall this CNF runner from your device. ||| 從你的裝置解除安裝此 CNF 執行器。
+Delete FoxHound's installed files? ||| 要刪除 FoxHound 的已安裝檔案嗎？
+The launcher did not download this copy, so it does not delete it. ||| 此副本不是啟動器下載的，因此不會刪除。
 """;
 }

@@ -1788,5 +1788,47 @@ You have ||| شما دارید
 Your game was found and selected: ||| بازی شما پیدا و انتخاب شد:
 is ready to install ||| آماده نصب است
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} در این پوشه نیست. پوشه‌ای را که فایل .exe آن را دارد انتخاب کنید.
+Select your language ||| زبان خود را انتخاب کنید
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| به Americas Launcher خوش آمدید. این لانچر به‌طور خودکار لایه‌های سازگاری Xbox Series X|S (GDK) را راه‌اندازی، به‌روزرسانی، ساخت و اجرا می‌کند. این پروژه تنها برای بازی‌هایی در نظر گرفته شده که قانونی مالک آن‌ها هستید و روی رایانه شخصی خودتان از حالت فشرده خارج شده‌اند. Americas Launcher بازی، کلید یا فایل‌های SDK کنسول را شامل نمی‌شود، دانلود نمی‌کند و توزیع نمی‌کند.
+Lets Start: ||| شروع کنیم:
+Select Game folder and exe: ||| پوشه بازی و فایل exe را انتخاب کنید:
+We recommend selecting the game folder and exe. ||| توصیه می‌کنیم پوشه بازی و فایل exe را انتخاب کنید.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| فایل exe بازی باید مستقیماً داخل پوشه بازی باشد. اگر نیست، ابتدا فایل exe بازی را داخل پوشه بازی منتقل کنید.
+Let's begin ||| شروع کنیم
+Welcome to ||| خوش آمدید به
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| برای اجرای بازی با رانر خود، بازی را بزنید. اگر رانر را رد کرده‌اید، ابتدا اینجا شروع راه‌اندازی را بزنید.
+Install, update and start the other runners. ||| رانرهای دیگر را نصب، به‌روزرسانی و اجرا کنید.
+Add mods to your runners and open their mod folders. ||| به رانرهای خود ماد اضافه کنید و پوشه‌های مادشان را باز کنید.
+Change the game folder, the exe, the language and more. ||| پوشه بازی، فایل exe، زبان و موارد دیگر را تغییر دهید.
+You can choose them on the first page of this setup. ||| می‌توانید آن‌ها را در صفحه اول همین راه‌اندازی انتخاب کنید.
+Set folder and exe ||| پوشه و exe
+How to use ||| نحوه استفاده
+empty ||| خالی
+Back ||| بازگشت
+Skip ||| رد کردن
+Finish ||| پایان
+Welcome ||| خوش آمدید
+to ||| به
+Setup your Runner ||| راه‌اندازی runner شما
+Xbox console ||| کنسول Xbox
+Resolution ||| وضوح تصویر
+Installing ||| در حال نصب
+Install Done ||| نصب انجام شد
+Building ||| در حال ساخت
+Build Done ||| ساخت انجام شد
+The install did not finish. Check the log. ||| نصب تمام نشد. گزارش را بررسی کنید.
+The build did not finish. Check the log. ||| ساخت تمام نشد. گزارش را بررسی کنید.
+Building can take 5 to 10 minutes. Please wait. ||| ساخت ممکن است ۵ تا ۱۰ دقیقه طول بکشد. لطفاً صبر کنید.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS آخرین نسخه پایدار را نصب می‌کند. نیازی به ساخت نیست.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| برای راه‌اندازی runner خود یکی از runnerهای زیر را انتخاب کنید، یا برای نصب runnerهای دیگر روی runnerهای دیگر کلیک کنید.
+Other runners ||| runnerهای دیگر
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| برخی فایل‌های سورس این رانر روی این رایانه تغییر کرده‌اند و به‌روزرسانی هم آن‌ها را تغییر می‌دهد:
+Replace them with the new version? A copy of your files is saved first. ||| با نسخه جدید جایگزین شوند؟ ابتدا یک کپی از فایل‌های شما ذخیره می‌شود.
+Uninstall ||| حذف نصب
+Uninstall this recomp from your device. ||| این recomp را از دستگاه خود حذف کنید.
+Uninstall Darner from your device. ||| Darner را از دستگاه خود حذف کنید.
+Uninstall this CNF runner from your device. ||| این اجراکننده CNF را از دستگاه خود حذف کنید.
+Delete FoxHound's installed files? ||| فایل‌های نصب‌شده FoxHound حذف شوند؟
+The launcher did not download this copy, so it does not delete it. ||| لانچر این نسخه را دانلود نکرده است، بنابراین آن را حذف نمی‌کند.
 """;
 }

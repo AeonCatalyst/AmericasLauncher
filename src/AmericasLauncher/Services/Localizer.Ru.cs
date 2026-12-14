@@ -1598,5 +1598,47 @@ Your game was found and selected: ||| Ваша игра найдена и выб
 is ready to install ||| готов к установке
 truekeys is not installed in the game folder yet. ||| truekeys ещё не установлен в папку игры.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} нет в этой папке. Выберите папку, в которой находится его .exe.
+Select your language ||| Выберите язык
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Добро пожаловать в Americas Launcher. Этот лаунчер автоматически настраивает, обновляет, собирает и запускает слои совместимости Xbox Series X|S (GDK). Проект предназначен только для игр, которыми вы владеете на законных основаниях и которые распакованы на вашем ПК. Americas Launcher не включает, не скачивает и не распространяет игры, ключи или SDK консолей.
+Lets Start: ||| Начнём:
+Select Game folder and exe: ||| Выберите папку игры и exe:
+We recommend selecting the game folder and exe. ||| Рекомендуем выбрать папку игры и exe.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Exe игры должен находиться прямо в папке игры. Если это не так, сначала переместите exe игры в папку игры.
+Let's begin ||| Начнём
+Welcome to ||| Добро пожаловать в
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Нажмите «Играть», чтобы запустить игру с вашим раннером. Если вы пропустили раннер, сначала нажмите здесь «Начать настройку».
+Install, update and start the other runners. ||| Устанавливайте, обновляйте и запускайте другие раннеры.
+Add mods to your runners and open their mod folders. ||| Добавляйте моды в раннеры и открывайте их папки модов.
+Change the game folder, the exe, the language and more. ||| Меняйте папку игры, exe, язык и многое другое.
+You can choose them on the first page of this setup. ||| Выбрать их можно на первой странице этой настройки.
+Set folder and exe ||| Папка и exe
+How to use ||| Как пользоваться
+empty ||| пусто
+Back ||| Назад
+Skip ||| Пропустить
+Finish ||| Готово
+Welcome ||| Добро пожаловать
+to ||| в
+Setup your Runner ||| Настройка вашего runner
+Xbox console ||| Консоль Xbox
+Resolution ||| Разрешение
+Installing ||| Установка
+Install Done ||| Установка завершена
+Building ||| Сборка
+Build Done ||| Сборка завершена
+The install did not finish. Check the log. ||| Установка не завершилась. Проверьте журнал.
+The build did not finish. Check the log. ||| Сборка не завершилась. Проверьте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Сборка может занять от 5 до 10 минут. Пожалуйста, подождите.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS устанавливает последнюю стабильную версию. Собирать ничего не нужно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Нажмите на один из runner ниже, чтобы настроить свой runner, или на Другие runner, чтобы установить другие runner.
+Other runners ||| Другие runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Некоторые файлы исходного кода этого раннера изменены на этом ПК, и обновление тоже их меняет:
+Replace them with the new version? A copy of your files is saved first. ||| Заменить их новой версией? Сначала будет сохранена копия ваших файлов.
+Uninstall ||| Удалить
+Uninstall this recomp from your device. ||| Удалить этот recomp с устройства.
+Uninstall Darner from your device. ||| Удалить Darner с устройства.
+Uninstall this CNF runner from your device. ||| Удалить этот CNF-раннер с устройства.
+Delete FoxHound's installed files? ||| Удалить установленные файлы FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Лаунчер не скачивал эту копию, поэтому не удаляет её.
 """;
 }

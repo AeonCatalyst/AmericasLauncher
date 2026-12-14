@@ -321,6 +321,8 @@ public static partial class Localizer
         if (!seen.Add(d)) return;
         // These are third-party output and the original release notes, not launcher UI.
         if (d is AmericasLauncher.Controls.AnsiLogBox || d is FrameworkElement { Name: "ReleaseNotesPanel" }) return;
+        // Product names that a lower-case entry would otherwise respell (matching ignores case).
+        if (d is TextBlock { Tag: "ProperName" }) return;
         // One control that can't be translated must not stop the walk: the controls after it would keep the old language.
         try { Handle(d); }
         catch { /* the interface must never break over a translation */ }

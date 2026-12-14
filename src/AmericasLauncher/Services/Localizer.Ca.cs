@@ -1594,5 +1594,47 @@ Your game was found and selected: ||| El teu joc s'ha trobat i seleccionat:
 is ready to install ||| està a punt per instal·lar
 truekeys is not installed in the game folder yet. ||| truekeys no està instal·lat a la carpeta del joc encara.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} no és en aquella carpeta. Tria la carpeta que conté el seu .exe.
+Select your language ||| Selecciona el teu idioma
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Benvingut a Americas Launcher. Aquest launcher configura, actualitza, compila i inicia automàticament les capes de compatibilitat de Xbox Series X|S (GDK). Aquest projecte està pensat només per a jocs que tens legalment, desempaquetats al teu PC. Americas Launcher no inclou, no descarrega ni distribueix jocs, claus ni fitxers SDK de consola.
+Lets Start: ||| Comencem:
+Select Game folder and exe: ||| Selecciona la carpeta i l'exe del joc:
+We recommend selecting the game folder and exe. ||| Et recomanem que triïs la carpeta i l'exe del joc.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| L'exe del joc ha d'estar directament dins de la carpeta del joc. Si no ho està, primer mou l'exe a la carpeta del joc.
+Let's begin ||| Comencem
+Welcome to ||| Benvingut a
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Prem Juga per iniciar el joc amb el teu executor. Si has omès l'executor, prem primer Iniciar configuració aquí.
+Install, update and start the other runners. ||| Instal·la, actualitza i inicia els altres executors.
+Add mods to your runners and open their mod folders. ||| Afegeix mods als teus executors i obre les seves carpetes de mods.
+Change the game folder, the exe, the language and more. ||| Canvia la carpeta del joc, l'exe, l'idioma i més.
+You can choose them on the first page of this setup. ||| Els pots triar a la primera pàgina d'aquesta configuració.
+Set folder and exe ||| Carpeta i exe
+How to use ||| Com s'utilitza
+empty ||| buit
+Back ||| Enrere
+Skip ||| Omet
+Finish ||| Acaba
+Welcome ||| Benvingut
+to ||| a
+Setup your Runner ||| Configura el teu runner
+Xbox console ||| Consola Xbox
+Resolution ||| Resolució
+Installing ||| S'està instal·lant
+Install Done ||| Instal·lació feta
+Building ||| S'està compilant
+Build Done ||| Compilació feta
+The install did not finish. Check the log. ||| La instal·lació no ha acabat. Revisa el registre.
+The build did not finish. Check the log. ||| La compilació no ha acabat. Revisa el registre.
+Building can take 5 to 10 minutes. Please wait. ||| La compilació pot trigar entre 5 i 10 minuts. Espera, si us plau.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instal·la la versió estable més recent. No cal compilar res.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Fes clic a un dels runners de sota per configurar el teu runner, o fes clic a Altres runners per instal·lar altres runners.
+Other runners ||| Altres runners
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Alguns fitxers del codi font d'aquest executor s'han modificat en aquest PC, i l'actualització també els canvia:
+Replace them with the new version? A copy of your files is saved first. ||| Vols substituir-los per la versió nova? Primer es desa una còpia dels teus fitxers.
+Uninstall ||| Desinstal·la
+Uninstall this recomp from your device. ||| Desinstal·la aquest recomp del dispositiu.
+Uninstall Darner from your device. ||| Desinstal·la Darner del dispositiu.
+Uninstall this CNF runner from your device. ||| Desinstal·la aquest runner CNF del dispositiu.
+Delete FoxHound's installed files? ||| Voleu suprimir els fitxers instal·lats de FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| El llançador no ha baixat aquesta còpia, per això no la suprimeix.
 """;
 }

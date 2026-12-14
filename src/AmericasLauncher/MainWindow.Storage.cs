@@ -117,6 +117,18 @@ public partial class MainWindow
 
     private bool IsPlayerRunnerPath(string path) => RunnerCleanup.OverlapsPlayerCopy(path, LinkedFolders());
 
+    /// <summary>
+    /// The Delete buttons are refused, with the reason, for a copy the player added. Settings from older versions do not
+    /// record who downloaded darner.exe or victory.exe, so those are still deleted after the confirmation, as before.
+    /// </summary>
+    private bool RefusePlayerCopy(string exe, string title)
+    {
+        if (exe.Length == 0 || !IsPlayerRunnerPath(exe)) return false;
+        LocBox.Show("The launcher did not download this copy, so it does not delete it.", title,
+            MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
+    }
+
     private bool HasRemovableBuild(RunnerProfile profile) => RunnerService.LinkedExe(profile) == null
         && new[] { RunnerService.SourceDir(profile), RunnerService.ReleaseDir(profile) }
             .Any(path => Directory.Exists(path) && !IsPlayerRunnerPath(path));

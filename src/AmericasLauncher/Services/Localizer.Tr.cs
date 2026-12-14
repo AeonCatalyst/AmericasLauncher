@@ -1588,5 +1588,47 @@ Your game was found and selected: ||| Oyununuz bulundu ve seçildi:
 is ready to install ||| kurulmaya hazır
 truekeys is not installed in the game folder yet. ||| truekeys oyun klasöründe henüz kurulu değil.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} bu klasörde değil. Exe'sini içeren klasörü seçin.
+Select your language ||| Dilinizi seçin
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Americas Launcher'a hoş geldiniz. Bu launcher, Xbox Series X|S (GDK) uyumluluk katmanlarını otomatik olarak kurar, günceller, derler ve başlatır. Bu proje yalnızca yasal olarak sahip olduğunuz ve kendi bilgisayarınızda açtığınız oyunlar içindir. Americas Launcher oyun, anahtar veya konsol SDK dosyası içermez, indirmez ve dağıtmaz.
+Lets Start: ||| Başlayalım:
+Select Game folder and exe: ||| Oyun klasörünü ve exe'yi seçin:
+We recommend selecting the game folder and exe. ||| Oyun klasörünü ve exe'yi seçmenizi öneririz.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Oyunun exe'si doğrudan oyun klasörünün içinde olmalıdır. Değilse, önce oyunun exe'sini oyun klasörünün içine taşıyın.
+Let's begin ||| Başlayalım
+Welcome to ||| Hoş geldiniz:
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Oyunu runner'ınızla başlatmak için Oyna'ya basın. Runner adımını atladıysanız önce buradan Kurulumu başlat'a basın.
+Install, update and start the other runners. ||| Diğer runner'ları kurun, güncelleyin ve başlatın.
+Add mods to your runners and open their mod folders. ||| Runner'larınıza mod ekleyin ve mod klasörlerini açın.
+Change the game folder, the exe, the language and more. ||| Oyun klasörünü, exe dosyasını, dili ve daha fazlasını değiştirin.
+You can choose them on the first page of this setup. ||| Bunları bu kurulumun ilk sayfasında seçebilirsiniz.
+Set folder and exe ||| Klasör ve exe
+How to use ||| Nasıl kullanılır
+empty ||| boş
+Back ||| Geri
+Skip ||| Atla
+Finish ||| Bitir
+Welcome ||| Hoş geldiniz
+to |||  
+Setup your Runner ||| Runner'ınızı kurun
+Xbox console ||| Xbox konsolu
+Resolution ||| Çözünürlük
+Installing ||| Kuruluyor
+Install Done ||| Kurulum tamamlandı
+Building ||| Derleniyor
+Build Done ||| Derleme tamamlandı
+The install did not finish. Check the log. ||| Kurulum tamamlanamadı. Günlüğü kontrol edin.
+The build did not finish. Check the log. ||| Derleme tamamlanamadı. Günlüğü kontrol edin.
+Building can take 5 to 10 minutes. Please wait. ||| Derleme 5 ila 10 dakika sürebilir. Lütfen bekleyin.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS en son kararlı sürümü kurar. Derlenecek bir şey yok.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Kurmak için aşağıdaki runner'lardan birine tıklayın veya diğer runner'ları kurmak için Diğer runner'lar'a tıklayın.
+Other runners ||| Diğer runner'lar
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Bu runner'ın kaynak kodundaki bazı dosyalar bu bilgisayarda değiştirilmiş ve güncelleme de onları değiştiriyor:
+Replace them with the new version? A copy of your files is saved first. ||| Yeni sürümle değiştirilsin mi? Önce dosyalarınızın bir kopyası kaydedilir.
+Uninstall ||| Kaldır
+Uninstall this recomp from your device. ||| Bu recomp'u cihazınızdan kaldırın.
+Uninstall Darner from your device. ||| Darner'ı cihazınızdan kaldırın.
+Uninstall this CNF runner from your device. ||| Bu CNF çalıştırıcısını cihazınızdan kaldırın.
+Delete FoxHound's installed files? ||| FoxHound'un kurulu dosyaları silinsin mi?
+The launcher did not download this copy, so it does not delete it. ||| Bu kopyayı başlatıcı indirmedi, bu yüzden silmiyor.
 """;
 }

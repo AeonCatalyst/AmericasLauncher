@@ -1581,5 +1581,47 @@ The Mods section will be improved and its mod list expanded. ||| Het modsgedeelt
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| De runners Vodka, Larp-dilih en Gimzzy worden toegevoegd.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Wil je een nieuwe taal in de launcher? Stuur je taalverzoek via de link Vragen en verzoeken linksonder.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| De consoleversie die je hier selecteert, wordt opgeslagen en volgende starts openen direct de geselecteerde console. Je kunt deze optie later wijzigen via de instellingen rechtsboven op de Quick Play-kaart.
+Select your language ||| Selecteer je taal
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Welkom bij Americas Launcher. Deze launcher zet Xbox Series X|S (GDK)-compatibiliteitslagen automatisch op, werkt ze bij, bouwt ze en start ze. Dit project is alleen bedoeld voor games die je legaal bezit en die je op je eigen pc hebt uitgepakt. Americas Launcher bevat, downloadt of verspreidt geen games, sleutels of console-SDK-bestanden.
+Lets Start: ||| Laten we beginnen:
+Select Game folder and exe: ||| Selecteer de gamemap en exe:
+We recommend selecting the game folder and exe. ||| We raden aan de gamemap en de exe te selecteren.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| De game-exe moet direct in de gamemap staan. Zo niet, verplaats de game-exe dan eerst naar de gamemap.
+Let's begin ||| Laten we beginnen
+Welcome to ||| Welkom bij
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Druk op Spelen om het spel met je runner te starten. Heb je de runner overgeslagen, druk hier dan eerst op Installatie starten.
+Install, update and start the other runners. ||| Andere runners installeren, bijwerken en starten.
+Add mods to your runners and open their mod folders. ||| Voeg mods toe aan je runners en open hun modmappen.
+Change the game folder, the exe, the language and more. ||| Wijzig de spelmap, de exe, de taal en meer.
+You can choose them on the first page of this setup. ||| Je kunt ze kiezen op de eerste pagina van deze installatie.
+Set folder and exe ||| Map en exe
+How to use ||| Gebruik
+empty ||| leeg
+Back ||| Terug
+Skip ||| Overslaan
+Finish ||| Voltooien
+Welcome ||| Welkom
+to ||| bij
+Setup your Runner ||| Je runner instellen
+Xbox console ||| Xbox-console
+Resolution ||| Resolutie
+Installing ||| Installeren
+Install Done ||| Installatie klaar
+Building ||| Bouwen
+Build Done ||| Build klaar
+The install did not finish. Check the log. ||| De installatie is niet voltooid. Controleer het logboek.
+The build did not finish. Check the log. ||| De build is niet voltooid. Controleer het logboek.
+Building can take 5 to 10 minutes. Please wait. ||| Bouwen kan 5 tot 10 minuten duren. Even geduld, alsjeblieft.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS installeert de nieuwste stabiele versie. Er hoeft niets gebouwd te worden.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Klik op een van de runners hieronder om je runner in te stellen, of op Andere runners om andere runners te installeren.
+Other runners ||| Andere runners
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Sommige bestanden in de broncode van deze runner zijn op deze pc gewijzigd, en de update wijzigt ze ook:
+Replace them with the new version? A copy of your files is saved first. ||| Vervangen door de nieuwe versie? Eerst wordt een kopie van je bestanden opgeslagen.
+Uninstall ||| Verwijderen
+Uninstall this recomp from your device. ||| Verwijder deze recomp van je apparaat.
+Uninstall Darner from your device. ||| Verwijder Darner van je apparaat.
+Uninstall this CNF runner from your device. ||| Verwijder deze CNF-runner van je apparaat.
+Delete FoxHound's installed files? ||| De geïnstalleerde bestanden van FoxHound verwijderen?
+The launcher did not download this copy, so it does not delete it. ||| De launcher heeft deze kopie niet gedownload en verwijdert die daarom niet.
 """;
 }

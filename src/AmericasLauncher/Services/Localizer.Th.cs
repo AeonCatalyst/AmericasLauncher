@@ -1589,5 +1589,47 @@ Your game was found and selected: ||| พบเกมของคุณและ
 is ready to install ||| พร้อมติดตั้งแล้ว
 truekeys is not installed in the game folder yet. ||| ยังไม่ได้ติดตั้ง truekeys ในโฟลเดอร์เกม
 {0} is not in that folder. Pick the folder that holds its .exe. ||| ไม่พบ {0} ในโฟลเดอร์นั้น เลือกโฟลเดอร์ที่มีไฟล์ .exe ของมัน
+Select your language ||| เลือกภาษาของคุณ
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| ยินดีต้อนรับสู่ Americas Launcher ตัวเรียกใช้นี้จะตั้งค่า อัปเดต คอมไพล์ และเปิดใช้ชั้นความเข้ากันได้ของ Xbox Series X|S (GDK) โดยอัตโนมัติ โปรเจกต์นี้มีไว้สำหรับเกมที่คุณเป็นเจ้าของอย่างถูกกฎหมายและแตกไฟล์บนพีซีของคุณเองเท่านั้น Americas Launcher ไม่ได้รวม ดาวน์โหลด หรือแจกจ่ายเกม คีย์ หรือไฟล์ SDK ของคอนโซล
+Lets Start: ||| มาเริ่มกันเลย:
+Select Game folder and exe: ||| เลือกโฟลเดอร์เกมและไฟล์ exe:
+We recommend selecting the game folder and exe. ||| แนะนำให้เลือกโฟลเดอร์เกมและไฟล์ exe
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| ไฟล์ exe ของเกมต้องอยู่ในโฟลเดอร์เกมโดยตรง หากไม่ได้อยู่ ให้ย้ายไฟล์ exe ของเกมไปไว้ในโฟลเดอร์เกมก่อน
+Let's begin ||| มาเริ่มกันเลย
+Welcome to ||| ยินดีต้อนรับสู่
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| กด เล่น เพื่อเริ่มเกมด้วยรันเนอร์ของคุณ หากคุณข้ามรันเนอร์ไป ให้กด เริ่มตั้งค่า ที่นี่ก่อน
+Install, update and start the other runners. ||| ติดตั้ง อัปเดต และเปิดรันเนอร์อื่น ๆ
+Add mods to your runners and open their mod folders. ||| เพิ่มม็อดให้รันเนอร์ของคุณและเปิดโฟลเดอร์ม็อด
+Change the game folder, the exe, the language and more. ||| เปลี่ยนโฟลเดอร์เกม ไฟล์ exe ภาษา และอื่น ๆ
+You can choose them on the first page of this setup. ||| คุณเลือกได้ที่หน้าแรกของการตั้งค่านี้
+Set folder and exe ||| โฟลเดอร์และ exe
+How to use ||| วิธีใช้งาน
+empty ||| ว่าง
+Back ||| ย้อนกลับ
+Skip ||| ข้าม
+Finish ||| เสร็จสิ้น
+Welcome ||| ยินดีต้อนรับ
+to ||| สู่
+Setup your Runner ||| ตั้งค่า runner ของคุณ
+Xbox console ||| คอนโซล Xbox
+Resolution ||| ความละเอียด
+Installing ||| กำลังติดตั้ง
+Install Done ||| ติดตั้งเสร็จแล้ว
+Building ||| กำลังบิลด์
+Build Done ||| บิลด์เสร็จแล้ว
+The install did not finish. Check the log. ||| การติดตั้งยังไม่เสร็จ ตรวจสอบบันทึก
+The build did not finish. Check the log. ||| การบิลด์ยังไม่เสร็จ ตรวจสอบบันทึก
+Building can take 5 to 10 minutes. Please wait. ||| การบิลด์อาจใช้เวลา 5 ถึง 10 นาที โปรดรอ
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS ติดตั้งเวอร์ชันเสถียรล่าสุด ไม่ต้องบิลด์อะไรเพิ่ม
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| คลิกที่ runner ด้านล่างเพื่อตั้งค่า runner ของคุณ หรือคลิก runner อื่น เพื่อติดตั้ง runner อื่น
+Other runners ||| runner อื่น
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| ไฟล์บางไฟล์ในซอร์สของรันเนอร์นี้ถูกแก้ไขบนพีซีเครื่องนี้ และการอัปเดตก็เปลี่ยนไฟล์เหล่านี้ด้วย:
+Replace them with the new version? A copy of your files is saved first. ||| แทนที่ด้วยเวอร์ชันใหม่หรือไม่ ระบบจะบันทึกสำเนาไฟล์ของคุณไว้ก่อน
+Uninstall ||| ถอนการติดตั้ง
+Uninstall this recomp from your device. ||| ถอนการติดตั้ง recomp นี้จากอุปกรณ์ของคุณ
+Uninstall Darner from your device. ||| ถอนการติดตั้ง Darner จากอุปกรณ์ของคุณ
+Uninstall this CNF runner from your device. ||| ถอนการติดตั้งรันเนอร์ CNF นี้จากอุปกรณ์ของคุณ
+Delete FoxHound's installed files? ||| ลบไฟล์ที่ติดตั้งไว้ของ FoxHound หรือไม่
+The launcher did not download this copy, so it does not delete it. ||| ตัวเรียกใช้ไม่ได้ดาวน์โหลดสำเนานี้ จึงไม่ลบ
 """;
 }

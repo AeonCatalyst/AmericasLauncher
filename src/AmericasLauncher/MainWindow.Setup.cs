@@ -106,6 +106,7 @@ public partial class MainWindow
         "cnf:original" => CnfRunner.Original,
         "cnf:community" => CnfRunner.Community,
         "cnf:amd" => CnfRunner.Amd,
+        "cnf:gimzzy" => CnfRunner.Gimzzy,
         _ => null
     };
 
@@ -113,6 +114,7 @@ public partial class MainWindow
     {
         CnfRunner.Community => "cnf:community",
         CnfRunner.Amd => "cnf:amd",
+        CnfRunner.Gimzzy => "cnf:gimzzy",
         _ => "cnf:original"
     };
 
@@ -360,7 +362,7 @@ public partial class MainWindow
         if (OneClickProfile is { } p) ShowRunnerSettingsPopup(p, finishSetup: false);
     }
 
-    /// <summary>New Setup: pick a runner (or CNF, which asks for its version), then its settings in a pop-up; Save finishes the setup.</summary>
+    /// <summary>New Setup from Home: asks before it replaces an existing setup, then shows the list.</summary>
     private void OneClickNewSetup_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
@@ -369,9 +371,19 @@ public partial class MainWindow
             if (LocBox.Show("Start a new setup? It replaces the current one.", "New Setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
                 return;
         }
+        ShowNewSetup(null);
+    }
 
-        // CNF is one more entry in the list; choosing it asks which CNF version (PickCnfQuickRunner).
-        var items = new List<object> { new CnfListItem() };   // CNF first
+    /// <summary>
+    /// The New Setup list: the three CNF runners and Gimzzy, then the launcher's runners. Used from Home and from the
+    /// welcome setup (owner = that window, so the list stays on top of it).
+    /// </summary>
+    internal void ShowNewSetup(Window? owner)
+    {
+        var items = new List<object>
+        {
+            new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd), new CnfListItem(CnfRunner.Gimzzy),
+        };
         items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
@@ -380,6 +392,7 @@ public partial class MainWindow
         };
         object? picked = null;
         var win = NewDialog("New Setup", 460, 440);
+        if (owner != null) win.Owner = owner;
         var next = new Button { Content = "Next", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         next.Click += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
@@ -387,38 +400,30 @@ public partial class MainWindow
         list.MouseDoubleClick += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
         win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "Text.Heading"), list }, next, cancel);
         win.ShowDialog();
-        if (picked is CnfListItem) { PickCnfQuickRunner(); return; }
-        if (picked is RunnerProfile profile) ShowRunnerSettingsPopup(profile, finishSetup: true);
+        RouteNewSetup(picked, owner);
     }
 
-    /// <summary>The CNF entry in the New Setup list (its name is shown; the three CNF versions are asked next).</summary>
-    public sealed record CnfListItem
+    /// <summary>Starts the setup of the runner chosen in New Setup, or of a runner picked by its button in the welcome setup.</summary>
+    internal void RouteNewSetup(object? picked, Window? owner)
     {
-        public string Name => "CNF (Larp)";
-    }
-
-    /// <summary>New Setup > CNF: which CNF version Quick Play uses. Each choice is a button.</summary>
-    private void PickCnfQuickRunner()
-    {
-        CnfRunner? chosen = null;
-        var win = NewDialog("CNF setup", 460, 300);
-        Button Choice(string text, CnfRunner r)
+        if (picked is CnfListItem cnf)
         {
-            var b = new Button { Content = text, Style = (Style)FindResource("PatriotBlueButton"), Height = 28, Padding = new Thickness(18, 0, 18, 0), Margin = new Thickness(0, 0, 0, 8), FontSize = 14 };
-            b.Click += (_, _) => { chosen = r; win.Close(); };
-            return b;
+            // CNF installs on its own page and asks its questions in that page's log, which the welcome setup would
+            // cover and block: the welcome setup ends first.
+            if (owner is WelcomeSetupWindow welcome) welcome.FinishAndContinue(() => StartCnfQuickSetup(cnf.Runner));
+            else StartCnfQuickSetup(cnf.Runner);
+            return;
         }
-        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        cancel.Click += (_, _) => win.Close();
-        win.Content = DialogLayout(new UIElement[]
-        {
-            Txt("Which CNF version should Quick Play use?", 14, "Text.Heading"),
-            Choice(CnfDisplayName(CnfRunner.Original), CnfRunner.Original),
-            Choice(CnfDisplayName(CnfRunner.Community), CnfRunner.Community),
-            Choice(CnfDisplayName(CnfRunner.Amd), CnfRunner.Amd),
-        }, cancel);
-        win.ShowDialog();
-        if (chosen is { } r) StartCnfQuickSetup(r);
+        if (picked is not RunnerProfile profile) return;
+        if (profile.Id is "vodka" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
+        else if (profile.Id == "minixs") ShowMiniXsQuickSetup(owner);
+        else ShowRunnerSettingsPopup(profile, finishSetup: true, owner: owner);
+    }
+
+    /// <summary>One CNF runner in the New Setup list.</summary>
+    internal sealed record CnfListItem(CnfRunner Runner)
+    {
+        public string Name => CnfDisplayName(Runner);
     }
 
     /// <summary>The CNF setup started from Quick Play; it is finished when its configure ends.</summary>
@@ -504,7 +509,7 @@ public partial class MainWindow
     /// Shows the runner's own settings (the same controls as on the Nvidia page, or in Settings) in a pop-up: the controls are
     /// moved into the pop-up and put back when it closes. "Save" saves them, closes the pop-up and, for a new setup, finishes it.
     /// </summary>
-    private bool ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup, bool isNew = false)
+    private bool ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup, bool isNew = false, Window? owner = null)
     {
         Expander host;
         string title;
@@ -540,6 +545,7 @@ public partial class MainWindow
         };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog(title, profile.IsCustom ? 720 : 940, profile.IsCustom ? 300 : 760);
+        if (owner != null) win.Owner = owner;
         win.MinWidth = profile.IsCustom ? 560 : 700;
         if (profile.IsCustom) win.SizeToContent = SizeToContent.Height;   // as tall as its content, no empty gap above the buttons
         var grid = new Grid { Margin = new Thickness(20) };
@@ -809,6 +815,12 @@ public partial class MainWindow
 
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
     {
+        if (OneClickCnf == CnfRunner.Gimzzy)
+        {
+            // Gimzzy keeps its own console choice and starts with play.cmd.
+            if (OpenCnfSection(CnfRunner.Gimzzy)) CnfPlay_Click(this, new RoutedEventArgs());
+            return;
+        }
         if (OneClickCnf != null)
         {
             if (_config.OneClickCnfConsole == "s") { PlayOneClickCnf(true); return; }
@@ -854,6 +866,12 @@ public partial class MainWindow
         OneClickPlayMenu.IsOpen = false;
         if (OneClickCnf is not { } r) return;
         if (!OpenCnfSection(r)) return;
+        if (r == CnfRunner.Gimzzy)
+        {
+            WriteGimzzyChoice(console: seriesS ? 1 : 0, size: null);
+            CnfPlay_Click(this, new RoutedEventArgs());
+            return;
+        }
         if (seriesS) CnfPlayS_Click(this, new RoutedEventArgs());
         else CnfPlayX_Click(this, new RoutedEventArgs());
     }

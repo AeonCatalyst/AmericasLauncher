@@ -100,9 +100,10 @@ public partial class MainWindow
                 () => MoveRunnerExe(_config.ReVIctoryFolder, "victory.exe", (folder, moved) =>
                 {
                     var owned = moved && OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe);
+                var playerCopy = IsPlayerRunnerPath(_config.ReVIctoryFolder);
                     _config.ReVIctoryFolder = folder;
                     _config.LauncherInstalledReVIctoryExe = owned ? ReVIctoryExe : "";
-                    if (moved && !owned) RememberPlayerRunnerFolder(folder);
+                    if (moved && playerCopy) RememberPlayerRunnerFolder(folder);
                 }));
         if (IsMiniXs(p))
         {
@@ -140,9 +141,10 @@ public partial class MainWindow
             () => MoveRunnerExe(_config.NvidiaFolder, "darner.exe", (folder, moved) =>
             {
                 var owned = moved && OwnsRunnerExecutable(NvidiaExe, _config.LauncherInstalledDarnerExe);
+                var playerCopy = IsPlayerRunnerPath(_config.NvidiaFolder);
                 _config.NvidiaFolder = folder;
                 _config.LauncherInstalledDarnerExe = owned ? NvidiaExe : "";
-                if (moved && !owned) RememberPlayerRunnerFolder(folder);
+                if (moved && playerCopy) RememberPlayerRunnerFolder(folder);
             }));
         var home = VictoryHome();
         var more = spot.More.ToList();

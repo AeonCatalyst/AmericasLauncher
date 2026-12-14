@@ -1598,5 +1598,47 @@ Your game was found and selected: ||| Tu juego se encontró y se seleccionó:
 is ready to install ||| está listo para instalar
 truekeys is not installed in the game folder yet. ||| truekeys no está instalado en la carpeta del juego todavía.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} no está en esa carpeta. Elige la carpeta que contiene su .exe.
+Select your language ||| Selecciona tu idioma
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Bienvenido a Americas Launcher. Este launcher configura, actualiza, compila y ejecuta automáticamente las capas de compatibilidad de Xbox Series X|S (GDK). Este proyecto está pensado solo para juegos que posees legalmente y que están descomprimidos en tu propio PC. Americas Launcher no incluye, descarga ni distribuye juegos, claves ni archivos SDK de consola.
+Lets Start: ||| Empecemos:
+Select Game folder and exe: ||| Selecciona la carpeta del juego y el exe:
+We recommend selecting the game folder and exe. ||| Te recomendamos seleccionar la carpeta del juego y el exe.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| El exe del juego debe estar directamente dentro de la carpeta del juego. Si no es así, mueve primero el exe del juego a la carpeta del juego.
+Let's begin ||| Empecemos
+Welcome to ||| Te damos la bienvenida a
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Pulsa Jugar para iniciar el juego con tu runner. Si omitiste el runner, pulsa primero Iniciar configuración aquí.
+Install, update and start the other runners. ||| Instala, actualiza e inicia los demás runners.
+Add mods to your runners and open their mod folders. ||| Añade mods a tus runners y abre sus carpetas de mods.
+Change the game folder, the exe, the language and more. ||| Cambia la carpeta del juego, el exe, el idioma y más.
+You can choose them on the first page of this setup. ||| Puedes elegirlos en la primera página de esta configuración.
+Set folder and exe ||| Carpeta y exe
+How to use ||| Cómo usarlo
+empty ||| vacío
+Back ||| Atrás
+Skip ||| Omitir
+Finish ||| Terminar
+Welcome ||| Bienvenido
+to ||| a
+Setup your Runner ||| Configura tu runner
+Xbox console ||| Consola Xbox
+Resolution ||| Resolución
+Installing ||| Instalando
+Install Done ||| Instalación terminada
+Building ||| Compilando
+Build Done ||| Compilación terminada
+The install did not finish. Check the log. ||| La instalación no terminó. Revisa el registro.
+The build did not finish. Check the log. ||| La compilación no terminó. Revisa el registro.
+Building can take 5 to 10 minutes. Please wait. ||| Compilar puede tardar de 5 a 10 minutos. Por favor, espera.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instala la última versión estable. No hay nada que compilar.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Haz clic en uno de los runners de abajo para configurar tu runner, o en Otros runners para instalar otros runners.
+Other runners ||| Otros runners
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Algunos archivos del código fuente de este runner se han modificado en este PC y la actualización también los cambia:
+Replace them with the new version? A copy of your files is saved first. ||| ¿Reemplazarlos por la versión nueva? Antes se guarda una copia de tus archivos.
+Uninstall ||| Desinstalar
+Uninstall this recomp from your device. ||| Desinstala este recomp de tu dispositivo.
+Uninstall Darner from your device. ||| Desinstala Darner de tu dispositivo.
+Uninstall this CNF runner from your device. ||| Desinstala este runner CNF de tu dispositivo.
+Delete FoxHound's installed files? ||| ¿Eliminar los archivos instalados de FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| El launcher no descargó esta copia, así que no la elimina.
 """;
 }

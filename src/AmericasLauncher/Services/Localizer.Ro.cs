@@ -1827,5 +1827,47 @@ Your game was found and selected: ||| Jocul tău a fost găsit și selectat:
 is ready to install ||| este gata de instalare
 truekeys is not installed in the game folder yet. ||| truekeys nu este încă instalat în folderul jocului.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} nu se află în acel folder. Alege folderul care conține exe-ul său.
+Select your language ||| Selectează limba
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Bun venit în Americas Launcher. Acest launcher configurează, actualizează, compilează și pornește automat straturile de compatibilitate Xbox Series X|S (GDK). Acest proiect este destinat doar jocurilor pe care le deții legal, dezarhivate pe propriul PC. Americas Launcher nu include, nu descarcă și nu distribuie jocuri, chei sau fișiere SDK ale consolelor.
+Lets Start: ||| Să începem:
+Select Game folder and exe: ||| Selectează folderul jocului și exe-ul:
+We recommend selecting the game folder and exe. ||| Îți recomandăm să selectezi folderul jocului și exe-ul.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Exe-ul jocului trebuie să fie direct în folderul jocului. Dacă nu este, mută mai întâi exe-ul jocului în folderul jocului.
+Let's begin ||| Să începem
+Welcome to ||| Bun venit la
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Apasă Joacă pentru a porni jocul cu runnerul tău. Dacă ai omis runnerul, apasă mai întâi aici Începe configurarea.
+Install, update and start the other runners. ||| Instalează, actualizează și pornește celelalte runnere.
+Add mods to your runners and open their mod folders. ||| Adaugă moduri la runnerele tale și deschide dosarele lor de moduri.
+Change the game folder, the exe, the language and more. ||| Schimbă dosarul jocului, fișierul exe, limba și altele.
+You can choose them on the first page of this setup. ||| Le poți alege pe prima pagină a acestei configurări.
+Set folder and exe ||| Folder și exe
+How to use ||| Cum se folosește
+empty ||| gol
+Back ||| Înapoi
+Skip ||| Omite
+Finish ||| Finalizează
+Welcome ||| Bun venit
+to ||| în
+Setup your Runner ||| Configurează runner-ul tău
+Xbox console ||| Consola Xbox
+Resolution ||| Rezoluție
+Installing ||| Se instalează
+Install Done ||| Instalare finalizată
+Building ||| Se compilează
+Build Done ||| Compilare finalizată
+The install did not finish. Check the log. ||| Instalarea nu s-a încheiat. Verifică jurnalul.
+The build did not finish. Check the log. ||| Compilarea nu s-a încheiat. Verifică jurnalul.
+Building can take 5 to 10 minutes. Please wait. ||| Compilarea poate dura între 5 și 10 minute. Te rugăm să aștepți.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instalează ultima versiune stabilă. Nu este nevoie de compilare.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Apasă pe unul dintre runnerele de mai jos pentru a-ți configura runnerul sau pe Alte runnere pentru a instala alte runnere.
+Other runners ||| Alte runnere
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Unele fișiere din sursa acestui runner au fost modificate pe acest PC, iar actualizarea le modifică și ea:
+Replace them with the new version? A copy of your files is saved first. ||| Le înlocuiești cu versiunea nouă? Mai întâi se salvează o copie a fișierelor tale.
+Uninstall ||| Dezinstalează
+Uninstall this recomp from your device. ||| Dezinstalează acest recomp de pe dispozitiv.
+Uninstall Darner from your device. ||| Dezinstalează Darner de pe dispozitiv.
+Uninstall this CNF runner from your device. ||| Dezinstalează acest runner CNF de pe dispozitiv.
+Delete FoxHound's installed files? ||| Ștergi fișierele instalate ale FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Lansatorul nu a descărcat această copie, așa că nu o șterge.
 """;
 }

@@ -1580,5 +1580,47 @@ The Mods section will be improved and its mod list expanded. ||| Der Mods-Bereic
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| Die Runner Vodka, Larp-dilih und Gimzzy werden hinzugefügt.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Möchtest du eine neue Sprache im Launcher? Sende deine Sprachanfrage über den Link Fragen und Anfragen unten links.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Die hier ausgewählte Konsolenversion wird gespeichert, und künftige Starts öffnen direkt die ausgewählte Konsole. Du kannst diese Option später in den Einstellungen oben rechts auf der Quick-Play-Karte ändern.
+Select your language ||| Wähle deine Sprache
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Willkommen bei Americas Launcher. Dieser Launcher richtet Xbox-Series-X|S-(GDK)-Kompatibilitätsebenen automatisch ein, aktualisiert, baut und startet sie. Dieses Projekt ist nur für Spiele gedacht, die du rechtmäßig besitzt und auf deinem eigenen PC entpackt hast. Americas Launcher enthält, lädt herunter oder verteilt keine Spiele, Schlüssel oder Konsolen-SDK-Dateien.
+Lets Start: ||| Los geht's:
+Select Game folder and exe: ||| Spielordner und exe auswählen:
+We recommend selecting the game folder and exe. ||| Wir empfehlen, den Spielordner und die exe auszuwählen.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Die Spiel-exe muss direkt im Spielordner liegen. Falls nicht, verschiebe die Spiel-exe zuerst in den Spielordner.
+Let's begin ||| Los geht's
+Welcome to ||| Willkommen bei
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Drücke Spielen, um das Spiel mit deinem Runner zu starten. Wenn du den Runner übersprungen hast, drücke hier zuerst Einrichtung starten.
+Install, update and start the other runners. ||| Andere Runner installieren, aktualisieren und starten.
+Add mods to your runners and open their mod folders. ||| Mods zu deinen Runnern hinzufügen und ihre Mod-Ordner öffnen.
+Change the game folder, the exe, the language and more. ||| Spielordner, exe, Sprache und mehr ändern.
+You can choose them on the first page of this setup. ||| Du kannst sie auf der ersten Seite dieser Einrichtung auswählen.
+Set folder and exe ||| Ordner und exe
+How to use ||| So wird's benutzt
+empty ||| leer
+Back ||| Zurück
+Skip ||| Überspringen
+Finish ||| Fertig
+Welcome ||| Willkommen
+to ||| bei
+Setup your Runner ||| Runner einrichten
+Xbox console ||| Xbox-Konsole
+Resolution ||| Auflösung
+Installing ||| Wird installiert
+Install Done ||| Installation fertig
+Building ||| Wird gebaut
+Build Done ||| Build fertig
+The install did not finish. Check the log. ||| Die Installation wurde nicht abgeschlossen. Prüfe das Protokoll.
+The build did not finish. Check the log. ||| Der Build wurde nicht abgeschlossen. Prüfe das Protokoll.
+Building can take 5 to 10 minutes. Please wait. ||| Das Bauen kann 5 bis 10 Minuten dauern. Bitte warten.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS installiert die neueste stabile Version. Es muss nichts gebaut werden.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Klicke unten auf einen Runner, um deinen Runner einzurichten, oder auf Weitere Runner, um weitere Runner zu installieren.
+Other runners ||| Weitere Runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Einige Dateien im Quellcode dieses Runners wurden auf diesem PC geändert, und das Update ändert sie ebenfalls:
+Replace them with the new version? A copy of your files is saved first. ||| Durch die neue Version ersetzen? Vorher wird eine Kopie deiner Dateien gespeichert.
+Uninstall ||| Deinstallieren
+Uninstall this recomp from your device. ||| Dieses Recomp von deinem Gerät deinstallieren.
+Uninstall Darner from your device. ||| Darner von deinem Gerät deinstallieren.
+Uninstall this CNF runner from your device. ||| Diesen CNF-Runner von deinem Gerät deinstallieren.
+Delete FoxHound's installed files? ||| Die installierten Dateien von FoxHound löschen?
+The launcher did not download this copy, so it does not delete it. ||| Diese Kopie wurde nicht vom Launcher heruntergeladen, deshalb löscht er sie nicht.
 """;
 }

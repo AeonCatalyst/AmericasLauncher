@@ -33,6 +33,19 @@ public partial class MainWindow
         new("XeSS", "Intel XeSS SDK 3.0.2", @"xess\libxess.dll"),
     ];
 
+    /// <summary>Files changed on this PC block a source update: ask before they are replaced.</summary>
+    private bool AskReplaceLocalChanges(string runner, IReadOnlyList<string> files) => Dispatcher.Invoke(() =>
+    {
+        const int shown = 8;
+        var list = string.Join("\n", files.Take(shown)) + (files.Count > shown ? $"\n… (+{files.Count - shown})" : "");
+        var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? this;
+        return LocBox.Show(owner,
+            Localizer.T("Some files in this runner's source were changed on this PC, and the update changes them too:")
+            + "\n\n" + list + "\n\n"
+            + Localizer.T("Replace them with the new version? A copy of your files is saved first."),
+            runner, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+    });
+
     private static bool IsVodka(RunnerProfile? profile) => profile?.Id == "vodka";
 
     /// <summary>

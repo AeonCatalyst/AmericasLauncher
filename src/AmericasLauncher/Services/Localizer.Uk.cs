@@ -2023,5 +2023,47 @@ Failed to delete pipeline cache: ||| Не вдалося видалити кеш
 Re-Save brings back the saves from before Install for: ||| Re-Save повертає збереження, зроблені до встановлення, для:
 This deletes darner.exe and the whole folder ||| Це видаляє darner.exe і всю папку
 This deletes victory.exe and the whole folder ||| Це видаляє victory.exe і всю папку
+Select your language ||| Оберіть мову
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Ласкаво просимо до Americas Launcher. Цей лаунчер автоматично налаштовує, оновлює, збирає та запускає шари сумісності Xbox Series X|S (GDK). Проєкт призначений лише для ігор, якими ви законно володієте і які розпаковані на вашому ПК. Americas Launcher не містить, не завантажує і не поширює ігри, ключі чи SDK консолей.
+Lets Start: ||| Почнімо:
+Select Game folder and exe: ||| Оберіть папку гри та exe:
+We recommend selecting the game folder and exe. ||| Рекомендуємо вибрати папку гри та exe.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Exe гри має бути безпосередньо в папці гри. Якщо ні, спочатку перемістіть exe гри в папку гри.
+Let's begin ||| Почнімо
+Welcome to ||| Ласкаво просимо до
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Натисніть «Грати», щоб запустити гру з вашим ранером. Якщо ви пропустили ранер, спершу натисніть тут «Почати налаштування».
+Install, update and start the other runners. ||| Встановлюйте, оновлюйте та запускайте інші ранери.
+Add mods to your runners and open their mod folders. ||| Додавайте моди до ранерів і відкривайте їхні папки модів.
+Change the game folder, the exe, the language and more. ||| Змінюйте папку гри, exe, мову та інше.
+You can choose them on the first page of this setup. ||| Вибрати їх можна на першій сторінці цього налаштування.
+Set folder and exe ||| Папка та exe
+How to use ||| Як користуватися
+empty ||| порожньо
+Back ||| Назад
+Skip ||| Пропустити
+Finish ||| Готово
+Welcome ||| Ласкаво просимо
+to ||| до
+Setup your Runner ||| Налаштування вашого runner
+Xbox console ||| Консоль Xbox
+Resolution ||| РОЗДІЛЬНІСТЬ
+Installing ||| Встановлення
+Install Done ||| Встановлення завершено
+Building ||| Збирання
+Build Done ||| Збирання завершено
+The install did not finish. Check the log. ||| Встановлення не завершилося. Перевірте журнал.
+The build did not finish. Check the log. ||| Збирання не завершилося. Перевірте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Збирання може тривати від 5 до 10 хвилин. Будь ласка, зачекайте.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS встановлює останню стабільну версію. Збирати нічого не потрібно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Натисніть один із runner нижче, щоб налаштувати свій runner, або Інші runner, щоб встановити інші runner.
+Other runners ||| Інші runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Деякі файли вихідного коду цього ранера змінено на цьому ПК, і оновлення теж їх змінює:
+Replace them with the new version? A copy of your files is saved first. ||| Замінити їх новою версією? Спочатку буде збережено копію ваших файлів.
+Uninstall ||| Деінсталювати
+Uninstall this recomp from your device. ||| Видалити цей recomp з пристрою.
+Uninstall Darner from your device. ||| Видалити Darner з пристрою.
+Uninstall this CNF runner from your device. ||| Видалити цей CNF-ранер з пристрою.
+Delete FoxHound's installed files? ||| Видалити встановлені файли FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Лаунчер не завантажував цю копію, тому не видаляє її.
 """;
 }

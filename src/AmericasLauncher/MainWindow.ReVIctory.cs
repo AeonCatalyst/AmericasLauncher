@@ -352,10 +352,9 @@ public partial class MainWindow
         if (_reviBusy || _reviRunning) { LocBox.Show("Stop the game before deleting victory.exe.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         var exe = ReVIctoryExe;
         if (exe == "" || !File.Exists(exe)) { LocBox.Show("There is no victory.exe to delete yet. Install the runner first.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-        if (!OwnsRunnerExecutable(exe, _config.LauncherInstalledReVIctoryExe) || !StorageIdle()
+        if (RefusePlayerCopy(exe, "ReVIctory") || !StorageIdle()
             || !ConfirmRemoval("Delete only victory.exe? Other files are kept.", exe)
-            || !StorageIdle() || exe != ReVIctoryExe || !OwnsRunnerExecutable(exe, _config.LauncherInstalledReVIctoryExe)
-            || !CanDeleteRunnerExe(exe)) return;
+            || !StorageIdle() || exe != ReVIctoryExe || !CanDeleteRunnerExe(exe)) return;
         try
         {
             File.Delete(exe);
@@ -377,9 +376,9 @@ public partial class MainWindow
         if (exe == "" && !Directory.Exists(local)) { LocBox.Show("There is nothing to delete yet. Install the runner first.", "ReVIctory", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         try
         {
-            bool OwnsExe() => exe.Length == 0 || OwnsRunnerExecutable(exe, _config.LauncherInstalledReVIctoryExe);
-            if (!OwnsExe() || !ConfirmRunnerRemoval("ReVIctory", exe, local, out var preserve)
-                || exe != ReVIctoryExe || !OwnsExe()) return;
+            bool MayDelete() => exe.Length == 0 || !IsPlayerRunnerPath(exe);
+            if (RefusePlayerCopy(exe, "ReVIctory") || !ConfirmRunnerRemoval("ReVIctory", exe, local, out var preserve)
+                || exe != ReVIctoryExe || !MayDelete()) return;
             if (exe != "" && File.Exists(exe)) File.Delete(exe);
             if (preserve && Directory.Exists(local)) DeleteKeepingSavesAndMods(local);
             else RunnerService.DeleteDirectorySafe(local);
