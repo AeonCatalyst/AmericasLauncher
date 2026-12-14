@@ -2022,14 +2022,19 @@ Failed to delete pipeline cache: ||| فشل حذف ذاكرة خط المعال�
 Re-Save brings back the saves from before Install for: ||| إعادة الحفظ تستعيد الحفظات من ما قبل التثبيت لـ:
 This deletes darner.exe and the whole folder ||| يحذف هذا darner.exe والمجلد بأكمله
 This deletes victory.exe and the whole folder ||| يحذف هذا victory.exe والمجلد بأكمله
-Start welcome setup ||| ابدأ إعداد الترحيب
 Select your language ||| اختر لغتك
 Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| مرحباً بكم في Americas Launcher. يقوم هذا المشغّل تلقائياً بإعداد طبقات التوافق الخاصة بـ Xbox Series X|S (GDK) وتحديثها وبنائها وتشغيلها. هذا المشروع مخصص فقط للألعاب التي تملكها بشكل قانوني والمستخرجة على جهازك الشخصي. لا يتضمن Americas Launcher الألعاب أو المفاتيح أو ملفات SDK الخاصة بالأجهزة، ولا يقوم بتنزيلها أو توزيعها.
 Lets Start: ||| لنبدأ:
 Select Game folder and exe: ||| اختر مجلد اللعبة وملف exe:
 We recommend selecting the game folder and exe. ||| نوصي باختيار مجلد اللعبة وملف exe.
 The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| يجب أن يكون ملف exe للعبة موجوداً مباشرةً داخل مجلد اللعبة. إذا لم يكن كذلك، فانقل ملف exe إلى مجلد اللعبة أولاً.
-Lets Begin ||| لنبدأ
+Let's begin ||| لنبدأ
+Welcome to ||| مرحبًا بك في
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| اضغط لعب لبدء اللعبة باستخدام المشغّل. إذا تخطيت المشغّل، فاضغط بدء الإعداد هنا أولًا.
+Install, update and start the other runners. ||| ثبّت المشغّلات الأخرى وحدّثها وشغّلها.
+Add mods to your runners and open their mod folders. ||| أضف المودات إلى مشغّلاتك وافتح مجلدات المودات.
+Change the game folder, the exe, the language and more. ||| غيّر مجلد اللعبة وملف exe واللغة وغير ذلك.
+You can choose them on the first page of this setup. ||| يمكنك اختيارها في الصفحة الأولى من هذا الإعداد.
 Set folder and exe ||| المجلد وexe
 How to use ||| طريقة الاستخدام
 empty ||| فارغ
@@ -2049,7 +2054,7 @@ The install did not finish. Check the log. ||| لم ينتهِ التثبيت. �
 The build did not finish. Check the log. ||| لم ينتهِ البناء. تحقق من السجل.
 Building can take 5 to 10 minutes. Please wait. ||| قد يستغرق البناء من 5 إلى 10 دقائق. يُرجى الانتظار.
 MiniXS installs its latest stable release. Nothing needs to be built. ||| يثبّت MiniXS أحدث إصدار مستقر. لا حاجة إلى بناء أي شيء.
-Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| اضغط على أحد المشغّلات أدناه لإعداد المشغّل الخاص بك، أو اضغط على Other runners لتثبيت مشغّلات أخرى.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| اضغط على أحد المشغّلات أدناه لإعداد المشغّل الخاص بك، أو اضغط على مشغّلات أخرى لتثبيت مشغّلات أخرى.
 Other runners ||| مشغّلات أخرى
 """;
 }

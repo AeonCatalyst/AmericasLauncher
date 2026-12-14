@@ -1598,14 +1598,19 @@ Your game was found and selected: ||| Votre jeu a été trouvé et sélectionné
 is ready to install ||| est prêt à installer
 truekeys is not installed in the game folder yet. ||| truekeys n'est pas encore installé dans le dossier du jeu.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} n'est pas dans ce dossier. Choisissez le dossier qui contient son .exe.
-Start welcome setup ||| Démarrer la configuration de bienvenue
 Select your language ||| Choisissez votre langue
 Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Bienvenue dans Americas Launcher. Ce lanceur configure, met à jour, compile et lance automatiquement les couches de compatibilité Xbox Series X|S (GDK). Ce projet est destiné uniquement aux jeux que vous possédez légalement, décompressés sur votre propre PC. Americas Launcher n'inclut, ne télécharge ni ne distribue aucun jeu, clé ou fichier SDK de console.
 Lets Start: ||| Commençons :
 Select Game folder and exe: ||| Choisissez le dossier et l'exe du jeu :
 We recommend selecting the game folder and exe. ||| Nous vous recommandons de choisir le dossier et l'exe du jeu.
 The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| L'exe du jeu doit se trouver directement dans le dossier du jeu. Sinon, déplacez d'abord l'exe du jeu dans le dossier du jeu.
-Lets Begin ||| Commençons
+Let's begin ||| Commençons
+Welcome to ||| Bienvenue sur
+Press Play to start the game with your runner. If you skipped the runner, press Start setup here first. ||| Appuyez sur Jouer pour lancer le jeu avec votre runner. Si vous avez passé le runner, appuyez d'abord ici sur Démarrer la configuration.
+Install, update and start the other runners. ||| Installez, mettez à jour et lancez les autres runners.
+Add mods to your runners and open their mod folders. ||| Ajoutez des mods à vos runners et ouvrez leurs dossiers de mods.
+Change the game folder, the exe, the language and more. ||| Changez le dossier du jeu, l'exe, la langue et plus encore.
+You can choose them on the first page of this setup. ||| Vous pouvez les choisir sur la première page de cette configuration.
 Set folder and exe ||| Dossier et exe
 How to use ||| Mode d'emploi
 empty ||| vide
@@ -1625,7 +1630,7 @@ The install did not finish. Check the log. ||| L'installation ne s'est pas termi
 The build did not finish. Check the log. ||| La compilation ne s'est pas terminée. Consultez le journal.
 Building can take 5 to 10 minutes. Please wait. ||| La compilation peut prendre 5 à 10 minutes. Veuillez patienter.
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS installe la dernière version stable. Rien à compiler.
-Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Cliquez sur un des runners ci-dessous pour configurer votre runner, ou sur Other runners pour installer d'autres runners.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Cliquez sur un des runners ci-dessous pour configurer votre runner, ou sur Autres runners pour installer d'autres runners.
 Other runners ||| Autres runners
 """;
 }

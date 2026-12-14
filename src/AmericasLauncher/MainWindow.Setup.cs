@@ -106,6 +106,7 @@ public partial class MainWindow
         "cnf:original" => CnfRunner.Original,
         "cnf:community" => CnfRunner.Community,
         "cnf:amd" => CnfRunner.Amd,
+        "cnf:gimzzy" => CnfRunner.Gimzzy,
         _ => null
     };
 
@@ -113,6 +114,7 @@ public partial class MainWindow
     {
         CnfRunner.Community => "cnf:community",
         CnfRunner.Amd => "cnf:amd",
+        CnfRunner.Gimzzy => "cnf:gimzzy",
         _ => "cnf:original"
     };
 
@@ -404,11 +406,18 @@ public partial class MainWindow
     /// <summary>Starts the setup of the runner chosen in New Setup, or of a runner picked by its button in the welcome setup.</summary>
     internal void RouteNewSetup(object? picked, Window? owner)
     {
-        if (picked is CnfListItem cnf) { StartCnfQuickSetup(cnf.Runner); return; }
+        if (picked is CnfListItem cnf)
+        {
+            // CNF installs on its own page and asks its questions in that page's log, which the welcome setup would
+            // cover and block: the welcome setup ends first.
+            if (owner is WelcomeSetupWindow welcome) welcome.FinishAndContinue(() => StartCnfQuickSetup(cnf.Runner));
+            else StartCnfQuickSetup(cnf.Runner);
+            return;
+        }
         if (picked is not RunnerProfile profile) return;
         if (profile.Id is "vodka" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
         else if (profile.Id == "minixs") ShowMiniXsQuickSetup(owner);
-        else ShowRunnerSettingsPopup(profile, finishSetup: true);
+        else ShowRunnerSettingsPopup(profile, finishSetup: true, owner: owner);
     }
 
     /// <summary>One CNF runner in the New Setup list.</summary>
@@ -500,7 +509,7 @@ public partial class MainWindow
     /// Shows the runner's own settings (the same controls as on the Nvidia page, or in Settings) in a pop-up: the controls are
     /// moved into the pop-up and put back when it closes. "Save" saves them, closes the pop-up and, for a new setup, finishes it.
     /// </summary>
-    private bool ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup, bool isNew = false)
+    private bool ShowRunnerSettingsPopup(RunnerProfile profile, bool finishSetup, bool isNew = false, Window? owner = null)
     {
         Expander host;
         string title;
@@ -536,6 +545,7 @@ public partial class MainWindow
         };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog(title, profile.IsCustom ? 720 : 940, profile.IsCustom ? 300 : 760);
+        if (owner != null) win.Owner = owner;
         win.MinWidth = profile.IsCustom ? 560 : 700;
         if (profile.IsCustom) win.SizeToContent = SizeToContent.Height;   // as tall as its content, no empty gap above the buttons
         var grid = new Grid { Margin = new Thickness(20) };
@@ -805,6 +815,12 @@ public partial class MainWindow
 
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
     {
+        if (OneClickCnf == CnfRunner.Gimzzy)
+        {
+            // Gimzzy keeps its own console choice and starts with play.cmd.
+            if (OpenCnfSection(CnfRunner.Gimzzy)) CnfPlay_Click(this, new RoutedEventArgs());
+            return;
+        }
         if (OneClickCnf != null)
         {
             if (_config.OneClickCnfConsole == "s") { PlayOneClickCnf(true); return; }
@@ -850,6 +866,12 @@ public partial class MainWindow
         OneClickPlayMenu.IsOpen = false;
         if (OneClickCnf is not { } r) return;
         if (!OpenCnfSection(r)) return;
+        if (r == CnfRunner.Gimzzy)
+        {
+            WriteGimzzyChoice(console: seriesS ? 1 : 0, size: null);
+            CnfPlay_Click(this, new RoutedEventArgs());
+            return;
+        }
         if (seriesS) CnfPlayS_Click(this, new RoutedEventArgs());
         else CnfPlayX_Click(this, new RoutedEventArgs());
     }
