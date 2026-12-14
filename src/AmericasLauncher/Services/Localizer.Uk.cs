@@ -46,6 +46,8 @@ Emulator version: {0} ||| Версія емулятора: {0}
 Source: {0} · not built yet ||| Код: {0} · ще не зібрано
 Source: {0} · built: {1} ||| Код: {0} · зібрано: {1}
 Game Folder and Game Exe are not selected. Please select them in Settings. ||| Папку гри та exe-файл гри не вибрано. Виберіть їх у Налаштуваннях.
+Versions this old have many bugs that are already fixed. Update to get the latest features and a smoother experience. ||| У таких старих версіях багато вже виправлених помилок. Оновіть, щоб отримати найновіші функції та приємнішу роботу.
+Your launcher is very out of date ||| Ваш лаунчер дуже застарів
 Send ||| Надіслати
 Git is unavailable ||| Git недоступний
 Downloaded, not built ||| Завантажено, не зібрано
@@ -684,6 +686,10 @@ Every 4 frames ||| Кожні 4 кадри
 70% ||| 70%
 80% ||| 80%
 90% ||| 90%
+Backups ||| Резервні копії
+Selected save ||| Вибране збереження
+Search saves ||| Пошук збережень
+Pick a save from the list ||| Виберіть збереження зі списку
 100% (max) ||| 100% (макс.)
 1 (off) ||| 1 (вимк.)
 0 (off) ||| 0 (вимк.)
@@ -1364,6 +1370,7 @@ Position of the performance panel. ||| Розташування панелі п�
 Panel background ||| Фон панелі
 Opacity of the panel background. ||| Непрозорість фону панелі.
 Panel colour ||| Колір панелі
+Truekeys for Vodka ||| Truekeys для Vodka
 Color of the panel background. ||| Колір фону панелі.
 Frame time and 1% low ||| Час кадру та 1% low
 Show frame time and 1% low in the small performance panel. ||| Показувати час кадру та 1% low на малій панелі продуктивності.
@@ -2023,6 +2030,22 @@ Failed to delete pipeline cache: ||| Не вдалося видалити кеш
 Re-Save brings back the saves from before Install for: ||| Re-Save повертає збереження, зроблені до встановлення, для:
 This deletes darner.exe and the whole folder ||| Це видаляє darner.exe і всю папку
 This deletes victory.exe and the whole folder ||| Це видаляє victory.exe і всю папку
+Back up saves ||| Резервна копія збережень
+Keyboard controls ||| Керування з клавіатури
+Runner folder ||| Тека ранера
+Saves folder ||| Тека збережень
+Stop game ||| Зупинити гру
+Use the rest of the launcher ||| Перейти до решти лаунчера
+Game running ||| Гра запущена
+Live log ||| Журнал наживо
+While you play ||| Під час гри
+Type here to answer a question from the runner, then press Enter. ||| Введіть тут відповідь на запитання ранера й натисніть Enter.
+Stopping… ||| Зупинення…
+Return to game screen ||| Повернутися до екрана гри
+The game is not waiting for any input. ||| Гра не очікує введення.
+Total play time ||| Загальний час гри
+That folder does not exist yet. ||| Цієї теки ще не існує.
+Tip: inside the game, press F1 for the game's own menu. Settings changed here apply the next time the game starts. ||| Порада: у грі натисніть F1, щоб відкрити її меню. Змінені тут налаштування діятимуть із наступного запуску гри.
 Select your language ||| Оберіть мову
 Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Ласкаво просимо до Americas Launcher. Цей лаунчер автоматично налаштовує, оновлює, збирає та запускає шари сумісності Xbox Series X|S (GDK). Проєкт призначений лише для ігор, якими ви законно володієте і які розпаковані на вашому ПК. Americas Launcher не містить, не завантажує і не поширює ігри, ключі чи SDK консолей.
 Lets Start: ||| Почнімо:
@@ -2065,5 +2088,51 @@ Uninstall Darner from your device. ||| Видалити Darner з пристро
 Uninstall this CNF runner from your device. ||| Видалити цей CNF-ранер з пристрою.
 Delete FoxHound's installed files? ||| Видалити встановлені файли FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| Лаунчер не завантажував цю копію, тому не видаляє її.
+Stop the running game before starting another one. ||| Зупиніть запущену гру, перш ніж запускати іншу.
+This game was already running, so its live log and input are not available here. ||| Ця гра вже була запущена, тому її журнал і введення тут недоступні.
+Could not stop the game. Close it from the game itself or Task Manager. ||| Не вдалося зупинити гру. Закрийте її в самій грі або через диспетчер завдань.
+Back up your progress, install saves and open the save folders. ||| Створюйте резервні копії прогресу, встановлюйте збереження та відкривайте теки збережень.
+Trainers, menus and add-ons for your runners. ||| Трейнери, меню та доповнення для ваших ранерів.
+Trainer ||| Трейнер
+About ||| Опис
+Trainer and co-op menu ||| Трейнер і меню кооперативу
+Radio ||| Радіо
+Gameplay ||| Ігровий процес
+The version you have, and when the launcher looks for a new one. ||| Ваша версія та коли лаунчер шукає нову.
+Where your copy of the game is. Every runner reads it from here. ||| Де лежить ваша копія гри. Кожен ранер читає її звідси.
+Your own runners, their addresses and their launch options. ||| Ваші ранери, їхні адреси та параметри запуску.
+What the launcher keeps on this PC, and how to free space. ||| Що лаунчер зберігає на цьому ПК і як звільнити місце.
+Add the launcher to your Steam library. ||| Додайте лаунчер до бібліотеки Steam.
+Language, size and how the launcher behaves. ||| Мова, розмір і поведінка лаунчера.
+Now playing ||| Зараз у грі
+Back to launcher ||| Назад до лаунчера
+This session ||| Цей сеанс
+Started ||| Початок
+Last save backup ||| Остання резервна копія
+Shortcuts ||| Швидкі дії
+Session details ||| Подробиці сеансу
+Play time by runner ||| Час гри за ранерами
+Open game screen ||| Відкрити екран гри
+Play is locked until this game is closed. ||| Запуск заблоковано, доки цю гру не закрито.
+Version ||| Версія
+None yet ||| Ще немає
+Backup history ||| Історія резервних копій
+No backups yet ||| Резервних копій ще немає
+The first one appears here after a runner has saved the game. ||| Перша з’явиться тут, коли ранер збереже гру.
+Best save now ||| Найкраще збереження зараз
+Copy path ||| Копіювати шлях
+Copied ||| Скопійовано
+Installed: release {0} ||| Встановлено: реліз {0}
+Keeps your best save in {0} backup slots. ||| Зберігає найкраще збереження у {0} комірках резервних копій.
+{0} of {1} ||| {0} з {1}
+Check ||| Перевірка
+Back up ||| Створити копію
+Modmee Character Editor ||| Редактор персонажів Modmee
+Character editor ||| Редактор персонажів
+Downloads the newest release. ||| Завантажує найновіший реліз.
+Only works with the VICE mod. If VICE is not installed, it will not work. ||| Працює лише з модом VICE. Якщо VICE не встановлено, не працюватиме.
+Edit your character in the game. Install asks which runner it is for. ||| Змінюйте свого персонажа в грі. Під час встановлення буде запитано ранер.
+Latest release: {0} ||| Останній реліз: {0}
+Could not read latest version. ||| Не вдалося прочитати останню версію.
 """;
 }

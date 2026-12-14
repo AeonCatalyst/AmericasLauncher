@@ -20,3 +20,7 @@ CreateFileW
 FILE_DISPOSITION_INFO
 FILE_DISPOSITION_INFO_EX
 FILE_ACCESS_RIGHTS
+OpenProcess
+QueryFullProcessImageName
+GetExitCodeProcess
+TerminateProcess

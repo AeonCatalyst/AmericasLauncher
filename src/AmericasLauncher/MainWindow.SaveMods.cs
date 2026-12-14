@@ -122,6 +122,7 @@ public partial class MainWindow
         RefreshKerosenePanel();
         RefreshAchievementsPanel();
         RefreshRadioPanel();
+        RefreshModmeeState();
         RefreshTrueKeysPanel();
         // The mods folder is never created here: it appears only when the runner makes it (or on install).
         _modsFolder = Path.Combine(VictoryHome(), "mods");
@@ -138,7 +139,7 @@ public partial class MainWindow
     private static string CnfGimzzyModsPath => Path.Combine(CnfGimzzyFolder, "mods");
 
     /// <summary>Shows one mods folder in its box. It is not created here; Open is enabled only when the folder exists.</summary>
-    private static void SetModsBox(TextBox? box, Button? open, string folder, bool onlyWhenInstalled = false)
+    private static void SetModsBox(Controls.PathChip? box, Button? open, string folder, bool onlyWhenInstalled = false)
     {
         if (box == null || open == null) return;
         box.Text = folder;

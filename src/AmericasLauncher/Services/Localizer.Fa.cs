@@ -42,6 +42,8 @@ fixes ||| رفع اشکال
 Fix ||| رفع اشکال
 Click here ||| اینجا کلیک کنید
 Rename this runner ||| تغییر نام این اجراکننده
+Versions this old have many bugs that are already fixed. Update to get the latest features and a smoother experience. ||| نسخه‌های به این قدیمی اشکال‌های زیادی دارند که تاکنون رفع شده‌اند. برای دریافت تازه‌ترین امکانات و تجربه‌ای روان‌تر به‌روزرسانی کنید.
+Your launcher is very out of date ||| نسخه لانچر شما بسیار قدیمی است
 Launch options for this runner ||| گزینه‌های اجرای این اجراکننده
 Runner Status ||| وضعیت اجراکننده
 Please select a runner ||| لطفاً یک اجراکننده انتخاب کنید
@@ -607,6 +609,10 @@ Check for updates ||| بررسی به‌روزرسانی‌ها
 Custom Runner 1 ||| اجراکنندهٔ دلخواه ۱
 Custom Runner 2 ||| اجراکنندهٔ دلخواه ۲
 Custom Runner 3 ||| اجراکنندهٔ دلخواه ۳
+Backups ||| پشتیبان‌ها
+Selected save ||| ذخیره انتخاب‌شده
+Search saves ||| جستجوی ذخیره‌ها
+Pick a save from the list ||| یک ذخیره از فهرست انتخاب کنید
 FRAME GENERATION ||| تولید فریم
 GAME EXE (game_scarlett_master.exe) ||| فایل اجرایی بازی (game_scarlett_master.exe)
 Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. ||| ازپیش‌ساخته: نصب آخرین نسخه یا نسخهٔ قدیمی، leila.exe را دریافت می‌کند. چیزی ساخته نمی‌شود.
@@ -1209,6 +1215,7 @@ No World Smith Trainer VI release with a worldsmith.dll was found. ||| نسخه�
 •  Larpcity (Community) ||| •  Larpcity (Community)
 •  Original CNF ||| •  Original CNF
 •  Larp-AMD ||| •  Larp-AMD
+Truekeys for Vodka ||| Truekeys برای Vodka
 Original CNF save folder ||| پوشهٔ ذخیرهٔ CNF اصلی
 Larpcity (Community) save folder ||| پوشهٔ ذخیرهٔ CNF-Larp جامعه
 Phone photos ||| عکس‌های گوشی
@@ -1793,6 +1800,22 @@ Welcome to Americas Launcher. This launcher automatically sets up, updates, buil
 Lets Start: ||| شروع کنیم:
 Select Game folder and exe: ||| پوشه بازی و فایل exe را انتخاب کنید:
 We recommend selecting the game folder and exe. ||| توصیه می‌کنیم پوشه بازی و فایل exe را انتخاب کنید.
+Back up saves ||| پشتیبان‌گیری از ذخیره‌ها
+Keyboard controls ||| کلیدهای صفحه‌کلید
+Runner folder ||| پوشه رانر
+Saves folder ||| پوشه ذخیره‌ها
+Stop game ||| توقف بازی
+Use the rest of the launcher ||| استفاده از بقیه لانچر
+Game running ||| بازی در حال اجراست
+Live log ||| گزارش زنده
+While you play ||| هنگام بازی
+Type here to answer a question from the runner, then press Enter. ||| برای پاسخ به پرسش رانر اینجا بنویسید و Enter را بزنید.
+Stopping… ||| در حال توقف…
+Return to game screen ||| بازگشت به صفحه بازی
+The game is not waiting for any input. ||| بازی منتظر هیچ ورودی‌ای نیست.
+Total play time ||| کل زمان بازی
+That folder does not exist yet. ||| آن پوشه هنوز وجود ندارد.
+Tip: inside the game, press F1 for the game's own menu. Settings changed here apply the next time the game starts. ||| نکته: داخل بازی، برای منوی خود بازی F1 را بزنید. تنظیماتی که اینجا تغییر می‌دهید از اجرای بعدی بازی اعمال می‌شوند.
 The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| فایل exe بازی باید مستقیماً داخل پوشه بازی باشد. اگر نیست، ابتدا فایل exe بازی را داخل پوشه بازی منتقل کنید.
 Let's begin ||| شروع کنیم
 Welcome to ||| خوش آمدید به
@@ -1830,5 +1853,51 @@ Uninstall Darner from your device. ||| Darner را از دستگاه خود حذ
 Uninstall this CNF runner from your device. ||| این اجراکننده CNF را از دستگاه خود حذف کنید.
 Delete FoxHound's installed files? ||| فایل‌های نصب‌شده FoxHound حذف شوند؟
 The launcher did not download this copy, so it does not delete it. ||| لانچر این نسخه را دانلود نکرده است، بنابراین آن را حذف نمی‌کند.
+Stop the running game before starting another one. ||| پیش از اجرای بازی دیگر، بازی در حال اجرا را متوقف کنید.
+This game was already running, so its live log and input are not available here. ||| این بازی از قبل در حال اجرا بود، بنابراین گزارش زنده و ورودی آن اینجا در دسترس نیست.
+Could not stop the game. Close it from the game itself or Task Manager. ||| توقف بازی ممکن نشد. آن را از خود بازی یا Task Manager ببندید.
+Back up your progress, install saves and open the save folders. ||| از پیشرفت خود پشتیبان بگیرید، سیوها را نصب کنید و پوشه‌های سیو را باز کنید.
+Trainers, menus and add-ons for your runners. ||| ترینرها، منوها و افزونه‌ها برای اجراکننده‌های شما.
+Trainer ||| ترینر
+About ||| درباره
+Trainer and co-op menu ||| ترینر و منوی همکاری
+Radio ||| رادیو
+Gameplay ||| گیم‌پلی
+The version you have, and when the launcher looks for a new one. ||| نسخه‌ای که دارید و زمانی که لانچر دنبال نسخه جدید می‌گردد.
+Where your copy of the game is. Every runner reads it from here. ||| محل نسخه بازی شما. همه اجراکننده‌ها آن را از اینجا می‌خوانند.
+Your own runners, their addresses and their launch options. ||| اجراکننده‌های خودتان، نشانی‌ها و گزینه‌های اجرای آن‌ها.
+What the launcher keeps on this PC, and how to free space. ||| چیزهایی که لانچر روی این رایانه نگه می‌دارد و راه آزاد کردن فضا.
+Add the launcher to your Steam library. ||| لانچر را به کتابخانه Steam خود اضافه کنید.
+Language, size and how the launcher behaves. ||| زبان، اندازه و رفتار لانچر.
+Now playing ||| در حال بازی
+Back to launcher ||| بازگشت به لانچر
+This session ||| این نشست
+Started ||| شروع
+Last save backup ||| آخرین پشتیبان سیو
+Shortcuts ||| میان‌برها
+Session details ||| جزئیات نشست
+Play time by runner ||| زمان بازی به تفکیک اجراکننده
+Open game screen ||| باز کردن صفحه بازی
+Play is locked until this game is closed. ||| تا بسته شدن این بازی، دکمه بازی قفل است.
+Version ||| نسخه
+None yet ||| هنوز نیست
+Backup history ||| تاریخچه پشتیبان‌ها
+No backups yet ||| هنوز پشتیبانی نیست
+The first one appears here after a runner has saved the game. ||| اولین مورد پس از ذخیره بازی توسط یک اجراکننده اینجا ظاهر می‌شود.
+Best save now ||| بهترین سیو فعلی
+Copy path ||| کپی مسیر
+Copied ||| کپی شد
+Installed: release {0} ||| نصب‌شده: انتشار {0}
+Keeps your best save in {0} backup slots. ||| بهترین سیو شما را در {0} جایگاه پشتیبان نگه می‌دارد.
+{0} of {1} ||| {0} از {1}
+Check ||| بررسی
+Back up ||| پشتیبان‌گیری
+Modmee Character Editor ||| ویرایشگر شخصیت Modmee
+Character editor ||| ویرایشگر شخصیت
+Downloads the newest release. ||| جدیدترین نسخه را دانلود می‌کند.
+Only works with the VICE mod. If VICE is not installed, it will not work. ||| فقط با مود VICE کار می‌کند. اگر VICE نصب نباشد کار نخواهد کرد.
+Edit your character in the game. Install asks which runner it is for. ||| شخصیت خود را در بازی ویرایش کنید. هنگام نصب، اجراکننده پرسیده می‌شود.
+Latest release: {0} ||| آخرین انتشار: {0}
+Could not read latest version. ||| خواندن آخرین نسخه ممکن نشد.
 """;
 }

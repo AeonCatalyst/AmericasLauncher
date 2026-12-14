@@ -48,6 +48,12 @@ public partial class MainWindow
     private bool _cnfBusy;
     private bool _cnfKeptFiles;   // the player declined to have their own folder overwritten
     private bool _cnfRunning;
+    /// <summary>The version whose game is running; null while no game runs (also while configure runs).</summary>
+    private CnfRunner? _cnfPlaying;
+
+    /// <summary>Installing and configuring read the shown version, so it must stay shown. A running game does not: the
+    /// other versions can be looked at, only Play is locked.</summary>
+    private bool CnfHoldsPage => _cnfBusy || (_cnfRunning && _cnfPlaying == null);
     private bool _cnfConfiguring;
     private bool _cnfRecoveryRequired;
     private string? _cnfNote;
@@ -218,18 +224,19 @@ public partial class MainWindow
         var hasUpdate = _cnfLatestTag != null && installed && !string.IsNullOrEmpty(CnfActiveTag) && CnfIsNewerTag(_cnfLatestTag, CnfActiveTag);
 
         var mismatch = !_cnfBusy && !_cnfRunning ? CommunityPlatformWarning() : null;
+        var runsHere = _cnfRunning && (_cnfPlaying == null || _cnfPlaying == CnfActive);
         CnfPlatformBox.ToolTip = mismatch;
         if (_cnfNote != null) CnfStatusText.Text = _cnfNote;
         else if (mismatch != null) CnfStatusText.Text = mismatch;
         else if (_cnfBusy) CnfStatusText.Text = "Working...";
-        else if (_cnfRunning) CnfStatusText.Text = "Running...";
+        else if (runsHere) CnfStatusText.Text = "Running...";
         else if (!installed) CnfStatusText.Text = "Not installed yet. Click Install.";
         else if (hasUpdate) CnfStatusText.Text = $"Installed: {CnfActiveTag}. Update available: {_cnfLatestTag}.";
         else if (string.IsNullOrEmpty(CnfActiveTag)) CnfStatusText.Text = "Installed (manual install).";
         else CnfStatusText.Text = $"Installed: {CnfActiveTag}" + (_cnfLatestTag == null ? "" : " (up to date).");
 
         // The pill above the name: a short state, its colour in the dot (as on Launch); the line above keeps the detail.
-        var (pill, dot) = _cnfRunning ? ("Running...", "Accent.Light")
+        var (pill, dot) = runsHere ? ("Running...", "Accent.Light")
             : _cnfBusy ? ("Working...", "Accent.Light")
             : !installed ? ("Not installed", "Text.StatusIdle")
             : mismatch != null ? ("Different build", "Status.Attention")
@@ -251,7 +258,7 @@ public partial class MainWindow
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
         ApplyCnfConsoleThumb(animate: false);
-        CnfStopButton.IsEnabled = _cnfRunning;
+        CnfStopButton.IsEnabled = runsHere;
         UpdateCnfCards(hasUpdate);
         RefreshCnfLocationBar();
         // The error guide is for LarpCity only (the Community runner).
@@ -355,7 +362,7 @@ public partial class MainWindow
         if (_cnfChecking) { _cnfAfterCheck = () => CnfCardVodka_Click(sender, e); return; }
         // Clicking Vodka again looks for updates, as the other runners do.
         if (_vodkaOnCnf) { ClickCheckForUpdates(); return; }
-        if (_cnfBusy || _cnfRunning)
+        if (CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -565,7 +572,7 @@ public partial class MainWindow
     /// version it works on). False when that version is already shown.</summary>
     private bool EnsureCnfShown()
     {
-        var target = _cnfBusy || _cnfRunning ? CnfActive : SavedCnfRunner;
+        var target = CnfHoldsPage ? CnfActive : SavedCnfRunner;
         if (_cnfExpanded && CnfActive == target) return false;
         ShowCnfRunner(target);
         return true;
@@ -578,7 +585,7 @@ public partial class MainWindow
     /// </summary>
     private bool CnfCanWorkOn(CnfRunner runner)
     {
-        if (!_cnfBusy && !_cnfRunning) return true;
+        if (!CnfHoldsPage) return true;
         if (_cnfExpanded && CnfActive == runner) return true;
         LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
@@ -589,7 +596,7 @@ public partial class MainWindow
     /// shown as it is: its note and its release are not reset under the work in progress.</remarks>
     private bool OpenCnfSection(CnfRunner runner)
     {
-        var working = _cnfBusy || _cnfRunning;
+        var working = CnfHoldsPage;
         if (working) CnfNavButton.IsChecked = true;   // the page keeps the version CNF is busy with
         if (!CnfCanWorkOn(runner)) return false;
         if (!working) ShowCnfRunner(runner, clearUpdateUrl: false);
@@ -613,7 +620,7 @@ public partial class MainWindow
         }
         // A check takes a moment: the click is carried out when it ends.
         if (_cnfChecking) { _cnfAfterCheck = () => CnfSelectRunner(runner); return; }
-        if (_cnfBusy || _cnfRunning)
+        if (CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -1330,7 +1337,7 @@ public partial class MainWindow
     /// <summary>Runs one of the .cmd files in the CNF folder; its output goes to the log below.</summary>
     private async Task CnfRunAsync(string script)
     {
-        if (!CnfInstalled || _cnfRunning || _cnfBusy) return;
+        if (!CnfInstalled || _cnfRunning || _cnfBusy || BlockedByRunningGame()) return;
         var path = Path.Combine(CnfFolderPath, script);
         if (!File.Exists(path))
         {
@@ -1341,6 +1348,7 @@ public partial class MainWindow
         var watch = new CancellationTokenSource();
         _cnfCts = cts;
         _cnfRunning = true;
+        _cnfPlaying = CnfActive;
         var autoStopped = false;
         _cnfNote = null;
         UpdateCnfState();
@@ -1401,6 +1409,7 @@ public partial class MainWindow
             watch.Cancel();
             cts.Dispose();
             _cnfRunning = false;
+            _cnfPlaying = null;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
             if (PlayTimeStop(playKey) is { } played) CnfLog(played);
@@ -1437,7 +1446,7 @@ public partial class MainWindow
             "Not found yet. Start Gimzzy once so its data\\TITLE_ID\\saves folder is created, then press Refresh.");
     }
 
-    private static void SetCnfSaveBox(TextBox? box, Button? open, TextBlock? warning, string folder, string? missing = null)
+    private static void SetCnfSaveBox(Controls.PathChip? box, Button? open, TextBlock? warning, string folder, string? missing = null)
     {
         if (box == null || open == null) return;
         var saves = FindSavesFolderIn(Path.Combine(folder, "data"));

@@ -46,6 +46,8 @@ Emulator version: {0} ||| إصدار المحاكي: {0}
 Source: {0} · not built yet ||| المصدر: {0} · لم يُبنَ بعد
 Source: {0} · built: {1} ||| المصدر: {0} · تم البناء: {1}
 Game Folder and Game Exe are not selected. Please select them in Settings. ||| لم يتم اختيار مجلد اللعبة وملف تشغيلها. يرجى اختيارهما من الإعدادات.
+Versions this old have many bugs that are already fixed. Update to get the latest features and a smoother experience. ||| الإصدارات القديمة إلى هذا الحد فيها أخطاء كثيرة تم إصلاحها. حدّث للحصول على أحدث الميزات وتجربة أكثر سلاسة.
+Your launcher is very out of date ||| إصدار المشغّل لديك قديم جدًا
 Send ||| إرسال
 Git is unavailable ||| Git غير متاح
 Downloaded, not built ||| تم التنزيل، لم يُبنَ بعد
@@ -684,6 +686,10 @@ Every 4 frames ||| كل 4 إطارات
 70% ||| 70%
 80% ||| 80%
 90% ||| 90%
+Backups ||| النسخ الاحتياطية
+Selected save ||| الحفظ المحدد
+Search saves ||| البحث في الحفظات
+Pick a save from the list ||| اختر حفظًا من القائمة
 100% (max) ||| 100% (الأقصى)
 1 (off) ||| 1 (إيقاف)
 0 (off) ||| 0 (إيقاف)
@@ -1363,6 +1369,7 @@ Panel corner ||| زاوية اللوحة
 Position of the performance panel. ||| موضع لوحة الأداء.
 Panel background ||| خلفية اللوحة
 Opacity of the panel background. ||| عتامة خلفية اللوحة.
+Truekeys for Vodka ||| Truekeys لمشغّل Vodka
 Panel colour ||| لون اللوحة
 Color of the panel background. ||| لون خلفية اللوحة.
 Frame time and 1% low ||| زمن الإطار وأدنى 1%
@@ -2022,6 +2029,22 @@ Failed to delete pipeline cache: ||| فشل حذف ذاكرة خط المعال�
 Re-Save brings back the saves from before Install for: ||| إعادة الحفظ تستعيد الحفظات من ما قبل التثبيت لـ:
 This deletes darner.exe and the whole folder ||| يحذف هذا darner.exe والمجلد بأكمله
 This deletes victory.exe and the whole folder ||| يحذف هذا victory.exe والمجلد بأكمله
+Back up saves ||| نسخ الحفظات احتياطيًا
+Keyboard controls ||| أزرار لوحة المفاتيح
+Runner folder ||| مجلد المشغّل
+Saves folder ||| مجلد الحفظات
+Stop game ||| إيقاف اللعبة
+Use the rest of the launcher ||| استخدام بقية المشغّل
+Game running ||| اللعبة قيد التشغيل
+Live log ||| السجل المباشر
+While you play ||| أثناء اللعب
+Type here to answer a question from the runner, then press Enter. ||| اكتب هنا للإجابة عن سؤال من المشغّل، ثم اضغط Enter.
+Stopping… ||| جارٍ الإيقاف…
+Return to game screen ||| العودة إلى شاشة اللعبة
+The game is not waiting for any input. ||| اللعبة لا تنتظر أي إدخال.
+Total play time ||| إجمالي وقت اللعب
+That folder does not exist yet. ||| هذا المجلد غير موجود بعد.
+Tip: inside the game, press F1 for the game's own menu. Settings changed here apply the next time the game starts. ||| تلميح: داخل اللعبة، اضغط F1 لفتح قائمة اللعبة نفسها. الإعدادات التي تغيّرها هنا تُطبَّق عند تشغيل اللعبة في المرة القادمة.
 Select your language ||| اختر لغتك
 Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| مرحباً بكم في Americas Launcher. يقوم هذا المشغّل تلقائياً بإعداد طبقات التوافق الخاصة بـ Xbox Series X|S (GDK) وتحديثها وبنائها وتشغيلها. هذا المشروع مخصص فقط للألعاب التي تملكها بشكل قانوني والمستخرجة على جهازك الشخصي. لا يتضمن Americas Launcher الألعاب أو المفاتيح أو ملفات SDK الخاصة بالأجهزة، ولا يقوم بتنزيلها أو توزيعها.
 Lets Start: ||| لنبدأ:
@@ -2064,5 +2087,51 @@ Uninstall Darner from your device. ||| إلغاء تثبيت Darner من جها�
 Uninstall this CNF runner from your device. ||| إلغاء تثبيت مشغّل CNF هذا من جهازك.
 Delete FoxHound's installed files? ||| هل تريد حذف ملفات FoxHound المثبتة؟
 The launcher did not download this copy, so it does not delete it. ||| لم ينزّل المشغّل هذه النسخة، لذلك لا يحذفها.
+Stop the running game before starting another one. ||| أوقف اللعبة التي تعمل قبل تشغيل لعبة أخرى.
+This game was already running, so its live log and input are not available here. ||| كانت هذه اللعبة تعمل بالفعل، لذا لا يتوفر هنا سجلها المباشر ولا الإدخال.
+Could not stop the game. Close it from the game itself or Task Manager. ||| تعذّر إيقاف اللعبة. أغلقها من داخل اللعبة أو من إدارة المهام.
+Back up your progress, install saves and open the save folders. ||| انسخ تقدمك احتياطيًا وثبّت ملفات الحفظ وافتح مجلدات الحفظ.
+Trainers, menus and add-ons for your runners. ||| مدرّبات وقوائم وإضافات لمشغّلاتك.
+Trainer ||| مدرّب
+About ||| حول
+Trainer and co-op menu ||| مدرّب وقائمة اللعب التعاوني
+Radio ||| الراديو
+Gameplay ||| أسلوب اللعب
+The version you have, and when the launcher looks for a new one. ||| الإصدار الذي لديك، ومتى يبحث المشغّل عن إصدار جديد.
+Where your copy of the game is. Every runner reads it from here. ||| مكان نسختك من اللعبة. يقرأها كل مشغّل من هنا.
+Your own runners, their addresses and their launch options. ||| مشغّلاتك الخاصة وعناوينها وخيارات تشغيلها.
+What the launcher keeps on this PC, and how to free space. ||| ما يحتفظ به المشغّل على هذا الكمبيوتر، وكيفية تحرير مساحة.
+Add the launcher to your Steam library. ||| أضف المشغّل إلى مكتبة Steam.
+Language, size and how the launcher behaves. ||| اللغة والحجم وطريقة عمل المشغّل.
+Now playing ||| قيد اللعب الآن
+Back to launcher ||| العودة إلى المشغّل
+This session ||| هذه الجلسة
+Started ||| بدأت
+Last save backup ||| آخر نسخة احتياطية للحفظ
+Shortcuts ||| اختصارات
+Session details ||| تفاصيل الجلسة
+Play time by runner ||| وقت اللعب حسب المشغّل
+Open game screen ||| فتح شاشة اللعبة
+Play is locked until this game is closed. ||| زر اللعب مقفل حتى تُغلق هذه اللعبة.
+Version ||| الإصدار
+None yet ||| لا يوجد بعد
+Backup history ||| سجل النسخ الاحتياطية
+No backups yet ||| لا توجد نسخ احتياطية بعد
+The first one appears here after a runner has saved the game. ||| تظهر أول نسخة هنا بعد أن يحفظ أحد المشغّلات اللعبة.
+Best save now ||| أفضل حفظ الآن
+Copy path ||| نسخ المسار
+Copied ||| تم النسخ
+Installed: release {0} ||| مثبّت: الإصدار {0}
+Keeps your best save in {0} backup slots. ||| يحتفظ بأفضل ملف حفظ لديك في {0} من خانات النسخ الاحتياطي.
+{0} of {1} ||| {0} من {1}
+Check ||| التحقق
+Back up ||| نسخ احتياطي
+Modmee Character Editor ||| محرر شخصيات Modmee
+Character editor ||| محرر الشخصيات
+Downloads the newest release. ||| ينزّل أحدث إصدار.
+Only works with the VICE mod. If VICE is not installed, it will not work. ||| يعمل فقط مع مود VICE. إذا لم يكن VICE مثبتًا فلن يعمل.
+Edit your character in the game. Install asks which runner it is for. ||| عدّل شخصيتك داخل اللعبة. يسألك التثبيت عن المشغّل المطلوب.
+Latest release: {0} ||| أحدث إصدار: {0}
+Could not read latest version. ||| تعذّرت قراءة أحدث إصدار.
 """;
 }

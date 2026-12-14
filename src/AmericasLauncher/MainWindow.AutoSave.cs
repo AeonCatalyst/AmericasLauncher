@@ -150,6 +150,7 @@ public partial class MainWindow
             if (installed.TryGetValue(AutoSaveAmd, out var ca) && ca == save.Name) runners.Add(AutoSaveAmd);
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
         }).ToList();
+        FilterSaves();
         if (selected != null)
             AutoSaveListBox.SelectedItem = AutoSaveListBox.Items.Cast<AutoSaveItem>()
                 .FirstOrDefault(item => item.Url == selected.Url);

@@ -397,7 +397,7 @@ public partial class MainWindow
             RunnerColorLegendText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(TextBlock.Text))
             {
                 Source = NvidiaStatusText,
-                Converter = new FallbackText(Localizer.T(installed ? "Installed: {0}" : "Not installed yet. Click Install.").Replace("{0}", exe))
+                Converter = new FallbackText(Localizer.T(installed ? "Installed" : "Not installed yet. Click Install."))
             });
         }
         else
