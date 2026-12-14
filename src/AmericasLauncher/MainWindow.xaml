@@ -2930,7 +2930,7 @@
                             <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>
                                 <ToggleButton x:Name="SharedSavesToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE72D;" Content="Shared saves"
-                                              Click="SharedSavesToggle_Click" Margin="0,-1,0,0"/>
+                                              Checked="SharedSavesToggle_Changed" Unchecked="SharedSavesToggle_Changed" Margin="0,-1,0,0"/>
                                 <DockPanel x:Name="SharedSavesNotice" Visibility="Collapsed" Margin="20,0,20,14">
                                     <Button DockPanel.Dock="Right" Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SharedSavesRefresh_Click"/>
                                     <Button x:Name="SharedSavesFinish" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource DockButton}" Content="Finish" Tag="&#xE73E;" Click="SharedFolderMove_Click"/>

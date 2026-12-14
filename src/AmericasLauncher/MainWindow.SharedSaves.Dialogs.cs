@@ -12,16 +12,29 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private bool _choosingSharedSaves;
+    private bool _updatingSharedSwitch;
 
-    private async void SharedSavesToggle_Click(object sender, RoutedEventArgs e)
+    // UI Automation changes IsChecked without raising Click. Ignore only the updates
+    // we make to show the committed state, so mouse, keyboard and automation agree.
+    private void ShowSharedSwitch(bool? enabled)
     {
-        // A click proposes a change. Show the committed state until the player confirms and
-        // the switch succeeds, including when Esc closes a dialog or another window intervenes.
+        _updatingSharedSwitch = true;
+        try { SharedSavesToggle.IsChecked = enabled; }
+        finally { _updatingSharedSwitch = false; }
+    }
+
+    private async void SharedSavesToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_updatingSharedSwitch) return;
         bool enable = SharedSavesToggle.IsChecked == true;
-        SharedSavesToggle.IsChecked = !enable;
+        ShowSharedSwitch(!enable);
         if (_choosingSharedSaves || _switchingSaves) return;
+        _choosingSharedSaves = true;
         try
         {
+            RefreshSharedSaveFolder();
+            await Task.Yield(); // Let the input event finish before opening a modal dialog.
+            if (!SaveFoldersPanel.IsVisible) return;
             if (SaveRestoreBlockedByGameOrBusy())
             {
                 LocBox.Show("Close the game and wait for save or folder operations to finish first.", "Shared saves",
@@ -29,8 +42,6 @@ public partial class MainWindow
                 return;
             }
 
-            _choosingSharedSaves = true;
-            RefreshSharedSaveFolder();
             if (enable)
             {
                 var status = await GetSharedSavesAsync();
@@ -107,7 +118,8 @@ public partial class MainWindow
             var runner = choice.Runner;
             var member = new CheckBox
             {
-                Content = new TextBlock { Text = runner.Name, Tag = "ProperName" }, Tag = runner.Id,
+                Content = new TextBlock { Text = runner.Name, Tag = "ProperName", FlowDirection = FlowDirection.LeftToRight },
+                Tag = runner.Id,
                 FontWeight = FontWeights.SemiBold,
                 IsChecked = !first && choice.PreviouslyIncluded && choice.Problem == null
             };
@@ -135,12 +147,13 @@ public partial class MainWindow
             body.Children.Add(Card(content, 7));
             rows.Add((choice, member, start, details));
 
-            start.Checked += (_, _) => { member.IsChecked = true; UpdateSelection(); };
-            member.Click += (_, _) =>
+            start.Checked += (_, _) =>
             {
-                if (member.IsChecked != true) start.IsChecked = false;
-                UpdateSelection();
+                if (member.IsChecked == true) UpdateSelection();
+                else member.IsChecked = true;
             };
+            member.Checked += (_, _) => UpdateSelection();
+            member.Unchecked += (_, _) => { start.IsChecked = false; UpdateSelection(); };
         }
 
         if (first)
@@ -162,6 +175,8 @@ public partial class MainWindow
                 details.Text = problem != null ? Localizer.T(problem)
                     : choice.Personal?.Slots.MaxBy(s => s.SavedAtUtc) is { } slot ? SaveDetails(slot)
                     : Localizer.T("No readable saves");
+                details.FlowDirection = Localizer.RightToLeft && (problem != null || choice.Personal?.HasSaves != true)
+                    ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
                 details.Foreground = Themed(problem != null ? "Status.Attention" : "Text.Secondary");
             }
             apply.IsEnabled = selected.Count >= 2 && (!first || selected.Any(r => r.Start.IsChecked == true));
@@ -178,8 +193,7 @@ public partial class MainWindow
     private static string SaveDetails(SaveScanner.SaveSlot save)
     {
         var title = string.IsNullOrWhiteSpace(save.Title) ? save.Container : save.Title;
-        var values = $"{SaveScanner.FormatProgress(save.Progress)} · v{save.Version} · {save.SavedAtUtc.ToLocalTime():g}";
-        return title + " · " + (Localizer.RightToLeft ? "\u2066" + values + "\u2069" : values);
+        return $"{title} · {SaveScanner.FormatProgress(save.Progress)} · v{save.Version} · {save.SavedAtUtc.ToLocalTime():g}";
     }
 
     private static string SlotDetails(Slot slot) =>
@@ -208,7 +222,9 @@ public partial class MainWindow
             label.Tag = "ProperName";
             label.FontWeight = FontWeights.SemiBold;
             contents.Children.Add(label);
-            contents.Children.Add(Txt(SaveDetails(slot.Save)));
+            var details = Txt(SaveDetails(slot.Save));
+            details.FlowDirection = FlowDirection.LeftToRight;
+            contents.Children.Add(details);
             // The same container name can occur under several user profiles.
             string? header = slot.Save.Identity?.Split('|')[0];
             contents.Children.Add(SharedPath(Path.GetDirectoryName(Path.GetDirectoryName(header)) ?? slot.Save.Container));

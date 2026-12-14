@@ -96,7 +96,7 @@ public partial class MainWindow
         try { group = _sharedSaves.Read(); }
         catch (Exception ex)
         {
-            SharedSavesToggle.IsChecked = null;
+            ShowSharedSwitch(null);
             SharedSavesToggle.IsEnabled = false;
             SharedSavesToggle.ToolTip = null;
             SharedFolderRow.Visibility = SharedSavesFinish.Visibility = Visibility.Collapsed;
@@ -107,7 +107,7 @@ public partial class MainWindow
         }
 
         bool pending = group?.Moving != null || group?.Restoring != null;
-        SharedSavesToggle.IsChecked = group?.Enabled == true;
+        ShowSharedSwitch(group?.Enabled == true);
         bool missing = group != null && !Directory.Exists(_sharedSaves.DataFolder(group));
         SharedSavesToggle.IsEnabled = !pending && (!missing || group?.Enabled == true);
         SharedSavesToggle.ToolTip = group == null ? "Share progress across runners and keep each runner’s original saves."
