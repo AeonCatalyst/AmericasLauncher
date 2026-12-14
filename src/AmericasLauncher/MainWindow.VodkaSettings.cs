@@ -137,6 +137,14 @@ public partial class MainWindow
             if (setting.Key == "display_mode") AddResolution();
         }
 
+        // Launch options as checkboxes, in the same dialog. They write the same values as the Launch options editor.
+        if (Selected is { } vodkaProfile && IsVodka(vodkaProfile))
+        {
+            stack.Children.Add(Txt("Launch options", 13, "Text.Heading"));
+            stack.Children.Add(Txt("Saved with Vodka's launch options. Applies from the next launch.", 12, "Text.Secondary"));
+            AddVodkaToggles(stack, vodkaProfile);
+        }
+
         var win = NewDialog("Game Settings", 560, 620);
         win.SizeToContent = SizeToContent.Height;
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"),

@@ -1090,8 +1090,6 @@
                                                         ToolTip="Resolution and the game's graphics settings."/>
                                             </StackPanel>
                                         </Grid>
-                                        <!-- Vodka only: game options (toggles). They write the same launch options as the editor below. -->
-                                        <StackPanel x:Name="VodkaGameOptionsPanel" Visibility="Collapsed" Margin="0,12,0,0"/>
                                         <!-- Vodka only: two short notes -->
                                         <Border x:Name="VodkaNoteBorder" Visibility="Collapsed" MaxWidth="470" HorizontalAlignment="Left" Margin="0,14,0,0">
                                             <StackPanel>

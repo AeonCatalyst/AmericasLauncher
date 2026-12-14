@@ -1821,7 +1821,6 @@ public partial class MainWindow : Window
 
         var options = new RunnerLaunchOptions { Env = env, ExtraArgs = LaunchOptionsArgsBox.Text.Trim() };
         _launchStore.Set(profile.Id, options);
-        if (IsVodka(profile)) BuildVodkaGameOptions(profile);   // keep the Vodka toggles in step with the editor
         if (_launchStore.Save() is { } saveError)
         {
             SetLaunchOptionsStatus("Not saved: " + saveError, ThemeBrushes.Get("Status.DangerMuted"));

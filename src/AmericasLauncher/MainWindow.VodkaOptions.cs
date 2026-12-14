@@ -31,10 +31,9 @@ public partial class MainWindow
 
     private const string VodkaSkipIntroArg = "-skipToIIS";
 
-    /// <summary>Rebuilds the Vodka game option checkboxes from the saved launch options.</summary>
-    private void BuildVodkaGameOptions(RunnerProfile profile)
+    /// <summary>Adds the Vodka launch option checkboxes to the Game Settings dialog.</summary>
+    private void AddVodkaToggles(StackPanel panel, RunnerProfile profile)
     {
-        VodkaGameOptionsPanel.Children.Clear();
         var options = _launchStore.Get(profile.Id);
         var env = options?.Env ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -45,22 +44,22 @@ public partial class MainWindow
             {
                 Content = current.Label,
                 IsChecked = IsVodkaToggleOn(current, env),
-                Margin = new Thickness(0, 0, 0, 8),
+                Margin = new Thickness(0, 0, 0, 10),
                 Foreground = Themed("Text.Body"),
             };
             box.Click += (_, _) => SetVodkaToggle(profile, current, box.IsChecked == true);
-            VodkaGameOptionsPanel.Children.Add(box);
+            panel.Children.Add(box);
         }
 
         var skip = new CheckBox
         {
             Content = "Skip intro (-skipToIIS)",
             IsChecked = VodkaArgs(options?.ExtraArgs ?? "").Contains(VodkaSkipIntroArg),
-            Margin = new Thickness(0, 0, 0, 8),
+            Margin = new Thickness(0, 0, 0, 10),
             Foreground = Themed("Text.Body"),
         };
         skip.Click += (_, _) => SetVodkaSkipIntro(profile, skip.IsChecked == true);
-        VodkaGameOptionsPanel.Children.Add(skip);
+        panel.Children.Add(skip);
     }
 
     private static bool IsVodkaToggleOn(VodkaToggle toggle, IDictionary<string, string> env) =>
@@ -95,7 +94,6 @@ public partial class MainWindow
             LocBox.Show("Not saved: " + saveError, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        BuildVodkaGameOptions(profile);
         if (_launchOptionsRunner is { } open && SameId(open.Id, profile.Id)) ShowLaunchOptions(open);
     }
 }

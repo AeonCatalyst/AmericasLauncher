@@ -56,8 +56,6 @@ public partial class MainWindow
     private void ApplyActionButtons(RunnerProfile? profile)
     {
         VodkaConsolePanel.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
-        VodkaGameOptionsPanel.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
-        if (IsVodka(profile) && profile != null) BuildVodkaGameOptions(profile);
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))
         {
