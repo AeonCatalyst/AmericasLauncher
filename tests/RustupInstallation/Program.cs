@@ -67,4 +67,8 @@ try
 }
 finally { root.Delete(true); }
 
+Check(RustupInstallation.WithOnPath(@"C:\Windows", @"C:\Cargo\bin") == @"C:\Cargo\bin;C:\Windows", "Missing Cargo bin");
+Check(RustupInstallation.WithOnPath("C:\\Windows;\"c:\\cargo\\BIN\\\"", @"C:\Cargo\bin") == "C:\\Windows;\"c:\\cargo\\BIN\\\"",
+    "Listed Cargo bin added again");
+
 Console.WriteLine("Rustup installation checks passed.");

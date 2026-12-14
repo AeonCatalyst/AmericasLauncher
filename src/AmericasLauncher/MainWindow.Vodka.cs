@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -557,12 +558,35 @@ public partial class MainWindow
     {
         var source = RunnerService.RunDir(profile);
         var script = Path.Combine(source, "scripts", "get-runtimes.ps1");
-        if (!File.Exists(script))
+        if (File.Exists(script)) return await RunRuntimeScriptAsync(profile, script, source, keys, log, destination);
+
+        // Only Vodka itself has no destination, and it needs its source anyway.
+        if (destination == null)
         {
             log("[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
             return false;
         }
+        var folder = Path.Combine(Path.GetTempPath(), "AmericasLauncher-runtime-script-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            log("Vodka is not installed. Getting its runtime download script...");
+            try { script = await VodkaSource.DownloadRuntimeScriptAsync(profile.GitUrl, folder); }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or OperationCanceledException)
+            {
+                log("[!!] Could not download the runtime script: " + ex.Message);
+                return false;
+            }
+            return await RunRuntimeScriptAsync(profile, script, folder, keys, log, destination);
+        }
+        finally
+        {
+            try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
 
+    private async Task<bool> RunRuntimeScriptAsync(RunnerProfile profile, string script, string workingDirectory, string[] keys,
+        Action<string> log, string? destination)
+    {
         var dir = destination ?? VodkaOutputDir(profile);
         if (dir == null)
         {
@@ -588,7 +612,7 @@ public partial class MainWindow
         // every file. Without it, powershell.exe uses its own default module folders.
         var env = new Dictionary<string, string?> { ["CURL_HOME"] = curlHome, ["PSModulePath"] = null };
 
-        var code = await ProcessRunner.RunAsync("powershell.exe", args, source,
+        var code = await ProcessRunner.RunAsync("powershell.exe", args, workingDirectory,
             line => { Log(line); log(line); }, CancellationToken.None, env);
         if (code != 0)
         {

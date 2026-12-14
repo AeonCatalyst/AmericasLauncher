@@ -78,6 +78,23 @@ public static class VodkaSource
         return list;
     }
 
+    /// <summary>
+    /// Saves Vodka's scripts/get-runtimes.ps1 from its latest release into <paramref name="folder"/> and returns its
+    /// path. MiniXS and the CNF runners use the same runtime files, so downloading them must not need Vodka installed.
+    /// The script needs no other file of the repository.
+    /// </summary>
+    public static async Task<string> DownloadRuntimeScriptAsync(string gitUrl, string folder, CancellationToken ct = default)
+    {
+        var repo = RepoPath(gitUrl) ?? throw new IOException("Not a GitHub repository: " + gitUrl);
+        var tag = await LatestReleaseTagAsync(gitUrl, ct) ?? throw new IOException("Vodka has no published release.");
+        var bytes = await Http.GetByteArrayAsync(
+            $"https://raw.githubusercontent.com/{repo}/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1", ct);
+        Directory.CreateDirectory(folder);
+        var script = Path.Combine(folder, "get-runtimes.ps1");
+        await File.WriteAllBytesAsync(script, bytes, ct);
+        return script;
+    }
+
     public sealed record State(string Channel, string Tag, string StableSeen, string Head, string Built);
 
     public static State ReadState(string dir)
