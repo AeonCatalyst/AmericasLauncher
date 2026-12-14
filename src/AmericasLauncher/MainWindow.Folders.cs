@@ -68,7 +68,7 @@ public partial class MainWindow
 
     private bool CanChangeVodkaFolder()
     {
-        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_wsBusy && !_mfgBusy) return true;
+        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy && !_mfgBusy) return true;
         LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
             MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
@@ -130,7 +130,7 @@ public partial class MainWindow
         {
             root = Clean(RunnerService.VodkaRootDirectory);
             var chosen = PickFolder("Choose the new folder for Vodka's cache, saves and mods", root);
-            if (chosen == null) return;
+            if (chosen == null || !CanChangeVodkaFolder()) return;
             picked = Clean(chosen);
             if (string.Equals(picked, root, StringComparison.OrdinalIgnoreCase)) return;
             if (picked.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
