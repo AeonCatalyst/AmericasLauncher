@@ -2248,7 +2248,7 @@ public partial class MainWindow : Window
         || _reviBusy || _reviRunning
         || _mxBusy || _mxRunning || _menyooBusy || _vodkaMoving
         || _storageDeleting || _runtimeDownloads > 0
-        || _foxBusy || _wsBusy || _mfgBusy;
+        || _foxBusy || _wsBusy;
 
     private bool LauncherBusyExcludingSaveBackup => LauncherBusyExcludingSaveOps || _autoSaveBusy;
 

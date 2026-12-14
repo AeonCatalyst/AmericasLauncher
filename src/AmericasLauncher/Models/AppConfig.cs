@@ -167,7 +167,6 @@ public sealed class AppConfig
 
     /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
-    public Dictionary<string, string> MfgUnlockerInstalled { get; set; } = new();
 
     /// <summary>SumoNoir Achievements: runner key ("Vodka", "Community", "AMD", "MiniXS") -> installed release tag.</summary>
     public Dictionary<string, string> AchievementsInstalled { get; set; } = new();

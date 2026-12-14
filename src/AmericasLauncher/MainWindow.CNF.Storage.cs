@@ -37,9 +37,7 @@ public partial class MainWindow
         if (mods != null)
         {
             _config.WorldSmithInstalled.Remove(mods);
-            _config.MfgUnlockerInstalled.Remove(mods);
             RefreshWorldSmithPanel();
-            RefreshMfgPanel();
         }
         RebuildAutoSaveList();
     }

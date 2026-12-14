@@ -892,7 +892,7 @@ public partial class MainWindow
 
     private bool CanChangeCnfFolder()
     {
-        if (!_cnfBusy && !_cnfRunning && !_autoSaveBusy && !_saveBackupBusy && !_mfgBusy && !_wsBusy) return true;
+        if (!_cnfBusy && !_cnfRunning && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
         LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
