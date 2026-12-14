@@ -1040,10 +1040,25 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Margin="0,0,12,0">
                                                 <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <RadioButton x:Name="VodkaSeriesSButton" GroupName="VodkaConsole" Content="Series S" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
-                                                    <RadioButton x:Name="VodkaSeriesXButton" GroupName="VodkaConsole" Content="Series X" Style="{StaticResource SettingsJumpPill}" Click="VodkaConsole_Click"/>
-                                                </StackPanel>
+                                                <!-- Series S / Series X slider, the same as MiniXS. -->
+                                                <Grid x:Name="VodkaConsoleSwitch" Width="200" Height="44" HorizontalAlignment="Left">
+                                                    <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
+                                                    <Border CornerRadius="18" Width="96" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
+                                                        <Border.RenderTransform>
+                                                            <TranslateTransform x:Name="VodkaConsoleThumbOffset" X="0"/>
+                                                        </Border.RenderTransform>
+                                                    </Border>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button x:Name="VodkaSeriesSButton" Grid.Column="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
+                                                                Content="Series S" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole_Click"/>
+                                                        <Button x:Name="VodkaSeriesXButton" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
+                                                                Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="VodkaConsole_Click"/>
+                                                    </Grid>
+                                                </Grid>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
                                                 <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"

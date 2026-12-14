@@ -45,8 +45,7 @@ public partial class MainWindow
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))
         {
-            VodkaSeriesSButton.IsChecked = ConsoleModeFor(profile!) != "x";
-            VodkaSeriesXButton.IsChecked = ConsoleModeFor(profile!) == "x";
+            ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
             RuntimeButton.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
@@ -251,12 +250,25 @@ public partial class MainWindow
     private string ResolutionFor(RunnerProfile profile) =>
         IsVodka(profile) ? _config.Resolution.GetValueOrDefault("vodka", "default") : "default";
 
+    /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
+    private void ApplyVodkaConsoleThumb(bool seriesS)
+    {
+        double target = seriesS ? 0 : 101;
+        if (Math.Abs(VodkaConsoleThumbOffset.X - target) < 0.5) return;
+        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+        VodkaConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
+    }
+
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>
     private void VodkaConsole_Click(object sender, RoutedEventArgs e)
     {
         var mode = ReferenceEquals(sender, VodkaSeriesXButton) ? "x" : "s";
         _config.ConsoleMode["vodka"] = mode;
         _configService.Save(_config);
+        ApplyVodkaConsoleThumb(mode == "s");
         Log($"Vodka console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 
