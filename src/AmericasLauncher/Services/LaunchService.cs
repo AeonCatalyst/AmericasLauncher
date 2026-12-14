@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions;
 using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
@@ -117,6 +118,13 @@ public sealed class LaunchService
             args += consoleMode == "s" ? " --console series-s" : " --console series-x";
         if (p.SupportsConsole)
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
+        // Vodka reads its own options before "--"; everything after it goes to the game. -skipToIIS is a game argument,
+        // so it must come after "--" (before it, the parser reads "-skipToIIS" as short flags and fails on "-s").
+        if ((p.Id is "vodka" or "vodka-rdna") && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)"))
+        {
+            args = Regex.Replace(args, @"(^|\s)-skipToIIS(?=\s|$)", " ").Trim() + " -- -skipToIIS";
+            env["LARP_SKIP_INTRO"] = "1";
+        }
         log($"> {args}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
