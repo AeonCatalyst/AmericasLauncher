@@ -344,10 +344,25 @@ public partial class MainWindow
         var beside = VodkaOptionPath(profile, "data", expand: false);
         if (Directory.Exists(beside))
         {
-            var dir = new DirectoryInfo(beside);
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, ".larp-root")))
-                dir = dir.Parent;
-            if (dir == null) return beside;
+            try
+            {
+                // Check each directory on the way up. A junction at data or any parent
+                // can point into a checkout, or lead out of one.
+                var dir = new DirectoryInfo(beside);
+                while (dir != null)
+                {
+                    if ((dir.Attributes & FileAttributes.ReparsePoint) != 0
+                        && dir.ResolveLinkTarget(true) is DirectoryInfo target)
+                        dir = target;
+                    if (File.Exists(Path.Combine(dir.FullName, ".larp-root"))) break;
+                    dir = dir.Parent;
+                }
+                if (dir == null) return beside;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
 
         var local = VodkaOption(profile, "LOCALAPPDATA");
