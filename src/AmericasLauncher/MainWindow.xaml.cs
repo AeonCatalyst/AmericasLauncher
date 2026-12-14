@@ -598,6 +598,9 @@ public partial class MainWindow : Window
         NvidiaFramegenButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
         NvidiaStopButton.IsEnabled = _nvidiaRunning;
         NvidiaPreloadButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning && installed;
+        NvidiaUninstallButton.Visibility = installed && OwnsRunnerExecutable(NvidiaExe, _config.LauncherInstalledDarnerExe)
+            ? Visibility.Visible : Visibility.Collapsed;
+        NvidiaUninstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
         SetPagePill(NvidiaPill, NvidiaPillDot, NvidiaLineDot, _nvidiaRunning, _nvidiaBusy, installed);
         SyncPageRunnerStates();   // its card and panel on the Launch page
     }
@@ -691,12 +694,14 @@ public partial class MainWindow : Window
             LocBox.Show("There is no darner.exe to delete yet. Install the runner first.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (!StorageIdle() || !ConfirmRemoval("Delete only darner.exe? Other files are kept.", exe)
+        if (RefusePlayerCopy(exe, "Darner") || !StorageIdle()
+            || !ConfirmRemoval("Delete only darner.exe? Other files are kept.", exe)
             || !StorageIdle() || exe != NvidiaExe || !CanDeleteRunnerExe(exe)) return;
         try
         {
             File.Delete(exe);
             _config.NvidiaTag = "";
+            _config.LauncherInstalledDarnerExe = "";
             _configService.Save(_config);
         }
         catch (Exception ex)
@@ -724,12 +729,15 @@ public partial class MainWindow : Window
         }
         try
         {
-            if (!ConfirmRunnerRemoval("Darner", exe, localDarner, out var preserve) || exe != NvidiaExe) return;
+            bool MayDelete() => exe.Length == 0 || !IsPlayerRunnerPath(exe);
+            if (RefusePlayerCopy(exe, "Darner") || !ConfirmRunnerRemoval("Darner", exe, localDarner, out var preserve)
+                || exe != NvidiaExe || !MayDelete()) return;
             if (exe != "" && File.Exists(exe)) File.Delete(exe);
             if (preserve && Directory.Exists(localDarner)) DeleteKeepingSavesAndMods(localDarner);
             else RunnerService.DeleteDirectorySafe(localDarner);
             _config.NvidiaTag = "";
             _config.NvidiaFolder = "";
+            _config.LauncherInstalledDarnerExe = "";
             if (!preserve) _config.AutoSaveInstalled.Remove(AutoSaveDarner);
             _configService.Save(_config);
             RebuildAutoSaveList();
@@ -789,7 +797,7 @@ public partial class MainWindow : Window
         }
 
         var target = Path.Combine(folder, "darner.exe");
-        var previous = (_config.NvidiaFolder, _config.NvidiaTag);
+        var previous = (_config.NvidiaFolder, _config.NvidiaTag, _config.LauncherInstalledDarnerExe);
         string? failure = null;
         _nvidiaBusy = true;
         UpdateNvidiaState();
@@ -815,15 +823,15 @@ public partial class MainWindow : Window
             }
             var lastShown = DateTime.MinValue;
             await RunnerExecutable.InstallAsync(NvidiaHttp, exeUrl, target,
-                () => previous == (_config.NvidiaFolder, _config.NvidiaTag)
+                () => previous == (_config.NvidiaFolder, _config.NvidiaTag, _config.LauncherInstalledDarnerExe)
                     && !_nvidiaRunning && IsRunnerDestination(target),
                 () =>
                 {
-                    (_config.NvidiaFolder, _config.NvidiaTag) = (folder, tag);
+                    (_config.NvidiaFolder, _config.NvidiaTag, _config.LauncherInstalledDarnerExe) = (folder, tag, target);
                     try { _configService.SaveOrThrow(_config); }
                     catch
                     {
-                        (_config.NvidiaFolder, _config.NvidiaTag) = previous;
+                        (_config.NvidiaFolder, _config.NvidiaTag, _config.LauncherInstalledDarnerExe) = previous;
                         throw;
                     }
                 },
@@ -871,6 +879,8 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
 
         _config.NvidiaFolder = dlg.FolderName;
+        if (File.Exists(NvidiaExe) && !OwnsRunnerExecutable(NvidiaExe, _config.LauncherInstalledDarnerExe))
+            RememberPlayerRunnerFolder(dlg.FolderName);
         _configService.Save(_config);
         if (!File.Exists(NvidiaExe))
             LocBox.Show("No darner.exe is in that folder yet. Click Install to download it there.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -928,6 +938,8 @@ public partial class MainWindow : Window
         }
 
         _config.NvidiaFolder = Path.GetDirectoryName(path)!;
+        RememberPlayerRunnerFolder(_config.NvidiaFolder);
+        _config.LauncherInstalledDarnerExe = "";
         _config.NvidiaTag = tag;
         _configService.Save(_config);
         if (!File.Exists(Path.Combine(_config.NvidiaFolder, "game_scarlett_master.exe")))
@@ -1876,7 +1888,11 @@ public partial class MainWindow : Window
         VodkaCachePathText.Text = vodkaCache;
         VodkaCacheSizeText.Text = Directory.Exists(vodkaCache) ? RunnerService.FormatBytes(vodkaCacheBytes) : "0 B";
         DeleteVodkaCacheButton.IsEnabled = Directory.Exists(vodkaCache);
-        RunnerStorageList.ItemsSource = items;
+        RunnerStorageList.ItemsSource = items.Select(item => item with
+        {
+            CanDelete = item.CanDelete && (item.Profile is { } profile
+                ? HasRemovableBuild(profile) : !IsPlayerRunnerPath(item.Location))
+        }).ToList();
         RunnerStorageLoadingText.Visibility = Visibility.Collapsed;
 
         var darnerCache = DarnerCacheDir;
@@ -1949,23 +1965,34 @@ public partial class MainWindow : Window
             await DeleteCnfFolderAsync(item);
             return;
         }
-        var profile = item.Profile;
+        await DeleteManagedBuildAsync(item.Profile, item.Location);
+    }
+
+    private async Task DeleteManagedBuildAsync(RunnerProfile profile, string? displayedPath = null)
+    {
+        if (RunnerService.LinkedExe(profile) != null) return;
         try
         {
             var dir = RunnerService.SourceDir(profile);
             var release = RunnerService.ReleaseDir(profile);
             if (string.IsNullOrWhiteSpace(profile.Id) || profile.Id is "." or ".."
                 || profile.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) return;
-            if (!dir.Equals(item.Location, StringComparison.OrdinalIgnoreCase) && !release.Equals(item.Location, StringComparison.OrdinalIgnoreCase))
+            if (displayedPath != null && !dir.Equals(displayedPath, StringComparison.OrdinalIgnoreCase)
+                && !release.Equals(displayedPath, StringComparison.OrdinalIgnoreCase))
             { await RefreshStorageAsync(); return; }
+            bool StillOwned(string path, Func<RunnerProfile, string> getPath) =>
+                RunnerService.LinkedExe(profile) == null && path.Equals(getPath(profile), StringComparison.OrdinalIgnoreCase)
+                && !IsPlayerRunnerPath(path);
             var removed = false;
-            if (Directory.Exists(dir))
+            if (Directory.Exists(dir) && StillOwned(dir, RunnerService.SourceDir))
                 removed |= await RemoveStorageFolderAsync(dir,
-                    $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.", offerKeep: true);
+                    $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.",
+                    offerKeep: true, stillOwned: () => StillOwned(dir, RunnerService.SourceDir));
             // A Custom Runner's release from GitHub (releases\<id>) is its own folder.
-            if (Directory.Exists(release))
+            if (Directory.Exists(release) && StillOwned(release, RunnerService.ReleaseDir))
                 removed |= await RemoveStorageFolderAsync(release,
-                    $"Delete {profile.Name}'s installed release? Clearing the checkbox also removes saves, backups and mods.", offerKeep: true);
+                    $"Delete {profile.Name}'s installed release? Clearing the checkbox also removes saves, backups and mods.",
+                    offerKeep: true, stillOwned: () => StillOwned(release, RunnerService.ReleaseDir));
             if (!removed) return;
             _config.InstalledVersions.Remove(profile.Id);
             _configService.Save(_config);
@@ -1988,35 +2015,25 @@ public partial class MainWindow : Window
     private async Task DeleteCnfFolderAsync(RunnerStorageItem item)
     {
         var folder = item.Location;
-        if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) return;
-        var matches = new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder }
-            .Count(path => AtOrUnder(path, folder) || AtOrUnder(folder, path));
-        if (matches > 1)
+        if (_cnfConfiguring || string.IsNullOrEmpty(folder) || !Directory.Exists(folder) || IsPlayerRunnerPath(folder)) return;
+        var matches = Enum.GetValues<CnfRunner>()
+            .Where(runner => AtOrUnder(CnfFolderFor(runner), folder) || AtOrUnder(folder, CnfFolderFor(runner)))
+            .ToArray();
+        if (matches.Length > 1)
         {
             LocBox.Show("Several runners use this folder. Check the folder shown under each runner's Play button before deleting it.",
                 "Delete", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (matches == 0 || !CnfFilesPresentIn(folder)
-            || !new[] { CnfOriginalFolder, CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder }
-                .Contains(folder, StringComparer.OrdinalIgnoreCase))
-        {
-            await RefreshStorageAsync();
-            return;
-        }
+        if (matches.Length != 1) { await RefreshStorageAsync(); return; }
+        var runner = matches[0];
+        bool StillOwned() => !_cnfConfiguring && folder.Equals(CnfFolderFor(runner), StringComparison.OrdinalIgnoreCase)
+            && item.Name == CnfDisplayName(runner) && CnfFilesPresentIn(folder) && !IsPlayerRunnerPath(folder);
         try
         {
-            var target = CnfRemovalTarget(folder, item.Name);
-            if (target != null)
-            {
-                if (!StorageIdle() || !CanRemoveDirectory(folder) || !CanDeleteRunnerExe(target)
-                    || !ConfirmRemoval(Localizer.T(@"Remove only bin\larp.exe? Other files in this custom folder are kept."), target)
-                    || !StorageIdle() || !CanRemoveDirectory(folder)
-                    || !CanDeleteRunnerExe(target) || target != CnfRemovalTarget(folder, item.Name)) return;
-                File.Delete(target);
-            }
-            else if (!await RemoveStorageFolderAsync(folder,
-                        $"Delete {item.Name}? Clearing the checkbox also deletes saves, settings and mods in this folder.", offerKeep: true)) return;
+            if (!StillOwned() || !await RemoveStorageFolderAsync(folder,
+                    $"Delete {item.Name}? Clearing the checkbox also deletes saves, settings and mods in this folder.",
+                    offerKeep: true, stillOwned: StillOwned)) return;
             ForgetCnfInstall(folder);
             _configService.Save(_config);
             await RefreshStorageAsync();
@@ -2026,6 +2043,38 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             LocBox.Show($"Failed to delete {item.Name}: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void NvidiaUninstall_Click(object sender, RoutedEventArgs e) => NvidiaDeleteExe_Click(sender, e);
+
+    private async void Uninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } profile || RunnerService.LinkedExe(profile) != null
+            || Progress.IsIndeterminate || !StorageIdle()) return;
+        if (!profile.IsPageRunner)
+        {
+            if (_runners.IsInstalled(profile)) await DeleteManagedBuildAsync(profile);
+            return;
+        }
+        if (PageRunnerBusy(profile) || PageRunnerRunning(profile)) return;
+        if (IsNvidiaProfile(profile)) { NvidiaDeleteExe_Click(sender, e); return; }
+        if (IsReVIctory(profile)) { ReVIctoryDeleteExe_Click(sender, e); return; }
+        if (!IsFoxHound(profile) || !FoxHoundInstalled) return;
+        var folder = FoxHoundRoot;
+        bool StillOwned() => FoxHoundInstalled && folder == FoxHoundRoot && !IsPlayerRunnerPath(folder);
+        try
+        {
+            if (!await RemoveStorageFolderAsync(folder, "Delete FoxHound's installed files?",
+                    offerKeep: true, stillOwned: StillOwned)) return;
+            _config.FoxHoundTag = "";
+            _configService.Save(_config);
+            UpdateFoxHoundState();
+            await RefreshStorageAsync();
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show("Failed to delete FoxHound: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

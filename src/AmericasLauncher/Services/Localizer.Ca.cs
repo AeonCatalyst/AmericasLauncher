@@ -1630,5 +1630,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| Altres runners
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| Alguns fitxers del codi font d'aquest executor s'han modificat en aquest PC, i l'actualització també els canvia:
 Replace them with the new version? A copy of your files is saved first. ||| Vols substituir-los per la versió nova? Primer es desa una còpia dels teus fitxers.
+Uninstall ||| Desinstal·la
+Uninstall this recomp from your device. ||| Desinstal·la aquest recomp del dispositiu.
+Uninstall Darner from your device. ||| Desinstal·la Darner del dispositiu.
+Uninstall this CNF runner from your device. ||| Desinstal·la aquest runner CNF del dispositiu.
+Delete FoxHound's installed files? ||| Voleu suprimir els fitxers instal·lats de FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| El llançador no ha baixat aquesta còpia, per això no la suprimeix.
 """;
 }

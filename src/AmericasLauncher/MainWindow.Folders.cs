@@ -27,13 +27,14 @@ public partial class MainWindow
     }
 
     /// <summary>Moves one runner exe (darner.exe, victory.exe) to a folder the user picks. Other game files stay where they are.</summary>
-    private void MoveRunnerExe(string source, string exeName, Action<string> setFolder)
+    private void MoveRunnerExe(string source, string exeName, Action<string, bool> setFolder)
     {
         if (string.IsNullOrWhiteSpace(source) || !Directory.Exists(source)) return;
         var target = PickFolder("Choose the new folder", source);
         if (target == null || string.Equals(target.TrimEnd('\\'), source.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
         var from = Path.Combine(source, exeName);
         var to = Path.Combine(target, exeName);
+        var moved = false;
         try
         {
             if (File.Exists(from))
@@ -44,6 +45,7 @@ public partial class MainWindow
                     return;
                 }
                 File.Move(from, to);
+                moved = true;
             }
         }
         catch (Exception ex)
@@ -51,7 +53,7 @@ public partial class MainWindow
             LocBox.Show("Could not move the file: " + ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
-        setFolder(target);
+        setFolder(target, moved);
         _configService.Save(_config);
         UpdateNvidiaState();
         UpdateReVIctoryState();

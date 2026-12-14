@@ -1863,5 +1863,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| Alte runnere
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| Unele fișiere din sursa acestui runner au fost modificate pe acest PC, iar actualizarea le modifică și ea:
 Replace them with the new version? A copy of your files is saved first. ||| Le înlocuiești cu versiunea nouă? Mai întâi se salvează o copie a fișierelor tale.
+Uninstall ||| Dezinstalează
+Uninstall this recomp from your device. ||| Dezinstalează acest recomp de pe dispozitiv.
+Uninstall Darner from your device. ||| Dezinstalează Darner de pe dispozitiv.
+Uninstall this CNF runner from your device. ||| Dezinstalează acest runner CNF de pe dispozitiv.
+Delete FoxHound's installed files? ||| Ștergi fișierele instalate ale FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Lansatorul nu a descărcat această copie, așa că nu o șterge.
 """;
 }

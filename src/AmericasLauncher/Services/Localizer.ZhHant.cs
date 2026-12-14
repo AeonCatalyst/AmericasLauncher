@@ -1630,5 +1630,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| 其他 runner
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| 此執行器原始碼中的部分檔案在本機上被修改過，而更新也會變更這些檔案：
 Replace them with the new version? A copy of your files is saved first. ||| 要用新版本取代它們嗎？會先儲存一份你的檔案副本。
+Uninstall ||| 解除安裝
+Uninstall this recomp from your device. ||| 從你的裝置解除安裝此 recomp。
+Uninstall Darner from your device. ||| 從你的裝置解除安裝 Darner。
+Uninstall this CNF runner from your device. ||| 從你的裝置解除安裝此 CNF 執行器。
+Delete FoxHound's installed files? ||| 要刪除 FoxHound 的已安裝檔案嗎？
+The launcher did not download this copy, so it does not delete it. ||| 此副本不是啟動器下載的，因此不會刪除。
 """;
 }

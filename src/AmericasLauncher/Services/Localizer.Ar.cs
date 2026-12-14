@@ -2058,5 +2058,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| مشغّلات أخرى
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| بعض ملفات مصدر هذا المشغّل تم تغييرها على هذا الكمبيوتر، والتحديث يغيّرها أيضًا:
 Replace them with the new version? A copy of your files is saved first. ||| هل تريد استبدالها بالإصدار الجديد؟ تُحفظ نسخة من ملفاتك أولًا.
+Uninstall ||| إلغاء التثبيت
+Uninstall this recomp from your device. ||| إلغاء تثبيت هذا الـ recomp من جهازك.
+Uninstall Darner from your device. ||| إلغاء تثبيت Darner من جهازك.
+Uninstall this CNF runner from your device. ||| إلغاء تثبيت مشغّل CNF هذا من جهازك.
+Delete FoxHound's installed files? ||| هل تريد حذف ملفات FoxHound المثبتة؟
+The launcher did not download this copy, so it does not delete it. ||| لم ينزّل المشغّل هذه النسخة، لذلك لا يحذفها.
 """;
 }

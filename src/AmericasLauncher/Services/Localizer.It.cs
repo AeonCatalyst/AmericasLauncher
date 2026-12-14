@@ -1634,5 +1634,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| Altri runner
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| Alcuni file del codice sorgente di questo runner sono stati modificati su questo PC e l'aggiornamento li cambia a sua volta:
 Replace them with the new version? A copy of your files is saved first. ||| Sostituirli con la nuova versione? Prima viene salvata una copia dei tuoi file.
+Uninstall ||| Disinstalla
+Uninstall this recomp from your device. ||| Disinstalla questo recomp dal tuo dispositivo.
+Uninstall Darner from your device. ||| Disinstalla Darner dal tuo dispositivo.
+Uninstall this CNF runner from your device. ||| Disinstalla questo runner CNF dal tuo dispositivo.
+Delete FoxHound's installed files? ||| Eliminare i file installati di FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Il launcher non ha scaricato questa copia, quindi non la elimina.
 """;
 }

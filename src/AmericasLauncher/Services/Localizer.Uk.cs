@@ -2059,5 +2059,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| Інші runner
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| Деякі файли вихідного коду цього ранера змінено на цьому ПК, і оновлення теж їх змінює:
 Replace them with the new version? A copy of your files is saved first. ||| Замінити їх новою версією? Спочатку буде збережено копію ваших файлів.
+Uninstall ||| Деінсталювати
+Uninstall this recomp from your device. ||| Видалити цей recomp з пристрою.
+Uninstall Darner from your device. ||| Видалити Darner з пристрою.
+Uninstall this CNF runner from your device. ||| Видалити цей CNF-ранер з пристрою.
+Delete FoxHound's installed files? ||| Видалити встановлені файли FoxHound?
+The launcher did not download this copy, so it does not delete it. ||| Лаунчер не завантажував цю копію, тому не видаляє її.
 """;
 }

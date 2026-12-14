@@ -49,8 +49,19 @@ public partial class MainWindow
     }
 
     /// <summary>Folders the player brought: every delete and clean-up tool has to leave them alone.</summary>
-    private static IEnumerable<string> LinkedFolders() =>
-        RunnerService.Linked.Values.Select(InstallFinder.RootOf).Append(MiniXsService.LinkedDir).Where(f => !string.IsNullOrEmpty(f));
+    private IEnumerable<string> LinkedFolders() =>
+        RunnerService.Linked.Values.Select(InstallFinder.RootOf)
+            .Concat([MiniXsService.LinkedDir, FoxHoundFolderOverride, CnfFolderOverride, CnfCommunityFolderOverride,
+                CnfAmdFolderOverride, _config.CnfTag == "manual" ? CnfDefaultFolder : "",
+                _config.CnfCommunityTag == "manual" ? CnfCommunityDefaultFolder : "",
+                _config.CnfAmdTag == "manual" ? CnfAmdDefaultFolder : ""])
+            .Concat(_config.PlayerRunnerFolders).Where(f => !string.IsNullOrWhiteSpace(f));
+
+    private void RememberPlayerRunnerFolder(string folder)
+    {
+        if (!_config.PlayerRunnerFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+            _config.PlayerRunnerFolders.Add(folder);
+    }
 
     // ---- The location bar -----------------------------------------------------------------------------------------
 
@@ -86,7 +97,14 @@ public partial class MainWindow
         if (IsReVIctory(p))
             return FolderSpot("revictory", "ReVIctory", _config.ReVIctoryFolder, ReVIctoryInstalled,
                 () => Pick("revictory", "ReVIctory", _config.ReVIctoryFolder),
-                () => MoveRunnerExe(_config.ReVIctoryFolder, "victory.exe", f => _config.ReVIctoryFolder = f));
+                () => MoveRunnerExe(_config.ReVIctoryFolder, "victory.exe", (folder, moved) =>
+                {
+                    var owned = moved && OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe);
+                var playerCopy = IsPlayerRunnerPath(_config.ReVIctoryFolder);
+                    _config.ReVIctoryFolder = folder;
+                    _config.LauncherInstalledReVIctoryExe = owned ? ReVIctoryExe : "";
+                    if (moved && playerCopy) RememberPlayerRunnerFolder(folder);
+                }));
         if (IsMiniXs(p))
         {
             var linked = MiniXsService.LinkedDir != "";
@@ -120,7 +138,14 @@ public partial class MainWindow
     {
         var spot = FolderSpot("nvidia", "Darner", _config.NvidiaFolder, NvidiaInstalled,
             () => Pick("nvidia", "Darner", _config.NvidiaFolder),
-            () => MoveRunnerExe(_config.NvidiaFolder, "darner.exe", f => _config.NvidiaFolder = f));
+            () => MoveRunnerExe(_config.NvidiaFolder, "darner.exe", (folder, moved) =>
+            {
+                var owned = moved && OwnsRunnerExecutable(NvidiaExe, _config.LauncherInstalledDarnerExe);
+                var playerCopy = IsPlayerRunnerPath(_config.NvidiaFolder);
+                _config.NvidiaFolder = folder;
+                _config.LauncherInstalledDarnerExe = owned ? NvidiaExe : "";
+                if (moved && playerCopy) RememberPlayerRunnerFolder(folder);
+            }));
         var home = VictoryHome();
         var more = spot.More.ToList();
         if (DarnerDataHome() is { } data && Directory.Exists(data)) more.Add(("Open saves folder", () => Reveal(data)));
@@ -317,16 +342,21 @@ public partial class MainWindow
                 if (CnfActive != runner || !await AdoptCnfFolder(found.Folder)) return false;
                 break;
             case "nvidia":
+                RememberPlayerRunnerFolder(found.Folder);
+                _config.LauncherInstalledDarnerExe = "";
                 _config.NvidiaFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateNvidiaState();
                 break;
             case "foxhound":
+                RememberPlayerRunnerFolder(found.Folder);
                 FoxHoundFolderOverride = _config.FoxHoundFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateFoxHoundState();
                 break;
             case "revictory":
+                RememberPlayerRunnerFolder(found.Folder);
+                _config.LauncherInstalledReVIctoryExe = "";
                 _config.ReVIctoryFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateReVIctoryState();

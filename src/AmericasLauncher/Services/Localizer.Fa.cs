@@ -1824,5 +1824,11 @@ Click one of the runners below to set up your runner, or click Other runners to 
 Other runners ||| runnerهای دیگر
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| برخی فایل‌های سورس این رانر روی این رایانه تغییر کرده‌اند و به‌روزرسانی هم آن‌ها را تغییر می‌دهد:
 Replace them with the new version? A copy of your files is saved first. ||| با نسخه جدید جایگزین شوند؟ ابتدا یک کپی از فایل‌های شما ذخیره می‌شود.
+Uninstall ||| حذف نصب
+Uninstall this recomp from your device. ||| این recomp را از دستگاه خود حذف کنید.
+Uninstall Darner from your device. ||| Darner را از دستگاه خود حذف کنید.
+Uninstall this CNF runner from your device. ||| این اجراکننده CNF را از دستگاه خود حذف کنید.
+Delete FoxHound's installed files? ||| فایل‌های نصب‌شده FoxHound حذف شوند؟
+The launcher did not download this copy, so it does not delete it. ||| لانچر این نسخه را دانلود نکرده است، بنابراین آن را حذف نمی‌کند.
 """;
 }

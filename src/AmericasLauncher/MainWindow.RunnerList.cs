@@ -284,7 +284,8 @@ public partial class MainWindow
 
     private void ApplyPageRunnerUi()
     {
-        if (PageRunnerOpenButton == null) return;
+        if (PageRunnerOpenButton == null || UninstallButton == null) return;
+        UninstallButton.Visibility = Visibility.Collapsed;
         // Vodka and other source runners return early, so clear MiniXS controls before choosing the new layout.
         if (!IsMiniXs(Selected))
         {
@@ -329,6 +330,7 @@ public partial class MainWindow
                 var built = Selected is { } current && _runners.IsInstalled(current);
                 LaunchButton.IsEnabled = LaunchButtonEnabled(Selected);   // Stop Game stays clickable while the game runs
                 LaunchButton.Style = (Style)FindResource(built ? "PatriotRedButton" : "DockButton");
+                ApplySourceUninstallButton();
                 PageRunnerEmptyState.Visibility = Visibility.Collapsed;
                 PlacePageConsoles();
                 SyncActionDock(LaunchActionDock);
@@ -348,6 +350,7 @@ public partial class MainWindow
             System.Windows.Data.BindingOperations.ClearBinding(RunnerColorLegendText, TextBlock.TextProperty);
             PageRunnerEmptyState.Visibility = Visibility.Collapsed;   // the normal runners' log is back
             ApplyCustomReleaseButton();
+            ApplySourceUninstallButton();
             PlacePageConsoles();
             SyncActionDock(LaunchActionDock);
             return;
@@ -380,6 +383,12 @@ public partial class MainWindow
             : "Install last downloads the newest victory.exe. Install old lets you pick any release.";
         InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
         InstallButton.IsEnabled = idle;
+        var removable = darner ? OwnsRunnerExecutable(NvidiaExe, _config.LauncherInstalledDarnerExe)
+            : fox ? !IsPlayerRunnerPath(FoxHoundRoot)
+            : IsReVIctory(page) && OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe);
+        UninstallButton.Visibility = installed && removable && RunnerService.LinkedExe(page) == null
+            ? Visibility.Visible : Visibility.Collapsed;
+        UninstallButton.IsEnabled = idle;
 
         // One status line (installed path and release, update checks, downloads), shown live.
         if (darner)
@@ -408,6 +417,13 @@ public partial class MainWindow
         else if (busy) SetStatus("Working...", ThemeBrushes.Get("Accent.Light"));
         else if (installed) SetStatus("Installed", ThemeBrushes.Get("Status.SuccessVivid"));
         else SetStatus("Not installed", ThemeBrushes.Get("Text.StatusIdle"));
+    }
+
+    private void ApplySourceUninstallButton()
+    {
+        UninstallButton.Visibility = Selected is { } profile && _runners.IsInstalled(profile) && HasRemovableBuild(profile)
+            ? Visibility.Visible : Visibility.Collapsed;
+        UninstallButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
     }
 
     /// <summary>
