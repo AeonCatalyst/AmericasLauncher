@@ -3121,7 +3121,7 @@
                                             <Border Padding="18,16,18,18" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0,1,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="Modmee Character Editor" Style="{StaticResource SubPageStepTitle}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="Only works with the VISE mod. If VISE is not installed, it will not work." Foreground="#FACC15" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                    <TextBlock Text="Only works with the VICE mod. If VICE is not installed, it will not work." Foreground="#FACC15" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                                     <WrapPanel Margin="0,10,0,0">
                                                         <Button x:Name="ModmeeCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="ModmeeCheck_Click"/>
                                                         <Button x:Name="ModmeeGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="ModmeeGitHub_Click"/>
