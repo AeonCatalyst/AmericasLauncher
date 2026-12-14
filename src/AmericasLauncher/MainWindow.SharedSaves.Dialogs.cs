@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using AmericasLauncher.Services;
 using Runner = AmericasLauncher.Services.SharedSaves.Runner;
@@ -106,7 +107,8 @@ public partial class MainWindow
             var runner = choice.Runner;
             var member = new CheckBox
             {
-                Content = runner.Name, Tag = runner.Id, FontWeight = FontWeights.SemiBold,
+                Content = new TextBlock { Text = runner.Name, Tag = "ProperName" }, Tag = runner.Id,
+                FontWeight = FontWeights.SemiBold,
                 IsChecked = !first && choice.PreviouslyIncluded && choice.Problem == null
             };
             var start = new RadioButton
@@ -114,6 +116,10 @@ public partial class MainWindow
                 Content = "Start here", GroupName = "SharedStart", Tag = runner.Id,
                 Visibility = first && choice.Personal?.HasSaves == true ? Visibility.Visible : Visibility.Collapsed,
             };
+            AutomationProperties.SetAutomationId(member, "SharedMember-" + runner.Id);
+            AutomationProperties.SetName(member, runner.Name);
+            AutomationProperties.SetAutomationId(start, "SharedStart-" + runner.Id);
+            AutomationProperties.SetName(start, Localizer.T("Start here") + " · " + runner.Name);
             var line = new DockPanel();
             DockPanel.SetDock(start, Dock.Right);
             line.Children.Add(start);
@@ -169,8 +175,12 @@ public partial class MainWindow
         return (chosen, rows.SingleOrDefault(r => r.Start.IsChecked == true).Choice?.Runner);
     }
 
-    private static string SaveDetails(SaveScanner.SaveSlot save) =>
-        $"{save.Title} · {SaveScanner.FormatProgress(save.Progress)} · v{save.Version} · {save.SavedAtUtc.ToLocalTime():g}";
+    private static string SaveDetails(SaveScanner.SaveSlot save)
+    {
+        var title = string.IsNullOrWhiteSpace(save.Title) ? save.Container : save.Title;
+        var values = $"{SaveScanner.FormatProgress(save.Progress)} · v{save.Version} · {save.SavedAtUtc.ToLocalTime():g}";
+        return title + " · " + (Localizer.RightToLeft ? "\u2066" + values + "\u2069" : values);
+    }
 
     private static string SlotDetails(Slot slot) =>
         (slot.WrittenBy?.Name ?? Localizer.T("Unknown runner")) + " · " + SaveDetails(slot.Save);
@@ -193,7 +203,9 @@ public partial class MainWindow
         foreach (var slot in slots.Where(s => s?.Save != null).OrderByDescending(s => s.Save.SavedAtUtc))
         {
             var contents = new StackPanel { Margin = new Thickness(14, 10, 14, 10) };
-            var label = Txt(string.Format(Localizer.T("Last saved by {0}"), slot.WrittenBy?.Name ?? Localizer.T("Unknown runner")), 14, "Text.Heading");
+            var label = Txt(slot.WrittenBy == null ? Localizer.T("Unknown runner")
+                : string.Format(Localizer.T("Last saved by {0}"), slot.WrittenBy.Name), 14, "Text.Heading");
+            label.Tag = "ProperName";
             label.FontWeight = FontWeights.SemiBold;
             contents.Children.Add(label);
             contents.Children.Add(Txt(SaveDetails(slot.Save)));

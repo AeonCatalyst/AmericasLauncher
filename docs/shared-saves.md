@@ -1,8 +1,17 @@
-# Shared saves integration
+# Shared saves
 
-Sharing starts off. The launcher supports one shared game title and a selected group of runners. The UI owns the switch and the initial runner selection. The existing Save page handles backups, restore confirmation and folder changes once a group has been set up. The launcher keeps the selection and save location in its own record, so no second preference flag is needed.
+Sharing starts off. A group uses one save folder for one game. Each runner keeps its own settings and its original saves.
 
-## Connect the control
+## Use shared saves
+
+1. Close the game. Open **Save → Folders** and turn on **Shared saves**. If a runner is missing, start it once to create its saves folder.
+2. Choose at least two runners with the same title ID. Check the paths, progress and save versions. Select **Start here** beside the runner whose saves you want to use, then **Turn on**. The launcher copies that runner’s entire save folder. It keeps the original folders separate. It cannot combine saves or convert between versions such as v18 and v19.
+3. Open **View saves** beside **Shared save folder** to see the last known runner, mission, progress, version, date and profile for each slot. **Unknown runner** means the launcher could not identify the writer. The same action on a shared backup shows the slots recorded when that backup was made.
+4. To return to private saves, turn off **Shared saves** and confirm. Shared progress stays in its own folder. Turn sharing back on to review the previous selection, change runners if needed and choose **Resume**. Progress made privately stays with each runner.
+
+To finish an interrupted move or restore, use **Finish** on the same page. If a switch was interrupted, turn sharing off to finish returning the original folders. Reconnect a missing drive before refreshing. Keep both copies if asked to review changed files.
+
+## Launcher integration
 
 Call these methods from the main window's dispatcher. Folder copying, verification and switching run on a worker thread.
 
@@ -13,6 +22,7 @@ var status = await GetSharedSavesAsync();
 | Value | How to use it |
 | --- | --- |
 | `status.Enabled` | Use this as the switch state. |
+| `status.CanEnable` | Whether setup or resume has enough compatible choices. Use the default scan for setup. Viewing slots with `GetSharedSavesAsync(scanPersonal: false)` skips the private save scans. |
 | `status.NeedsRecovery` | Show the affected paths. An interrupted move or restore can be finished from Save → Folders. Calling the off method also completes pending work before putting private saves back. A foreign link, missing drive or occupied folder needs attention first. |
 | `status.Runners` | Each choice has a stable `Runner.Id`, display `Runner.Name`, exact `Runner.Folder`, game `Runner.Title` and private `Personal` save summary. Show `Problem` for unavailable choices. `Included` and `PreviouslyIncluded` distinguish current and previous selections. |
 | `status.StartedFrom` | The runner whose save was first copied. A null value means setup is needed. |

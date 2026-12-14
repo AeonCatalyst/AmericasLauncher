@@ -86,7 +86,11 @@ public partial class MainWindow
     {
         bool ready = !_switchingSaves && !_choosingSharedSaves;
         SharedSavesToggle.IsEnabled = SharedFolderRow.IsEnabled = SharedSavesNotice.IsEnabled = ready;
-        if (!ready) return;
+        if (!ready)
+        {
+            if (_switchingSaves) SharedSavesToggle.ToolTip = Localizer.T("Working...");
+            return;
+        }
 
         SharedSaves.State? group;
         try { group = _sharedSaves.Read(); }
