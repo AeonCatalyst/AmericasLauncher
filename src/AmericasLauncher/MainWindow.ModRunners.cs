@@ -59,7 +59,7 @@ public partial class MainWindow
     /// <summary>Shows a list of releases with one radio each (the newest selected) and returns the one picked, or null.</summary>
     private (string Tag, JsonElement Release)? PickRelease(string title, List<JsonElement> releases, string groupName)
     {
-        var tags = releases.Select(ReleaseTag).ToList();
+        var tags = releases.Select(r => TagOfRelease(r)).ToList();
         var radios = tags.Select((tag, i) => new System.Windows.Controls.RadioButton
         {
             Content = tag,
