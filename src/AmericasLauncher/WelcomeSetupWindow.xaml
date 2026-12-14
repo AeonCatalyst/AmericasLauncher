@@ -89,15 +89,30 @@
                     <TextBlock FontSize="18" TextWrapping="Wrap" Foreground="{DynamicResource Status.Success}" Margin="0,0,0,28"
                                Text="Click one of the runners below to set up your runner, or click Other runners to install other runners."/>
                     <TextBlock Text="Recommended Runners for now" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,12"/>
-                    <WrapPanel>
+                    <StackPanel Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource Badge.NvidiaText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="NVIDIA" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
+                        </StackPanel>
+                        <WrapPanel>
                         <Button Tag="vodka" Content="Vodka in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
                         <Button Tag="community" Content="Larpcity in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
                         <Button Tag="original" Content="Original CNF in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
-                        <Button Tag="amd" Content="Larp-AMD in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
                         <Button Tag="gimzzy" Content="Gimzzy in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
                         <Button Tag="minixs" Content="MiniXS" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
-                    </WrapPanel>
-                    <TextBlock Text="Building can take 5 to 10 minutes. Please wait." FontSize="16" Foreground="{DynamicResource Accent.Gold}" Margin="0,8,0,0"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource Badge.AmdText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="AMD" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
+                        </StackPanel>
+                        <WrapPanel>
+                        <Button Tag="community" Content="Larpcity in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
+                        <Button Tag="amd" Content="Larp-AMD in Larp Based" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
+                        <Button Tag="minixs" Content="MiniXS" Height="44" Padding="20,0" Margin="0,0,12,12" Style="{StaticResource CompactSecondaryButton}" Click="RunnerChip_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
                     <Button x:Name="OtherRunnersButton" Content="Other runners" Height="44" Padding="24,0" Margin="0,20,0,0" HorizontalAlignment="Left"
                             Style="{StaticResource CompactSecondaryButton}" Click="OtherRunners_Click"/>
                 </StackPanel>
