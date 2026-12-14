@@ -124,6 +124,7 @@ public partial class MainWindow
         {
             EndSharedPlay("minixs");
             _mxRunning = false;
+            SaveBackupAfterGame();
             await RefreshMiniXsPageAsync();
         }
     }

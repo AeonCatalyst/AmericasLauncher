@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
-using System.IO.Compression;
 using System.Windows;
 using System.Windows.Controls;
 using AmericasLauncher.Services;
@@ -448,43 +447,6 @@ public partial class MainWindow
     /// Extracts the "saves" folder of the zip and puts it in place of the given saves folder. The zip is unpacked
     /// beside it first, so a broken zip leaves the current saves folder as it was.
     /// </summary>
-    private static void ReplaceSavesFolder(string zipPath, string saves)
-    {
-        var staging = saves + "." + Guid.NewGuid().ToString("N") + ".new";
-        Directory.CreateDirectory(staging);
-        try
-        {
-            var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
-            var files = 0;
-            var buffer = new byte[81920];
-            using var zip = ZipFile.OpenRead(zipPath);
-            foreach (var entry in zip.Entries)
-            {
-                // Some zips were made on Windows and use backslashes.
-                var name = entry.FullName.Replace('\\', '/');
-                if (!name.StartsWith("saves/", StringComparison.OrdinalIgnoreCase)) continue;
-                var relative = name["saves/".Length..];
-                if (relative.Length == 0) continue;
-                var target = Path.GetFullPath(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Unsafe path in the save: " + entry.FullName);
-                if (name.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-                VerifiedZip.Extract(entry, target, buffer);
-                files++;
-            }
-            // Never delete the current saves for an empty or wrongly packed zip.
-            if (files == 0) throw new InvalidDataException("The save zip has no saves folder.");
-            // Keep the current save until the entire archive has passed verification.
-            _sharedSaves.Replace(staging, saves, AutoSaveReplacedSuffix);
-        }
-        catch
-        {
-            if (Directory.Exists(staging)) Directory.Delete(staging, true);
-            throw;
-        }
-    }
+    private static void ReplaceSavesFolder(string zipPath, string saves) =>
+        VerifiedZip.WithSaves(zipPath, saves, staging => _sharedSaves.Replace(staging, saves, AutoSaveReplacedSuffix));
 }

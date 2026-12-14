@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
+using System.Windows;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -28,24 +29,42 @@ public partial class MainWindow
         return Task.Run(() => _sharedSaves.Describe(runners));
     }
 
-    internal async Task SetSharedSavesEnabledAsync(bool enabled, IEnumerable<SharedSaves.Runner>? runners = null,
+    internal Task SetSharedSavesEnabledAsync(bool enabled, IEnumerable<SharedSaves.Runner>? runners = null,
         SharedSaves.Runner? startFrom = null)
     {
         Dispatcher.VerifyAccess();
         var selected = runners?.ToList() ?? (enabled ? _sharedSaves.Read()?.Previous : null) ?? [];
         if (enabled && selected.Except(SaveRunners()).Any())
             throw new InvalidOperationException("A runner's saves folder changed. Refresh and choose the runners again.");
+        return ChangeSharedSavesAsync(() =>
+        {
+            if (enabled) _sharedSaves.Enable(selected, startFrom);
+            else _sharedSaves.Disable();
+        });
+    }
+
+    internal async Task<bool> RestoreSharedSavesAsync(SaveBackupStore.Entry backup, string folder)
+    {
+        Dispatcher.VerifyAccess();
+        var message = "Restore the shared backup from " + backup.CreatedUtc.ToLocalTime().ToString("g") + "?\n\n"
+            + "This replaces shared progress for every participating runner. The launcher will verify a backup of the current shared saves first. "
+            + "Each runner's private saves stay unchanged.\n\n" + folder;
+        if (LocBox.Show(message, "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return false;
+        await ChangeSharedSavesAsync(() => _sharedSaves.RestoreBackup(backup, folder));
+        return true;
+    }
+
+    private async Task ChangeSharedSavesAsync(Action change)
+    {
+        Dispatcher.VerifyAccess();
         if (SaveRestoreBlockedByGameOrBusy() || !_saveBackupGate.Wait(0))
             throw new InvalidOperationException("Close the game and wait for save or folder operations to finish first.");
 
         _switchingSaves = _saveBackupBusy = true;
         try
         {
-            await Task.Run(() =>
-            {
-                if (enabled) _sharedSaves.Enable(selected, startFrom);
-                else _sharedSaves.Disable();
-            });
+            await Task.Run(change);
         }
         finally
         {
@@ -91,5 +110,7 @@ public partial class MainWindow
         if (!_sharedGames.Remove(key, out var session)) return;
         try { session.Dispose(); }
         catch (Exception ex) { Log("Could not record the shared save's runner. " + ex.Message); }
+        // A slot can change without changing the folder's aggregate size or newest timestamp.
+        _saveBackupSeen.TryRemove(_sharedSaves.Folder, out _);
     }
 }

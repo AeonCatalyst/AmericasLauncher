@@ -181,6 +181,10 @@ try
     store.Disable();
     Check(store.Read() is { Enabled: false } && SaveScanner.ContentHash(store.Folder) == sharedHash
         && Origin("Later autosave") == b.Name, "turning off retained shared progress and origins");
+    var first = store.Backups.List().Single();
+    Check(first.Note == "Before turning off shared saves" && first.Hash == sharedHash && first.SharedTitle == a.Title
+        && SaveScanner.ZipContentHash(store.Backups.PathOf(first)) == sharedHash
+        && first.SharedSlots!.All(s => s.Save.Identity.Length > 0), "verified off backup includes the game and exact slot identities");
     Check(!store.Protects(a.Folder) && store.Protects(store.Folder)
         && store.Describe([a, b, c]).Slots.Any(s => s.WrittenBy?.Id == b.Id), "retained slots stay visible after turn off");
     Check(store.Describe([a, b, c]).Runners.All(r => r.PreviouslyIncluded && !r.Included), "remember the last group separately");
@@ -201,6 +205,69 @@ try
     new SharedSaves(root).Disable();
     Check(SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
         && SaveScanner.ContentHash(store.Folder) == sharedHash, "reopen and finish interrupted restore");
+
+    store.Enable([a, b], null);
+    SaveBackupStore.Entry BackUp() => store.BackUp(store.Folder, store.Folder,
+        SaveScanner.Scan(store.Folder, identifySlots: true), SaveScanner.ContentHash(store.Folder), false, "").Entry!;
+    Check(BackUp().File == first.File, "verified shared backups deduplicate across restarts");
+    using (store.BeginPlay(b.Id, b.Name, () => b.Folder))
+    {
+        Write(b.Folder, "SARC0000", "New chapter", 25);
+        Blocked(() => store.RestoreBackup(first, store.Folder), "shared restore during a game");
+    }
+    var changed = SaveScanner.ContentHash(store.Folder);
+    Blocked(() => store.RestoreBackup(first, a.Folder), "restore to a runner alias instead of the confirmed shared folder");
+    var archive = store.Backups.PathOf(first);
+    var intact = File.ReadAllBytes(archive);
+    File.WriteAllText(archive, "damaged");
+    Blocked(() => store.RestoreBackup(first, store.Folder), "damaged shared backup");
+    var replacementZip = Path.Combine(temp.FullName, "wrong.zip");
+    SaveBackupStore.WriteZip(b.Original, replacementZip);
+    File.Copy(replacementZip, archive, true);
+    Blocked(() => store.RestoreBackup(first, store.Folder), "readable archive with different bytes");
+    File.WriteAllBytes(archive, intact);
+    Check(SaveScanner.ContentHash(a.Folder) == changed && store.Backups.List().Count == 1,
+        "invalid incoming data never rotates history or changes shared progress");
+    store.RestoreBackup(first, store.Folder);
+    var safety = store.Backups.List().Single(e => e.Hash == changed);
+    Check(safety.Note == "Before restoring shared saves" && SaveScanner.ZipContentHash(store.Backups.PathOf(safety)) == changed,
+        "restore captured current progress without an automatic backup timer");
+    Check(new[] { a, b }.All(r => SaveJunction.PointsTo(r.Folder, store.Folder) && SaveScanner.ContentHash(r.Folder) == sharedHash)
+        && SaveScanner.ContentHash(a.Original) == privateHash && SaveScanner.ContentHash(b.Original) == originalB
+        && Origin("Original chapter") == a.Name && Origin("Later autosave") == b.Name
+        && Origin("MiniXS after second Play") == c.Name && Origin("Outside launcher") == null,
+        "restore preserves links, originals and each slot's runner including unknown writers");
+    store.Disable();
+    store.RestoreBackup(safety, store.Folder);
+    Check(store.Read() is { Enabled: false } && Origin("New chapter") == b.Name
+        && SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB,
+        "restoring retained progress while off leaves independent saves in use");
+    store.Enable([a, b], null);
+
+    var ordinary = new SaveBackupStore(Path.GetDirectoryName(store.Backups.Root)!);
+    ordinary.Create(a.Original, "Vodka", privateHash, SaveScanner.Scan(a.Original), false);
+    while (store.Backups.List().Count < SaveBackupStore.SlotCount)
+    {
+        var n = store.Backups.List().Count;
+        Write(a.Folder, "SARC0007", "Backup " + n, 26 + n);
+        BackUp();
+    }
+    var all = store.Backups.List();
+    foreach (var entry in all) store.Backups.SetLocked(entry, true);
+    var latest = all[0];
+    var latestZip = store.Backups.PathOf(latest);
+    File.WriteAllText(latestZip, "damaged duplicate");
+    Blocked(store.Disable, "locked damaged duplicate cannot count as a recovery copy");
+    Blocked(() => store.RestoreBackup(first, store.Folder), "restore with no room for a verified recovery copy");
+    Check(store.Read() is { Enabled: true, Switching: false } && SaveScanner.ContentHash(a.Folder) == latest.Hash
+        && SaveScanner.ContentHash(a.Original) == privateHash, "failed safety backup keeps the entire group active");
+    store.Backups.SetLocked(first, false);
+    store.RestoreBackup(first, store.Folder);
+    Check(!File.Exists(archive) && SaveScanner.ContentHash(a.Folder) == first.Hash
+        && store.Backups.List().Any(e => e.Hash == latest.Hash && e.File != latest.File
+            && SaveScanner.ZipContentHash(store.Backups.PathOf(e)) == latest.Hash)
+        && ordinary.List().Single().Hash == privateHash, "restore survives rotation of its input and leaves the normal history alone");
+    store.Disable();
     Console.WriteLine("Shared saves checks passed.");
 }
 finally

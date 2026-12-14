@@ -8,7 +8,7 @@ namespace AmericasLauncher.Services;
 
 /// <summary>One local saves folder, shared by explicit opt-in. Only junctions are removed.
 /// Each runner's original directory stays on its own drive until it is put back.</summary>
-internal sealed class SharedSaves(string root)
+internal sealed partial class SharedSaves(string root)
 {
     internal sealed record Runner(string Id, string Name, string Folder)
     {
@@ -73,7 +73,7 @@ internal sealed class SharedSaves(string root)
 
     // A damaged or locked record must not block unrelated games or folders. Only use this
     // fallback for checks that can identify our junctions on disk. Switches require Read().
-    private State? ReadAvailable()
+    internal State? ReadAvailable()
     {
         try { return Read(); }
         catch (Exception ex) when (IsPathError(ex) || ex is JsonException or InvalidDataException)
@@ -275,6 +275,7 @@ internal sealed class SharedSaves(string root)
                     && !SaveJunction.PointsTo(runner.Folder, Folder))
                     throw new IOException("The shared link changed. Check " + runner.Folder);
             }
+            EnsureBackup(state, "Before turning off shared saves");
             Write(Index, state with { Switching = true });
         }
         Restore(state);

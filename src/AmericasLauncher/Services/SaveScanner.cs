@@ -29,6 +29,7 @@ public static class SaveScanner
     public sealed record SaveSlot(string Container, int Version, string Title, DateTime SavedAtUtc, double Progress, bool IsAutosave)
     {
         // The same slot name can occur in several profiles. A new header is a new save in that slot.
+        [System.Text.Json.Serialization.JsonInclude]
         internal string Identity { get; init; } = "";
     }
 

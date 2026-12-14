@@ -246,7 +246,11 @@ public partial class MainWindow
     private async Task UpdateSessionBackupAsync()
     {
         DateTime? newest = null;
-        try { newest = await Task.Run(() => BackupStore.List().Select(e => (DateTime?)e.CreatedUtc).Max()); }
+        try
+        {
+            var store = _sessionKey is { } key && SessionSource(key)?.Shared != null ? _sharedSaves.Backups : BackupStore;
+            newest = await Task.Run(() => store.List().Select(e => (DateTime?)e.CreatedUtc).Max());
+        }
         catch { /* shown as none */ }
         SessionBackupText.Text = newest is { } when
             ? when.ToLocalTime().ToString(when.ToLocalTime().Date == DateTime.Today ? "t" : "d")
@@ -381,7 +385,8 @@ public partial class MainWindow
                 _ => SessionProfile(key) is not { IsCustom: false } profile ? null
                     : IsVodka(profile) ? "Vodka" : "VIctory Based Runners"
             };
-        return label == null ? null : SaveBackupSources().FirstOrDefault(s => s.Label == label);
+        return label == null ? null : SaveBackupSources().FirstOrDefault(s => s.Label == label
+            || s.Shared?.Runners.Any(r => r.Name == label) == true);
     }
 
     private string? SessionModsFolder(string key)
