@@ -1306,6 +1306,31 @@ Install failed:  ||| نصب ناموفق بود:
 Launch Options ||| گزینه‌های اجرا
 Move folder ||| انتقال پوشه
 Shared saves ||| ذخیره‌های مشترک
+Share progress across runners and keep each runner’s original saves. ||| پیشرفت بازی را بین رانرها به اشتراک بگذارید و ذخیره‌های اصلی هر رانر را نگه دارید.
+Sharing with {0} ||| مشترک با {0}
+Shared progress is kept. Turn on to resume or change runners. ||| پیشرفت مشترک حفظ شده است. برای ادامه یا تغییر رانرها، اشتراک‌گذاری را روشن کنید.
+Shared save folder ||| پوشهٔ ذخیره‌های مشترک
+View saves ||| نمایش ذخیره‌ها
+Choose runners ||| انتخاب رانرها
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| حداقل دو رانر برای یک بازی انتخاب کنید. همهٔ ذخیره‌های رانر آغازین کپی می‌شوند.
+Use compatible save versions. The launcher does not merge or convert saves. ||| از نسخه‌های سازگار ذخیره‌ها استفاده کنید. لانچر ذخیره‌ها را ادغام یا تبدیل نمی‌کند.
+Start here ||| شروع از اینجا
+Turn on ||| روشن کردن
+Resume shared saves ||| ادامه با ذخیره‌های مشترک
+Choose at least two runners. Progress made while sharing was off stays separate. ||| حداقل دو رانر انتخاب کنید. پیشرفت بازی در زمان خاموش بودن اشتراک‌گذاری جدا می‌ماند.
+Resume ||| ادامه
+No readable saves ||| ذخیرهٔ قابل خواندنی وجود ندارد
+Different game title. ||| بازی متفاوت است.
+Start two runners for the same game and save in at least one of them. ||| دو رانر را برای یک بازی اجرا کنید و بازی را در حداقل یکی از آن‌ها ذخیره کنید.
+Last saved by {0} ||| آخرین ذخیره با {0}
+Unknown runner ||| رانر ناشناخته
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| ذخیره‌های اصلی هر رانر بازیابی شوند؟ پیشرفت مشترک در این پوشه باقی می‌ماند.
+Could not read shared saves. Check the folder and refresh. ||| خواندن ذخیره‌های مشترک ممکن نیست. پوشه را بررسی و فهرست را تازه‌سازی کنید.
+Finish the interrupted move or restore before playing. ||| پیش از بازی، جابه‌جایی یا بازیابی نیمه‌تمام را تکمیل کنید.
+Turn off sharing to finish restoring the original saves. ||| برای تکمیل بازیابی ذخیره‌های اصلی، اشتراک‌گذاری را خاموش کنید.
+Close the game and wait for save or folder operations to finish first. ||| ابتدا بازی را ببندید و منتظر بمانید تا عملیات مربوط به ذخیره‌ها یا پوشه‌ها تمام شود.
+The selected runner folder or its shared link changed. ||| پوشهٔ رانر انتخاب‌شده یا پیوند آن به ذخیره‌های مشترک تغییر کرده است.
+A saved original already exists. ||| نسخه‌ای از ذخیره‌های اصلی از قبل وجود دارد.
 Shared save backups ||| نسخه‌های پشتیبان ذخیره‌های مشترک
 Move back to the default folder ||| بازگرداندن به پوشهٔ پیش‌فرض
 Move shared saves to this folder? ||| ذخیره‌های مشترک به این پوشه منتقل شوند؟

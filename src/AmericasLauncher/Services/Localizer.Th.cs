@@ -1301,6 +1301,31 @@ Install failed:  ||| การติดตั้งล้มเหลว:
 Launch Options ||| ตัวเลือกการเปิดเกม
 Move folder ||| ย้ายโฟลเดอร์
 Shared saves ||| เซฟที่ใช้ร่วมกัน
+Share progress across runners and keep each runner’s original saves. ||| ใช้ความคืบหน้าร่วมกันระหว่างตัวรันและเก็บเซฟเดิมของแต่ละตัวรันไว้
+Sharing with {0} ||| ใช้ร่วมกับ {0}
+Shared progress is kept. Turn on to resume or change runners. ||| เก็บความคืบหน้าที่ใช้ร่วมกันไว้แล้ว เปิดเพื่อเล่นต่อหรือเปลี่ยนตัวรัน
+Shared save folder ||| โฟลเดอร์เซฟที่ใช้ร่วมกัน
+View saves ||| ดูเซฟ
+Choose runners ||| เลือกตัวรัน
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| เลือกตัวรันอย่างน้อยสองตัวสำหรับเกมเดียวกัน ระบบจะคัดลอกเซฟทั้งหมดจากตัวรันที่เลือกเป็นจุดเริ่มต้น
+Use compatible save versions. The launcher does not merge or convert saves. ||| ใช้เซฟเวอร์ชันที่เข้ากันได้ ตัวเปิดเกมจะไม่รวมหรือแปลงเซฟ
+Start here ||| เริ่มที่นี่
+Turn on ||| เปิด
+Resume shared saves ||| เล่นต่อจากเซฟที่ใช้ร่วมกัน
+Choose at least two runners. Progress made while sharing was off stays separate. ||| เลือกตัวรันอย่างน้อยสองตัว ความคืบหน้าขณะปิดการใช้เซฟร่วมกันจะเก็บแยกไว้
+Resume ||| เล่นต่อ
+No readable saves ||| ไม่มีเซฟที่อ่านได้
+Different game title. ||| เป็นคนละเกม
+Start two runners for the same game and save in at least one of them. ||| เริ่มเกมเดียวกันด้วยตัวรันสองตัว แล้วบันทึกเกมในตัวรันอย่างน้อยหนึ่งตัว
+Last saved by {0} ||| บันทึกล่าสุดด้วย {0}
+Unknown runner ||| ไม่ทราบตัวรัน
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| คืนค่าเซฟเดิมของแต่ละตัวรันหรือไม่ ความคืบหน้าที่ใช้ร่วมกันจะยังอยู่ในโฟลเดอร์นี้
+Could not read shared saves. Check the folder and refresh. ||| อ่านเซฟที่ใช้ร่วมกันไม่ได้ ตรวจสอบโฟลเดอร์แล้วรีเฟรช
+Finish the interrupted move or restore before playing. ||| ดำเนินการย้ายหรือคืนค่าที่ถูกขัดจังหวะให้เสร็จก่อนเล่น
+Turn off sharing to finish restoring the original saves. ||| ปิดการใช้เซฟร่วมกันเพื่อคืนค่าเซฟเดิมให้เสร็จ
+Close the game and wait for save or folder operations to finish first. ||| ปิดเกมและรอให้การดำเนินการกับเซฟหรือโฟลเดอร์เสร็จสิ้นก่อน
+The selected runner folder or its shared link changed. ||| โฟลเดอร์ของตัวรันที่เลือกหรือลิงก์ไปยังเซฟที่ใช้ร่วมกันเปลี่ยนไป
+A saved original already exists. ||| มีสำเนาของเซฟเดิมอยู่แล้ว
 Shared save backups ||| ข้อมูลสำรองของเซฟที่ใช้ร่วมกัน
 Move back to the default folder ||| ย้ายกลับไปยังโฟลเดอร์เริ่มต้น
 Move shared saves to this folder? ||| ย้ายเซฟที่ใช้ร่วมกันไปยังโฟลเดอร์นี้หรือไม่

@@ -1252,6 +1252,31 @@ Install failed:  ||| فشل التثبيت:
 Launcher Language ||| لغة اللانشر
 Move folder ||| نقل المجلد
 Shared saves ||| الحفظات المشتركة
+Share progress across runners and keep each runner’s original saves. ||| شارك التقدم بين المشغّلات واحتفظ بالحفظات الأصلية لكل مشغّل.
+Sharing with {0} ||| تتم المشاركة مع {0}
+Shared progress is kept. Turn on to resume or change runners. ||| تم الاحتفاظ بالتقدم المشترك. فعّل المشاركة للمتابعة أو لتغيير المشغّلات.
+Shared save folder ||| مجلد الحفظات المشتركة
+View saves ||| عرض الحفظات
+Choose runners ||| اختيار المشغّلات
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| اختر مشغّلَين على الأقل للعبة نفسها. ستُنسخ جميع الحفظات من مشغّل البداية.
+Use compatible save versions. The launcher does not merge or convert saves. ||| استخدم إصدارات حفظ متوافقة. لا يدمج اللانشر الحفظات ولا يحوّلها.
+Start here ||| ابدأ من هنا
+Turn on ||| تفعيل
+Resume shared saves ||| استئناف الحفظات المشتركة
+Choose at least two runners. Progress made while sharing was off stays separate. ||| اختر مشغّلَين على الأقل. يظل التقدم المحرز أثناء إيقاف المشاركة منفصلًا.
+Resume ||| استئناف
+No readable saves ||| لا توجد حفظات قابلة للقراءة
+Different game title. ||| لعبة مختلفة.
+Start two runners for the same game and save in at least one of them. ||| شغّل مشغّلَين للعبة نفسها واحفظ اللعبة في واحد منهما على الأقل.
+Last saved by {0} ||| تم آخر حفظ باستخدام {0}
+Unknown runner ||| مشغّل غير معروف
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| هل تريد استعادة الحفظات الأصلية لكل مشغّل؟ سيبقى التقدم المشترك في هذا المجلد.
+Could not read shared saves. Check the folder and refresh. ||| تعذّرت قراءة الحفظات المشتركة. تحقّق من المجلد وحدّث العرض.
+Finish the interrupted move or restore before playing. ||| أكمل عملية النقل أو الاستعادة المتوقفة قبل اللعب.
+Turn off sharing to finish restoring the original saves. ||| أوقف المشاركة لإكمال استعادة الحفظات الأصلية.
+Close the game and wait for save or folder operations to finish first. ||| أغلق اللعبة وانتظر انتهاء عمليات الحفظات أو المجلدات أولًا.
+The selected runner folder or its shared link changed. ||| تغيّر مجلد المشغّل المحدد أو رابط الحفظات المشتركة الخاص به.
+A saved original already exists. ||| توجد نسخة محفوظة من الأصل بالفعل.
 Shared save backups ||| النسخ الاحتياطية للحفظات المشتركة
 Move back to the default folder ||| نقل إلى المجلد الافتراضي مجددًا
 Move shared saves to this folder? ||| هل تريد نقل الحفظات المشتركة إلى هذا المجلد؟

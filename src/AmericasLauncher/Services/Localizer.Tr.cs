@@ -1300,6 +1300,31 @@ Install failed:  ||| Kurulum başarısız oldu:
 Launch Options ||| Başlatma Seçenekleri
 Move folder ||| Klasörü taşı
 Shared saves ||| Paylaşılan kayıtlar
+Share progress across runners and keep each runner’s original saves. ||| İlerlemeyi çalıştırıcılar arasında paylaşın ve her çalıştırıcının özgün kayıtlarını koruyun.
+Sharing with {0} ||| Paylaşılan çalıştırıcılar {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Paylaşılan ilerleme korunuyor. Devam etmek veya çalıştırıcıları değiştirmek için paylaşımı açın.
+Shared save folder ||| Paylaşılan kayıt klasörü
+View saves ||| Kayıtları göster
+Choose runners ||| Çalıştırıcıları seçin
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Aynı oyun için en az iki çalıştırıcı seçin. Başlangıç çalıştırıcısındaki tüm kayıtlar kopyalanacak.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Uyumlu kayıt sürümleri kullanın. Başlatıcı kayıtları birleştirmez veya dönüştürmez.
+Start here ||| Buradan başla
+Turn on ||| Aç
+Resume shared saves ||| Paylaşılan kayıtlardan devam et
+Choose at least two runners. Progress made while sharing was off stays separate. ||| En az iki çalıştırıcı seçin. Paylaşım kapalıyken kaydedilen ilerleme ayrı tutulur.
+Resume ||| Devam et
+No readable saves ||| Okunabilir kayıt yok
+Different game title. ||| Farklı oyun.
+Start two runners for the same game and save in at least one of them. ||| Aynı oyun için iki çalıştırıcıyı başlatın ve en az birinde oyunu kaydedin.
+Last saved by {0} ||| Son kaydı yapan çalıştırıcı {0}
+Unknown runner ||| Bilinmeyen çalıştırıcı
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Her çalıştırıcının özgün kayıtları geri yüklensin mi? Paylaşılan ilerleme bu klasörde kalacak.
+Could not read shared saves. Check the folder and refresh. ||| Paylaşılan kayıtlar okunamadı. Klasörü kontrol edip yenileyin.
+Finish the interrupted move or restore before playing. ||| Oynamadan önce yarıda kalan taşıma veya geri yükleme işlemini tamamlayın.
+Turn off sharing to finish restoring the original saves. ||| Özgün kayıtları geri yüklemeyi tamamlamak için paylaşımı kapatın.
+Close the game and wait for save or folder operations to finish first. ||| Önce oyunu kapatın ve kayıt ya da klasör işlemlerinin bitmesini bekleyin.
+The selected runner folder or its shared link changed. ||| Seçilen çalıştırıcının klasörü veya paylaşılan kayıtlara bağlantısı değişti.
+A saved original already exists. ||| Özgün kayıtların bir kopyası zaten var.
 Shared save backups ||| Paylaşılan kayıt yedekleri
 Move back to the default folder ||| Varsayılan klasöre geri taşı
 Move shared saves to this folder? ||| Paylaşılan kayıtlar bu klasöre taşınsın mı?

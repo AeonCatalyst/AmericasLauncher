@@ -1310,6 +1310,31 @@ Install failed:  ||| Не удалось установить:
 Launch Options ||| Параметры запуска
 Move folder ||| Переместить папку
 Shared saves ||| Общие сохранения
+Share progress across runners and keep each runner’s original saves. ||| Используйте общий прогресс в разных раннерах, сохранив исходные сохранения каждого из них.
+Sharing with {0} ||| Общий прогресс с {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Общий прогресс сохранён. Включите общий доступ, чтобы продолжить или изменить набор раннеров.
+Shared save folder ||| Папка общих сохранений
+View saves ||| Показать сохранения
+Choose runners ||| Выбор раннеров
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Выберите не менее двух раннеров для одной игры. Все сохранения исходного раннера будут скопированы.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Используйте совместимые версии сохранений. Лаунчер не объединяет и не преобразует сохранения.
+Start here ||| Начать отсюда
+Turn on ||| Включить
+Resume shared saves ||| Продолжить с общими сохранениями
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Выберите не менее двух раннеров. Прогресс, достигнутый при отключённом общем доступе, останется отдельно.
+Resume ||| Продолжить
+No readable saves ||| Нет доступных для чтения сохранений
+Different game title. ||| Другая игра.
+Start two runners for the same game and save in at least one of them. ||| Запустите два раннера для одной игры и создайте сохранение хотя бы в одном из них.
+Last saved by {0} ||| Последнее сохранение в {0}
+Unknown runner ||| Неизвестный раннер
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Восстановить исходные сохранения каждого раннера? Общий прогресс останется в этой папке.
+Could not read shared saves. Check the folder and refresh. ||| Не удалось прочитать общие сохранения. Проверьте папку и обновите список.
+Finish the interrupted move or restore before playing. ||| Перед игрой завершите прерванный перенос или восстановление.
+Turn off sharing to finish restoring the original saves. ||| Отключите общий доступ, чтобы завершить восстановление исходных сохранений.
+Close the game and wait for save or folder operations to finish first. ||| Закройте игру и дождитесь завершения операций с сохранениями или папками.
+The selected runner folder or its shared link changed. ||| Папка выбранного раннера или её ссылка на общие сохранения изменилась.
+A saved original already exists. ||| Копия исходных сохранений уже существует.
 Shared save backups ||| Резервные копии общих сохранений
 Move back to the default folder ||| Вернуть в папку по умолчанию
 Move shared saves to this folder? ||| Переместить общие сохранения в эту папку?

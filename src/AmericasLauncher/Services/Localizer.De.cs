@@ -1557,6 +1557,31 @@ Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The titl
 Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.
 Move folder ||| Ordner verschieben
 Shared saves ||| Gemeinsame Spielstände
+Share progress across runners and keep each runner’s original saves. ||| Teile den Fortschritt zwischen Runnern und behalte die ursprünglichen Spielstände jedes Runners.
+Sharing with {0} ||| Gemeinsam genutzt von {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Der gemeinsame Fortschritt bleibt erhalten. Schalte die Freigabe ein, um fortzufahren oder die Runner zu ändern.
+Shared save folder ||| Gemeinsamer Spielstandordner
+View saves ||| Spielstände anzeigen
+Choose runners ||| Runner auswählen
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Wähle mindestens zwei Runner für dasselbe Spiel. Alle Spielstände des Startrunners werden kopiert.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Verwende kompatible Spielstandversionen. Der Launcher führt Spielstände weder zusammen noch konvertiert er sie.
+Start here ||| Hier starten
+Turn on ||| Einschalten
+Resume shared saves ||| Mit gemeinsamen Spielständen fortfahren
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Wähle mindestens zwei Runner. Fortschritte aus der Zeit ohne Freigabe bleiben getrennt.
+Resume ||| Fortfahren
+No readable saves ||| Keine lesbaren Spielstände
+Different game title. ||| Anderes Spiel.
+Start two runners for the same game and save in at least one of them. ||| Starte zwei Runner für dasselbe Spiel und speichere in mindestens einem davon.
+Last saved by {0} ||| Zuletzt gespeichert mit {0}
+Unknown runner ||| Unbekannter Runner
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Die ursprünglichen Spielstände jedes Runners wiederherstellen? Der gemeinsame Fortschritt bleibt in diesem Ordner.
+Could not read shared saves. Check the folder and refresh. ||| Gemeinsame Spielstände konnten nicht gelesen werden. Prüfe den Ordner und aktualisiere die Ansicht.
+Finish the interrupted move or restore before playing. ||| Schließe vor dem Spielen das unterbrochene Verschieben oder Wiederherstellen ab.
+Turn off sharing to finish restoring the original saves. ||| Schalte die Freigabe aus, um die ursprünglichen Spielstände vollständig wiederherzustellen.
+Close the game and wait for save or folder operations to finish first. ||| Schließe das Spiel und warte, bis alle Vorgänge für Spielstände oder Ordner abgeschlossen sind.
+The selected runner folder or its shared link changed. ||| Der ausgewählte Runner-Ordner oder seine Verknüpfung hat sich geändert.
+A saved original already exists. ||| Eine gesicherte Originalversion ist bereits vorhanden.
 Shared save backups ||| Sicherungen gemeinsamer Spielstände
 Move back to the default folder ||| Zurück in den Standardordner verschieben
 Move shared saves to this folder? ||| Gemeinsame Spielstände in diesen Ordner verschieben?

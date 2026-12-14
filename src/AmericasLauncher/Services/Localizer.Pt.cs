@@ -1308,6 +1308,31 @@ Install failed:  ||| Falha na instalação:
 Launch Options ||| Opções de inicialização
 Move folder ||| Mover pasta
 Shared saves ||| Salvamentos compartilhados
+Share progress across runners and keep each runner’s original saves. ||| Compartilhe o progresso entre runners e mantenha os salvamentos originais de cada um.
+Sharing with {0} ||| Compartilhado com {0}
+Shared progress is kept. Turn on to resume or change runners. ||| O progresso compartilhado é mantido. Ative para retomar ou mudar os runners.
+Shared save folder ||| Pasta de salvamentos compartilhados
+View saves ||| Ver salvamentos
+Choose runners ||| Escolher runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Escolha pelo menos dois runners para o mesmo jogo. Todos os salvamentos do runner inicial serão copiados.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Use versões de salvamento compatíveis. O launcher não combina nem converte salvamentos.
+Start here ||| Começar aqui
+Turn on ||| Ativar
+Resume shared saves ||| Retomar salvamentos compartilhados
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Escolha pelo menos dois runners. O progresso feito enquanto o compartilhamento estava desativado permanece separado.
+Resume ||| Retomar
+No readable saves ||| Nenhum salvamento legível
+Different game title. ||| Jogo diferente.
+Start two runners for the same game and save in at least one of them. ||| Inicie dois runners para o mesmo jogo e salve em pelo menos um deles.
+Last saved by {0} ||| Último salvamento com {0}
+Unknown runner ||| Runner desconhecido
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Restaurar os salvamentos originais de cada runner? O progresso compartilhado ficará nesta pasta.
+Could not read shared saves. Check the folder and refresh. ||| Não foi possível ler os salvamentos compartilhados. Verifique a pasta e atualize a tela.
+Finish the interrupted move or restore before playing. ||| Conclua a movimentação ou a restauração interrompida antes de jogar.
+Turn off sharing to finish restoring the original saves. ||| Desative o compartilhamento para concluir a restauração dos salvamentos originais.
+Close the game and wait for save or folder operations to finish first. ||| Feche o jogo e aguarde o término das operações com salvamentos ou pastas.
+The selected runner folder or its shared link changed. ||| A pasta do runner selecionado ou o link compartilhado mudou.
+A saved original already exists. ||| Já existe uma cópia do original.
 Shared save backups ||| Backups de salvamentos compartilhados
 Move back to the default folder ||| Mover de volta para a pasta padrão
 Move shared saves to this folder? ||| Mover os salvamentos compartilhados para esta pasta?

@@ -1558,6 +1558,31 @@ Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The titl
 Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gevonden: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. De title-ID verschilt per computer, dus de launcher zoekt hem voor je op. De map kan hier niet worden gewijzigd.
 Move folder ||| Map verplaatsen
 Shared saves ||| Gedeelde opgeslagen spellen
+Share progress across runners and keep each runner’s original saves. ||| Deel je voortgang tussen runners en bewaar de oorspronkelijke opgeslagen spellen van elke runner.
+Sharing with {0} ||| Gedeeld met {0}
+Shared progress is kept. Turn on to resume or change runners. ||| De gedeelde voortgang blijft bewaard. Schakel delen in om verder te gaan of de runners te wijzigen.
+Shared save folder ||| Map met gedeelde opgeslagen spellen
+View saves ||| Opgeslagen spellen bekijken
+Choose runners ||| Runners kiezen
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Kies minstens twee runners voor hetzelfde spel. Alle opgeslagen spellen van de startrunner worden gekopieerd.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Gebruik compatibele versies. De launcher voegt opgeslagen spellen niet samen en zet ze niet om.
+Start here ||| Hier beginnen
+Turn on ||| Inschakelen
+Resume shared saves ||| Gedeelde opgeslagen spellen hervatten
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Kies minstens twee runners. Voortgang uit de periode waarin delen was uitgeschakeld, blijft apart.
+Resume ||| Hervatten
+No readable saves ||| Geen leesbare opgeslagen spellen
+Different game title. ||| Ander spel.
+Start two runners for the same game and save in at least one of them. ||| Start twee runners voor hetzelfde spel en sla met minstens één ervan het spel op.
+Last saved by {0} ||| Laatst opgeslagen met {0}
+Unknown runner ||| Onbekende runner
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| De oorspronkelijke opgeslagen spellen van elke runner herstellen? De gedeelde voortgang blijft in deze map.
+Could not read shared saves. Check the folder and refresh. ||| Kan gedeelde opgeslagen spellen niet lezen. Controleer de map en vernieuw de weergave.
+Finish the interrupted move or restore before playing. ||| Voltooi de onderbroken verplaatsing of herstelbewerking voordat je speelt.
+Turn off sharing to finish restoring the original saves. ||| Schakel delen uit om het herstel van de oorspronkelijke opgeslagen spellen te voltooien.
+Close the game and wait for save or folder operations to finish first. ||| Sluit het spel en wacht tot bewerkingen op opgeslagen spellen of mappen zijn voltooid.
+The selected runner folder or its shared link changed. ||| De geselecteerde runnermap of de gedeelde koppeling is gewijzigd.
+A saved original already exists. ||| Er bestaat al een kopie van het origineel.
 Shared save backups ||| Back-ups van gedeelde spellen
 Move back to the default folder ||| Terug naar de standaardmap verplaatsen
 Move shared saves to this folder? ||| Gedeelde opgeslagen spellen naar deze map verplaatsen?

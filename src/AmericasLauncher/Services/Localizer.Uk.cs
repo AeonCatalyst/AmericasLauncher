@@ -1252,6 +1252,31 @@ Install failed:  ||| Не вдалося встановити:
 Launcher Language ||| Мова лаунчера
 Move folder ||| Перемістити папку
 Shared saves ||| Спільні збереження
+Share progress across runners and keep each runner’s original saves. ||| Використовуйте спільний прогрес у різних раннерах, зберігаючи початкові збереження кожного з них.
+Sharing with {0} ||| Спільний прогрес із {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Спільний прогрес збережено. Увімкніть спільний доступ, щоб продовжити або змінити раннери.
+Shared save folder ||| Папка спільних збережень
+View saves ||| Переглянути збереження
+Choose runners ||| Виберіть раннери
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Виберіть принаймні два раннери для однієї гри. Усі збереження початкового раннера буде скопійовано.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Використовуйте сумісні версії збережень. Лаунчер не об’єднує та не перетворює збереження.
+Start here ||| Почати звідси
+Turn on ||| Увімкнути
+Resume shared saves ||| Продовжити зі спільними збереженнями
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Виберіть принаймні два раннери. Прогрес, здобутий за вимкненого спільного доступу, залишиться окремо.
+Resume ||| Продовжити
+No readable saves ||| Немає доступних для читання збережень
+Different game title. ||| Інша гра.
+Start two runners for the same game and save in at least one of them. ||| Запустіть два раннери для однієї гри та створіть збереження хоча б в одному з них.
+Last saved by {0} ||| Востаннє збережено в {0}
+Unknown runner ||| Невідомий раннер
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Відновити початкові збереження кожного раннера? Спільний прогрес залишиться в цій папці.
+Could not read shared saves. Check the folder and refresh. ||| Не вдалося прочитати спільні збереження. Перевірте папку й оновіть список.
+Finish the interrupted move or restore before playing. ||| Перед грою завершіть перерване переміщення або відновлення.
+Turn off sharing to finish restoring the original saves. ||| Вимкніть спільний доступ, щоб завершити відновлення початкових збережень.
+Close the game and wait for save or folder operations to finish first. ||| Закрийте гру й дочекайтеся завершення операцій зі збереженнями або папками.
+The selected runner folder or its shared link changed. ||| Папку вибраного раннера або її посилання на спільні збереження змінено.
+A saved original already exists. ||| Копія початкових збережень уже існує.
 Shared save backups ||| Резервні копії спільних збережень
 Move back to the default folder ||| Повернути до стандартної папки
 Move shared saves to this folder? ||| Перемістити спільні збереження до цієї папки?

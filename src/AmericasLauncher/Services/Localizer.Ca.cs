@@ -1283,6 +1283,31 @@ Launch Options ||| Opcions d'inici
 Launcher Language ||| Idioma del launcher
 Move folder ||| Mou la carpeta
 Shared saves ||| Partides compartides
+Share progress across runners and keep each runner’s original saves. ||| Comparteix el progrés entre runners i conserva les partides originals de cadascun.
+Sharing with {0} ||| Es comparteix amb {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Es conserva el progrés compartit. Activa l’opció per reprendre’l o canviar els runners.
+Shared save folder ||| Carpeta de partides compartides
+View saves ||| Mostra les partides
+Choose runners ||| Tria els runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Tria almenys dos runners per al mateix joc. Es copiaran totes les partides del runner d’inici.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Fes servir versions de partida compatibles. El llançador no fusiona ni converteix partides.
+Start here ||| Comença aquí
+Turn on ||| Activa
+Resume shared saves ||| Reprèn les partides compartides
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Tria almenys dos runners. El progrés assolit mentre l’opció estava desactivada es manté separat.
+Resume ||| Reprèn
+No readable saves ||| No hi ha partides llegibles
+Different game title. ||| Joc diferent.
+Start two runners for the same game and save in at least one of them. ||| Inicia dos runners per al mateix joc i desa una partida amb almenys un d’ells.
+Last saved by {0} ||| Darrera partida desada amb {0}
+Unknown runner ||| Runner desconegut
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Vols restaurar les partides originals de cada runner? El progrés compartit es mantindrà en aquesta carpeta.
+Could not read shared saves. Check the folder and refresh. ||| No s’han pogut llegir les partides compartides. Comprova la carpeta i actualitza la vista.
+Finish the interrupted move or restore before playing. ||| Acaba el trasllat o la restauració interromputs abans de jugar.
+Turn off sharing to finish restoring the original saves. ||| Desactiva la compartició per acabar de restaurar les partides originals.
+Close the game and wait for save or folder operations to finish first. ||| Tanca el joc i espera que acabin les operacions amb partides o carpetes.
+The selected runner folder or its shared link changed. ||| La carpeta del runner seleccionat o el seu enllaç compartit ha canviat.
+A saved original already exists. ||| Ja hi ha una còpia de l’original.
 Shared save backups ||| Còpies de partides compartides
 Move back to the default folder ||| Torna a la carpeta per defecte
 Move shared saves to this folder? ||| Voleu moure les partides compartides a aquesta carpeta?

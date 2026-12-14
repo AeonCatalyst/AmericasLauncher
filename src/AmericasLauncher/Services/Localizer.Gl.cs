@@ -1283,6 +1283,31 @@ Launch Options ||| Opcións de inicio
 Launcher Language ||| Idioma do launcher
 Move folder ||| Mover cartafol
 Shared saves ||| Partidas compartidas
+Share progress across runners and keep each runner’s original saves. ||| Comparte o progreso entre runners e conserva as partidas orixinais de cada un.
+Sharing with {0} ||| Compártese con {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Consérvase o progreso compartido. Activa a opción para continuar ou cambiar os runners.
+Shared save folder ||| Cartafol de partidas compartidas
+View saves ||| Ver partidas
+Choose runners ||| Escoller runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Escolle polo menos dous runners para o mesmo xogo. Copiaranse todas as partidas do runner inicial.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Usa versións de partidas compatibles. O iniciador non combina nin converte as partidas.
+Start here ||| Comezar aquí
+Turn on ||| Activar
+Resume shared saves ||| Retomar as partidas compartidas
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Escolle polo menos dous runners. O progreso acadado coa opción desactivada mantense separado.
+Resume ||| Retomar
+No readable saves ||| Non hai partidas lexibles
+Different game title. ||| Xogo diferente.
+Start two runners for the same game and save in at least one of them. ||| Inicia dous runners para o mesmo xogo e garda unha partida con polo menos un deles.
+Last saved by {0} ||| Última partida gardada con {0}
+Unknown runner ||| Runner descoñecido
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Restaurar as partidas orixinais de cada runner? O progreso compartido quedará neste cartafol.
+Could not read shared saves. Check the folder and refresh. ||| Non se puideron ler as partidas compartidas. Comproba o cartafol e actualiza a vista.
+Finish the interrupted move or restore before playing. ||| Remata o traslado ou a restauración interrompidos antes de xogar.
+Turn off sharing to finish restoring the original saves. ||| Desactiva a opción de compartir para rematar de restaurar as partidas orixinais.
+Close the game and wait for save or folder operations to finish first. ||| Pecha o xogo e agarda a que rematen as operacións coas partidas ou cos cartafoles.
+The selected runner folder or its shared link changed. ||| O cartafol do runner seleccionado ou a súa ligazón compartida cambiou.
+A saved original already exists. ||| Xa existe unha copia do orixinal.
 Shared save backups ||| Copias de partidas compartidas
 Move back to the default folder ||| Volver ao cartafol predeterminado
 Move shared saves to this folder? ||| Mover as partidas compartidas a este cartafol?

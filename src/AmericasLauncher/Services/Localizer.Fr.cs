@@ -1310,6 +1310,31 @@ Install failed:  ||| Échec de l'installation :
 Launch Options ||| Options de lancement
 Move folder ||| Déplacer le dossier
 Shared saves ||| Sauvegardes partagées
+Share progress across runners and keep each runner’s original saves. ||| Partagez la progression entre les runners tout en conservant les sauvegardes d’origine de chacun.
+Sharing with {0} ||| Partage avec {0}
+Shared progress is kept. Turn on to resume or change runners. ||| La progression partagée est conservée. Activez le partage pour reprendre ou changer de runners.
+Shared save folder ||| Dossier des sauvegardes partagées
+View saves ||| Voir les sauvegardes
+Choose runners ||| Choisir les runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Choisissez au moins deux runners pour le même jeu. Toutes les sauvegardes du runner de départ seront copiées.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Utilisez des versions de sauvegardes compatibles. Le lanceur ne fusionne ni ne convertit les sauvegardes.
+Start here ||| Commencer ici
+Turn on ||| Activer
+Resume shared saves ||| Reprendre les sauvegardes partagées
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Choisissez au moins deux runners. Les progrès réalisés pendant la désactivation du partage restent séparés.
+Resume ||| Reprendre
+No readable saves ||| Aucune sauvegarde lisible
+Different game title. ||| Jeu différent.
+Start two runners for the same game and save in at least one of them. ||| Lancez deux runners pour le même jeu et sauvegardez avec au moins l’un d’eux.
+Last saved by {0} ||| Dernière sauvegarde avec {0}
+Unknown runner ||| Runner inconnu
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Restaurer les sauvegardes d’origine de chaque runner ? La progression partagée restera dans ce dossier.
+Could not read shared saves. Check the folder and refresh. ||| Impossible de lire les sauvegardes partagées. Vérifiez le dossier et actualisez la vue.
+Finish the interrupted move or restore before playing. ||| Terminez le déplacement ou la restauration interrompus avant de jouer.
+Turn off sharing to finish restoring the original saves. ||| Désactivez le partage pour terminer la restauration des sauvegardes d’origine.
+Close the game and wait for save or folder operations to finish first. ||| Fermez le jeu et attendez la fin des opérations sur les sauvegardes ou les dossiers.
+The selected runner folder or its shared link changed. ||| Le dossier du runner sélectionné ou son lien de partage a changé.
+A saved original already exists. ||| Une copie de l’original existe déjà.
 Shared save backups ||| Copies des sauvegardes partagées
 Move back to the default folder ||| Replacer dans le dossier par défaut
 Move shared saves to this folder? ||| Déplacer les sauvegardes partagées dans ce dossier ?

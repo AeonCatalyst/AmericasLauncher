@@ -1301,6 +1301,31 @@ Install failed:  ||| 安装失败：
 Launch Options ||| 启动选项
 Move folder ||| 移动文件夹
 Shared saves ||| 共享存档
+Share progress across runners and keep each runner’s original saves. ||| 在运行器之间共享进度，并保留每个运行器的原始存档。
+Sharing with {0} ||| 与以下运行器共享：{0}
+Shared progress is kept. Turn on to resume or change runners. ||| 共享进度已保留。开启后可继续游戏或更改运行器。
+Shared save folder ||| 共享存档文件夹
+View saves ||| 查看存档
+Choose runners ||| 选择运行器
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| 请为同一游戏选择至少两个运行器。系统会复制起始运行器的所有存档。
+Use compatible save versions. The launcher does not merge or convert saves. ||| 请使用相互兼容的存档版本。启动器不会合并或转换存档。
+Start here ||| 从这里开始
+Turn on ||| 开启
+Resume shared saves ||| 继续使用共享存档
+Choose at least two runners. Progress made while sharing was off stays separate. ||| 请选择至少两个运行器。关闭共享期间的游戏进度会单独保留。
+Resume ||| 继续
+No readable saves ||| 没有可读取的存档
+Different game title. ||| 游戏不同。
+Start two runners for the same game and save in at least one of them. ||| 请使用两个运行器分别启动同一游戏，并至少在其中一个运行器中保存游戏。
+Last saved by {0} ||| 上次保存所用的运行器：{0}
+Unknown runner ||| 未知运行器
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| 要恢复每个运行器的原始存档吗？共享进度将保留在此文件夹中。
+Could not read shared saves. Check the folder and refresh. ||| 无法读取共享存档。请检查文件夹并刷新。
+Finish the interrupted move or restore before playing. ||| 请先完成中断的移动或恢复操作再开始游戏。
+Turn off sharing to finish restoring the original saves. ||| 请关闭共享以完成原始存档的恢复。
+Close the game and wait for save or folder operations to finish first. ||| 请先关闭游戏并等待存档或文件夹操作完成。
+The selected runner folder or its shared link changed. ||| 所选运行器的文件夹或其共享存档链接已更改。
+A saved original already exists. ||| 原始存档的副本已存在。
 Shared save backups ||| 共享存档备份
 Move back to the default folder ||| 移回默认文件夹
 Move shared saves to this folder? ||| 要将共享存档移至此文件夹吗？

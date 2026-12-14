@@ -1310,6 +1310,31 @@ Install failed:  ||| Error al instalar:
 Launch Options ||| Opciones de inicio
 Move folder ||| Mover carpeta
 Shared saves ||| Partidas compartidas
+Share progress across runners and keep each runner’s original saves. ||| Comparte el progreso entre runners y conserva las partidas originales de cada uno.
+Sharing with {0} ||| Se comparte con {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Se conserva el progreso compartido. Activa la opción para reanudar o cambiar los runners.
+Shared save folder ||| Carpeta de partidas compartidas
+View saves ||| Ver partidas
+Choose runners ||| Elegir runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Elige al menos dos runners para el mismo juego. Se copiarán todas las partidas del runner de inicio.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Usa versiones de partidas compatibles. El lanzador no combina ni convierte las partidas.
+Start here ||| Empezar aquí
+Turn on ||| Activar
+Resume shared saves ||| Reanudar partidas compartidas
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Elige al menos dos runners. El progreso conseguido mientras la opción estaba desactivada se mantiene separado.
+Resume ||| Reanudar
+No readable saves ||| No hay partidas legibles
+Different game title. ||| Juego distinto.
+Start two runners for the same game and save in at least one of them. ||| Inicia dos runners para el mismo juego y guarda una partida en al menos uno de ellos.
+Last saved by {0} ||| Último guardado con {0}
+Unknown runner ||| Runner desconocido
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| ¿Restaurar las partidas originales de cada runner? El progreso compartido se conservará en esta carpeta.
+Could not read shared saves. Check the folder and refresh. ||| No se pudieron leer las partidas compartidas. Comprueba la carpeta y actualiza la vista.
+Finish the interrupted move or restore before playing. ||| Completa el traslado o la restauración interrumpidos antes de jugar.
+Turn off sharing to finish restoring the original saves. ||| Desactiva el uso compartido para terminar de restaurar las partidas originales.
+Close the game and wait for save or folder operations to finish first. ||| Cierra el juego y espera a que terminen las operaciones con las partidas o carpetas.
+The selected runner folder or its shared link changed. ||| La carpeta del runner seleccionado o su enlace compartido ha cambiado.
+A saved original already exists. ||| Ya existe una copia del original.
 Shared save backups ||| Copias de partidas compartidas
 Move back to the default folder ||| Volver a la carpeta predeterminada
 Move shared saves to this folder? ||| ¿Mover las partidas compartidas a esta carpeta?
