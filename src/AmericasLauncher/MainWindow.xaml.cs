@@ -244,7 +244,7 @@ public partial class MainWindow : Window
         StatusDot.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private string? GamePathProblem() => GamePaths.Problem(_config.GameFolder, _config.GameExe);
+    internal string? GamePathProblem() => GamePaths.Problem(_config.GameFolder, _config.GameExe);
 
     // Two long paths often share a prefix. Show the file name and keep the full path available on hover.
     private void GamePath_Changed(object sender, RoutedEventArgs e)

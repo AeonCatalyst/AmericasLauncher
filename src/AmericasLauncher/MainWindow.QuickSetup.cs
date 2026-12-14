@@ -25,10 +25,10 @@ public partial class MainWindow
             case "minixs":
                 ShowMiniXsQuickSetup(owner);
                 break;
-            case "community": StartCnfQuickSetup(CnfRunner.Community); break;
-            case "original": StartCnfQuickSetup(CnfRunner.Original); break;
-            case "amd": StartCnfQuickSetup(CnfRunner.Amd); break;
-            case "gimzzy": StartCnfQuickSetup(CnfRunner.Gimzzy); break;
+            case "community": RouteNewSetup(new CnfListItem(CnfRunner.Community), owner); break;
+            case "original": RouteNewSetup(new CnfListItem(CnfRunner.Original), owner); break;
+            case "amd": RouteNewSetup(new CnfListItem(CnfRunner.Amd), owner); break;
+            case "gimzzy": RouteNewSetup(new CnfListItem(CnfRunner.Gimzzy), owner); break;
         }
     }
 
