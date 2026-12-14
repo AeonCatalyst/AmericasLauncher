@@ -39,7 +39,7 @@ public partial class MainWindow
             VerticalAlignment = VerticalAlignment.Center,
             Opacity = 0,
             IsHitTestVisible = false,
-            Children = { Line(Localizer.T("Welcome")), Line(Localizer.T("to")), Line("Americas Launcher") },
+            Children = { Line(Localizer.T("Welcome")), Line(Localizer.T("to")), BrandLine() },
         };
         // The launcher behind the setup is blurred until the setup is finished. The blur goes on the launcher's own
         // parts before the text layer is added, so the text itself stays sharp.
@@ -62,6 +62,29 @@ public partial class MainWindow
             ShowWelcomeSetup();
         };
         text.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    /// <summary>"Americas Launcher" in the launcher's colour sweep: red on the left, purple in the middle, navy on the right.</summary>
+    private static TextBlock BrandLine()
+    {
+        var sweep = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new GradientStop(Color.FromRgb(0xC4, 0x21, 0x2F), 0.0),
+                new GradientStop(Color.FromRgb(0x76, 0x34, 0x5E), 0.5),
+                new GradientStop(Color.FromRgb(0x3B, 0x3F, 0x73), 1.0),
+            },
+            new Point(0, 0.5), new Point(1, 0.5));
+        sweep.Freeze();
+        return new TextBlock
+        {
+            Text = "Americas Launcher",
+            FontSize = 80,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = sweep,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
     }
 
     private void ApplyWelcomeBlur()

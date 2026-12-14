@@ -370,8 +370,11 @@ public partial class MainWindow
                 return;
         }
 
-        // CNF is one more entry in the list; choosing it asks which CNF version (PickCnfQuickRunner).
-        var items = new List<object> { new CnfListItem() };   // CNF first
+        // The three CNF runners are entries of their own; choosing one starts its setup.
+        var items = new List<object>
+        {
+            new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd),   // the three CNF runners
+        };
         items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
@@ -387,38 +390,14 @@ public partial class MainWindow
         list.MouseDoubleClick += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
         win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "Text.Heading"), list }, next, cancel);
         win.ShowDialog();
-        if (picked is CnfListItem) { PickCnfQuickRunner(); return; }
+        if (picked is CnfListItem cnf) { StartCnfQuickSetup(cnf.Runner); return; }
         if (picked is RunnerProfile profile) ShowRunnerSettingsPopup(profile, finishSetup: true);
     }
 
-    /// <summary>The CNF entry in the New Setup list (its name is shown; the three CNF versions are asked next).</summary>
-    public sealed record CnfListItem
+    /// <summary>One CNF runner in the New Setup list.</summary>
+    internal sealed record CnfListItem(CnfRunner Runner)
     {
-        public string Name => "CNF (Larp)";
-    }
-
-    /// <summary>New Setup > CNF: which CNF version Quick Play uses. Each choice is a button.</summary>
-    private void PickCnfQuickRunner()
-    {
-        CnfRunner? chosen = null;
-        var win = NewDialog("CNF setup", 460, 300);
-        Button Choice(string text, CnfRunner r)
-        {
-            var b = new Button { Content = text, Style = (Style)FindResource("PatriotBlueButton"), Height = 28, Padding = new Thickness(18, 0, 18, 0), Margin = new Thickness(0, 0, 0, 8), FontSize = 14 };
-            b.Click += (_, _) => { chosen = r; win.Close(); };
-            return b;
-        }
-        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        cancel.Click += (_, _) => win.Close();
-        win.Content = DialogLayout(new UIElement[]
-        {
-            Txt("Which CNF version should Quick Play use?", 14, "Text.Heading"),
-            Choice(CnfDisplayName(CnfRunner.Original), CnfRunner.Original),
-            Choice(CnfDisplayName(CnfRunner.Community), CnfRunner.Community),
-            Choice(CnfDisplayName(CnfRunner.Amd), CnfRunner.Amd),
-        }, cancel);
-        win.ShowDialog();
-        if (chosen is { } r) StartCnfQuickSetup(r);
+        public string Name => CnfDisplayName(Runner);
     }
 
     /// <summary>The CNF setup started from Quick Play; it is finished when its configure ends.</summary>
