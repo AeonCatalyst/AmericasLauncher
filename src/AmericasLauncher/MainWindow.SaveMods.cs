@@ -331,7 +331,7 @@ public partial class MainWindow
     private string? VodkaDataHome()
     {
         var normal = Path.Combine(RunnerService.VodkaRootDirectory, "data");
-        if (_profiles.FirstOrDefault(IsVodka) is not { } profile) return normal;
+        if (_profiles.FirstOrDefault(IsVodkaOnly) is not { } profile) return normal;
         var data = VodkaOption(profile, "LARP_DATA_DIR");
         if (data == null)
         {

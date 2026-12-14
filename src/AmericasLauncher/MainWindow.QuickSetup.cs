@@ -58,7 +58,7 @@ public partial class MainWindow
             body.Children.Add(Txt(Localizer.T("Resolution"), 14, "Text.Heading"));
             resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 6, 0, 0), MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left };
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
-            var savedResolution = _config.Resolution.GetValueOrDefault("vodka", "default");
+            var savedResolution = _config.Resolution.GetValueOrDefault(VodkaKey(profile), "default");
             resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
                 ?? resolution.Items[0];
@@ -130,8 +130,8 @@ public partial class MainWindow
             // The console and resolution are kept only when the setup is saved.
             if (isVodka && seriesX != null)
             {
-                _config.ConsoleMode["vodka"] = seriesX.IsChecked == true ? "x" : "s";
-                _config.Resolution["vodka"] = (resolution?.SelectedItem as ComboBoxItem)?.Tag as string ?? "default";
+                _config.ConsoleMode[VodkaKey(profile)] = seriesX.IsChecked == true ? "x" : "s";
+                _config.Resolution[VodkaKey(profile)] = (resolution?.SelectedItem as ComboBoxItem)?.Tag as string ?? "default";
             }
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);

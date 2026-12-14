@@ -79,20 +79,20 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, runDir, gameFolder, gameExe, log);
-        if (p.Id == "vodka") ApplyVodkaResolution(env, resolution);
+        if (p.Id is "vodka" or "vodka-rdna") ApplyVodkaResolution(env, resolution);
         if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
             env["VICTORY_NO_WATCHDOG"] = "1";
         // Vodka: data and cache follow the folder chosen for its saves (LARP_DATA_DIR / LARP_CACHE_DIR).
-        if (p.Id == "vodka" && (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)))
+        if (p.Id == "vodka-rdna" || p.Id == "vodka" && (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)))
         {
-            if (!env.ContainsKey("LARP_CACHE_DIR")) env["LARP_CACHE_DIR"] = Path.Combine(RunnerService.VodkaRootDirectory, "cache");
-            if (!env.ContainsKey("LARP_DATA_DIR")) env["LARP_DATA_DIR"] = Path.Combine(RunnerService.VodkaRootDirectory, "data");
+            if (!env.ContainsKey("LARP_CACHE_DIR")) env["LARP_CACHE_DIR"] = Path.Combine(RunnerService.VodkaRootFor(p), "cache");
+            if (!env.ContainsKey("LARP_DATA_DIR")) env["LARP_DATA_DIR"] = Path.Combine(RunnerService.VodkaRootFor(p), "data");
         }
-        if (p.Id == "vodka") UseLocalVodkaShaders(workDir, env, log);
+        if (p.Id is "vodka" or "vodka-rdna") UseLocalVodkaShaders(workDir, env, log);
         // Vodka: by itself it reads mods only from a mods folder beside vodka.exe (inside the build output). The
         // launcher's mods folder is given with LARP_MODS_DIR, so the mods survive a rebuild and the Mods page finds them.
-        if (p.Id == "vodka" && !env.ContainsKey("LARP_MODS_DIR"))
-            env["LARP_MODS_DIR"] = RunnerService.VodkaModsDirectory;
+        if (p.Id is "vodka" or "vodka-rdna" && !env.ContainsKey("LARP_MODS_DIR"))
+            env["LARP_MODS_DIR"] = RunnerService.VodkaModsFor(p);
         if ((Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot)) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = RunnerService.PipelineCacheDir;
         if (preset != null)

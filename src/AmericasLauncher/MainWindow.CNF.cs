@@ -356,18 +356,32 @@ public partial class MainWindow
     /// <summary>Vodka is listed on this page (not in Launch). Its panel is the Launch detail, moved here while shown.</summary>
     private bool _vodkaOnCnf;
 
-    private void CnfCardVodka_Click(object sender, RoutedEventArgs e)
+    private void CnfCardVodka_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka", sender, e);
+
+    private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka-rdna", sender, e);
+
+    /// <summary>Shows one Vodka family card (Vodka or Vodka-RDNA). Clicking the card that is already shown looks for updates.</summary>
+    private void OpenVodkaFamily(string id, object sender, RoutedEventArgs e)
     {
         _cnfAfterCheck = null;
-        if (_cnfChecking) { _cnfAfterCheck = () => CnfCardVodka_Click(sender, e); return; }
-        // Clicking Vodka again looks for updates, as the other runners do.
-        if (_vodkaOnCnf) { ClickCheckForUpdates(); return; }
+        if (_cnfChecking) { _cnfAfterCheck = () => OpenVodkaFamily(id, sender, e); return; }
+        if (_vodkaOnCnf && _vodkaFamilyId == id) { ClickCheckForUpdates(); return; }
         if (CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        SetVodkaOnCnf(true);
+        _vodkaFamilyId = id;
+        if (_vodkaOnCnf)
+        {
+            // Already on the page: the other Vodka card takes over the panel.
+            RebuildLaunchList(id);
+            ApplyVodkaFamilyTexts();
+            UpdateRunnerLegendAndButtons(Selected);
+            UpdateCnfCards();
+            _ = RefreshVersionAsync();
+        }
+        else SetVodkaOnCnf(true);
         VersionOpened();
     }
 
@@ -388,6 +402,7 @@ public partial class MainWindow
         {
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
+            ApplyVodkaFamilyTexts();
             LaunchView.Children.Remove(LaunchDetailPanel);
             CnfVodkaHost.Content = LaunchDetailPanel;
             CnfVodkaHost.Visibility = Visibility.Visible;
@@ -404,7 +419,7 @@ public partial class MainWindow
         LaunchSummary.ScrollToTop();
         // Vodka replaces the shown CNF version: none is selected then, so clicking one of them selects it again.
         if (on) _cnfExpanded = false;
-        RebuildLaunchList(on ? "vodka" : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
+        RebuildLaunchList(on ? _vodkaFamilyId : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
         // The rebuild changes the selected runner without the selection handler: the panel still has the buttons of
         // the card that was selected before (ReVIctory's options and console, a page runner's Install ...).
         // While a game runs the primary button stays Stop Game (UpdatePageRunnerUi sees to that).
@@ -471,6 +486,7 @@ public partial class MainWindow
         switch (runner)
         {
             case "vodka": CnfCardVodka_Click(sender, e); break;
+            case "vodka-rdna": CnfCardVodkaRdna_Click(sender, e); break;
             case "community": CnfCardCommunity_Click(sender, e); break;
             case "original": CnfSelectRunner(CnfRunner.Original); break;
             case "amd": CnfSelectRunner(CnfRunner.Amd); break;
@@ -487,8 +503,8 @@ public partial class MainWindow
     {
         if (CnfCardVodka != null)
         {
-            CnfCardVodka.Tag = _vodkaOnCnf ? "Selected" : null;
-            var vodkaProfile = _profiles.FirstOrDefault(IsVodka) ?? _launchProfiles.FirstOrDefault(IsVodka);
+            CnfCardVodka.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka" ? "Selected" : null;
+            var vodkaProfile = _profiles.FirstOrDefault(IsVodkaOnly) ?? _launchProfiles.FirstOrDefault(IsVodkaOnly);
             var vodkaInstalled = vodkaProfile != null && _runners.IsInstalled(vodkaProfile);
             var vodkaUpdate = vodkaInstalled && vodkaProfile?.HealthState == RunnerHealthState.UpdateAvailable;
             if (CnfCardVodkaTint != null)
@@ -501,6 +517,24 @@ public partial class MainWindow
             {
                 CnfCardVodkaIcon.Text = vodkaUpdate ? "\uE895" : vodkaInstalled ? "\uE73E" : "\uE896";
                 CnfCardVodkaIcon.SetResourceReference(TextBlock.ForegroundProperty, vodkaInstalled ? "Text.Heading" : "Text.Muted");
+            }
+        }
+        if (CnfCardVodkaRdna != null)
+        {
+            CnfCardVodkaRdna.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka-rdna" ? "Selected" : null;
+            var rdna = RuntimeRdnaProfile();
+            var rdnaInstalled = rdna != null && _runners.IsInstalled(rdna);
+            var rdnaUpdate = rdnaInstalled && rdna?.HealthState == RunnerHealthState.UpdateAvailable;
+            if (CnfCardVodkaRdnaTint != null)
+            {
+                if (rdnaInstalled) CnfCardVodkaRdnaTint.SetResourceReference(Border.BackgroundProperty, rdnaUpdate ? "Status.Warning" : "Status.Success");
+                else CnfCardVodkaRdnaTint.Background = System.Windows.Media.Brushes.Transparent;
+                DimPortrait(CnfCardVodkaRdnaTint, rdnaInstalled);
+            }
+            if (CnfCardVodkaRdnaIcon != null)
+            {
+                CnfCardVodkaRdnaIcon.Text = rdnaUpdate ? "\uE895" : rdnaInstalled ? "\uE73E" : "\uE896";
+                CnfCardVodkaRdnaIcon.SetResourceReference(TextBlock.ForegroundProperty, rdnaInstalled ? "Text.Heading" : "Text.Muted");
             }
         }
         var rows = new (CnfRunner Runner, Button Card, Border Tint, TextBlock Icon)[]
@@ -572,9 +606,16 @@ public partial class MainWindow
     /// version it works on). False when that version is already shown.</summary>
     private bool EnsureCnfShown()
     {
-        var target = CnfHoldsPage ? CnfActive : SavedCnfRunner;
-        if (_cnfExpanded && CnfActive == target) return false;
-        ShowCnfRunner(target);
+        // A CNF version that is still working stays on the page. Otherwise the page opens on its top card, Vodka.
+        if (CnfHoldsPage)
+        {
+            if (_cnfExpanded) return false;
+            ShowCnfRunner(CnfActive);
+            return true;
+        }
+        if (_vodkaOnCnf) return false;
+        _vodkaFamilyId = "vodka";
+        SetVodkaOnCnf(true);
         return true;
     }
 

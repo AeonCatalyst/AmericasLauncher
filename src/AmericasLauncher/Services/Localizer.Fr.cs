@@ -1651,5 +1651,7 @@ Press F8 in the game to open the SixM menu. Choose a server to join and play tog
 Host server ||| Héberger un serveur
 Opens the hosting guide. ||| Ouvre le guide d'hébergement.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijoueur pour Larp : se voir, conduire, combattre et discuter ensemble. L'installation demande pour quel runner elle est. Héberger un serveur explique comment en lancer un.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

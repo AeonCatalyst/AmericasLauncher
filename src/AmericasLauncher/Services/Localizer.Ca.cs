@@ -1647,5 +1647,7 @@ Press F8 in the game to open the SixM menu. Choose a server to join and play tog
 Host server ||| Allotja un servidor
 Opens the hosting guide. ||| Obre la guia d'allotjament.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijugador per a Larp: veuràs els altres, conduiràs, lluitaràs i parlaràs junts. La instal·lació pregunta per a quin runner és. Allotjar un servidor explica com n'executes un.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

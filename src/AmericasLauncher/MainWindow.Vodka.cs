@@ -47,7 +47,14 @@ public partial class MainWindow
             runner, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     });
 
-    private static bool IsVodka(RunnerProfile? profile) => profile?.Id == "vodka";
+    /// <summary>Vodka and Vodka-RDNA: the same launcher code, one card each (Larp Based, under Vodka).</summary>
+    private static bool IsVodka(RunnerProfile? profile) => profile?.Id is "vodka" or "vodka-rdna";
+
+    /// <summary>Only the original Vodka: the runtime, mods and settings lookups that belong to Vodka's own source.</summary>
+    private static bool IsVodkaOnly(RunnerProfile? profile) => profile?.Id == "vodka";
+
+    /// <summary>The config key Vodka and Vodka-RDNA keep their console and resolution under.</summary>
+    private static string VodkaKey(RunnerProfile? profile) => profile?.Id == "vodka-rdna" ? "vodka-rdna" : "vodka";
 
     /// <summary>
     /// The Install / Update source, Build and Runtime buttons. Vodka gets its own labels; other runners keep
@@ -262,7 +269,7 @@ public partial class MainWindow
 
     /// <summary>The selected output size or mode. "default" leaves the game's own saved size.</summary>
     private string ResolutionFor(RunnerProfile profile) =>
-        IsVodka(profile) ? _config.Resolution.GetValueOrDefault("vodka", "default") : "default";
+        IsVodka(profile) ? _config.Resolution.GetValueOrDefault(VodkaKey(profile), "default") : "default";
 
     /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
     private void ApplyVodkaConsoleThumb(bool seriesS)
@@ -280,7 +287,7 @@ public partial class MainWindow
     private void VodkaConsole_Click(object sender, RoutedEventArgs e)
     {
         var mode = ReferenceEquals(sender, VodkaSeriesXButton) ? "x" : "s";
-        _config.ConsoleMode["vodka"] = mode;
+        _config.ConsoleMode[VodkaKey(Selected)] = mode;
         _configService.Save(_config);
         ApplyVodkaConsoleThumb(mode == "s");
         Log($"Vodka console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");

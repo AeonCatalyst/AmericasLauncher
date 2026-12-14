@@ -1647,5 +1647,7 @@ Press F8 in the game to open the SixM menu. Choose a server to join and play tog
 Host server ||| 架設伺服器
 Opens the hosting guide. ||| 開啟架設指南。
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人遊戲：彼此可見，一起駕駛、戰鬥和語音聊天。安裝時會詢問用於哪個執行器。架設伺服器說明如何執行伺服器。
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

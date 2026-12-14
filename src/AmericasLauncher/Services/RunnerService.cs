@@ -23,6 +23,15 @@ public sealed class RunnerService
     /// <summary>Vodka's mods folder: root\mods. Vodka is started with LARP_MODS_DIR set to it (LaunchService).</summary>
     public static string VodkaModsDirectory => Path.Combine(VodkaRootDirectory, "mods");
 
+    /// <summary>Vodka-RDNA keeps its saves, cache and mods in its own folder, as its launcher does (the fork's README).</summary>
+    public static string VodkaRdnaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.vglalala.vodka-rdna");
+
+    /// <summary>The root folder of a Vodka family runner: Vodka's chosen folder, or Vodka-RDNA's own.</summary>
+    public static string VodkaRootFor(RunnerProfile? p) => p?.Id == "vodka-rdna" ? VodkaRdnaRoot : VodkaRootDirectory;
+
+    /// <summary>The mods folder of a Vodka family runner (LARP_MODS_DIR).</summary>
+    public static string VodkaModsFor(RunnerProfile? p) => Path.Combine(VodkaRootFor(p), "mods");
+
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
@@ -625,7 +634,7 @@ public sealed class RunnerService
     }
 
     /// <summary>Runners that use the Stable / Experimental source channels (Vodka and VIctory-Bogdy).</summary>
-    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "victory-bogdy";
+    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "vodka-rdna" or "victory-bogdy";
 
     /// <summary>
     /// True for the lines git prints when the server answered that the repository does not exist (or, for a deleted or
@@ -897,7 +906,7 @@ public sealed class RunnerService
         VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
-            if (p.Id == "vodka" && dependency.Check == "vsbuildtools")
+            if (p.Id is "vodka" or "vodka-rdna" && dependency.Check == "vsbuildtools")
             {
                 // An old C++ workload is installed, but it cannot compile libdeflate. Do not silently modify it.
                 if (!await _dependencies.IsInstalledAsync(dependency, ct)

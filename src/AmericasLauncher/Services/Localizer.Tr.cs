@@ -1641,5 +1641,7 @@ Press F8 in the game to open the SixM menu. Choose a server to join and play tog
 Host server ||| Sunucu barındır
 Opens the hosting guide. ||| Barındırma rehberini açar.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp için çok oyunculu mod: birbirinizi görün, araç kullanın, savaşın ve birlikte konuşun. Kurulum hangi runner için olduğunu sorar. Sunucu barındır, bir sunucunun nasıl çalıştırılacağını anlatır.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| Vodka - AMD Radeon
 """;
 }

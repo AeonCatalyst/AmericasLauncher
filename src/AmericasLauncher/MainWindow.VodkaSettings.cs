@@ -108,15 +108,15 @@ public partial class MainWindow
             stack.Children.Add(Txt("Resolution", 13, "Text.Body"));
             var resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
-            var savedResolution = _config.Resolution.GetValueOrDefault("vodka", "default");
+            var savedResolution = _config.Resolution.GetValueOrDefault(VodkaKey(Selected), "default");
             resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
                 ?? resolution.Items[0];
             resolution.SelectionChanged += (_, _) =>
             {
                 if (!ready || resolution.SelectedItem is not ComboBoxItem item || item.Tag is not string value) return;
-                if (_config.Resolution.GetValueOrDefault("vodka", "default") == value) return;
-                _config.Resolution["vodka"] = value;
+                if (_config.Resolution.GetValueOrDefault(VodkaKey(Selected), "default") == value) return;
+                _config.Resolution[VodkaKey(Selected)] = value;
                 _configService.Save(_config);
                 Log($"Vodka resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
             };

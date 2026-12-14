@@ -2144,5 +2144,7 @@ Press F8 in the game to open the SixM menu. Choose a server to join and play tog
 Host server ||| استضافة خادم
 Opens the hosting guide. ||| يفتح دليل الاستضافة.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| تعدد لاعبين للعبة Larp: شاهدوا بعضكم، وقودوا، وقاتلوا وتحدثوا معًا. يسأل التثبيت لأي مشغّل هو. استضافة خادم تشرح كيفية تشغيل الخادم.
+Vodka-RDNA ||| Vodka-RDNA
+Vodka - AMD Radeon ||| فودكا - AMD Radeon
 """;
 }

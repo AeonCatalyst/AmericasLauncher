@@ -125,7 +125,7 @@ public partial class MainWindow
                 : RunnerService.HasSource(p) ? SpotState.SourceOnly : SpotState.NotInstalled,
             () => Pick(p.Id, p.Name, link ?? ""),
             link != null ? () => SetLinkedRunner(p, null) : null,
-            IsVodka(p) ? VodkaDataActions() : []);
+            IsVodka(p) ? VodkaDataActions(p) : []);
         return spot;
     }
 
@@ -171,8 +171,11 @@ public partial class MainWindow
     }
 
     /// <summary>Vodka keeps saves, cache and mods apart from the runner: that folder has its own entries.</summary>
-    private List<(string, Action)> VodkaDataActions()
+    private List<(string, Action)> VodkaDataActions(RunnerProfile profile)
     {
+        // Vodka-RDNA keeps its saves in its own folder (not the one the Vodka folder buttons change).
+        var root = RunnerService.VodkaRootFor(profile);
+        if (profile.Id == "vodka-rdna") return [("Open saves and mods folder", () => Reveal(root))];
         var more = new List<(string, Action)>
         {
             ("Open saves and mods folder", () => Reveal(RunnerService.VodkaRootDirectory)),

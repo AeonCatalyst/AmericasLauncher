@@ -415,7 +415,7 @@ public partial class MainWindow
             return;
         }
         if (picked is not RunnerProfile profile) return;
-        if (profile.Id is "vodka" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
+        if (profile.Id is "vodka" or "vodka-rdna" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
         else if (profile.Id == "minixs") ShowMiniXsQuickSetup(owner);
         else ShowRunnerSettingsPopup(profile, finishSetup: true, owner: owner);
     }
