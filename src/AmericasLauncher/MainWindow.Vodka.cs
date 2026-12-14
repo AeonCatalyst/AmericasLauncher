@@ -382,6 +382,28 @@ public partial class MainWindow
         return VodkaProfileResult(code);
     }
 
+    /// <summary>Ultimate Edition Upgrade and Vice City Pack store ids, read by Vodka's xstore module from LARP_OWNED.</summary>
+    private const string VodkaOwnedIds = "9PN4LLBR8RCH,9PLVSSH8849X";
+
+    /// <summary>
+    /// Adds LARP_OWNED with both store ids to Vodka's launch options, keeping the other variables and arguments.
+    /// The launch options editor reads the same store, so the change shows there too.
+    /// </summary>
+    private void AddVodkaOwnedDurables(RunnerProfile profile)
+    {
+        var options = _launchStore.Get(profile.Id);
+        var env = new Dictionary<string, string>(options?.Env ?? new(), StringComparer.OrdinalIgnoreCase);
+        env["LARP_OWNED"] = VodkaOwnedIds;
+        _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = options?.ExtraArgs ?? "" });
+        if (_launchStore.Save() is { } saveError)
+        {
+            LocBox.Show("Not saved: " + saveError, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        LocBox.Show("Ultimate Edition and Vice City Pack added in your game.", "Vodka",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void ShowVodkaRuntimeDialog(RunnerProfile profile)
     {
         var win = NewDialog("Runtime - Vodka", 580, 600);
@@ -395,6 +417,14 @@ public partial class MainWindow
             Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
             ToolTip = "After building Vodka, apply its NVIDIA shader heap setting."
         };
+
+        var ownedDurables = new Button
+        {
+            Content = "Ultimate Edition", Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
+            ToolTip = "Adds the Ultimate Edition and Vice City Pack store ids to Vodka's launch options (LARP_OWNED)."
+        };
+        ownedDurables.Click += (_, _) => AddVodkaOwnedDurables(profile);
 
         var downloadAll = new Button
         {
@@ -503,7 +533,7 @@ public partial class MainWindow
         {
             Txt("Download the runtime files that Vodka uses. \"Download all\" puts every file next to vodka.exe. " +
                 "Each file is checked against its SHA-256 before it is kept.", 13, "Text.Heading"),
-            new WrapPanel { Children = { downloadAll, driver } },
+            new WrapPanel { Children = { downloadAll, driver, ownedDurables } },
             new ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
             status
         }, close);
