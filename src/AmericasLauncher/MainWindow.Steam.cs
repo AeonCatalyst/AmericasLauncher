@@ -18,8 +18,6 @@ public partial class MainWindow
         return _config.SteamShowGameName && game.Length > 0 ? game : SteamLauncherName;
     }
 
-    private static string SteamQuotedExe() => "\"" + Environment.ProcessPath + "\"";
-
     private void SteamAddRunner_Click(object sender, RoutedEventArgs e)
     {
         var steam = SteamShortcuts.SteamDir();
@@ -36,18 +34,24 @@ public partial class MainWindow
             return;
         }
 
-        var exe = Environment.ProcessPath ?? "";
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(exe))
+        {
+            LocBox.Show("Could not determine the launcher executable path.",
+                "Add to Steam", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         var dir = Path.GetDirectoryName(exe) ?? "";
         var name = SteamShortcutName();
         // No launch options: the launcher opens as usual, and the runner is picked or started inside it.
-        var result = SteamShortcuts.AddShortcut(steam, SteamQuotedExe(), "\"" + dir + "\"", name, "");
+        var result = SteamShortcuts.AddShortcut(steam, "\"" + exe + "\"", "\"" + dir + "\"", name, "");
 
         var lines = new List<string>();
         if (result.Added > 0) lines.Add($"Added \"{name}\" to {result.Added} Steam account(s).");
         if (result.Updated > 0) lines.Add($"Updated \"{name}\" in {result.Updated} Steam account(s).");
         if (result.Added == 0 && result.Updated == 0 && result.Errors.Count == 0) lines.Add("No Steam account folder was found.");
         lines.AddRange(result.Errors);
-        lines.Add("Start Steam again to see it in your library.");
+        if (result.Added > 0 || result.Updated > 0) lines.Add("Start Steam again to see it in your library.");
         LocBox.Show(string.Join(Environment.NewLine, lines), "Add to Steam",
             MessageBoxButton.OK, result.Errors.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
     }
