@@ -166,6 +166,9 @@ public partial class MainWindow
         return brush;
     }
 
+    // The settings test button plays the same intro as the first start, then opens the setup.
+    private void StartWelcomeSetup_Click(object sender, RoutedEventArgs e) => StartWelcomeIntro();
+
     private void ShowWelcomeSetup(Grid layer)
     {
         var setup = new WelcomeSetupWindow(this, _config);

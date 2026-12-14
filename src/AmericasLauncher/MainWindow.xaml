@@ -4048,6 +4048,11 @@
                                         </ComboBox></Grid>
                                             </Grid>
                                         </Border>
+                                        <!-- TEMP: plays the welcome intro and opens the welcome setup, for testing. Remove this row when the setup is finished. -->
+                                        <Border Padding="20,14">
+                                            <Button x:Name="StartWelcomeSetupButton" Style="{StaticResource CompactSecondaryButton}" HorizontalAlignment="Left"
+                                                    Content="Start welcome setup" Click="StartWelcomeSetup_Click"/>
+                                        </Border>
                                         <Border Padding="20,14">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
