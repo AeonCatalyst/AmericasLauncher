@@ -1092,10 +1092,13 @@
                                                     </Grid>
                                                 </Grid>
                                             </StackPanel>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal">
                                                 <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
                                                         HorizontalAlignment="Left" Margin="0,0,0,0" Click="VodkaGameSettings_Click"
                                                         ToolTip="Resolution and the game's graphics settings."/>
+                                                <Border Tag="new:vodkasettings" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,8" VerticalAlignment="Center">
+                                                    <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                                </Border>
                                             </StackPanel>
                                         </Grid>
                                         <!-- Vodka only: two short notes -->
@@ -3109,6 +3112,30 @@
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
+                                    <RadioButton x:Name="ModPickVarIable" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Tag="new:varweather" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                            </Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.VarIable}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="VarIable Weather Everywhere" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=VarIableRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModPickSixm" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Tag="new:sixm" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                            </Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="SixM" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
                                     </StackPanel>
                                 </ScrollViewer>
                                 <Border Grid.Column="2" Style="{StaticResource FolderListCard}">
@@ -3301,6 +3328,80 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Edit your character in the game. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="ModDetailVarIable" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" x:Name="VarIableInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
+                                                        Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="VarIableInstallMenu_Click"/>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.VarIable}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="VarIable Weather Everywhere" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="More varied weather" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <Popup x:Name="VarIableInstallMenu" PlacementTarget="{Binding ElementName=VarIableInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                    <Border Style="{StaticResource MenuSurface}">
+                                                        <StackPanel MinWidth="170">
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install" ToolTip="Downloads the newest release." Click="VarIableInstallLatest_Click"/>
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install old" ToolTip="Pick any release." Click="VarIableInstallOld_Click"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Popup>
+                                                <TextBlock x:Name="VarIableVodkaNote" Text="When this mod runs, Vodka's own Weather fix setting is turned off." FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Status.Attention}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                                                <Border Background="{DynamicResource Surface.Inset}" CornerRadius="12" Padding="16,14" Margin="0,18,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="VarIableRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>
+                                                        <TextBlock x:Name="VarIableStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,4,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <WrapPanel Margin="-6,10,0,0">
+                                                    <Button x:Name="VarIableCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="VarIableCheck_Click"/>
+                                                    <Button x:Name="VarIableGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="VarIableGitHub_Click"/>
+                                                    <Button x:Name="VarIableSettingsButton" Style="{StaticResource CompactDockButton}" Tag="&#xE713;" Content="Weather Settings" ToolTip="Opens VarIableWeather.ini in the mods folder." Click="VarIableSettings_Click"/>
+                                                    <Button x:Name="VarIableDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="VarIableDelete_Click"/>
+                                                </WrapPanel>
+                                                <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
+                                                <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
+                                                <TextBlock Text="Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes)." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="ModDetailSixm" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" x:Name="SixmInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
+                                                        Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="SixmInstallMenu_Click"/>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="SixM" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="Multiplayer" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <Popup x:Name="SixmInstallMenu" PlacementTarget="{Binding ElementName=SixmInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                    <Border Style="{StaticResource MenuSurface}">
+                                                        <StackPanel MinWidth="170">
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install" ToolTip="Downloads the newest release." Click="SixmInstallLatest_Click"/>
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install old" ToolTip="Pick any release." Click="SixmInstallOld_Click"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Popup>
+                                                <TextBlock Text="Press F8 in the game to open the SixM menu. Choose a server to join and play together." FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                                                <Border Background="{DynamicResource Surface.Inset}" CornerRadius="12" Padding="16,14" Margin="0,18,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="SixmRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>
+                                                        <TextBlock x:Name="SixmStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,4,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <WrapPanel Margin="-6,10,0,0">
+                                                    <Button x:Name="SixmCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="SixmCheck_Click"/>
+                                                    <Button x:Name="SixmGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="SixmGitHub_Click"/>
+                                                    <Button x:Name="SixmHostButton" Style="{StaticResource CompactDockButton}" Tag="&#xE774;" Content="Host server" ToolTip="Opens the hosting guide." Click="SixmHost_Click"/>
+                                                    <Button x:Name="SixmDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="SixmDelete_Click"/>
+                                                </WrapPanel>
+                                                <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
+                                                <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
+                                                <TextBlock Text="Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailAchievements" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">

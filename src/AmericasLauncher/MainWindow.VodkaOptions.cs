@@ -53,6 +53,13 @@ public partial class MainWindow
                 Margin = new Thickness(0, 0, 12, 8),
                 Foreground = Themed("Text.Body"),
             };
+            // VarIable Weather Everywhere is installed for Vodka: its own weather would fight Vodka's Weather fix, so it stays off and locked.
+            if (current.Key == "LARP_WEATHER_FIX" && VarIableLocksVodkaWeatherFix())
+            {
+                box.IsChecked = false;
+                box.IsEnabled = false;
+                box.ToolTip = "Turned off while VarIable Weather Everywhere is installed for Vodka (Mods page).";
+            }
             box.Click += (_, _) => SetVodkaToggle(profile, current, box.IsChecked == true);
             grid.Children.Add(box);
         }

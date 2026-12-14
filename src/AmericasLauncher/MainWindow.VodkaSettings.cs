@@ -77,6 +77,7 @@ public partial class MainWindow
 
     private void VodkaGameSettings_Click(object sender, RoutedEventArgs e)
     {
+        Opened("vodkasettings");   // the New badge beside the button goes away once it is opened
         var path = VodkaGameSettingsPath;
         if (path == null)
         {

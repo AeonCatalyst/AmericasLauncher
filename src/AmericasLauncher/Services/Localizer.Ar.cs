@@ -2133,5 +2133,16 @@ Only works with the VISE mod. If VISE is not installed, it will not work. ||| ي
 Edit your character in the game. Install asks which runner it is for. ||| عدّل شخصيتك داخل اللعبة. يسألك التثبيت عن المشغّل المطلوب.
 Latest release: {0} ||| أحدث إصدار: {0}
 Could not read latest version. ||| تعذّرت قراءة أحدث إصدار.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| طقس أكثر تنوعًا
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| عند تشغيل هذا المود، يتم إيقاف إعداد Weather fix الخاص بـ Vodka.
+Weather Settings ||| إعدادات الطقس
+Opens VarIableWeather.ini in the mods folder. ||| يفتح VarIableWeather.ini في مجلد المودات.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| يأتي الطقس على شكل فترات: طقس صافٍ من اللعبة، ثم طقس متقلب من غيوم ومطر ورعد وعواصف. يسأل التثبيت لأي مشغّل هو. إعدادات الطقس تعدّل VarIableWeather.ini (مدة الفترات، والتقلب، والأعاصير).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| اضغط F8 في اللعبة لفتح قائمة SixM. اختر خادمًا للانضمام واللعب معًا.
+Host server ||| استضافة خادم
+Opens the hosting guide. ||| يفتح دليل الاستضافة.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| تعدد لاعبين للعبة Larp: شاهدوا بعضكم، وقودوا، وقاتلوا وتحدثوا معًا. يسأل التثبيت لأي مشغّل هو. استضافة خادم تشرح كيفية تشغيل الخادم.
 """;
 }

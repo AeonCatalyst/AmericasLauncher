@@ -2134,5 +2134,16 @@ Only works with the VISE mod. If VISE is not installed, it will not work. ||| П
 Edit your character in the game. Install asks which runner it is for. ||| Змінюйте свого персонажа в грі. Під час встановлення буде запитано ранер.
 Latest release: {0} ||| Останній реліз: {0}
 Could not read latest version. ||| Не вдалося прочитати останню версію.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Різноманітніша погода
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Поки цей мод запущено, власне налаштування Weather fix у Vodka вимкнено.
+Weather Settings ||| Налаштування погоди
+Opens VarIableWeather.ini in the mods folder. ||| Відкриває VarIableWeather.ini у папці модів.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Погода йде періодами: спочатку погода самої гри, потім нестабільна з хмарами, дощем, грозою та штормами. Встановлення питає, для якого раннера. Налаштування погоди редагують VarIableWeather.ini (тривалість періодів, мінливість, урагани).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Натисніть F8 у грі, щоб відкрити меню SixM. Оберіть сервер і грайте разом.
+Host server ||| Розмістити сервер
+Opens the hosting guide. ||| Відкриває посібник з розміщення.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Мультиплеєр для Larp: бачити одне одного, їздити, битися й розмовляти разом. Встановлення питає, для якого раннера. Розміщення сервера пояснює, як його запустити.
 """;
 }

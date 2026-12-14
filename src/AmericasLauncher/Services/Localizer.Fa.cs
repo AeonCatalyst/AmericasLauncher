@@ -1899,5 +1899,16 @@ Only works with the VISE mod. If VISE is not installed, it will not work. ||| ف
 Edit your character in the game. Install asks which runner it is for. ||| شخصیت خود را در بازی ویرایش کنید. هنگام نصب، اجراکننده پرسیده می‌شود.
 Latest release: {0} ||| آخرین انتشار: {0}
 Could not read latest version. ||| خواندن آخرین نسخه ممکن نشد.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| آب‌وهوای متنوع‌تر
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| وقتی این مود اجرا می‌شود، تنظیم Weather fix خود Vodka خاموش می‌شود.
+Weather Settings ||| تنظیمات آب‌وهوا
+Opens VarIableWeather.ini in the mods folder. ||| فایل VarIableWeather.ini را در پوشه مودها باز می‌کند.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| آب‌وهوا در دوره‌ها می‌آید: ابتدا آب‌وهوای خود بازی، سپس آب‌وهوای ناپایدار با ابر، باران، رعد و توفان. نصب می‌پرسد برای کدام runner است. تنظیمات آب‌وهوا فایل VarIableWeather.ini را ویرایش می‌کند (طول دوره‌ها، تنوع، طوفان‌های گردبادی).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| در بازی F8 را بزنید تا منوی SixM باز شود. یک سرور انتخاب کنید و با هم بازی کنید.
+Host server ||| میزبانی سرور
+Opens the hosting guide. ||| راهنمای میزبانی را باز می‌کند.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| چندنفره برای Larp: یکدیگر را ببینید، رانندگی کنید، بجنگید و با هم حرف بزنید. نصب می‌پرسد برای کدام runner است. میزبانی سرور توضیح می‌دهد چطور سرور را اجرا کنید.
 """;
 }

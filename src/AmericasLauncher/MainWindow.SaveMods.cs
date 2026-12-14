@@ -123,6 +123,8 @@ public partial class MainWindow
         RefreshAchievementsPanel();
         RefreshRadioPanel();
         RefreshModmeeState();
+        RefreshVarIableState();
+        RefreshSixmState();
         RefreshTrueKeysPanel();
         // The mods folder is never created here: it appears only when the runner makes it (or on install).
         _modsFolder = Path.Combine(VictoryHome(), "mods");

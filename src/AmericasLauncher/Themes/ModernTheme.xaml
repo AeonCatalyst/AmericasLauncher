@@ -3012,5 +3012,7 @@
     <LinearGradientBrush x:Key="Mod.Radio" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D0496B" Offset="0"/><GradientStop Color="#661F33" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Modmee" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7C6BD6" Offset="0"/><GradientStop Color="#352A73" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Achievements" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#C79225" Offset="0"/><GradientStop Color="#5F430C" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Mod.VarIable" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2F6DB5" Offset="0"/><GradientStop Color="#15315C" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Mod.Sixm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3FA37A" Offset="0"/><GradientStop Color="#1B4D3A" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Kerosene" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D2622A" Offset="0"/><GradientStop Color="#672B0E" Offset="1"/></LinearGradientBrush>
 </ResourceDictionary>

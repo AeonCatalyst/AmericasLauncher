@@ -1636,5 +1636,16 @@ Uninstall Darner from your device. ||| Desinstala Darner do teu dispositivo.
 Uninstall this CNF runner from your device. ||| Desinstala este runner CNF do teu dispositivo.
 Delete FoxHound's installed files? ||| Eliminar os ficheiros instalados de FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| O lanzador non descargou esta copia, así que non a elimina.
+VarIable Weather Everywhere ||| VarIable Weather Everywhere
+SixM ||| SixM
+More varied weather ||| Tempo máis variado
+When this mod runs, Vodka's own Weather fix setting is turned off. ||| Cando este mod se executa, a opción Weather fix propia de Vodka desactívase.
+Weather Settings ||| Axustes do tempo
+Opens VarIableWeather.ini in the mods folder. ||| Abre VarIableWeather.ini na cartafol de mods.
+Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| O tempo chega en períodos: primeiro o tempo do xogo e despois un tempo inestable de nubes, chuvia, trebóns e tormentas. A instalación pregunta para que runner é. Axustes do tempo edita VarIableWeather.ini (duración dos períodos, variación, furacáns).
+Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Preme F8 no xogo para abrir o menú de SixM. Escolle un servidor para xogar xuntos.
+Host server ||| Aloxar servidor
+Opens the hosting guide. ||| Abre a guía de aloxamento.
+Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multixogador para Larp: velos, conducir, loitar e falar xuntos. A instalación pregunta para que runner é. Aloxar servidor explica como executar un.
 """;
 }
