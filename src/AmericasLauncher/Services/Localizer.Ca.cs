@@ -1282,6 +1282,14 @@ Install failed:  ||| Ha fallat la instal·lació:
 Launch Options ||| Opcions d'inici
 Launcher Language ||| Idioma del launcher
 Move folder ||| Mou la carpeta
+Shared saves ||| Partides compartides
+Shared save backups ||| Còpies de partides compartides
+Move back to the default folder ||| Torna a la carpeta per defecte
+Move shared saves to this folder? ||| Voleu moure les partides compartides a aquesta carpeta?
+Private saves and backup history will stay where they are. ||| Les partides privades i l’historial de còpies de seguretat es mantindran al seu lloc.
+Restore the shared backup from {0}? ||| Voleu restaurar la còpia compartida del {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Se substituirà el progrés compartit de tots els executors participants. Primer es verificarà una còpia de seguretat. Les partides privades no canviaran.
+Shared saves and the best independent save each get {0} backup slots. ||| Hi ha {0} espais per a les partides compartides i tants més per a la millor partida independent.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Navega pel launcher amb un comandament Xbox (XInput): creu direccional o palanca esquerra per moure't, A per seleccionar, B per tornar, LB/RB per canviar de pàgina. Es pausa mentre hi ha un joc en marxa. Els comandaments de PlayStation funcionen amb Steam Input o DS4Windows.
 New ||| Nou
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Encara no s'ha trobat. Inicia CNF una vegada perquè es creï la carpeta data\\TITLE_ID\\saves i després prem Actualitza.

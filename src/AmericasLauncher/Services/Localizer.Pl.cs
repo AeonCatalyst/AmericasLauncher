@@ -1312,6 +1312,14 @@ GAME EXE (game_scarlett_master.exe) ||| PLIK EXE GRY (game_scarlett_master.exe)
 Install failed:  ||| Instalacja nie powiodła się: 
 Launch Options ||| Opcje uruchamiania
 Move folder ||| Przenieś folder
+Shared saves ||| Wspólne zapisy
+Shared save backups ||| Kopie zapasowe wspólnych zapisów
+Move back to the default folder ||| Przenieś z powrotem do folderu domyślnego
+Move shared saves to this folder? ||| Przenieść wspólne zapisy do tego folderu?
+Private saves and backup history will stay where they are. ||| Prywatne zapisy i historia kopii zapasowych pozostaną na miejscu.
+Restore the shared backup from {0}? ||| Przywrócić wspólną kopię zapasową z {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Wspólny postęp zostanie zastąpiony we wszystkich dołączonych runnerach. Launcher najpierw sprawdzi kopię zapasową. Prywatne zapisy pozostaną bez zmian.
+Shared saves and the best independent save each get {0} backup slots. ||| Wspólne zapisy i najlepszy niezależny zapis mają po {0} miejsc na kopie zapasowe.
 New ||| Nowy
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Jeszcze nie znaleziono. Uruchom CNF raz, aby utworzyć folder data\\TITLE_ID\\saves, a następnie naciśnij Odśwież.
 Open this runner's GitHub page in your browser. ||| Otwórz stronę GitHub tego runnera w przeglądarce.

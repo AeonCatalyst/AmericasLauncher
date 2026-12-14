@@ -1282,6 +1282,14 @@ Install failed:  ||| 安裝失敗：
 Launch Options ||| 啟動選項
 Launcher Language ||| 啟動器語言
 Move folder ||| 移動資料夾
+Shared saves ||| 共用存檔
+Shared save backups ||| 共用存檔備份
+Move back to the default folder ||| 移回預設資料夾
+Move shared saves to this folder? ||| 要將共用存檔移至此資料夾嗎？
+Private saves and backup history will stay where they are. ||| 個人存檔和備份記錄會保留在原本的位置。
+Restore the shared backup from {0}? ||| 要還原 {0} 的共用備份嗎？
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| 這會取代所有參與共用之執行器的共用進度。啟動器會先驗證一份備份。個人存檔維持不變。
+Shared saves and the best independent save each get {0} backup slots. ||| 共用存檔和最佳獨立存檔各有 {0} 個備份欄位。
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| 使用 Xbox（XInput）控制器瀏覽啟動器：方向鍵或左搖桿移動，A 選取，B 返回，LB/RB 切換頁面。遊戲執行時暫停。PlayStation 控制器可透過 Steam Input 或 DS4Windows 使用。
 New ||| 新增
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| 尚未找到。請先啟動一次 CNF 以建立 data\\TITLE_ID\\saves 資料夾，然後按下重新整理。

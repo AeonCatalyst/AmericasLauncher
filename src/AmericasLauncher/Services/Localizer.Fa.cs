@@ -1305,6 +1305,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| نصب ناموفق بود: 
 Launch Options ||| گزینه‌های اجرا
 Move folder ||| انتقال پوشه
+Shared saves ||| ذخیره‌های مشترک
+Shared save backups ||| نسخه‌های پشتیبان ذخیره‌های مشترک
+Move back to the default folder ||| بازگرداندن به پوشهٔ پیش‌فرض
+Move shared saves to this folder? ||| ذخیره‌های مشترک به این پوشه منتقل شوند؟
+Private saves and backup history will stay where they are. ||| ذخیره‌های شخصی و تاریخچهٔ پشتیبان‌ها در جای خود می‌مانند.
+Restore the shared backup from {0}? ||| نسخهٔ پشتیبان مشترک مربوط به {0} بازیابی شود؟
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| پیشرفت مشترک برای همهٔ اجراکننده‌های عضو جایگزین می‌شود. راه‌انداز ابتدا یک نسخهٔ پشتیبان را بررسی می‌کند. ذخیره‌های شخصی تغییری نمی‌کنند.
+Shared saves and the best independent save each get {0} backup slots. ||| ذخیره‌های مشترک و بهترین ذخیرهٔ مستقل هر کدام {0} جایگاه پشتیبان دارند.
 New ||| جدید
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| هنوز پیدا نشد. یک بار CNF را اجرا کنید تا پوشه data\\TITLE_ID\\saves ساخته شود، سپس روی تازه‌سازی بزنید.
 Open this runner's GitHub page in your browser. ||| صفحه GitHub این ران‌نر را در مرورگر باز کنید.

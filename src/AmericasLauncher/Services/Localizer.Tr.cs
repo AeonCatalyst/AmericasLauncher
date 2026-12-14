@@ -1299,6 +1299,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Kurulum başarısız oldu: 
 Launch Options ||| Başlatma Seçenekleri
 Move folder ||| Klasörü taşı
+Shared saves ||| Paylaşılan kayıtlar
+Shared save backups ||| Paylaşılan kayıt yedekleri
+Move back to the default folder ||| Varsayılan klasöre geri taşı
+Move shared saves to this folder? ||| Paylaşılan kayıtlar bu klasöre taşınsın mı?
+Private saves and backup history will stay where they are. ||| Özel kayıtlar ve yedekleme geçmişi mevcut konumlarında kalır.
+Restore the shared backup from {0}? ||| {0} tarihli paylaşılan yedek geri yüklensin mi?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Tüm katılımcı çalıştırıcıların paylaşılan ilerlemesi değiştirilecek. Başlatıcı önce bir yedeği doğrulayacak. Özel kayıtlar değişmeyecek.
+Shared saves and the best independent save each get {0} backup slots. ||| Paylaşılan kayıtlar ve en iyi bağımsız kayıt için ayrı ayrı {0} yedekleme yuvası bulunur.
 New ||| Yeni
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Henüz bulunamadı. data\\TITLE_ID\\saves klasörü oluşsun diye CNF'yi bir kez başlatın, ardından Yenile'ye basın.
 Open this runner's GitHub page in your browser. ||| Bu runner'ın GitHub sayfasını tarayıcınızda açın.

@@ -1251,6 +1251,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| فشل التثبيت: 
 Launcher Language ||| لغة اللانشر
 Move folder ||| نقل المجلد
+Shared saves ||| الحفظات المشتركة
+Shared save backups ||| النسخ الاحتياطية للحفظات المشتركة
+Move back to the default folder ||| نقل إلى المجلد الافتراضي مجددًا
+Move shared saves to this folder? ||| هل تريد نقل الحفظات المشتركة إلى هذا المجلد؟
+Private saves and backup history will stay where they are. ||| ستبقى الحفظات الخاصة وسجل النسخ الاحتياطية في مكانهما.
+Restore the shared backup from {0}? ||| هل تريد استعادة النسخة الاحتياطية المشتركة من {0}؟
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| سيؤدي هذا إلى استبدال التقدم المشترك لكل مشغّل مشارك. سيتحقق المشغّل من نسخة احتياطية أولًا. ستبقى الحفظات الخاصة كما هي.
+Shared saves and the best independent save each get {0} backup slots. ||| تتوفر {0} خانات نسخ احتياطي لكل من الحفظات المشتركة وأفضل حفظ مستقل.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| تنقّل في اللانشر بيد تحكم Xbox (XInput): الأسهم أو العصا اليسرى للتنقل، وA للاختيار، وB للرجوع، وLB/RB للتبديل بين الصفحات. يتوقف أثناء تشغيل اللعبة. أيادي PlayStation تعمل عبر Steam Input أو DS4Windows.
 New ||| جديد
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| لم يُعثر عليه بعد. شغّل CNF مرة واحدة حتى يُنشأ مجلد data\\TITLE_ID\\saves الخاص به، ثم اضغط «تحديث».

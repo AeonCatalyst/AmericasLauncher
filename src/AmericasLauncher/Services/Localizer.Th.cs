@@ -1300,6 +1300,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| การติดตั้งล้มเหลว: 
 Launch Options ||| ตัวเลือกการเปิดเกม
 Move folder ||| ย้ายโฟลเดอร์
+Shared saves ||| เซฟที่ใช้ร่วมกัน
+Shared save backups ||| ข้อมูลสำรองของเซฟที่ใช้ร่วมกัน
+Move back to the default folder ||| ย้ายกลับไปยังโฟลเดอร์เริ่มต้น
+Move shared saves to this folder? ||| ย้ายเซฟที่ใช้ร่วมกันไปยังโฟลเดอร์นี้หรือไม่
+Private saves and backup history will stay where they are. ||| เซฟส่วนตัวและประวัติการสำรองข้อมูลจะยังอยู่ที่เดิม
+Restore the shared backup from {0}? ||| คืนค่าข้อมูลสำรองที่ใช้ร่วมกันจาก {0} หรือไม่
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| การดำเนินการนี้จะแทนที่ความคืบหน้าที่ใช้ร่วมกันของตัวรันทุกตัวที่เข้าร่วม ตัวเปิดเกมจะตรวจสอบข้อมูลสำรองก่อน เซฟส่วนตัวจะไม่เปลี่ยนแปลง
+Shared saves and the best independent save each get {0} backup slots. ||| เซฟที่ใช้ร่วมกันและเซฟแยกที่ดีที่สุดมีช่องสำรองข้อมูลอย่างละ {0} ช่อง
 New ||| ใหม่
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| ยังไม่พบ เปิด CNF หนึ่งครั้งเพื่อให้สร้างโฟลเดอร์ data\\TITLE_ID\\saves แล้วกดรีเฟรช
 Open this runner's GitHub page in your browser. ||| เปิดหน้า GitHub ของ runner นี้ในเบราว์เซอร์ของคุณ

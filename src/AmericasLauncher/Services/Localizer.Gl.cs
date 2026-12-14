@@ -1282,6 +1282,14 @@ Install failed:  ||| Fallou a instalación:
 Launch Options ||| Opcións de inicio
 Launcher Language ||| Idioma do launcher
 Move folder ||| Mover cartafol
+Shared saves ||| Partidas compartidas
+Shared save backups ||| Copias de partidas compartidas
+Move back to the default folder ||| Volver ao cartafol predeterminado
+Move shared saves to this folder? ||| Mover as partidas compartidas a este cartafol?
+Private saves and backup history will stay where they are. ||| As partidas privadas e o historial de copias de seguranza quedarán onde están.
+Restore the shared backup from {0}? ||| Restaurar a copia compartida do {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Substituirase o progreso compartido de todos os executores participantes. Primeiro verificarase unha copia de seguranza. As partidas privadas non cambiarán.
+Shared saves and the best independent save each get {0} backup slots. ||| Hai {0} espazos para as partidas compartidas e outros tantos para a mellor partida independente.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Navega polo launcher cun mando de Xbox (XInput): cruceta ou stick esquerdo para moverte, A para seleccionar, B para volver, LB/RB para cambiar de páxina. Detense mentres hai un xogo en execución. Os mandos de PlayStation funcionan a través de Steam Input ou DS4Windows.
 New ||| Novo
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Aínda non se atopou. Inicia CNF unha vez para que se cree o cartafol data\\TITLE_ID\\saves e logo preme en Actualizar.

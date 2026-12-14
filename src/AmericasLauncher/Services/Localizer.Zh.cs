@@ -1300,6 +1300,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| 安装失败： 
 Launch Options ||| 启动选项
 Move folder ||| 移动文件夹
+Shared saves ||| 共享存档
+Shared save backups ||| 共享存档备份
+Move back to the default folder ||| 移回默认文件夹
+Move shared saves to this folder? ||| 要将共享存档移至此文件夹吗？
+Private saves and backup history will stay where they are. ||| 个人存档和备份历史记录将保留在原位置。
+Restore the shared backup from {0}? ||| 要恢复 {0} 的共享备份吗？
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| 这将替换所有参与共享的运行器的共享进度。启动器会先验证一份备份。个人存档保持不变。
+Shared saves and the best independent save each get {0} backup slots. ||| 共享存档和最佳独立存档各有 {0} 个备份槽位。
 New ||| 新建
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| 尚未找到。请先启动一次 CNF，以创建 data\\TITLE_ID\\saves 文件夹，然后点击刷新。
 Open this runner's GitHub page in your browser. ||| 在浏览器中打开此运行器的 GitHub 页面。

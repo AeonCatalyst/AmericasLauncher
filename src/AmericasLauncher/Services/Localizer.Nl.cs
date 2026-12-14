@@ -1557,6 +1557,14 @@ Found automatically in the CNF-Larp-Community folder: data\&lt;TITLE_ID&gt;\save
 Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gevonden: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. De title-ID verschilt per computer, dus de launcher zoekt hem voor je op. De map kan hier niet worden gewijzigd.
 Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gevonden: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. De title-ID verschilt per computer, dus de launcher zoekt hem voor je op. De map kan hier niet worden gewijzigd.
 Move folder ||| Map verplaatsen
+Shared saves ||| Gedeelde opgeslagen spellen
+Shared save backups ||| Back-ups van gedeelde spellen
+Move back to the default folder ||| Terug naar de standaardmap verplaatsen
+Move shared saves to this folder? ||| Gedeelde opgeslagen spellen naar deze map verplaatsen?
+Private saves and backup history will stay where they are. ||| Privéspelstanden en de back-upgeschiedenis blijven op hun huidige locatie.
+Restore the shared backup from {0}? ||| De gedeelde back-up van {0} terugzetten?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| De gedeelde voortgang wordt voor alle deelnemende runners vervangen. De launcher controleert eerst een back-up. Privéspelstanden blijven ongewijzigd.
+Shared saves and the best independent save each get {0} backup slots. ||| Gedeelde spellen en de beste afzonderlijke spelstand krijgen elk {0} back-upplaatsen.
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Nog niet gevonden. Start CNF één keer zodat de map data\\TITLE_ID\\saves wordt aangemaakt en druk daarna op Vernieuwen.
 Open this runner's GitHub page in your browser. ||| Open de GitHub-pagina van deze runner in je browser.
 Please select the required information from the log. ||| Selecteer de vereiste informatie uit het logboek.

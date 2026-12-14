@@ -432,7 +432,10 @@ public partial class MainWindow
             Margin = new Thickness(0, -1, 0, 0),
             ToolTip = null,
         };
-        ToolTipService.SetToolTip(toggle, Localizer.T("Keeps your best save in {0} backup slots.").Replace("{0}", SaveBackupStore.SlotCount.ToString()));
+        var hint = _saveBackupScanned.Any(s => s.Source.Shared != null)
+            ? Localizer.T("Shared saves and the best independent save each get {0} backup slots.")
+            : Localizer.T("Keeps your best save in {0} backup slots.");
+        ToolTipService.SetToolTip(toggle, hint.Replace("{0}", SaveBackupStore.SlotCount.ToString()));
         toggle.Click += async (_, _) =>
         {
             _config.SaveBackupAuto = toggle.IsChecked == true;
@@ -692,11 +695,12 @@ public partial class MainWindow
             store == _sharedSaves.Backups ? "Restore shared progress or choose an independent runner" : "Put this save back into a runner's saves folder"));
         actions.Children.Add(RowButton(e.Locked ? "Unlock" : "Lock", e.Locked ? "" : "", true, () =>
             RunSaveBackupActionAsync("", async () =>
-        {
-            var wasLocked = e.Locked;
-            await Task.Run(() => store.SetLocked(e, !e.Locked));
-            return wasLocked ? "Unlocked: this backup can make room for newer ones." : "Locked: this backup is kept when the slots fill up.";
-        }, allowDuringFolderConflict: true), e.Locked ? "Let the rotation delete this backup when the slots are full" : "Keep this backup: the rotation never deletes a locked backup"));
+            {
+                var locked = !e.Locked;
+                await Task.Run(() => store.SetLocked(e, locked));
+                return locked ? "Locked: this backup is kept when the slots fill up." : "Unlocked: this backup can make room for newer ones.";
+            }, allowDuringFolderConflict: true),
+            e.Locked ? "Let the rotation delete this backup when the slots are full" : "Keep this backup: the rotation never deletes a locked backup"));
         actions.Children.Add(RowButton("Delete", "", true, () => DeleteBackupAsync(store, e)));
         text.Children.Add(actions);
         return grid;

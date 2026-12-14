@@ -1245,6 +1245,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Instalarea a eșuat: 
 Launcher Language ||| Limba launcherului
 Move folder ||| Mută folderul
+Shared saves ||| Salvări partajate
+Shared save backups ||| Copii ale salvărilor partajate
+Move back to the default folder ||| Mută înapoi în folderul implicit
+Move shared saves to this folder? ||| Muți salvările partajate în acest folder?
+Private saves and backup history will stay where they are. ||| Salvările private și istoricul copiilor de siguranță vor rămâne la locul lor.
+Restore the shared backup from {0}? ||| Restaurezi copia partajată din {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Progresul partajat va fi înlocuit pentru toți executanții participanți. Lansatorul va verifica mai întâi o copie de siguranță. Salvările private rămân neschimbate.
+Shared saves and the best independent save each get {0} backup slots. ||| Salvările partajate și cea mai bună salvare independentă au fiecare câte {0} locuri pentru copii de siguranță.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Navigați prin launcher cu un controler Xbox (XInput): crucea sau joystickul stâng pentru deplasare, A pentru selectare, B pentru înapoi, LB/RB pentru schimbarea paginilor. Se suspendă cât timp rulează un joc. Gamepadurile PlayStation funcționează prin Steam Input sau DS4Windows.
 New ||| Nou
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Nu a fost găsit încă. Porniți CNF o dată, ca să se creeze folderul data\\TITLE_ID\\saves, apoi apăsați „Reîmprospătează”.

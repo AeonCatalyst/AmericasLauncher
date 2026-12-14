@@ -46,9 +46,9 @@ public partial class MainWindow
     internal async Task<bool> RestoreSharedSavesAsync(SaveBackupStore.Entry backup, string folder)
     {
         Dispatcher.VerifyAccess();
-        var message = "Restore the shared backup from " + backup.CreatedUtc.ToLocalTime().ToString("g") + "?\n\n"
-            + "This replaces shared progress for every participating runner. The launcher will verify a backup of the current shared saves first. "
-            + "Each runner's private saves stay unchanged.\n\n" + folder;
+        var message = string.Format(Localizer.T("Restore the shared backup from {0}?"), backup.CreatedUtc.ToLocalTime().ToString("g"))
+            + "\n\n" + Localizer.T("This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged.")
+            + "\n\n" + folder;
         if (LocBox.Show(message, "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return false;
         await ChangeSharedSavesAsync(() => _sharedSaves.RestoreBackup(backup, folder));
@@ -94,8 +94,8 @@ public partial class MainWindow
                 }
                 var target = _sharedSaves.Destination(parent);
                 if (string.Equals(current, target, StringComparison.OrdinalIgnoreCase)) return;
-                if (LocBox.Show("Move shared saves to this folder?\n\n" + target
-                    + "\n\nPrivate saves and backup history will stay where they are.", "Folders",
+                if (LocBox.Show(Localizer.T("Move shared saves to this folder?") + "\n\n" + target
+                    + "\n\n" + Localizer.T("Private saves and backup history will stay where they are."), "Folders",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             }
             await MoveSharedSavesAsync(current, parent);

@@ -1251,6 +1251,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Не вдалося встановити: 
 Launcher Language ||| Мова лаунчера
 Move folder ||| Перемістити папку
+Shared saves ||| Спільні збереження
+Shared save backups ||| Резервні копії спільних збережень
+Move back to the default folder ||| Повернути до стандартної папки
+Move shared saves to this folder? ||| Перемістити спільні збереження до цієї папки?
+Private saves and backup history will stay where they are. ||| Особисті збереження та історія резервних копій залишаться на місці.
+Restore the shared backup from {0}? ||| Відновити спільну резервну копію від {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Спільний прогрес буде замінено для всіх підключених засобів запуску. Спочатку лаунчер перевірить резервну копію. Особисті збереження не зміняться.
+Shared saves and the best independent save each get {0} backup slots. ||| Спільні збереження та найкраще окреме збереження мають по {0} слотів для резервних копій.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Керуйте лаунчером контролером Xbox (XInput): хрестовина або лівий стик — переміщення, A — вибір, B — назад, LB/RB — перемикання сторінок. Призупиняється, поки запущена гра. Геймпади PlayStation працюють через Steam Input або DS4Windows.
 New ||| Нове
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Ще не знайдено. Запустіть CNF один раз, щоб створилася папка data\\TITLE_ID\\saves, потім натисніть «Перезавантажити».

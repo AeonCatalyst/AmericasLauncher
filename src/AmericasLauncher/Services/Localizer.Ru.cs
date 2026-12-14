@@ -1309,6 +1309,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Не удалось установить: 
 Launch Options ||| Параметры запуска
 Move folder ||| Переместить папку
+Shared saves ||| Общие сохранения
+Shared save backups ||| Резервные копии общих сохранений
+Move back to the default folder ||| Вернуть в папку по умолчанию
+Move shared saves to this folder? ||| Переместить общие сохранения в эту папку?
+Private saves and backup history will stay where they are. ||| Личные сохранения и история резервных копий останутся на месте.
+Restore the shared backup from {0}? ||| Восстановить общую резервную копию от {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Общий прогресс будет заменён для всех подключённых раннеров. Лаунчер сначала проверит резервную копию. Личные сохранения не изменятся.
+Shared saves and the best independent save each get {0} backup slots. ||| Для общих сохранений и лучшего отдельного сохранения доступно по {0} слотов резервного копирования.
 New ||| Новый
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Пока не найдено. Запустите CNF один раз, чтобы создалась папка data\\TITLE_ID\\saves, затем нажмите «Обновить».
 Open this runner's GitHub page in your browser. ||| Открыть страницу GitHub этого раннера в браузере.

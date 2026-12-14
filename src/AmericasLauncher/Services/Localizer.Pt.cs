@@ -1307,6 +1307,14 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Falha na instalação: 
 Launch Options ||| Opções de inicialização
 Move folder ||| Mover pasta
+Shared saves ||| Salvamentos compartilhados
+Shared save backups ||| Backups de salvamentos compartilhados
+Move back to the default folder ||| Mover de volta para a pasta padrão
+Move shared saves to this folder? ||| Mover os salvamentos compartilhados para esta pasta?
+Private saves and backup history will stay where they are. ||| Os salvamentos privados e o histórico de backups permanecerão onde estão.
+Restore the shared backup from {0}? ||| Restaurar o backup compartilhado de {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| O progresso compartilhado será substituído para todos os executores participantes. O inicializador verificará um backup primeiro. Os salvamentos privados permanecerão intactos.
+Shared saves and the best independent save each get {0} backup slots. ||| Os salvamentos compartilhados e o melhor salvamento independente têm {0} espaços de backup cada.
 New ||| Novo
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Ainda não encontrado. Inicie o CNF uma vez para que a pasta data\\TITLE_ID\\saves seja criada e depois pressione Atualizar.
 Open this runner's GitHub page in your browser. ||| Abrir a página do GitHub deste runner no seu navegador.

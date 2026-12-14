@@ -1556,6 +1556,14 @@ Found automatically in the CNF-Larp-Community folder: data\&lt;TITLE_ID&gt;\save
 Found automatically: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden: %LOCALAPPDATA%\darner\data\&lt;TITLE_ID&gt;\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.
 Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Automatisch gefunden: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. Die Title-ID ist auf jedem Computer anders, daher sucht der Launcher sie für dich. Der Ordner kann hier nicht geändert werden.
 Move folder ||| Ordner verschieben
+Shared saves ||| Gemeinsame Spielstände
+Shared save backups ||| Sicherungen gemeinsamer Spielstände
+Move back to the default folder ||| Zurück in den Standardordner verschieben
+Move shared saves to this folder? ||| Gemeinsame Spielstände in diesen Ordner verschieben?
+Private saves and backup history will stay where they are. ||| Private Spielstände und der Sicherungsverlauf bleiben an ihrem bisherigen Speicherort.
+Restore the shared backup from {0}? ||| Gemeinsame Sicherung vom {0} wiederherstellen?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Der gemeinsame Fortschritt wird für alle beteiligten Runner ersetzt. Der Launcher prüft zuerst eine Sicherung. Private Spielstände bleiben unverändert.
+Shared saves and the best independent save each get {0} backup slots. ||| Gemeinsame Spielstände und der beste separate Spielstand haben je {0} Sicherungsplätze.
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Noch nicht gefunden. Starte CNF einmal, damit der Ordner data\\TITLE_ID\\saves erstellt wird, und klicke dann auf Aktualisieren.
 Open this runner's GitHub page in your browser. ||| Öffne die GitHub-Seite dieses Runners in deinem Browser.
 Please select the required information from the log. ||| Bitte wähle die benötigten Informationen aus dem Protokoll aus.
