@@ -1494,7 +1494,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| Değişiklikler hemen kaydedilir. Oyun çalışırken çoğunu okur.
 Choose a SumoNoir Achievements version to download: ||| İndirilecek bir SumoNoir Achievements sürümü seçin:
-Choose a Vice Mod + Custom Radio version to download: ||| İndirilecek bir Vice Mod + Custom Radio sürümü seçin:
+Choose a Vise Mod + Custom Radio version to download: ||| İndirilecek bir Vise Mod + Custom Radio sürümü seçin:
 Choose the folder that has {0} ||| {0} içeren klasörü seçin
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Vodka'nın veri, önbellek veya mod klasörünün üst klasörünü seçin.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Önce Steam'i kapatın, sonra tekrar deneyin. Steam çalışırken kısayol dosyasını yeniden yazar, değişiklik kaybolur.
@@ -1506,8 +1506,8 @@ Cool Start ||| Temiz Başlangıç
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Temiz Başlangıç tamamlandı. Kayıt dışa aktarımlarınız, veriler, modlar ve özel klasörleriniz korundu.
 Could not download Kerosene:  ||| Kerosene indirilemedi: 
 Could not download Menyoo DX12:  ||| Menyoo DX12 indirilemedi: 
-Could not download Vice Mod + Custom Radio:  ||| Vice Mod + Custom Radio indirilemedi: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Kaldırmak için Vice Mod + Custom Radio kurucusu alınamadı: 
+Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio indirilemedi: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Kaldırmak için Vise Mod + Custom Radio kurucusu alınamadı: 
 Could not install SumoNoir Achievements:  ||| SumoNoir Achievements kurulamadı: 
 Could not move the MiniXS folder:  ||| MiniXS klasörü taşınamadı: 
 Could not move the Vodka folder:  ||| Vodka klasörü taşınamadı: 
@@ -1515,17 +1515,17 @@ Could not open the music folder:  ||| Müzik klasörü açılamadı:
 Could not open truekeys.ini:  ||| truekeys.ini açılamadı: 
 Could not read the SumoNoir Achievements release page:  ||| SumoNoir Achievements sürüm sayfası okunamadı: 
 Could not read the SumoNoir Achievements releases:  ||| SumoNoir Achievements sürümleri okunamadı: 
-Could not read the Vice Mod + Custom Radio release page:  ||| Vice Mod + Custom Radio sürüm sayfası okunamadı: 
-Could not read the Vice Mod + Custom Radio releases:  ||| Vice Mod + Custom Radio sürümleri okunamadı: 
+Could not read the Vise Mod + Custom Radio release page:  ||| Vise Mod + Custom Radio sürüm sayfası okunamadı: 
+Could not read the Vise Mod + Custom Radio releases:  ||| Vise Mod + Custom Radio sürümleri okunamadı: 
 Could not start the Kerosene script:  ||| Kerosene betiği başlatılamadı: 
 Could not start the Menyoo installer:  ||| Menyoo kurucusu başlatılamadı: 
-Could not start the Vice Mod + Custom Radio installer:  ||| Vice Mod + Custom Radio kurucusu başlatılamadı: 
+Could not start the Vise Mod + Custom Radio installer:  ||| Vise Mod + Custom Radio kurucusu başlatılamadı: 
 Delete Achievements.dll from:  ||| Achievements.dll şuradan silinsin: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Vodka'nın kullandığı çalışma zamanı dosyalarını indirin. "Tümünü indir" her dosyayı vodka.exe'nin yanına koyar.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Darner için modlar etkinleştirilsin mi? Darner, bir sonraki başlatılışında mod klasöründeki her DLL'i yükleyecek.
 Install Achievements.dll into: ||| Achievements.dll şuraya kurulsun:
 Install an older SumoNoir Achievements ||| Daha eski bir SumoNoir Achievements kur
-Install an older Vice Mod + Custom Radio ||| Daha eski bir Vice Mod + Custom Radio kur
+Install an older Vise Mod + Custom Radio ||| Daha eski bir Vise Mod + Custom Radio kur
 Install into the plugins folder of: ||| Şunun plugins klasörüne kurun:
 Installs on this PC ||| Bu PC'ye kurulur
 Kerosene is not installed for any runner. ||| Kerosene hiçbir runner için kurulu değil.
@@ -1533,7 +1533,7 @@ Larp build (not recognised) ||| Larp derlemesi (tanınmadı)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Vodka klasörünü taşı
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Achievements.dll içeren bir SumoNoir Achievements sürümü bulunamadı.
-No Vice Mod + Custom Radio release with  ||| Şunu içeren bir Vice Mod + Custom Radio sürümü bulunamadı: 
+No Vise Mod + Custom Radio release with  ||| Şunu içeren bir Vise Mod + Custom Radio sürümü bulunamadı: 
 No default builds or caches to remove. Custom folders are kept. ||| Silinecek varsayılan derleme veya önbellek yok. Özel klasörler korunur.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Oyun exe'si olan bir larp veya Vodka runner'ı bulunamadı. Önce runner'ın klasörünü ayarlayın (Oyna düğmesinin altında).
 No releases with a Windows zip or exe were found. ||| Windows zip veya exe içeren sürüm bulunamadı.

@@ -1500,7 +1500,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| Els canvis es desen a l'instant. El joc llegeix la majoria mentre s'executa.
 Choose a SumoNoir Achievements version to download: ||| Tria una versió de SumoNoir Achievements per descarregar:
-Choose a Vice Mod + Custom Radio version to download: ||| Tria una versió de Vice Mod + Custom Radio per descarregar:
+Choose a Vise Mod + Custom Radio version to download: ||| Tria una versió de Vise Mod + Custom Radio per descarregar:
 Choose the folder that has {0} ||| Tria la carpeta que conté {0}
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Tria la carpeta pare de les dades, la memòria cau o la carpeta de mods de Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Tanca Steam primer i torna-ho a provar. Steam reescriu el seu fitxer de dreceres mentre s'executa, així que el canvi es perdria.
@@ -1512,8 +1512,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start ha acabat. Es van conservar les teves exportacions de partides, dades, mods i carpetes personalitzades.
 Could not download Kerosene:  ||| No s'ha pogut descarregar Kerosene: 
 Could not download Menyoo DX12:  ||| No s'ha pogut descarregar Menyoo DX12: 
-Could not download Vice Mod + Custom Radio:  ||| No s'ha pogut descarregar Vice Mod + Custom Radio: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| No s'ha pogut obtenir l'instal·lador de Vice Mod + Custom Radio per eliminar-lo: 
+Could not download Vise Mod + Custom Radio:  ||| No s'ha pogut descarregar Vise Mod + Custom Radio: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| No s'ha pogut obtenir l'instal·lador de Vise Mod + Custom Radio per eliminar-lo: 
 Could not install SumoNoir Achievements:  ||| No s'ha pogut instal·lar SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| No s'ha pogut moure la carpeta de MiniXS: 
 Could not move the Vodka folder:  ||| No s'ha pogut moure la carpeta de Vodka: 
@@ -1521,17 +1521,17 @@ Could not open the music folder:  ||| No s'ha pogut obrir la carpeta de música:
 Could not open truekeys.ini:  ||| No s'ha pogut obrir truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| No s'ha pogut llegir la pàgina de releases de SumoNoir Achievements: 
 Could not read the SumoNoir Achievements releases:  ||| No s'han pogut llegir les releases de SumoNoir Achievements: 
-Could not read the Vice Mod + Custom Radio release page:  ||| No s'ha pogut llegir la pàgina de releases de Vice Mod + Custom Radio: 
-Could not read the Vice Mod + Custom Radio releases:  ||| No s'han pogut llegir les releases de Vice Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio release page:  ||| No s'ha pogut llegir la pàgina de releases de Vise Mod + Custom Radio: 
+Could not read the Vise Mod + Custom Radio releases:  ||| No s'han pogut llegir les releases de Vise Mod + Custom Radio: 
 Could not start the Kerosene script:  ||| No s'ha pogut iniciar el script de Kerosene: 
 Could not start the Menyoo installer:  ||| No s'ha pogut iniciar l'instal·lador de Menyoo: 
-Could not start the Vice Mod + Custom Radio installer:  ||| No s'ha pogut iniciar l'instal·lador de Vice Mod + Custom Radio: 
+Could not start the Vise Mod + Custom Radio installer:  ||| No s'ha pogut iniciar l'instal·lador de Vise Mod + Custom Radio: 
 Delete Achievements.dll from:  ||| Elimina Achievements.dll de: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Descarrega els fitxers de runtime que fa servir Vodka. "Descarrega-ho tot" posa cada fitxer al costat de vodka.exe.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Activar els mods per a Darner? Darner carregarà totes les DLL de la seva carpeta de mods la propera vegada que s'iniciï.
 Install Achievements.dll into: ||| Instal·la Achievements.dll a:
 Install an older SumoNoir Achievements ||| Instal·la una SumoNoir Achievements anterior
-Install an older Vice Mod + Custom Radio ||| Instal·la un Vice Mod + Custom Radio anterior
+Install an older Vise Mod + Custom Radio ||| Instal·la un Vise Mod + Custom Radio anterior
 Install into the plugins folder of: ||| Instal·la a la carpeta de plugins de:
 Installs on this PC ||| S'instal·la en aquest PC
 Kerosene is not installed for any runner. ||| Kerosene no està instal·lat per a cap runner.
@@ -1539,7 +1539,7 @@ Larp build (not recognised) ||| Compilació de larp (no reconeguda)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Mou la carpeta de Vodka
 No SumoNoir Achievements release with an Achievements.dll was found. ||| No s'ha trobat cap release de SumoNoir Achievements amb Achievements.dll.
-No Vice Mod + Custom Radio release with  ||| No s'ha trobat cap release de Vice Mod + Custom Radio amb 
+No Vise Mod + Custom Radio release with  ||| No s'ha trobat cap release de Vise Mod + Custom Radio amb 
 No default builds or caches to remove. Custom folders are kept. ||| No hi ha compilacions predeterminades ni memòries cau per eliminar. Les carpetes personalitzades es conserven.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| No s'ha trobat cap runner de larp o Vodka amb el seu exe del joc. Defineix primer la carpeta del runner (sota el seu botó Reproduir).
 No releases with a Windows zip or exe were found. ||| No s'ha trobat cap release amb un zip o exe per a Windows.

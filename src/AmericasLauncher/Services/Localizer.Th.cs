@@ -1495,7 +1495,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| การเปลี่ยนแปลงจะถูกบันทึกทันที เกมอ่านค่าส่วนใหญ่ขณะที่กำลังทำงาน
 Choose a SumoNoir Achievements version to download: ||| เลือกเวอร์ชัน SumoNoir Achievements ที่จะดาวน์โหลด:
-Choose a Vice Mod + Custom Radio version to download: ||| เลือกเวอร์ชัน Vice Mod + Custom Radio ที่จะดาวน์โหลด:
+Choose a Vise Mod + Custom Radio version to download: ||| เลือกเวอร์ชัน Vise Mod + Custom Radio ที่จะดาวน์โหลด:
 Choose the folder that has {0} ||| เลือกโฟลเดอร์ที่มี {0}
 Choose the parent folder of Vodka's data, cache or mods folder. ||| เลือกโฟลเดอร์แม่ของโฟลเดอร์ data, cache หรือ mods ของ Vodka
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| ปิด Steam ก่อนแล้วลองใหม่ Steam จะเขียนไฟล์ทางลัดใหม่ขณะที่ทำงาน ทำให้การเปลี่ยนแปลงจะหายไป
@@ -1507,8 +1507,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start เสร็จสิ้น ไฟล์ส่งออกเซฟ ข้อมูล โฟลเดอร์ mods และโฟลเดอร์ที่กำหนดเองของคุณยังคงอยู่
 Could not download Kerosene:  ||| ไม่สามารถดาวน์โหลด Kerosene ได้: 
 Could not download Menyoo DX12:  ||| ไม่สามารถดาวน์โหลด Menyoo DX12 ได้: 
-Could not download Vice Mod + Custom Radio:  ||| ไม่สามารถดาวน์โหลด Vice Mod + Custom Radio ได้: 
-Could not get the Vice Mod + Custom Radio installer to remove it:  ||| ไม่สามารถดึงตัวติดตั้ง Vice Mod + Custom Radio เพื่อลบได้: 
+Could not download Vise Mod + Custom Radio:  ||| ไม่สามารถดาวน์โหลด Vise Mod + Custom Radio ได้: 
+Could not get the Vise Mod + Custom Radio installer to remove it:  ||| ไม่สามารถดึงตัวติดตั้ง Vise Mod + Custom Radio เพื่อลบได้: 
 Could not install SumoNoir Achievements:  ||| ไม่สามารถติดตั้ง SumoNoir Achievements ได้: 
 Could not move the MiniXS folder:  ||| ไม่สามารถย้ายโฟลเดอร์ MiniXS ได้: 
 Could not move the Vodka folder:  ||| ไม่สามารถย้ายโฟลเดอร์ Vodka ได้: 
@@ -1516,17 +1516,17 @@ Could not open the music folder:  ||| ไม่สามารถเปิดโ
 Could not open truekeys.ini:  ||| ไม่สามารถเปิด truekeys.ini ได้: 
 Could not read the SumoNoir Achievements release page:  ||| ไม่สามารถอ่านหน้า release ของ SumoNoir Achievements ได้: 
 Could not read the SumoNoir Achievements releases:  ||| ไม่สามารถอ่าน release ของ SumoNoir Achievements ได้: 
-Could not read the Vice Mod + Custom Radio release page:  ||| ไม่สามารถอ่านหน้า release ของ Vice Mod + Custom Radio ได้: 
-Could not read the Vice Mod + Custom Radio releases:  ||| ไม่สามารถอ่าน release ของ Vice Mod + Custom Radio ได้: 
+Could not read the Vise Mod + Custom Radio release page:  ||| ไม่สามารถอ่านหน้า release ของ Vise Mod + Custom Radio ได้: 
+Could not read the Vise Mod + Custom Radio releases:  ||| ไม่สามารถอ่าน release ของ Vise Mod + Custom Radio ได้: 
 Could not start the Kerosene script:  ||| ไม่สามารถเริ่มสคริปต์ Kerosene ได้: 
 Could not start the Menyoo installer:  ||| ไม่สามารถเริ่มตัวติดตั้ง Menyoo ได้: 
-Could not start the Vice Mod + Custom Radio installer:  ||| ไม่สามารถเริ่มตัวติดตั้ง Vice Mod + Custom Radio ได้: 
+Could not start the Vise Mod + Custom Radio installer:  ||| ไม่สามารถเริ่มตัวติดตั้ง Vise Mod + Custom Radio ได้: 
 Delete Achievements.dll from:  ||| ลบ Achievements.dll จาก: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| ดาวน์โหลดไฟล์ runtime ที่ Vodka ใช้ "ดาวน์โหลดทั้งหมด" จะวางทุกไฟล์ไว้ข้าง vodka.exe
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| เปิดใช้ mods สำหรับ Darner ไหม Darner จะโหลดทุกไฟล์ DLL ในโฟลเดอร์ mods ตอนเริ่มครั้งถัดไป
 Install Achievements.dll into: ||| ติดตั้ง Achievements.dll ลงใน:
 Install an older SumoNoir Achievements ||| ติดตั้ง SumoNoir Achievements เวอร์ชันเก่า
-Install an older Vice Mod + Custom Radio ||| ติดตั้ง Vice Mod + Custom Radio เวอร์ชันเก่า
+Install an older Vise Mod + Custom Radio ||| ติดตั้ง Vise Mod + Custom Radio เวอร์ชันเก่า
 Install into the plugins folder of: ||| ติดตั้งลงในโฟลเดอร์ plugins ของ:
 Installs on this PC ||| ติดตั้งบนพีซีเครื่องนี้
 Kerosene is not installed for any runner. ||| ยังไม่ได้ติดตั้ง Kerosene ให้กับ runner ใดเลย
@@ -1534,7 +1534,7 @@ Larp build (not recognised) ||| บิลด์ Larp (ไม่รู้จั�
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| ย้ายโฟลเดอร์ Vodka
 No SumoNoir Achievements release with an Achievements.dll was found. ||| ไม่พบ release ของ SumoNoir Achievements ที่มี Achievements.dll
-No Vice Mod + Custom Radio release with  ||| ไม่พบ release ของ Vice Mod + Custom Radio ที่มี 
+No Vise Mod + Custom Radio release with  ||| ไม่พบ release ของ Vise Mod + Custom Radio ที่มี 
 No default builds or caches to remove. Custom folders are kept. ||| ไม่มีบิลด์เริ่มต้นหรือแคชให้ลบ โฟลเดอร์ที่กำหนดเองจะถูกเก็บไว้
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| ไม่พบ runner ของ larp หรือ Vodka ที่มีไฟล์ exe ของเกม ตั้งค่าโฟลเดอร์ของ runner ก่อน (ใต้ปุ่ม Play ของ runner นั้น)
 No releases with a Windows zip or exe were found. ||| ไม่พบ release ที่มีไฟล์ zip หรือ exe สำหรับ Windows
