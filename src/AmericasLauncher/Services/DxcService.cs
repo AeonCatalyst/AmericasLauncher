@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace AmericasLauncher.Services;
 
@@ -101,14 +103,50 @@ public static class DxcService
 /// <summary>
 /// Vodka's replacement shaders declare a variable named "matrix", which HLSL reserves as a type name, so dxc fails
 /// with "template specialization requires 'template<>'". Renames that variable in the local source before the build.
-/// The rename is only applied to the files that declare it, and "git reset" on Update Source restores the original.
+/// Update Source checks for this exact rename before switching revisions.
 /// </summary>
 public static class VodkaShaderFix
 {
-    private static readonly System.Text.RegularExpressions.Regex Declaration =
-        new(@"ByteAddressBuffer\s+matrix\s*=", System.Text.RegularExpressions.RegexOptions.Compiled);
-    private static readonly System.Text.RegularExpressions.Regex Name =
-        new(@"\bmatrix\b", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly Regex Declaration = new(@"ByteAddressBuffer\s+matrix\s*=", RegexOptions.Compiled);
+    private static readonly Regex Name = new(@"\bmatrix\b", RegexOptions.Compiled);
+
+    private static string? ForBuild(string text) => Declaration.IsMatch(text) ? Name.Replace(text, "mtx") : null;
+
+    // --keep correctly refuses to overwrite a modified shader. Undo only the exact build edit,
+    // and only if the incoming revision also changes that file. The caller checked for staged edits.
+    internal static async Task UndoForUpdateAsync(string dir, string target, Action<string> log, CancellationToken ct)
+    {
+        const string shaders = "-- shaders/replace/*.hlsl";
+        static string[] Lines(string output) => output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        var modified = await ProcessRunner.RunAndCaptureAsync("git", $"diff --name-only --diff-filter=M {shaders}", dir, ct);
+        if (modified.Length == 0) return;
+        var incoming = await ProcessRunner.RunAndCaptureAsync("git", $"diff --name-only HEAD {target} {shaders}", dir, ct);
+        foreach (var path in Lines(modified).Intersect(Lines(incoming)))
+        {
+            if (!Regex.IsMatch(path, @"^shaders/replace/[\w.-]+\.hlsl$")) continue;
+            var file = Path.Combine(dir, path);
+            if (new DirectoryInfo(Path.Combine(dir, "shaders")).LinkTarget != null
+                || new DirectoryInfo(Path.Combine(dir, "shaders", "replace")).LinkTarget != null
+                || new FileInfo(file).LinkTarget != null) continue;
+
+            // Ask Git for the unmodified checkout, including this checkout's line endings.
+            var result = await ProcessRunner.RunAndCaptureAsync("git", $"checkout-index --temp -- {path}", dir, ct);
+            var parts = result.TrimEnd().Split('\t');
+            if (parts.Length != 2 || parts[1] != path || !Regex.IsMatch(parts[0], @"^\.merge_file_[A-Za-z0-9]+$")) continue;
+            var original = Path.Combine(dir, parts[0]);
+            try
+            {
+                ct.ThrowIfCancellationRequested();
+                if (ForBuild(File.ReadAllText(original)) is not { } patched) continue;
+                var expected = Encoding.UTF8.GetBytes(patched);
+                if (new FileInfo(file).Length != expected.Length || !File.ReadAllBytes(file).AsSpan().SequenceEqual(expected)) continue;
+                File.Move(original, file, overwrite: true);
+                log("[..] Undid the launcher's matrix rename in " + path);
+            }
+            finally { File.Delete(original); }
+        }
+    }
 
     /// <summary>Returns how many shader files were changed.</summary>
     public static int Apply(string sourceDir, Action<string> log)
@@ -118,9 +156,8 @@ public static class VodkaShaderFix
         var changed = 0;
         foreach (var file in Directory.EnumerateFiles(replace, "*.hlsl"))
         {
-            var text = File.ReadAllText(file);
-            if (!Declaration.IsMatch(text)) continue;
-            File.WriteAllText(file, Name.Replace(text, "mtx"));
+            if (ForBuild(File.ReadAllText(file)) is not { } patched) continue;
+            File.WriteAllText(file, patched);
             changed++;
         }
         if (changed > 0)

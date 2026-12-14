@@ -601,7 +601,7 @@ public sealed class RunnerService
             }
             var target = channel is VodkaSource.Stable or VodkaSource.Version ? $"refs/tags/{tag}"
                 : string.IsNullOrWhiteSpace(p.Branch) ? "origin/HEAD" : $"origin/{p.Branch}";
-            if (!await SwitchSourceRevisionAsync(dir, target, log, ct)) return false;
+            if (!await SwitchSourceRevisionAsync(p, dir, target, log, ct)) return false;
         }
         else
         {
@@ -705,13 +705,22 @@ public sealed class RunnerService
         return false;
     }
 
-    private static async Task<bool> SwitchSourceRevisionAsync(string dir, string target, Action<string> log, CancellationToken ct)
+    private static async Task<bool> SwitchSourceRevisionAsync(RunnerProfile p, string dir, string target, Action<string> log, CancellationToken ct)
     {
         // A reset also clears the index. Never unstage the user's work, even on unrelated files.
         if (await ProcessRunner.RunAsync("git", "diff --cached --quiet HEAD --", dir, log, ct) != 0)
         {
             log("[!!] Could not update the source. Check the Git output and any staged changes in " + dir);
             return false;
+        }
+        if (IsChannelRunner(p))
+        {
+            try { await VodkaShaderFix.UndoForUpdateAsync(dir, target, log, ct); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                log("[!!] Could not check the shader edits from the last build: " + ex.Message);
+                return false;
+            }
         }
         // A file edited and then restored by hand has a new timestamp. Refresh the index's file
         // information so --keep can distinguish that case from a conflicting local change.
@@ -798,7 +807,7 @@ public sealed class RunnerService
             // Determine the upstream tracking branch (e.g. origin/main or origin/master)
             var trackResult = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse --abbrev-ref --symbolic-full-name @{u}", dir, ct);
             var upstream = string.IsNullOrWhiteSpace(trackResult) ? "origin/HEAD" : trackResult.Trim();
-            if (!await SwitchSourceRevisionAsync(dir, upstream, log, ct)) return false;
+            if (!await SwitchSourceRevisionAsync(p, dir, upstream, log, ct)) return false;
         }
         else
         {
@@ -924,7 +933,7 @@ public sealed class RunnerService
         var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
         // Vodka and VIctory-Bogdy both compile the same replacement HLSL shaders, which name a variable 'matrix'
         // (a reserved word in HLSL) and need a dxc that accepts -HV 2021.
-        var isVodka = p.Id is "vodka" or "victory-bogdy";
+        var isVodka = IsChannelRunner(p);
         if (isVodka) VodkaShaderFix.Apply(dir, log);
         // Vodka's shader build needs a dxc that accepts -HV 2021. Name one for the build (unless DXC is already set).
         string? dxcLine = null;
