@@ -367,6 +367,96 @@ try
         && Origin("New chapter") == b.Name && SaveScanner.ContentHash(a.Folder) == privateHash,
         "restart after publishing a restore commits its writers without changing private saves");
     MoveTo(null);
+    var recoveryRoot = Path.Combine(temp.FullName, "recovery", "shared-saves");
+    var repair = new SharedSaves(recoveryRoot);
+    var p = Make("start", "Starting runner");
+    var q = Make("second", "Second runner");
+    Write(p.Folder, "SARC0000", "Starting save");
+    Write(q.Folder, "SARC0000", "Second original");
+    var originalP = SaveScanner.ContentHash(p.Folder);
+    var originalQ = SaveScanner.ContentHash(q.Folder);
+    repair.Enable([p, q], p);
+    repair.Disable();
+    var good = repair.Backups.List().Single();
+    repair.Enable([p, q], null);
+    Directory.Delete(Path.Combine(repair.Folder, "user"), true);
+    repair.Disable();
+    Check(!repair.Read()!.Enabled && !Directory.EnumerateFileSystemEntries(repair.Folder).Any()
+        && SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
+        "turn off after deleting every shared slot still returns both originals");
+    repair.Enable([p, q], null);
+    repair.RestoreBackup(good, repair.Folder);
+    Check(repair.Backups.List().Count == 1 && SaveScanner.ContentHash(q.Folder) == good.Hash,
+        "restore into an empty shared folder needs no empty ZIP");
+
+    var damaged = Path.Combine(repair.Folder, "user", "profile", "SARC0000", "v18", "1");
+    File.WriteAllText(damaged, "bad header");
+    var damagedHash = SaveScanner.ContentHash(repair.Folder);
+    repair.Disable();
+    var raw = repair.Backups.List().Single(e => e.Hash == damagedHash);
+    Check(raw.SlotsInSave == 0 && SaveScanner.ZipContentHash(repair.Backups.PathOf(raw)) == damagedHash
+        && SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
+        "turn off preserves a verified raw copy when all headers are damaged");
+    repair.Enable([p, q], null);
+    repair.RestoreBackup(good, repair.Folder);
+    Check(SaveScanner.ContentHash(p.Folder) == good.Hash && repair.Backups.List().Count == 2,
+        "restore with no readable slots reuses a verified raw backup");
+
+    for (int i = 2; i < SaveBackupStore.SlotCount; i++)
+    {
+        File.WriteAllText(damaged, "bad header " + i);
+        repair.BackUp(repair.Folder, repair.Folder, SaveScanner.Scan(repair.Folder), SaveScanner.ContentHash(repair.Folder), true, "");
+    }
+    foreach (var item in repair.Backups.List()) repair.Backups.SetLocked(item, true);
+    File.WriteAllText(damaged, "damaged without space for a raw backup");
+    var unbacked = SaveScanner.ContentHash(repair.Folder);
+    repair.Disable();
+    Check(!repair.Read()!.Enabled && SaveScanner.ContentHash(repair.Folder) == unbacked, "locked slots cannot trap a damaged group");
+    repair.Enable([p, q], null);
+    var aside = repair.RestoreBackup(good, repair.Folder);
+    Check(aside != null && SaveScanner.ContentHash(aside) == unbacked && SaveScanner.ContentHash(q.Folder) == good.Hash,
+        "if all slots are locked, restore retains the whole damaged folder beside the new save");
+
+    SharedSaves.Recovery ReviewChanges()
+    {
+        try { repair.Move(repair.Folder, null, [p, q]); }
+        catch (SharedSaves.RecoveryNeeded ex) { return ex.Choice; }
+        throw new Exception("A modified folder requires confirmation");
+    }
+    var recoveryIndex = Path.Combine(recoveryRoot, "sharing.json");
+    var interrupted = new SharedSaves.Replacement(Guid.NewGuid(), good.Hash, good.Hash, repair.Read()!.Origins);
+    File.WriteAllText(recoveryIndex, JsonSerializer.Serialize(repair.Read()! with { Restoring = interrupted }));
+    var prior = repair.Folder + interrupted.Suffix;
+    SaveBackupStore.CopySnapshot(repair.Folder, prior);
+    Write(prior, "SARC0004", "Unexpected prior write");
+    var decision = ReviewChanges();
+    Check(decision.Folder == repair.Folder && decision.Other == prior, "recovery identifies the active and changed previous copies");
+    Write(repair.Folder, "SARC0005", "Custom runner");
+    Blocked(() => repair.Recover(decision), "reusing confirmation after another write");
+    repair.Recover(ReviewChanges());
+    Check(repair.Read() is { Restoring: null, Enabled: true } && Directory.Exists(prior)
+        && SaveScanner.ReadSlots(p.Folder).Any(s => s.Title == "Custom runner"), "confirmed restore recovery keeps both changed copies");
+
+    var movedTo = repair.Destination(parent);
+    var parked = repair.Folder + ".moving";
+    var pendingMove = new SharedSaves.Relocation(movedTo, SaveScanner.ContentHash(repair.Folder));
+    File.WriteAllText(recoveryIndex, JsonSerializer.Serialize(repair.Read()! with { Moving = pendingMove }));
+    Directory.Move(repair.Folder, parked);
+    SaveBackupStore.CopySnapshot(parked, movedTo);
+    Write(movedTo, "SARC0006", "After crash");
+    try { repair.BeginPlay(p.Id, p.Name, () => p.Folder); throw new Exception("Allowed playing with an unfinished move"); }
+    catch (IOException ex) { Check(ex.Message.Contains("Save → Folders"), "Play gives a recovery route"); }
+    var moveChoice = ReviewChanges();
+    Check(moveChoice.Folder == movedTo && moveChoice.Other == parked, "move recovery offers the changed destination without discarding the source");
+    repair.Recover(moveChoice);
+    repair.Move(movedTo, null, [p, q]);
+    Check(Directory.Exists(parked) && SaveScanner.ContentHash(parked) == pendingMove.Hash
+        && SaveScanner.ReadSlots(q.Folder).Any(s => s.Title == "After crash"), "a previous move's leftover tree cannot block a new move");
+    Check(SaveScanner.ContentHash(p.Original) == originalP && SaveScanner.ContentHash(q.Original) == originalQ, "recovery leaves private saves alone");
+    repair.Backups.SetLocked(raw, false);
+    repair.Disable();
+    Check(SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
+        "turn off works again after accepting changed files");
     Console.WriteLine("Shared saves checks passed.");
 }
 finally

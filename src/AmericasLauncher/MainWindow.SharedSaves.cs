@@ -51,16 +51,27 @@ public partial class MainWindow
             + "\n\n" + folder;
         if (LocBox.Show(message, "Restore", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return false;
-        await ChangeSharedSavesAsync(() => _sharedSaves.RestoreBackup(backup, folder));
+        string? retained = null;
+        await ChangeSharedSavesAsync(() => retained = _sharedSaves.RestoreBackup(backup, folder));
+        if (retained != null)
+            LocBox.Show("The previous shared saves were kept at " + retained, "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
         return true;
     }
 
     // The picker supplies the parent. A null parent moves the saves back to the launcher.
-    internal Task MoveSharedSavesAsync(string expectedFolder, string? parent)
+    internal async Task MoveSharedSavesAsync(string expectedFolder, string? parent)
     {
         Dispatcher.VerifyAccess();
         var runners = SaveRunners();
-        return ChangeSharedSavesAsync(() => _sharedSaves.Move(expectedFolder, parent, runners));
+        try { await ChangeSharedSavesAsync(() => _sharedSaves.Move(expectedFolder, parent, runners)); }
+        catch (SharedSaves.RecoveryNeeded ex)
+        {
+            var text = "These saves changed after an interruption. Use this copy for shared progress?\n\n" + ex.Choice.Folder
+                + "\n\nCheck that the drive is connected and the folder is complete before continuing.";
+            if (ex.Choice.Other != null) text += "\n\nThe launcher will also keep any files at " + ex.Choice.Other;
+            if (LocBox.Show(text, "Shared saves", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                await ChangeSharedSavesAsync(() => _sharedSaves.Recover(ex.Choice));
+        }
     }
 
     private void RefreshSharedSaveFolder()
@@ -83,6 +94,12 @@ public partial class MainWindow
     {
         try
         {
+            if (SaveRestoreBlockedByGameOrBusy())
+            {
+                LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             if (_sharedSaves.Read() is not { } state) return;
             var current = SharedFolderPath.Text;
             string? parent = null;

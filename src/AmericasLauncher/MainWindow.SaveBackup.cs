@@ -155,7 +155,7 @@ public partial class MainWindow
     /// <summary>The best save: most progress then newest ("progress"), or newest then most progress ("latest").</summary>
     private ScannedSource? PickBestSave(IEnumerable<ScannedSource> scanned)
     {
-        var withSaves = scanned.Where(s => s.HasSaves).ToList();
+        var withSaves = scanned.Where(s => s.HasSaves && s.Source.Shared == null).ToList();
         if (withSaves.Count == 0) return null;
         return _config.SaveBackupPick == "latest"
             ? withSaves.OrderByDescending(s => s.Summary!.SavedAtUtc).ThenByDescending(s => s.Summary!.Progress).First()
@@ -232,7 +232,7 @@ public partial class MainWindow
             _saveBackupScanned = await ScanSourcesAsync(SaveBackupSources());
             _saveBackupLastCheck = DateTime.Now;
             var shared = _saveBackupScanned.FirstOrDefault(s => s.Source.Shared != null);
-            var best = PickBestSave(_saveBackupScanned.Where(s => s.Source.Shared == null));
+            var best = PickBestSave(_saveBackupScanned);
             var lines = new List<string>();
             foreach (var candidate in new[] { shared, best })
             {
@@ -469,7 +469,9 @@ public partial class MainWindow
         bestStack.Children.Add(new TextBlock { Text = "Best save now", Style = (Style)FindResource("StatLabel") });
         var bestLine = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 0), Foreground = ThemeBrushes.Get("Text.Heading") };
         if (best == null)
-            bestLine.Text = "No saves found yet. Start a runner and save the game once, or add a folder below.";
+            bestLine.Text = _saveBackupScanned.Any(s => s.Source.Shared != null)
+                ? "No independent saves found. Shared saves have their own backup history."
+                : "No saves found yet. Start a runner and save the game once, or add a folder below.";
         else
         {
             var s = best.Summary!;
@@ -735,7 +737,8 @@ public partial class MainWindow
         await RunSaveBackupActionAsync("Deleting...", async () =>
         {
             await Task.Run(() => store.Delete(e));
-            _saveBackupSeen.Clear();
+            if (store == _sharedSaves.Backups)
+                _saveBackupSeen.TryRemove(_sharedSaves.DataFolder(_sharedSaves.ReadAvailable()), out _);
             return "Deleted the backup from " + e.CreatedUtc.ToLocalTime().ToString("g") + ".";
         }, allowDuringFolderConflict: true);
     }
@@ -778,7 +781,7 @@ public partial class MainWindow
             try
             {
                 if (await RestoreSharedSavesAsync(e, target.Saves!))
-                    SetSaveBackupStatus("Restored shared saves. The previous progress is backed up.");
+                    SetSaveBackupStatus("Restored shared saves.");
             }
             catch (Exception ex) { LocBox.Show(ex.Message, "Restore", MessageBoxButton.OK, MessageBoxImage.Warning); }
             await RefreshSaveBackupPageAsync();

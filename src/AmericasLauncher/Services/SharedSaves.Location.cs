@@ -5,9 +5,34 @@ namespace AmericasLauncher.Services;
 
 internal sealed partial class SharedSaves
 {
-    internal sealed record Relocation(string To, string Hash);
+    internal sealed record Relocation(string To, string Hash, Guid Id = default);
+    internal sealed record Recovery(string Folder, string Hash, string? Other = null, string? OtherHash = null);
+    internal sealed class RecoveryNeeded(Recovery choice) : IOException(
+        "Shared saves changed after an interruption. Open Save → Folders and use the move button beside Shared saves to review " + choice.Folder)
+    {
+        internal Recovery Choice => choice;
+    }
+
     private const string CustomName = "AmericasLauncher Shared Saves";
-    private string Parked => Folder + ".moving";
+    // A cross-drive copy may leave files behind. Never reuse the same staging directory.
+    private string Parked(Relocation move) => Folder + ".moving" + (move.Id == default ? "" : "-" + move.Id.ToString("N"));
+
+    private static string CheckContents(string path)
+    {
+        FolderTransfer.Measure(path);
+        return SaveScanner.ContentHash(path);
+    }
+
+    private static void ConfirmRecovery(Recovery choice, Recovery? accepted)
+    {
+        if (choice != accepted) throw new RecoveryNeeded(choice);
+    }
+
+    internal void Recover(Recovery accepted)
+    {
+        using var gate = Lock();
+        FinishPendingChange(Read(), accepted);
+    }
 
     internal string Destination(string? parent)
     {
@@ -70,21 +95,21 @@ internal sealed partial class SharedSaves
             if (!SaveJunction.PointsTo(runner.Folder, Folder))
                 throw new IOException("The shared link changed. Check " + runner.Folder);
         }
-        if (Path.Exists(Parked) || new DirectoryInfo(Parked).LinkTarget != null)
-            throw new IOException("Check the previous shared save move at " + Parked);
         var total = FolderTransfer.Measure(source);
         var hash = SaveScanner.ContentHash(source);
-        var pending = state with { Moving = new(target, hash) };
+        var move = new Relocation(target, hash, Guid.NewGuid());
+        var parked = Parked(move);
+        var pending = state with { Moving = move };
         Write(Index, pending);
         try
         {
             // All runners keep their original junctions. Set aside just our central directory
             // (or its link), then rename locally or copy and verify before removing the source.
-            Directory.Move(Folder, Parked);
-            FolderTransfer.Move(state.Location ?? Parked, target, new Progress<(long, long)>(), total,
+            Directory.Move(Folder, parked);
+            FolderTransfer.Move(state.Location ?? parked, target, new Progress<(long, long)>(), total,
                 verifyCopy: copy =>
                 {
-                    if (SaveScanner.ContentHash(copy) != hash || SaveScanner.ContentHash(state.Location ?? Parked) != hash)
+                    if (SaveScanner.ContentHash(copy) != hash || SaveScanner.ContentHash(state.Location ?? parked) != hash)
                         throw new IOException("Shared saves changed while copying. No files were moved.");
                 });
         }
@@ -96,7 +121,7 @@ internal sealed partial class SharedSaves
         catch
         {
             // A new, unrelated folder at the requested destination must not be adopted.
-            if (Directory.Exists(Parked) && !Path.Exists(Folder)) Directory.Move(Parked, Folder);
+            if (Directory.Exists(parked) && !Path.Exists(Folder)) Directory.Move(parked, Folder);
             ValidateLocation(state);
             Write(Index, state);
             throw;
@@ -106,14 +131,15 @@ internal sealed partial class SharedSaves
 
     // Called under the game lock, including after a restart. A complete destination wins.
     // Otherwise put back the old directory or link. Never remove a real folder on recovery.
-    private State? FinishMove(State? state)
+    private State? FinishMove(State? state, Recovery? accepted = null)
     {
         if (state?.Moving is not { } move) return state;
+        var parked = Parked(move);
         if (Directory.Exists(move.To) && new DirectoryInfo(move.To).LinkTarget == null)
         {
-            FolderTransfer.Measure(move.To);
-            if (SaveScanner.ContentHash(move.To) != move.Hash)
-                throw new IOException("Could not verify the moved saves. Check " + move.To);
+            var hash = CheckContents(move.To);
+            var source = state.Location ?? parked;
+            if (hash != move.Hash) ConfirmRecovery(new(move.To, hash, Directory.Exists(source) ? source : null), accepted);
             var location = PathsEqual.Equals(move.To, Folder) ? null : move.To;
             if (location != null && !SaveJunction.PointsTo(Folder, location))
             {
@@ -126,19 +152,18 @@ internal sealed partial class SharedSaves
                 }
                 finally { if (Directory.Exists(link)) Directory.Delete(link); }
             }
-            if (state.Location != null && SaveJunction.PointsTo(Parked, state.Location)) Directory.Delete(Parked);
+            if (state.Location != null && SaveJunction.PointsTo(parked, state.Location)) Directory.Delete(parked);
             state = state with { Location = location };
         }
         else
         {
             // If a drive disconnected after publication, the source may already have
             // been partially retired. Never reconnect a partial tree as the live save.
-            var original = state.Location ?? (Directory.Exists(Parked) ? Parked : Folder);
-            FolderTransfer.Measure(original);
-            if (SaveScanner.ContentHash(original) != move.Hash)
-                throw new IOException("Reconnect the drive containing " + move.To + " and retry the move.");
-            if (Directory.Exists(Parked) && (state.Location == null || SaveJunction.PointsTo(Parked, state.Location)))
-                Directory.Move(Parked, Folder);
+            var original = state.Location ?? (Directory.Exists(parked) ? parked : Folder);
+            var hash = CheckContents(original);
+            if (hash != move.Hash) ConfirmRecovery(new(original, hash, move.To), accepted);
+            if (Directory.Exists(parked) && (state.Location == null || SaveJunction.PointsTo(parked, state.Location)))
+                Directory.Move(parked, Folder);
         }
         state = state with { Moving = null };
         ValidateLocation(state);

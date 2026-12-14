@@ -333,7 +333,9 @@ internal sealed partial class SharedSaves(string root)
         {
             var state = Read()!;
             var runner = state.Runners.Single(r => r.Id == id);
-            if (state.Busy || !PathsEqual.Equals(currentFolder(), runner.Folder)
+            if (state.Moving != null || state.Restoring != null)
+                throw new IOException("Open Save → Folders and use the move button beside Shared saves to finish the interrupted operation.");
+            if (state.Switching || !PathsEqual.Equals(currentFolder(), runner.Folder)
                 || !SaveJunction.PointsTo(runner.Folder, Folder) || !Directory.Exists(DataFolder(state)))
                 throw new IOException("Check the shared save folder for " + name + ". " + runner.Folder);
             var before = SaveScanner.ReadSlots(DataFolder(state)).Select(s => s.Identity).ToHashSet();
