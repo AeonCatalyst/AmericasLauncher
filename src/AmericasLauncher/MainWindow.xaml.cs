@@ -43,6 +43,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _runners.ConfirmReplaceLocalChanges = AskReplaceLocalChanges;
         WireProgressSweep();
 
         // 1600x900 by default, but never larger than the usable area of a smaller screen.
@@ -57,7 +58,14 @@ public partial class MainWindow : Window
         SidebarVersionText.Text = $"v{version}";
         LauncherUpdateStatusText.Text = $"Current version: v{version}";
 
+        // A fresh install has no config file yet. An existing install already has one, so it skips the welcome setup.
+        var freshInstall = !File.Exists(Paths.ConfigFile) && !File.Exists(Paths.ConfigFile + ".bak");
         _config = _configService.Load();
+        if (_config.WelcomeSetupDone == null)
+        {
+            _config.WelcomeSetupDone = !freshInstall;
+            _configService.Save(_config);
+        }
         MiniXsService.BaseFolder = _config.MiniXsFolder;
         MiniXsService.LinkedDir = _config.MiniXsLinkedDir;
         foreach (var (id, exe) in _config.LinkedRunners) RunnerService.Linked[id] = exe;
@@ -134,6 +142,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await AutoCheckUpdateAsync();
 
         Loaded += async (_, _) => await CheckAllRunnersHealthAsync();
+        Loaded += (_, _) => StartWelcomeIntroIfPending();   // MainWindow.Welcome.cs
         Loaded += async (_, _) => await FindGameOnFirstStartAsync();
         Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
@@ -2892,17 +2901,21 @@ public partial class MainWindow : Window
         UpdatePageRunnerUi();   // puts back the git runners' buttons after a page runner was shown
     }
 
-    private void BrowseFolder_Click(object sender, RoutedEventArgs e)
+    private void BrowseFolder_Click(object sender, RoutedEventArgs e) => ChooseGameFolder(this);
+
+    internal void ChooseGameFolder(Window dialogOwner)
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
-        if (dlg.ShowDialog(this) != true) return;
+        if (dlg.ShowDialog(dialogOwner) != true) return;
         // The folder has the game in it: its exe is selected too, unless one inside this folder already is.
         var exe = GamePaths.Problem(dlg.FolderName, _config.GameExe) == null ? _config.GameExe
             : GameFinder.ExeIn(dlg.FolderName) ?? _config.GameExe;
         SaveGamePaths(dlg.FolderName, exe);
     }
 
-    private void BrowseExe_Click(object sender, RoutedEventArgs e)
+    private void BrowseExe_Click(object sender, RoutedEventArgs e) => ChooseGameExe(this);
+
+    internal void ChooseGameExe(Window dialogOwner)
     {
         var dlg = new OpenFileDialog
         {
@@ -2910,7 +2923,7 @@ public partial class MainWindow : Window
             Filter = Localizer.T("Game executable (*.exe)") + "|*.exe"
         };
         if (Directory.Exists(_config.GameFolder)) dlg.InitialDirectory = _config.GameFolder;
-        if (dlg.ShowDialog(this) == true) UseGameExecutable(dlg.FileName);
+        if (dlg.ShowDialog(dialogOwner) == true) UseGameExecutable(dlg.FileName);
     }
 
     private void UseGameExecutable(string exe)

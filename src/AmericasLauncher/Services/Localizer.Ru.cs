@@ -560,7 +560,7 @@ Custom Runner ||| Пользовательский runner
 Auto Update failed: ||| Автообновление не удалось:
 Could not check for updates: ||| Не удалось проверить обновления:
 Failed to load: ||| Не удалось загрузить:
-Install failed: ||| Установка не удалась:
+Install failed:  ||| Установка не удалась: 
 Loaded from ||| Загружено из
 Update failed: ||| Обновление не удалось:
 Custom Runner 1 ||| Пользовательский runner 1
@@ -589,7 +589,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| Автоустановщик модов
+Mods Installer ||| Установщик модов
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Check for updates ||| Проверить обновления
@@ -1447,5 +1447,187 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub ограничивает запросы. Повторите попытку позже или откройте страницу автора.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| У раннера нет отдельной папки модов. Проверьте настройки или прочитайте инструкции автора.
 Wait for the current operation or game to finish. ||| Дождитесь завершения текущей операции или игры.
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Добавляет один ярлык в Steam, который открывает лаунчер. Steam должен быть закрыт во время добавления.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Добавляет вашу станцию в радиоколесо: локальная музыка, YouTube, Plex или Spotify. «Install» запускает установщик автора для каждого выбранного раннера (VISE тоже устанавливается, если его нет). «Delete» сохраняет вашу музыку и настройки. VISE тоже удаляется, если его не использует ни один другой мод.
+Allow Co-Op ||| Разрешить Co-Op
+Before you start the game, press Runtime and download the required files. ||| Перед запуском игры нажмите Runtime и скачайте необходимые файлы.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Отсутствует Direct3D Agility SDK. Скачайте его в Runtime, чтобы включить Play.
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| Скачайте готовую сборку из релизов репозитория на GitHub. Ничего не собирается.
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| Скачайте файлы среды выполнения (DLSS, Streamline, FSR, ...) рядом с vodka.exe.
+Download the runtime files MiniXS uses, into its folder. ||| Скачайте файлы среды выполнения, которые использует MiniXS, в её папку.
+Downloads the newest release and runs its installer. ||| Скачивает последний релиз и запускает его установщик.
+Downloads the newest stable MiniXS.exe. ||| Скачивает последний стабильный MiniXS.exe.
+Drop a runner folder to use it ||| Перетащите папку раннера, чтобы использовать его
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8. ||| Для Darner включите моды, когда система попросит при установке. Также можно изменить Load mods в Game Settings → Other settings → Tools. Перезапустите игру, затем нажмите F8.
+Found automatically: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Найдено автоматически: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. Идентификатор титула отличается на каждом компьютере, поэтому лаунчер находит его сам. Папку здесь нельзя изменить.
+Game settings: to change the game's settings, press F10 in the game. ||| Настройки игры: чтобы изменить настройки игры, нажмите F10 в игре.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| Игровой мод для VIctory, darner и раннеров larp. При установке спрашивается, для какого раннера он нужен.
+Install Stable ||| Установить Stable
+Install latest release ||| Установить последний релиз
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| Управление клавиатурой и мышью для Vodka через собственный установщик релиза. «Install» скачивает последний релиз и проверяет его.
+More runners will be added in the future. ||| В будущем будут добавлены и другие раннеры.
+Music folder ||| Папка с музыкой
+New Mods ||| Новые моды
+Nothing is copied, moved or downloaded. ||| Ничего не копируется, не перемещается и не скачивается.
+Open the LarpCity error guide ||| Открыть справочник ошибок LarpCity
+Pick any release, pre-releases included. ||| Выберите любой релиз, включая предварительные.
+Remove truekeys from Vodka ||| Удалить truekeys из Vodka
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam показывает это имя для ярлыка Americas Launcher. После изменения снова нажмите Add your runner to steam.
+The commit of the latest GitHub release (recommended). ||| Коммит последнего релиза GitHub (рекомендуется).
+The newest release with a Windows zip or exe. ||| Самый новый релиз с zip или exe для Windows.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| Уведомления о разблокировке, список прогресса и чек-лист 100%. Устанавливает Achievements.dll в выбранные раннеры: Vodka, Community CNF-Larp, Larp-AMD и MiniXS. Нажмите F11 в игре, чтобы увидеть список.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| оригинал
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Changes are saved at once. The game reads most of them while it runs. ||| Изменения сохраняются сразу. Игра читает большинство из них во время работы.
+Choose a SumoNoir Achievements version to download: ||| Выберите версию SumoNoir Achievements для загрузки:
+Choose a Vice Mod + Custom Radio version to download: ||| Выберите версию Vice Mod + Custom Radio для загрузки:
+Choose the folder that has {0} ||| Выберите папку, в которой есть {0}
+Choose the parent folder of Vodka's data, cache or mods folder. ||| Выберите родительскую папку для папки данных, кэша или модов Vodka.
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Сначала закройте Steam, затем попробуйте снова. Steam перезаписывает свой файл ярлыков во время работы, поэтому изменение будет потеряно.
+Close the game first, then install or remove truekeys. ||| Сначала закройте игру, затем установите или удалите truekeys.
+Close the game first. A save cannot be restored while a game is running. ||| Сначала закройте игру. Сохранение нельзя восстановить, пока игра запущена.
+Continue? ||| Продолжить?
+Contributions ||| Вклад
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start завершён. Экспорт сохранений, данные, моды и пользовательские папки сохранены.
+Could not download Kerosene:  ||| Не удалось скачать Kerosene: 
+Could not download Menyoo DX12:  ||| Не удалось скачать Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| Не удалось скачать Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Не удалось получить установщик Vice Mod + Custom Radio для удаления: 
+Could not install SumoNoir Achievements:  ||| Не удалось установить SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| Не удалось переместить папку MiniXS: 
+Could not move the Vodka folder:  ||| Не удалось переместить папку Vodka: 
+Could not open the music folder:  ||| Не удалось открыть папку с музыкой: 
+Could not open truekeys.ini:  ||| Не удалось открыть truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| Не удалось прочитать страницу релизов SumoNoir Achievements: 
+Could not read the SumoNoir Achievements releases:  ||| Не удалось прочитать релизы SumoNoir Achievements: 
+Could not read the Vice Mod + Custom Radio release page:  ||| Не удалось прочитать страницу релизов Vice Mod + Custom Radio: 
+Could not read the Vice Mod + Custom Radio releases:  ||| Не удалось прочитать релизы Vice Mod + Custom Radio: 
+Could not start the Kerosene script:  ||| Не удалось запустить скрипт Kerosene: 
+Could not start the Menyoo installer:  ||| Не удалось запустить установщик Menyoo: 
+Could not start the Vice Mod + Custom Radio installer:  ||| Не удалось запустить установщик Vice Mod + Custom Radio: 
+Delete Achievements.dll from:  ||| Удалить Achievements.dll из: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Скачайте файлы среды выполнения, которые использует Vodka. "Download all" кладёт каждый файл рядом с vodka.exe.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Включить моды для Darner? Darner загрузит каждую DLL из своей папки модов при следующем запуске.
+Install Achievements.dll into: ||| Установить Achievements.dll в:
+Install an older SumoNoir Achievements ||| Установить более старую версию SumoNoir Achievements
+Install an older Vice Mod + Custom Radio ||| Установить более старую версию Vice Mod + Custom Radio
+Install into the plugins folder of: ||| Установить в папку плагинов:
+Installs on this PC ||| Установка на этот ПК
+Kerosene is not installed for any runner. ||| Kerosene не установлен ни для одного раннера.
+Larp build (not recognised) ||| Сборка larp (не распознана)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| Переместить папку Vodka
+No SumoNoir Achievements release with an Achievements.dll was found. ||| Не найдено ни одного релиза SumoNoir Achievements с Achievements.dll.
+No Vice Mod + Custom Radio release with  ||| Не найдено ни одного релиза Vice Mod + Custom Radio с 
+No default builds or caches to remove. Custom folders are kept. ||| Нет стандартных сборок или кэшей для удаления. Пользовательские папки сохраняются.
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Не найдено ни одного раннера larp или Vodka с exe игры. Сначала укажите папку раннера (под его кнопкой Play).
+No releases with a Windows zip or exe were found. ||| Не найдено ни одного релиза с zip или exe для Windows.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| У раннеров пока нет папки сохранений. Запустите раннер один раз, чтобы создалась его папка сохранений (data\TITLE_ID\saves).
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| В этой папке раннер не найден. Перетащите папку, в которой лежит .exe раннера.
+No runner with its game exe was found. Install the runner first, then try again. ||| Раннер с exe игры не найден. Сначала установите раннер, затем попробуйте снова.
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Раннер с exe игры не найден. Сначала укажите папку раннера (под его кнопкой Play).
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| В этой папке сохранения не найдены. Выберите папку сохранений, папку data с TITLE_ID\saves или папку раннера с data.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| Ничего не найдено. Перетащите папку раннера на лаунчер.
+Pick a place outside the Vodka folder. ||| Выберите место вне папки Vodka.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| Портативному режиму нужна папка с правом записи. Переместите лаунчер в папку, в которую можно писать.
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| Удалить truekeys из папки игры? Его truekeys.ini (ваши привязки клавиш) тоже будет удалён. Сначала скопируйте этот файл, если хотите его сохранить.
+Restore this save into  ||| Восстановить это сохранение в 
+Search finished. ||| Поиск завершён.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| Сначала укажите игру (её папку и game.exe). truekeys помещается в папку игры.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| Этой папкой пользуются несколько раннеров. Перед удалением проверьте папку, показанную под кнопкой Play каждого раннера.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| Что-то пошло не так. Лаунчер остаётся открытым; перезапустите его, если он работает не так, как ожидается. Подробности также есть в crash.log.
+That folder is gone. ||| Эта папка исчезла.
+The Vodka folder was moved to:  ||| Папка Vodka перемещена в: 
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| Текущее сохранение там сначала копируется в резерв, затем заменяется. Заменённая папка сохраняется как saves.replaced до следующего восстановления или установки.
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| Игра ещё не создала свой файл настроек. Запустите игру один раз (Launch Game), затем снова откройте Game Settings.
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| Игра находится в нескольких папках. Выберите ту, в которой играть; это можно изменить в Settings.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| Игра не найдена. Выберите Game Folder и Game Executable вручную.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| Лаунчер не знает эту сборку. Выберите страницу, которая должна её запускать. Install или Update на этой странице заменит её файлы, и лаунчер спросит перед этим.
+The minixs folder in that location is not empty. Pick another folder. ||| Папка minixs в этом месте не пуста. Выберите другую папку.
+The save folder is gone. Start Vodka once, then press Refresh. ||| Папка сохранений исчезла. Запустите Vodka один раз, затем нажмите Refresh.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| Папка сохранений исчезла. Запустите один раз раннер на основе Victory, затем нажмите Refresh.
+The save folder is gone. Start the runner once, then press Refresh. ||| Папка сохранений исчезла. Запустите раннер один раз, затем нажмите Refresh.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| Настройка не завершена: configure не закончил работу. Проверьте журнал, затем снова выберите эту версию CNF в Quick Play, чтобы запустить configure.
+This backup is locked. ||| Эта резервная копия заблокирована.
+This replaces the runner files in a folder you chose yourself: ||| Это заменит файлы раннера в папке, которую вы выбрали сами:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| Это запускает программу ниже через nvprofile. Изменяется профиль драйвера NVIDIA для vodka.exe и любых других приложений, которые его используют. Настройка остаётся после удаления Vodka.
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| В этом релизе truekeys нет списка SHA-256, поэтому скачивание нельзя проверить. Всё равно установить?
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| Этот victory.exe не указывает, для какого он раннера. Выберите раннер, который должен его использовать.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| Чтобы добавить папку CNF, которую вы скачали сами, нажмите Choose folder под кнопкой Play или перетащите папку на лаунчер.
+Use this folder for {0}? ||| Использовать эту папку для {0}?
+VISE was not removed, because its installer could not be downloaded:  ||| VISE не удалён, так как его установщик не удалось скачать: 
+VIctory build (not recognised) ||| Сборка VIctory (не распознана)
+Vodka now uses  ||| Vodka теперь использует 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| Дождитесь завершения текущей операции или игры, прежде чем менять Custom Runner.
+Wait for the current operation or game to finish before changing the folder. ||| Дождитесь завершения текущей операции или игры, прежде чем менять папку.
+Wait for the current operation or game to finish before deleting files. ||| Дождитесь завершения текущей операции или игры, прежде чем удалять файлы.
+Wait for the current operation or game to finish before resetting storage. ||| Дождитесь завершения текущей операции или игры, прежде чем сбрасывать хранилище.
+Which CNF version should Quick Play use? ||| Какую версию CNF должен использовать Quick Play?
+Which copy of the game? ||| Какая копия игры?
+Which runner is Kerosene for? ||| Для какого раннера Kerosene?
+Which runner is Menyoo for? ||| Для какого раннера Menyoo?
+Which runner is this? ||| Это какой раннер?
+You can change it in Settings. ||| Это можно изменить в Settings.
+You have ||| У вас
+Your game was found and selected: ||| Ваша игра найдена и выбрана:
+is ready to install ||| готов к установке
+truekeys is not installed in the game folder yet. ||| truekeys ещё не установлен в папку игры.
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} нет в этой папке. Выберите папку, в которой находится его .exe.
+Start welcome setup ||| Запустить приветственную настройку
+Select your language ||| Выберите язык
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Добро пожаловать в Americas Launcher. Этот лаунчер автоматически настраивает, обновляет, собирает и запускает слои совместимости Xbox Series X|S (GDK). Проект предназначен только для игр, которыми вы владеете на законных основаниях и которые распакованы на вашем ПК. Americas Launcher не включает, не скачивает и не распространяет игры, ключи или SDK консолей.
+Lets Start: ||| Начнём:
+Select Game folder and exe: ||| Выберите папку игры и exe:
+We recommend selecting the game folder and exe. ||| Рекомендуем выбрать папку игры и exe.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Exe игры должен находиться прямо в папке игры. Если это не так, сначала переместите exe игры в папку игры.
+Lets Begin ||| Начнём
+Set folder and exe ||| Папка и exe
+How to use ||| Как пользоваться
+empty ||| пусто
+Back ||| Назад
+Skip ||| Пропустить
+Finish ||| Готово
+Welcome ||| Добро пожаловать
+to ||| в
+Setup your Runner ||| Настройка вашего runner
+Xbox console ||| Консоль Xbox
+Resolution ||| Разрешение
+Installing ||| Установка
+Install Done ||| Установка завершена
+Building ||| Сборка
+Build Done ||| Сборка завершена
+The install did not finish. Check the log. ||| Установка не завершилась. Проверьте журнал.
+The build did not finish. Check the log. ||| Сборка не завершилась. Проверьте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Сборка может занять от 5 до 10 минут. Пожалуйста, подождите.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS устанавливает последнюю стабильную версию. Собирать ничего не нужно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Нажмите на один из runner ниже, чтобы настроить свой runner, или на Other runners, чтобы установить другие runner.
+Other runners ||| Другие runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Некоторые файлы исходного кода этого раннера изменены на этом ПК, и обновление тоже их меняет:
+Replace them with the new version? A copy of your files is saved first. ||| Заменить их новой версией? Сначала будет сохранена копия ваших файлов.
 """;
 }

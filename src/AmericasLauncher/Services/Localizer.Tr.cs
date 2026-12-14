@@ -550,7 +550,7 @@ Custom Runner ||| Özel Runner
 Auto Update failed: ||| Otomatik güncelleme başarısız:
 Could not check for updates: ||| Güncellemeler kontrol edilemedi:
 Failed to load: ||| Yüklenemedi:
-Install failed: ||| Kurulum başarısız:
+Install failed:  ||| Kurulum başarısız: 
 Loaded from ||| Şuradan yüklendi:
 Update failed: ||| Güncelleme başarısız:
 Custom Runner 1 ||| Özel Runner 1
@@ -579,7 +579,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| Otomatik mod kurucu
+Mods Installer ||| Mod kurucu
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Check for updates ||| Güncellemeleri kontrol et
@@ -1437,5 +1437,187 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| SHA
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub istekleri sınırlıyor. Daha sonra yeniden deneyin veya geliştiricinin sayfasını açın.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Bu çalıştırıcının özel bir mod klasörü yok. Ayarlarını veya geliştiricinin yönergelerini kontrol edin.
 Wait for the current operation or game to finish. ||| Geçerli işlemin veya oyunun bitmesini bekleyin.
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Steam'e, başlatıcıyı açan bir kısayol ekler. Eklenirken Steam kapalı olmalıdır.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Radyo çarkına kendi istasyonunuzu ekler: yerel müzik, YouTube, Plex veya Spotify. Kur, seçilen her runner için yazarın kurucusunu çalıştırır (VISE yoksa o da kurulur). Sil, müziğinizi ve ayarlarınızı korur. Başka hiçbir mod kullanmıyorsa VISE de kaldırılır.
+Allow Co-Op ||| Co-Op'a izin ver
+Before you start the game, press Runtime and download the required files. ||| Oyunu başlatmadan önce Çalışma zamanı'na basın ve gerekli dosyaları indirin.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Direct3D Agility SDK eksik. Oynamayı etkinleştirmek için Çalışma zamanı'nda indirin.
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| Depodaki GitHub sürümlerinden hazır bir derleme indirin. Hiçbir şey derlenmez.
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| Çalışma zamanı dosyalarını (DLSS, Streamline, FSR, ...) vodka.exe'nin yanına indirin.
+Download the runtime files MiniXS uses, into its folder. ||| MiniXS'in kullandığı çalışma zamanı dosyalarını klasörüne indirin.
+Downloads the newest release and runs its installer. ||| En yeni sürümü indirir ve kurucusunu çalıştırır.
+Downloads the newest stable MiniXS.exe. ||| En yeni kararlı MiniXS.exe'yi indirir.
+Drop a runner folder to use it ||| Kullanmak için bir runner klasörünü bırakın
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8. ||| Darner için kurulum sırasında sorulduğunda modları etkinleştirin. Ayrıca Oyun Ayarları → Diğer ayarlar → Araçlar altında Modları yükle'yi değiştirebilirsiniz. Oyunu yeniden başlatın, sonra F8'e basın.
+Found automatically: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Otomatik bulundu: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için bulur. Klasör burada değiştirilemez.
+Game settings: to change the game's settings, press F10 in the game. ||| Oyun ayarları: oyunun ayarlarını değiştirmek için oyunda F10'a basın.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| VIctory, darner ve larp runner'ları için oynanış modu. Kurulum hangi runner için olduğunu sorar.
+Install Stable ||| Kararlıyı Kur
+Install latest release ||| En yeni sürümü kur
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| Vodka için klavye ve fare kontrolleri, sürümün kendi kurucusu aracılığıyla. Kur, en yeni sürümü indirir ve denetler.
+More runners will be added in the future. ||| Gelecekte daha fazla runner eklenecek.
+Music folder ||| Müzik klasörü
+New Mods ||| Yeni Modlar
+Nothing is copied, moved or downloaded. ||| Hiçbir şey kopyalanmaz, taşınmaz veya indirilmez.
+Open the LarpCity error guide ||| LarpCity hata kılavuzunu aç
+Pick any release, pre-releases included. ||| Ön sürümler dahil herhangi bir sürümü seçin.
+Remove truekeys from Vodka ||| Vodka'dan truekeys'i kaldır
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam, Americas Launcher kısayolu için bu adı gösterir. Değiştirdikten sonra "Runner'ınızı Steam'e ekle"ye yeniden tıklayın.
+The commit of the latest GitHub release (recommended). ||| GitHub'ın en son sürümünün commit'i (önerilir).
+The newest release with a Windows zip or exe. ||| Windows zip veya exe içeren en yeni sürüm.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| Kilit açma bildirimleri, ilerleme listesi ve %100 kontrol listesi. Seçtiğiniz runner'lara Achievements.dll kurar: Vodka, Topluluk CNF-Larp, Larp-AMD ve MiniXS. Listeyi görmek için oyunda F11'e basın.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| Orijinal
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Changes are saved at once. The game reads most of them while it runs. ||| Değişiklikler hemen kaydedilir. Oyun çalışırken çoğunu okur.
+Choose a SumoNoir Achievements version to download: ||| İndirilecek bir SumoNoir Achievements sürümü seçin:
+Choose a Vice Mod + Custom Radio version to download: ||| İndirilecek bir Vice Mod + Custom Radio sürümü seçin:
+Choose the folder that has {0} ||| {0} içeren klasörü seçin
+Choose the parent folder of Vodka's data, cache or mods folder. ||| Vodka'nın veri, önbellek veya mod klasörünün üst klasörünü seçin.
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Önce Steam'i kapatın, sonra tekrar deneyin. Steam çalışırken kısayol dosyasını yeniden yazar, değişiklik kaybolur.
+Close the game first, then install or remove truekeys. ||| Önce oyunu kapatın, sonra truekeys'i kurun veya kaldırın.
+Close the game first. A save cannot be restored while a game is running. ||| Önce oyunu kapatın. Oyun çalışırken kayıt geri yüklenemez.
+Continue? ||| Devam edilsin mi?
+Contributions ||| Katkılar
+Cool Start ||| Temiz Başlangıç
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Temiz Başlangıç tamamlandı. Kayıt dışa aktarımlarınız, veriler, modlar ve özel klasörleriniz korundu.
+Could not download Kerosene:  ||| Kerosene indirilemedi: 
+Could not download Menyoo DX12:  ||| Menyoo DX12 indirilemedi: 
+Could not download Vice Mod + Custom Radio:  ||| Vice Mod + Custom Radio indirilemedi: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Kaldırmak için Vice Mod + Custom Radio kurucusu alınamadı: 
+Could not install SumoNoir Achievements:  ||| SumoNoir Achievements kurulamadı: 
+Could not move the MiniXS folder:  ||| MiniXS klasörü taşınamadı: 
+Could not move the Vodka folder:  ||| Vodka klasörü taşınamadı: 
+Could not open the music folder:  ||| Müzik klasörü açılamadı: 
+Could not open truekeys.ini:  ||| truekeys.ini açılamadı: 
+Could not read the SumoNoir Achievements release page:  ||| SumoNoir Achievements sürüm sayfası okunamadı: 
+Could not read the SumoNoir Achievements releases:  ||| SumoNoir Achievements sürümleri okunamadı: 
+Could not read the Vice Mod + Custom Radio release page:  ||| Vice Mod + Custom Radio sürüm sayfası okunamadı: 
+Could not read the Vice Mod + Custom Radio releases:  ||| Vice Mod + Custom Radio sürümleri okunamadı: 
+Could not start the Kerosene script:  ||| Kerosene betiği başlatılamadı: 
+Could not start the Menyoo installer:  ||| Menyoo kurucusu başlatılamadı: 
+Could not start the Vice Mod + Custom Radio installer:  ||| Vice Mod + Custom Radio kurucusu başlatılamadı: 
+Delete Achievements.dll from:  ||| Achievements.dll şuradan silinsin: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Vodka'nın kullandığı çalışma zamanı dosyalarını indirin. "Tümünü indir" her dosyayı vodka.exe'nin yanına koyar.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Darner için modlar etkinleştirilsin mi? Darner, bir sonraki başlatılışında mod klasöründeki her DLL'i yükleyecek.
+Install Achievements.dll into: ||| Achievements.dll şuraya kurulsun:
+Install an older SumoNoir Achievements ||| Daha eski bir SumoNoir Achievements kur
+Install an older Vice Mod + Custom Radio ||| Daha eski bir Vice Mod + Custom Radio kur
+Install into the plugins folder of: ||| Şunun plugins klasörüne kurun:
+Installs on this PC ||| Bu PC'ye kurulur
+Kerosene is not installed for any runner. ||| Kerosene hiçbir runner için kurulu değil.
+Larp build (not recognised) ||| Larp derlemesi (tanınmadı)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| Vodka klasörünü taşı
+No SumoNoir Achievements release with an Achievements.dll was found. ||| Achievements.dll içeren bir SumoNoir Achievements sürümü bulunamadı.
+No Vice Mod + Custom Radio release with  ||| Şunu içeren bir Vice Mod + Custom Radio sürümü bulunamadı: 
+No default builds or caches to remove. Custom folders are kept. ||| Silinecek varsayılan derleme veya önbellek yok. Özel klasörler korunur.
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Oyun exe'si olan bir larp veya Vodka runner'ı bulunamadı. Önce runner'ın klasörünü ayarlayın (Oyna düğmesinin altında).
+No releases with a Windows zip or exe were found. ||| Windows zip veya exe içeren sürüm bulunamadı.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| Henüz hiçbir runner'ın kayıt klasörü yok. Kayıt klasörü (data\TITLE_ID\saves) oluşsun diye bir runner'ı bir kez başlatın.
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| Bu klasörde runner bulunamadı. Runner'ın .exe dosyasını içeren klasörü bırakın.
+No runner with its game exe was found. Install the runner first, then try again. ||| Oyun exe'si olan runner bulunamadı. Önce runner'ı kurun, sonra tekrar deneyin.
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Oyun exe'si olan runner bulunamadı. Önce runner'ın klasörünü ayarlayın (Oyna düğmesinin altında).
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| Bu klasörde kayıt bulunamadı. Bir kayıt klasörü, TITLE_ID\saves klasörünü içeren data klasörü veya data klasörünü içeren runner klasörü seçin.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| Bir şey bulunamadı. Bunun yerine runner'ın klasörünü başlatıcının üzerine sürükleyin.
+Pick a place outside the Vodka folder. ||| Vodka klasörünün dışında bir yer seçin.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| Taşınabilir mod, yazılabilir bir klasör gerektirir. Başlatıcıyı yazabileceğiniz bir klasöre taşıyın.
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| Oyun klasöründeki truekeys kaldırılsın mı? truekeys.ini dosyanız (tuş atamalarınız) da silinir. Bu dosyayı tutmak istiyorsanız önce kopyalayın.
+Restore this save into  ||| Bu kaydı şuraya geri yükle 
+Search finished. ||| Arama tamamlandı.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| Önce oyunu ayarlayın (klasörü ve game.exe). truekeys oyunun klasörüne gider.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| Birkaç runner bu klasörü kullanıyor. Silmeden önce her runner'ın Oyna düğmesinin altında gösterilen klasöre bakın.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| Bir sorun oluştu. Başlatıcı açık kalır; beklendiği gibi çalışmazsa yeniden başlatın. Ayrıntılar crash.log dosyasında da bulunur.
+That folder is gone. ||| Bu klasör yok.
+The Vodka folder was moved to:  ||| Vodka klasörü şuraya taşındı: 
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| Oradaki mevcut kayıt önce yedeklenir, sonra değiştirilir. Değiştirilen klasör de bir sonraki geri yükleme veya kurulumdan önce saves.replaced olarak tutulur.
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| Oyun henüz ayar dosyasını oluşturmadı. Oyunu bir kez başlatın (Oyunu Başlat), sonra Oyun Ayarları'nı yeniden açın.
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| Oyun birden fazla klasörde. Oynanacak olanı seçin; Ayarlar'dan değiştirebilirsiniz.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| Oyun bulunamadı. Oyun Klasörünü ve Oyun Çalıştırılabilirini kendiniz seçin.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| Başlatıcı bu derlemeyi tanımıyor. Bunu çalıştıracak sayfayı seçin. O sayfadaki Kur veya Güncelle dosyalarını değiştirir; başlatıcı işlemden önce sorar.
+The minixs folder in that location is not empty. Pick another folder. ||| Bu konumdaki minixs klasörü boş değil. Başka bir klasör seçin.
+The save folder is gone. Start Vodka once, then press Refresh. ||| Kayıt klasörü yok. Vodka'yı bir kez başlatın, sonra Yenile'ye basın.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| Kayıt klasörü yok. Victory tabanlı bir runner'ı bir kez başlatın, sonra Yenile'ye basın.
+The save folder is gone. Start the runner once, then press Refresh. ||| Kayıt klasörü yok. Runner'ı bir kez başlatın, sonra Yenile'ye basın.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| Kurulum tamamlanmadı: yapılandırma bitmedi. Günlüğü kontrol edin, sonra bu CNF sürümünü Hızlı Oyun'da tekrar seçerek yapılandırmayı yeniden çalıştırın.
+This backup is locked. ||| Bu yedek kilitli.
+This replaces the runner files in a folder you chose yourself: ||| Bu, kendi seçtiğiniz bir klasördeki runner dosyalarının yerine geçer:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| Bu, aşağıdaki programı nvprofile ile çalıştırır. vodka.exe ve bu profili paylaşan diğer uygulamalar için NVIDIA sürücü profilini değiştirir. Ayar, Vodka kaldırıldıktan sonra da kalır.
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Bu truekeys sürümünün SHA-256 listesi yok, indirmesi doğrulanamaz. Yine de kurulsun mu?
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| Bu victory.exe hangi runner olduğunu belirtmiyor. Bunu kullanacak runner'ı seçin.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| Kendi indirdiğiniz bir CNF klasörü eklemek için Oyna düğmesinin altındaki Klasör seç'e tıklayın veya klasörü başlatıcının üzerine sürükleyin.
+Use this folder for {0}? ||| Bu klasör {0} için kullanılsın mı?
+VISE was not removed, because its installer could not be downloaded:  ||| VISE, kurucusu indirilemediği için kaldırılmadı: 
+VIctory build (not recognised) ||| VIctory derlemesi (tanınmadı)
+Vodka now uses  ||| Vodka artık şunu kullanıyor: 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| Özel Runner'ı değiştirmeden önce geçerli işlemin veya oyunun bitmesini bekleyin.
+Wait for the current operation or game to finish before changing the folder. ||| Klasörü değiştirmeden önce geçerli işlemin veya oyunun bitmesini bekleyin.
+Wait for the current operation or game to finish before deleting files. ||| Dosyaları silmeden önce geçerli işlemin veya oyunun bitmesini bekleyin.
+Wait for the current operation or game to finish before resetting storage. ||| Depolamayı sıfırlamadan önce geçerli işlemin veya oyunun bitmesini bekleyin.
+Which CNF version should Quick Play use? ||| Hızlı Oyun hangi CNF sürümünü kullanmalı?
+Which copy of the game? ||| Oyunun hangi kopyası?
+Which runner is Kerosene for? ||| Kerosene hangi runner için?
+Which runner is Menyoo for? ||| Menyoo hangi runner için?
+Which runner is this? ||| Bu hangi runner?
+You can change it in Settings. ||| Bunu Ayarlar'dan değiştirebilirsiniz.
+You have ||| Elinizde
+Your game was found and selected: ||| Oyununuz bulundu ve seçildi:
+is ready to install ||| kurulmaya hazır
+truekeys is not installed in the game folder yet. ||| truekeys oyun klasöründe henüz kurulu değil.
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} bu klasörde değil. Exe'sini içeren klasörü seçin.
+Start welcome setup ||| Karşılama kurulumunu başlat
+Select your language ||| Dilinizi seçin
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Americas Launcher'a hoş geldiniz. Bu launcher, Xbox Series X|S (GDK) uyumluluk katmanlarını otomatik olarak kurar, günceller, derler ve başlatır. Bu proje yalnızca yasal olarak sahip olduğunuz ve kendi bilgisayarınızda açtığınız oyunlar içindir. Americas Launcher oyun, anahtar veya konsol SDK dosyası içermez, indirmez ve dağıtmaz.
+Lets Start: ||| Başlayalım:
+Select Game folder and exe: ||| Oyun klasörünü ve exe'yi seçin:
+We recommend selecting the game folder and exe. ||| Oyun klasörünü ve exe'yi seçmenizi öneririz.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Oyunun exe'si doğrudan oyun klasörünün içinde olmalıdır. Değilse, önce oyunun exe'sini oyun klasörünün içine taşıyın.
+Lets Begin ||| Başlayalım
+Set folder and exe ||| Klasör ve exe
+How to use ||| Nasıl kullanılır
+empty ||| boş
+Back ||| Geri
+Skip ||| Atla
+Finish ||| Bitir
+Welcome ||| Hoş geldiniz
+to |||  
+Setup your Runner ||| Runner'ınızı kurun
+Xbox console ||| Xbox konsolu
+Resolution ||| Çözünürlük
+Installing ||| Kuruluyor
+Install Done ||| Kurulum tamamlandı
+Building ||| Derleniyor
+Build Done ||| Derleme tamamlandı
+The install did not finish. Check the log. ||| Kurulum tamamlanamadı. Günlüğü kontrol edin.
+The build did not finish. Check the log. ||| Derleme tamamlanamadı. Günlüğü kontrol edin.
+Building can take 5 to 10 minutes. Please wait. ||| Derleme 5 ila 10 dakika sürebilir. Lütfen bekleyin.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS en son kararlı sürümü kurar. Derlenecek bir şey yok.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Kurmak için aşağıdaki runner'lardan birine tıklayın veya diğer runner'ları kurmak için Other runners'a tıklayın.
+Other runners ||| Diğer runner'lar
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Bu runner'ın kaynak kodundaki bazı dosyalar bu bilgisayarda değiştirilmiş ve güncelleme de onları değiştiriyor:
+Replace them with the new version? A copy of your files is saved first. ||| Yeni sürümle değiştirilsin mi? Önce dosyalarınızın bir kopyası kaydedilir.
 """;
 }

@@ -9,3 +9,6 @@ contact_links:
   - name: Discord
     url: https://discord.gg/NSMRVUbHmJ
     about: Chat with other users and the contributors.
+  - name: Linux launcher
+    url: https://github.com/isaac-btw/AmericasLauncher-linux/issues/new/choose
+    about: A problem with the Linux launcher goes to its own repository.

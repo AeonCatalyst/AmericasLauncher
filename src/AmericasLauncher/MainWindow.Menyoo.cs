@@ -227,19 +227,22 @@ public partial class MainWindow
             catch (IOException) { box.Text = header; }   // the transcript is created a moment after the console starts
         }
 
+        // Closing the window doesn't end the job: the console keeps running, so keep watching it until it exits.
+        var closed = false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         timer.Tick += (_, _) =>
         {
-            Refresh();
+            if (!closed) Refresh();
             if (!proc.HasExited) return;
             timer.Stop();
+            if (closed) { MenyooFinished(proc); return; }
             Refresh();
             box.AppendText($"\r\n[Launcher] The Menyoo window was closed (exit code {SafeExitCode(proc)}).\r\n");
             box.ScrollToEnd();
             MenyooFinished(proc);
             win.Close();
         };
-        win.Closed += (_, _) => timer.Stop();
+        win.Closed += (_, _) => closed = true;
         Refresh();
         timer.Start();
         win.Show();

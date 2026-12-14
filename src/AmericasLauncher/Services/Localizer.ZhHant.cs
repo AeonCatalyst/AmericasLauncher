@@ -542,7 +542,7 @@ Custom Runner ||| 自訂執行器
 Auto Update failed: ||| 自動更新失敗：
 Could not check for updates: ||| 無法檢查更新：
 Failed to load: ||| 載入失敗：
-Install failed: ||| 安裝失敗：
+Install failed:  ||| 安裝失敗： 
 Loaded from ||| 已從以下位置載入
 Update failed: ||| 更新失敗：
 Checking the download... ||| 正在校驗下載檔案…
@@ -626,7 +626,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| 自動模組安裝器
+Mods Installer ||| 模組安裝器
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Clear all mods ||| 清空所有模組
@@ -1443,5 +1443,187 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| 下
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub 正在限制要求數量，請稍後再試或開啟作者頁面。
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| 此執行器沒有專用的模組資料夾，請檢查設定或參閱作者的說明。
 Wait for the current operation or game to finish. ||| 請等待目前的操作或遊戲結束。
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| 向 Steam 新增一個用於開啟啟動器的捷徑。新增時必須關閉 Steam。
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| 將你自己的電台加入廣播輪盤：本機音樂、YouTube、Plex 或 Spotify。安裝會為每個選定的執行器執行作者的安裝程式（若缺少 VISE，也會一併安裝）。刪除會保留你的音樂和設定。若沒有其他模組使用 VISE，也會一併移除。
+Allow Co-Op ||| 允許合作模式
+Before you start the game, press Runtime and download the required files. ||| 開始遊戲前，請按下執行環境並下載所需檔案。
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| 缺少 Direct3D Agility SDK。請在執行環境中下載以啟用執行。
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| 從儲存庫的 GitHub 發行版下載現成的建置版本。不會進行任何編譯。
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| 將執行環境檔案（DLSS、Streamline、FSR 等）下載到 vodka.exe 旁邊。
+Download the runtime files MiniXS uses, into its folder. ||| 將 MiniXS 使用的執行環境檔案下載到其資料夾中。
+Downloads the newest release and runs its installer. ||| 下載最新版本並執行其安裝程式。
+Downloads the newest stable MiniXS.exe. ||| 下載最新的穩定版 MiniXS.exe。
+Drop a runner folder to use it ||| 拖入執行器資料夾即可使用
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8. ||| 安裝 Darner 時被詢問時請啟用模組。你也可以在 遊戲設定 → 其他設定 → 工具 下更改「載入模組」。重新啟動遊戲，然後按 F8。
+Found automatically: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動找到：%LOCALAPPDATA%\larp\data\<TITLE_ID>\saves。每台電腦的標題 ID 都不同，因此啟動器會為你查找。此處無法更改該資料夾。
+Game settings: to change the game's settings, press F10 in the game. ||| 遊戲設定：如需更改遊戲設定，請在遊戲中按 F10。
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| 適用於 VIctory、darner 和 larp 執行器的玩法模組。安裝時會詢問它適用於哪個執行器。
+Install Stable ||| 安裝穩定版
+Install latest release ||| 安裝最新版本
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| 適用於 Vodka 的鍵盤和滑鼠控制，透過該版本自己的安裝程式。安裝會下載最新版本並進行驗證。
+More runners will be added in the future. ||| 未來將新增更多執行器。
+Music folder ||| 音樂資料夾
+New Mods ||| 新模組
+Nothing is copied, moved or downloaded. ||| 不會複製、移動或下載任何內容。
+Open the LarpCity error guide ||| 開啟 LarpCity 錯誤指南
+Pick any release, pre-releases included. ||| 選擇任一版本，包括預先發行版。
+Remove truekeys from Vodka ||| 從 Vodka 移除 truekeys
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam 會以此名稱顯示 Americas Launcher 捷徑。變更後請再次按下「將你的執行器加入 Steam」。
+The commit of the latest GitHub release (recommended). ||| GitHub 最新發行版的提交（建議）。
+The newest release with a Windows zip or exe. ||| 含有 Windows zip 或 exe 的最新發行版。
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| 解鎖通知、進度清單和 100% 檢查清單。將 Achievements.dll 安裝到你選擇的執行器：Vodka、社群版 CNF-Larp、Larp-AMD 和 MiniXS。在遊戲中按 F11 查看清單。
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| 原版
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Changes are saved at once. The game reads most of them while it runs. ||| 變更會立即儲存。遊戲執行時會讀取其中大部分設定。
+Choose a SumoNoir Achievements version to download: ||| 選擇要下載的 SumoNoir Achievements 版本：
+Choose a Vice Mod + Custom Radio version to download: ||| 選擇要下載的 Vice Mod + Custom Radio 版本：
+Choose the folder that has {0} ||| 選擇含有 {0} 的資料夾
+Choose the parent folder of Vodka's data, cache or mods folder. ||| 選擇 Vodka 資料、快取或模組資料夾的上層資料夾。
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| 請先關閉 Steam，再試一次。Steam 執行時會改寫其捷徑檔，因此變更會遺失。
+Close the game first, then install or remove truekeys. ||| 請先關閉遊戲，再安裝或移除 truekeys。
+Close the game first. A save cannot be restored while a game is running. ||| 請先關閉遊戲。遊戲執行時無法還原存檔。
+Continue? ||| 繼續?
+Contributions ||| 貢獻
+Cool Start ||| 冷啟動
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| 冷啟動已完成。你的存檔匯出、資料、模組和自訂資料夾已保留。
+Could not download Kerosene:  ||| 無法下載 Kerosene: 
+Could not download Menyoo DX12:  ||| 無法下載 Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| 無法下載 Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| 無法取得 Vice Mod + Custom Radio 安裝程式以進行移除: 
+Could not install SumoNoir Achievements:  ||| 無法安裝 SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| 無法移動 MiniXS 資料夾: 
+Could not move the Vodka folder:  ||| 無法移動 Vodka 資料夾: 
+Could not open the music folder:  ||| 無法開啟音樂資料夾: 
+Could not open truekeys.ini:  ||| 無法開啟 truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| 無法讀取 SumoNoir Achievements 發行頁面: 
+Could not read the SumoNoir Achievements releases:  ||| 無法讀取 SumoNoir Achievements 版本: 
+Could not read the Vice Mod + Custom Radio release page:  ||| 無法讀取 Vice Mod + Custom Radio 發行頁面: 
+Could not read the Vice Mod + Custom Radio releases:  ||| 無法讀取 Vice Mod + Custom Radio 版本: 
+Could not start the Kerosene script:  ||| 無法啟動 Kerosene 指令碼: 
+Could not start the Menyoo installer:  ||| 無法啟動 Menyoo 安裝程式: 
+Could not start the Vice Mod + Custom Radio installer:  ||| 無法啟動 Vice Mod + Custom Radio 安裝程式: 
+Delete Achievements.dll from:  ||| 從以下位置刪除 Achievements.dll: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下載 Vodka 使用的執行環境檔案。「全部下載」會將每個檔案放到 vodka.exe 旁邊。
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| 要為 Darner 啟用模組嗎? Darner 下次啟動時會載入其模組資料夾中的每個 DLL。
+Install Achievements.dll into: ||| 將 Achievements.dll 安裝到:
+Install an older SumoNoir Achievements ||| 安裝較舊的 SumoNoir Achievements
+Install an older Vice Mod + Custom Radio ||| 安裝較舊的 Vice Mod + Custom Radio
+Install into the plugins folder of: ||| 安裝到以下位置的 plugins 資料夾:
+Installs on this PC ||| 安裝在此電腦上
+Kerosene is not installed for any runner. ||| Kerosene 未安裝給任何執行器。
+Larp build (not recognised) ||| Larp 建置版（無法辨識）
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| 移動 Vodka 資料夾
+No SumoNoir Achievements release with an Achievements.dll was found. ||| 找不到包含 Achievements.dll 的 SumoNoir Achievements 發行版。
+No Vice Mod + Custom Radio release with  ||| 找不到包含以下內容的 Vice Mod + Custom Radio 發行版: 
+No default builds or caches to remove. Custom folders are kept. ||| 沒有可刪除的預設建置或快取。自訂資料夾會保留。
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 找不到含遊戲 exe 的 larp 或 Vodka 執行器。請先設定執行器的資料夾（在其「執行」按鈕下）。
+No releases with a Windows zip or exe were found. ||| 找不到含 Windows zip 或 exe 的發行版。
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| 尚無執行器有存檔資料夾。請先啟動一次執行器，讓其存檔資料夾（data\TITLE_ID\saves）建立。
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| 該資料夾中找不到執行器。請拖入含有執行器 .exe 的資料夾。
+No runner with its game exe was found. Install the runner first, then try again. ||| 找不到含遊戲 exe 的執行器。請先安裝執行器，再試一次。
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 找不到含遊戲 exe 的執行器。請先設定執行器的資料夾（在其「執行」按鈕下）。
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| 該資料夾中找不到存檔。請選擇存檔資料夾、含 TITLE_ID\saves 的 data 資料夾，或含 data 的執行器資料夾。
+Nothing found. Drag the runner's folder onto the launcher instead. ||| 找不到任何項目。請改將執行器的資料夾拖到啟動器上。
+Pick a place outside the Vodka folder. ||| 請選擇 Vodka 資料夾以外的位置。
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| 可攜模式需要可寫入的資料夾。請將啟動器移到你可以寫入的資料夾。
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| 要從遊戲資料夾移除 truekeys 嗎? 其 truekeys.ini（你的按鍵設定）也會一併刪除。若要保留，請先複製該檔案。
+Restore this save into  ||| 將此存檔還原到 
+Search finished. ||| 搜尋完成。
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| 請先設定遊戲（其資料夾和 game.exe）。truekeys 會放到遊戲資料夾中。
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| 多個執行器使用此資料夾。刪除前，請檢查每個執行器「執行」按鈕下顯示的資料夾。
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| 發生錯誤。啟動器會保持開啟；若行為不如預期，請重新啟動。詳細資訊也會記錄在 crash.log 中。
+That folder is gone. ||| 該資料夾已不存在。
+The Vodka folder was moved to:  ||| Vodka 資料夾已移動到: 
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| 目前的存檔會先備份，然後被取代。被取代的資料夾也會保留為 saves.replaced，直到下一次還原或安裝。
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| 遊戲尚未建立設定檔。請先啟動遊戲一次（啟動遊戲），然後再開啟遊戲設定。
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| 遊戲位於多個資料夾中。請選擇要遊玩的那個；你可以在設定中變更。
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| 找不到遊戲。請自行選擇遊戲資料夾和遊戲執行檔。
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| 啟動器不認得此建置版本。請選擇應執行它的頁面。該頁面上的安裝或更新會取代其檔案，啟動器會先詢問。
+The minixs folder in that location is not empty. Pick another folder. ||| 該位置中的 minixs 資料夾不是空的。請選擇其他資料夾。
+The save folder is gone. Start Vodka once, then press Refresh. ||| 存檔資料夾已不存在。請先啟動 Vodka 一次，然後按下重新整理。
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| 存檔資料夾已不存在。請先啟動一次以 Victory 為基礎的執行器，然後按下重新整理。
+The save folder is gone. Start the runner once, then press Refresh. ||| 存檔資料夾已不存在。請先啟動執行器一次，然後按下重新整理。
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| 設定未完成：configure 未完成。請檢查記錄，然後在快速啟動中再次選擇此 CNF 版本以重新執行 configure。
+This backup is locked. ||| 此備份已鎖定。
+This replaces the runner files in a folder you chose yourself: ||| 這會取代你自行選擇的資料夾中的執行器檔案:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| 這會使用 nvprofile 執行下列程式。它會變更 vodka.exe 以及與其共用的其他應用程式的 NVIDIA 驅動程式設定檔。解除安裝 Vodka 後，此設定仍會保留。
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| 此 truekeys 發行版沒有 SHA-256 清單，因此無法檢查其下載內容。仍要安裝嗎?
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| 此 victory.exe 未說明它是哪個執行器。請選擇應使用它的執行器。
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| 若要新增你自行下載的 CNF 資料夾，請按下「執行」按鈕下的「選擇資料夾」，或將資料夾拖到啟動器上。
+Use this folder for {0}? ||| 將此資料夾用於 {0}?
+VISE was not removed, because its installer could not be downloaded:  ||| VISE 未被移除，因為無法下載其安裝程式: 
+VIctory build (not recognised) ||| VIctory 建置版（無法辨識）
+Vodka now uses  ||| Vodka 現在使用 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| 變更自訂執行器前，請等待目前的作業或遊戲完成。
+Wait for the current operation or game to finish before changing the folder. ||| 變更資料夾前，請等待目前的作業或遊戲完成。
+Wait for the current operation or game to finish before deleting files. ||| 刪除檔案前，請等待目前的作業或遊戲完成。
+Wait for the current operation or game to finish before resetting storage. ||| 重設儲存空間前，請等待目前的作業或遊戲完成。
+Which CNF version should Quick Play use? ||| 快速啟動應使用哪個 CNF 版本?
+Which copy of the game? ||| 遊戲的哪一個副本?
+Which runner is Kerosene for? ||| Kerosene 是用於哪個執行器?
+Which runner is Menyoo for? ||| Menyoo 是用於哪個執行器?
+Which runner is this? ||| 這是哪個執行器?
+You can change it in Settings. ||| 你可以在設定中變更。
+You have ||| 你擁有
+Your game was found and selected: ||| 已找到並選取你的遊戲:
+is ready to install ||| 已準備好安裝
+truekeys is not installed in the game folder yet. ||| truekeys 尚未安裝到遊戲資料夾中。
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在該資料夾中。請選擇含有其 .exe 的資料夾。
+Start welcome setup ||| 開始歡迎設定
+Select your language ||| 選擇您的語言
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| 歡迎使用 Americas Launcher。本啟動器會自動設定、更新、建置並啟動 Xbox Series X|S (GDK) 相容層。本專案僅適用於您合法擁有且已在自己電腦上解壓的遊戲。Americas Launcher 不包含、不下載，也不散布遊戲、金鑰或主機 SDK 檔案。
+Lets Start: ||| 開始吧：
+Select Game folder and exe: ||| 選擇遊戲資料夾和 exe：
+We recommend selecting the game folder and exe. ||| 建議選擇遊戲資料夾和 exe。
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| 遊戲 exe 必須直接位於遊戲資料夾中。如果不在，請先把遊戲 exe 移到遊戲資料夾中。
+Lets Begin ||| 開始吧
+Set folder and exe ||| 資料夾和 exe
+How to use ||| 使用方法
+empty ||| 空
+Back ||| 返回
+Skip ||| 略過
+Finish ||| 完成
+Welcome ||| 歡迎
+to ||| 使用
+Setup your Runner ||| 設定您的 Runner
+Xbox console ||| Xbox 主機
+Resolution ||| 解析度
+Installing ||| 正在安裝
+Install Done ||| 安裝完成
+Building ||| 正在建置
+Build Done ||| 建置完成
+The install did not finish. Check the log. ||| 安裝未完成，請查看記錄。
+The build did not finish. Check the log. ||| 建置未完成，請查看記錄。
+Building can take 5 to 10 minutes. Please wait. ||| 建置可能需要 5 到 10 分鐘，請耐心等待。
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS 會安裝最新的穩定版本，無需建置。
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| 點選下方的 runner 來設定您的 runner，或點選 Other runners 安裝其他 runner。
+Other runners ||| 其他 runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| 此執行器原始碼中的部分檔案在本機上被修改過，而更新也會變更這些檔案：
+Replace them with the new version? A copy of your files is saved first. ||| 要用新版本取代它們嗎？會先儲存一份你的檔案副本。
 """;
 }

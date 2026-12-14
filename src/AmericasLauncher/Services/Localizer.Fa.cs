@@ -543,7 +543,7 @@ Custom Runner ||| اجراکنندهٔ دلخواه
 Auto Update failed: ||| به‌روزرسانی خودکار ناموفق بود:
 Could not check for updates: ||| بررسی به‌روزرسانی‌ها ممکن نشد:
 Failed to load: ||| بارگذاری ناموفق بود:
-Install failed: ||| نصب ناموفق بود:
+Install failed:  ||| نصب ناموفق بود: 
 Loaded from ||| بارگذاری‌شده از
 Update failed: ||| به‌روزرسانی ناموفق بود:
 Checking the download... ||| در حال بررسی فایل دریافت‌شده...
@@ -632,7 +632,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| نصب‌کنندهٔ خودکار ماد
+Mods Installer ||| نصب‌کنندهٔ ماد
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Delete ||| حذف
@@ -1374,6 +1374,210 @@ Runtime ||| Runtime
 The commit of the latest GitHub release (recommended). ||| کامیت آخرین نسخهٔ GitHub (پیشنهادی).
 Vodka (Inside of Launch page) ||| Vodka (داخل صفحهٔ اجرا)
 Vodka Save folder ||| پوشهٔ ذخیرهٔ Vodka
+# Save Backup: dialogs and status text
+Vodka's data folder (not set) ||| پوشهٔ دادهٔ Vodka (تعیین نشده)
+{0}: no saves folder found. ||| {0}: پوشهٔ saves پیدا نشد.
+{0} has not changed since the last backup. ||| {0} از آخرین نسخهٔ پشتیبان تغییری نکرده است.
+{0} is being written by the game. The next check tries again. ||| بازی در حال نوشتن در {0} است. بررسی بعدی دوباره تلاش می‌کند.
+{0}: the saves folder is empty. ||| {0}: پوشهٔ saves خالی است.
+Backed up {0}: {1}, {2}. ||| از {0} نسخهٔ پشتیبان گرفته شد: {1}، {2}.
+Backed up {0}: {1}, {2}. The oldest backup made room. ||| از {0} نسخهٔ پشتیبان گرفته شد: {1}، {2}. قدیمی‌ترین نسخهٔ پشتیبان جا باز کرد.
+Backed up {0}. ||| از {0} نسخهٔ پشتیبان گرفته شد.
+Backed up {0}. The oldest backup made room. ||| از {0} نسخهٔ پشتیبان گرفته شد. قدیمی‌ترین نسخهٔ پشتیبان جا باز کرد.
+{0} is already backed up ({1}). ||| از {0} قبلاً نسخهٔ پشتیبان گرفته شده است ({1}).
+All {n0} slots are locked. Unlock or delete a backup to make room. ||| هر {n0} جایگاه قفل است. برای باز کردن جا، قفل یک نسخهٔ پشتیبان را بردارید یا آن را حذف کنید.
+No saves found yet. ||| هنوز ذخیره‌ای پیدا نشده است.
+{0}: automatic backup failed: {1} ||| {0}: پشتیبان‌گیری خودکار ناموفق بود: {1}
+A backup is running. Try again in a moment. ||| پشتیبان‌گیری در حال انجام است. کمی بعد دوباره امتحان کنید.
+{0} (launcher started): {1} ||| {0} (شروع لانچر): {1}
+{0} (game closed): {1} ||| {0} (بسته شدن بازی): {1}
+{0} (turned on): {1} ||| {0} (روشن شد): {1}
+{0} (every {n1} min): {2} ||| {0} (هر {n1} دقیقه): {2}
+Automatic backup ||| پشتیبان‌گیری خودکار
+Looks in every runner for the best save (the most story progress, or the newest: see Best save) and keeps it in one of {n0} backup slots. Runs when the launcher starts, every few minutes, and after a game closes. An unchanged save is not backed up twice; when the slots are full, the oldest backup that is not locked makes room. ||| در همهٔ اجراکننده‌ها بهترین ذخیره را پیدا می‌کند (بیشترین پیشرفت داستان یا جدیدترین؛ «بهترین ذخیره» را ببینید) و آن را در یکی از {n0} جایگاه پشتیبان نگه می‌دارد. هنگام شروع لانچر، هر چند دقیقه یک بار و پس از بسته شدن بازی اجرا می‌شود. از ذخیرهٔ بدون تغییر دو بار نسخهٔ پشتیبان گرفته نمی‌شود؛ وقتی جایگاه‌ها پر باشند، قدیمی‌ترین نسخهٔ پشتیبانِ قفل‌نشده جا باز می‌کند.
+Automatic backup: ON ||| پشتیبان‌گیری خودکار: روشن
+Automatic backup: OFF ||| پشتیبان‌گیری خودکار: خاموش
+Most progress, then newest ||| بیشترین پیشرفت، سپس جدیدترین
+Newest, then most progress ||| جدیدترین، سپس بیشترین پیشرفت
+Only on start and after a game ||| فقط هنگام شروع و پس از بازی
+Every {n0} minutes ||| هر {n0} دقیقه
+Best save ||| بهترین ذخیره
+No saves found yet. Start a runner and save the game once, or add a folder below. ||| هنوز ذخیره‌ای پیدا نشده است. یک اجراکننده را اجرا کنید و یک بار بازی را ذخیره کنید، یا در پایین پوشه‌ای اضافه کنید.
+Best save now: {0} · {1} · {2} · saved {3} ||| بهترین ذخیرهٔ فعلی: {0} · {1} · {2} · ذخیره‌شده در {3}
+Back up best save now ||| همین حالا از بهترین ذخیره پشتیبان بگیر
+Backing up {0}... ||| در حال پشتیبان‌گیری از {0}...
+Open backups folder ||| باز کردن پوشهٔ پشتیبان‌ها
+Last check: {0} ||| آخرین بررسی: {0}
+Add folder ||| افزودن پوشه
+Add a saves folder the launcher does not know, e.g. a copy on another drive ||| یک پوشهٔ saves که لانچر نمی‌شناسد اضافه کنید، مثلاً یک کپی روی درایو دیگر
+Saves found ||| ذخیره‌های پیدا‌شده
+No saves folder yet: {0}. ||| هنوز پوشهٔ saves ندارند: {0}.
+A runner makes its saves folder (data\TITLE_ID\saves) the first time it runs. ||| اجراکننده پوشهٔ saves خود (data\TITLE_ID\saves) را در اولین اجرا می‌سازد.
+Added folder ||| پوشهٔ افزوده‌شده
+Could not read: {0} ||| خوانده نشد: {0}
+No saves folder found in {0} ||| پوشهٔ saves در {0} پیدا نشد
+No save slots in this folder yet. ||| هنوز جایگاه ذخیره‌ای در این پوشه نیست.
+Last: {0} · {n1} save slot ||| آخرین: {0} · {n1} جایگاه ذخیره
+Last: {0} · {n1} save slots ||| آخرین: {0} · {n1} جایگاه‌های ذخیره
+untitled ||| بی‌عنوان
+Restore ||| بازگردانی
+Unlock ||| باز کردن قفل
+Lock ||| قفل کردن
+Manual ||| دستی
+Locked ||| قفل‌شده
+Put this save back into a runner's saves folder ||| این ذخیره را به پوشهٔ saves یک اجراکننده برگردان
+Locked: this backup is kept when the slots fill up. ||| قفل شد: این نسخهٔ پشتیبان هنگام پر شدن جایگاه‌ها نگه داشته می‌شود.
+Unlocked: this backup can make room for newer ones. ||| قفل باز شد: این نسخهٔ پشتیبان می‌تواند برای نسخه‌های جدیدتر جا باز کند.
+Let the rotation delete this backup when the slots are full ||| اجازه بده این نسخهٔ پشتیبان هنگام پر شدن جایگاه‌ها حذف شود
+Keep this backup: the rotation never deletes a locked backup ||| این نسخهٔ پشتیبان را نگه دار: نسخه‌های قفل‌شده هرگز حذف نمی‌شوند
+Empty slot ||| جایگاه خالی
+Untitled save ||| ذخیرهٔ بی‌عنوان
+Saved in game {0} · backed up {1} · {2} ||| ذخیره در بازی {0} · پشتیبان‌گیری {1} · {2}
+Saved in game {0} · backed up {1} · {2} · Before restore ||| ذخیره در بازی {0} · پشتیبان‌گیری {1} · {2} · پیش از بازگردانی
+backed up {0} · {1} ||| پشتیبان‌گیری {0} · {1}
+backed up {0} · {1} · Before restore ||| پشتیبان‌گیری {0} · {1} · پیش از بازگردانی
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| در آن پوشه ذخیره‌ای پیدا نشد. یک پوشهٔ saves، پوشهٔ data که TITLE_ID\saves را دارد یا پوشهٔ اجراکننده‌ای که data را دارد انتخاب کنید.
+Delete the backup "{0}" from {1}? This cannot be undone. ||| نسخهٔ پشتیبان «{0}» از {1} حذف شود؟ این کار برگشت‌پذیر نیست.
+This backup is locked. ||| این نسخهٔ پشتیبان قفل است.
+Deleting... ||| در حال حذف...
+Deleted the backup from {0}. ||| نسخهٔ پشتیبان {0} حذف شد.
+Close the game first. A save cannot be restored while a game is running. ||| ابتدا بازی را ببندید. تا وقتی بازی در حال اجراست، نمی‌توان ذخیره را بازگرداند.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| هنوز هیچ اجراکننده‌ای پوشهٔ saves ندارد. یک بار اجراکننده‌ای را اجرا کنید تا پوشهٔ saves آن (data\TITLE_ID\saves) ساخته شود.
+Restore this save into {0}? ||| این ذخیره در {0} بازگردانده شود؟
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| ابتدا از ذخیرهٔ فعلی آنجا نسخهٔ پشتیبان گرفته می‌شود و سپس جایگزین می‌شود. پوشهٔ جایگزین‌شده هم تا بازگردانی یا نصب بعدی با نام saves.replaced نگه داشته می‌شود.
+Restoring into {0}... ||| در حال بازگردانی در {0}...
+Before restore ||| پیش از بازگردانی
+Restored "{0}" into {1}. {2} ||| «{0}» در {1} بازگردانده شد. {2}
+Restore "{0}" into: ||| بازگردانی «{0}» در:
+{0}  (where it came from) ||| {0}  (محل اصلی آن)
+# Steam: dialogs and status text
+Add to Steam ||| افزودن به Steam
+Steam was not found on this computer (no SteamPath in the registry). ||| Steam روی این رایانه پیدا نشد (SteamPath در رجیستری نیست).
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| ابتدا Steam را ببندید و دوباره امتحان کنید. Steam هنگام اجرا فایل میانبرهایش را بازنویسی می‌کند، پس تغییر از بین می‌رود.
+Added "{0}" to {n1} Steam account(s). ||| «{0}» به {n1} حساب Steam اضافه شد.
+Updated "{0}" in {n1} Steam account(s). ||| «{0}» در {n1} حساب Steam به‌روزرسانی شد.
+No Steam account folder was found. ||| پوشهٔ حساب Steam پیدا نشد.
+Start Steam again to see it in your library. ||| Steam را دوباره اجرا کنید تا آن را در کتابخانه‌تان ببینید.
+# truekeys: dialogs and status text
+Set the game first: its folder and game.exe. ||| ابتدا بازی را تعیین کنید: پوشه و game.exe آن.
+Installed: version unknown. ||| نصب‌شده: نسخه نامشخص.
+Installed: version unknown. Up to date. ||| نصب‌شده: نسخه نامشخص. به‌روز است.
+Installed: {0}. Up to date. ||| نصب‌شده: {0}. به‌روز است.
+Installed: version unknown. Newer version {0} is out: press Install. ||| نصب‌شده: نسخه نامشخص. نسخهٔ جدیدتر {0} منتشر شده است: «نصب» را بزنید.
+Installed: {0}. Newer version {1} is out: press Install. ||| نصب‌شده: {0}. نسخهٔ جدیدتر {1} منتشر شده است: «نصب» را بزنید.
+Not installed. ||| نصب نشده است.
+Not installed. Latest version: {0}. ||| نصب نشده است. جدیدترین نسخه: {0}.
+truekeys is not installed in the game folder yet. ||| truekeys هنوز در پوشهٔ بازی نصب نشده است.
+Could not open truekeys.ini: {0} ||| باز کردن truekeys.ini ممکن نشد: {0}
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| truekeys از پوشهٔ بازی حذف شود؟ فایل truekeys.ini آن (کلیدهای تنظیم‌شدهٔ شما) هم حذف می‌شود. اگر می‌خواهید نگهش دارید، اول از آن کپی بگیرید.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| ابتدا بازی را تعیین کنید (پوشه و game.exe آن). truekeys در پوشهٔ بازی نصب می‌شود.
+Close the game first, then install or remove truekeys. ||| ابتدا بازی را ببندید، سپس truekeys را نصب یا حذف کنید.
+Done. ||| انجام شد.
+VODKA's bindings.ini was not found, so VODKA's keyboard mode could not be switched off. Start VODKA once, then reinstall truekeys. ||| فایل bindings.ini مربوط به VODKA پیدا نشد، بنابراین حالت صفحه‌کلید VODKA خاموش نشد. یک بار VODKA را اجرا کنید و سپس truekeys را دوباره نصب کنید.
+Could not change VODKA's bindings.ini: {0} ||| تغییر bindings.ini مربوط به VODKA ممکن نشد: {0}
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| این نسخهٔ truekeys فهرست SHA-256 ندارد، پس دریافت آن قابل بررسی نیست. با این حال نصب شود؟
+truekeys-installer.exe did not start. ||| truekeys-installer.exe اجرا نشد.
+# Vodka Game Settings: dialogs and status text
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| بازی هنوز فایل تنظیماتش را نساخته است. یک بار بازی را اجرا کنید (اجرای بازی)، سپس دوباره «تنظیمات بازی» را باز کنید.
+Graphics (settings.ini) ||| گرافیک (settings.ini)
+Changes are saved at once. The game reads most of them while it runs. ||| تغییرات بی‌درنگ ذخیره می‌شوند. بازی بیشتر آن‌ها را هنگام اجرا می‌خواند.
+Window mode ||| حالت پنجره
+Draw distance ||| فاصلهٔ دید
+Crowd density ||| تراکم جمعیت
+Traffic density ||| تراکم ترافیک
+# Kerosene: dialogs and status text
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| هیچ اجراکننده‌ای با فایل اجرایی بازی پیدا نشد. ابتدا پوشهٔ اجراکننده را تعیین کنید (زیر دکمهٔ «بازی» آن).
+Install Kerosene ||| نصب Kerosene
+Which runner is Kerosene for? ||| Kerosene برای کدام اجراکننده است؟
+Could not start the Kerosene script: {0} ||| اجرای اسکریپت Kerosene ممکن نشد: {0}
+Kerosene log ||| گزارش Kerosene
+Could not start the Kerosene script. ||| اجرای اسکریپت Kerosene ممکن نشد.
+Finished. ||| تمام شد.
+Downloading the newest Kerosene... ||| در حال دریافت جدیدترین Kerosene...
+Could not download Kerosene: {0} ||| دریافت Kerosene ممکن نشد: {0}
+Running the Kerosene installer... ||| در حال اجرای نصب‌کنندهٔ Kerosene...
+Kerosene is not installed for any runner. ||| Kerosene برای هیچ اجراکننده‌ای نصب نشده است.
+Delete Kerosene ||| حذف Kerosene
+Remove Kerosene from {n0} mods folder(s)? ||| Kerosene از {n0} پوشهٔ ماد حذف شود؟
+Kerosene.asi, ViceHook.dll and the larp loader (xinput1_4.dll) are deleted. ||| Kerosene.asi، ViceHook.dll و لودر larp ‏(xinput1_4.dll) حذف می‌شوند.
+The Kerosene folder (settings, bookmarks, outfits) is kept. ||| پوشهٔ Kerosene (تنظیمات، نشانک‌ها، لباس‌ها) نگه داشته می‌شود.
+Removing Kerosene... ||| در حال حذف Kerosene...
+Removed {n0} file(s). The Kerosene folder (settings, bookmarks, outfits) was kept. ||| {n0} فایل حذف شد. پوشهٔ Kerosene (تنظیمات، نشانک‌ها، لباس‌ها) نگه داشته شد.
+Could not remove: ||| حذف نشد:
+Close the game and try again. ||| بازی را ببندید و دوباره امتحان کنید.
+Removed. ||| حذف شد.
+Some files could not be removed. ||| برخی فایل‌ها حذف نشدند.
+Running the Kerosene updater... ||| در حال اجرای به‌روزرسان Kerosene...
+# Menyoo DX12: dialogs and status text
+Which runner is Menyoo for? ||| Menyoo برای کدام اجراکننده است؟
+Install Menyoo DX12 ||| نصب Menyoo DX12
+No runner with its game exe was found. Install the runner first, then try again. ||| هیچ اجراکننده‌ای با فایل اجرایی بازی پیدا نشد. ابتدا اجراکننده را نصب کنید و دوباره امتحان کنید.
+1   Trainer (solo mod menu) ||| 1   ترینر (منوی ماد تک‌نفره)
+2   Online Co-Op (shared world) ||| 2   بازی گروهی آنلاین (دنیای مشترک)
+3   Both (Trainer + Online Co-Op) ||| 3   هر دو (ترینر + بازی گروهی آنلاین)
+Install mode ||| حالت نصب
+Could not start the Menyoo installer: {0} ||| اجرای نصب‌کنندهٔ Menyoo ممکن نشد: {0}
+Menyoo DX12 log ||| گزارش Menyoo DX12
+Could not start the installer. ||| اجرای نصب‌کننده ممکن نشد.
+Downloading the newest Menyoo DX12... ||| در حال دریافت جدیدترین Menyoo DX12...
+Could not download Menyoo DX12: {0} ||| دریافت Menyoo DX12 ممکن نشد: {0}
+Running the Menyoo installer... ||| در حال اجرای نصب‌کنندهٔ Menyoo...
+Update Menyoo DX12 ||| به‌روزرسانی Menyoo DX12
+Menyoo DX12 is not installed for any runner. Use Install first. ||| Menyoo DX12 برای هیچ اجراکننده‌ای نصب نشده است. ابتدا از «نصب» استفاده کنید.
+Running the Menyoo updater... ||| در حال اجرای به‌روزرسان Menyoo...
+Delete Menyoo DX12 ||| حذف Menyoo DX12
+Menyoo DX12 is not installed for any runner. ||| Menyoo DX12 برای هیچ اجراکننده‌ای نصب نشده است.
+Remove Menyoo DX12 from {0}? ||| Menyoo DX12 از {0} حذف شود؟
+Running the Menyoo uninstaller... ||| در حال اجرای حذف‌کنندهٔ Menyoo...
+Preparing the Menyoo package... ||| در حال آماده‌سازی بستهٔ Menyoo...
+Opening the Co-Op firewall rule... ||| در حال باز کردن قانون فایروال برای بازی گروهی...
+# Vice Mod + Custom Radio: dialogs and status text
+Could not read the Vice Mod + Custom Radio release page: {0} ||| خواندن صفحهٔ نسخهٔ Vice Mod + Custom Radio ممکن نشد: {0}
+Could not open the music folder: {0} ||| باز کردن پوشهٔ موسیقی ممکن نشد: {0}
+Remove Vice Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Vice Mod + Custom Radio از اینها حذف شود: {0}؟ موسیقی و تنظیمات شما نگه داشته می‌شوند. VISE نصب‌شده می‌ماند. ابتدا بازی را ببندید.
+Could not get the Vice Mod + Custom Radio installer to remove it: {0} ||| دریافت نصب‌کنندهٔ Vice Mod + Custom Radio برای حذف آن ممکن نشد: {0}
+Remove Vice Mod + Custom Radio ||| حذف Vice Mod + Custom Radio
+Running the Vice Mod + Custom Radio uninstaller... ||| در حال اجرای حذف‌کنندهٔ Vice Mod + Custom Radio...
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| هیچ اجراکنندهٔ larp یا Vodka با فایل اجرایی بازی پیدا نشد. ابتدا پوشهٔ اجراکننده را تعیین کنید (زیر دکمهٔ «بازی» آن).
+Install into the plugins folder of: ||| نصب در پوشهٔ plugins این موارد:
+Could not read the Vice Mod + Custom Radio releases: {0} ||| خواندن نسخه‌های Vice Mod + Custom Radio ممکن نشد: {0}
+No Vice Mod + Custom Radio release with {0} was found. ||| هیچ نسخه‌ای از Vice Mod + Custom Radio با {0} پیدا نشد.
+Install an older Vice Mod + Custom Radio ||| نصب نسخهٔ قدیمی‌تر Vice Mod + Custom Radio
+Choose a Vice Mod + Custom Radio version to download: ||| نسخه‌ای از Vice Mod + Custom Radio را برای دریافت انتخاب کنید:
+Could not download Vice Mod + Custom Radio: {0} ||| دریافت Vice Mod + Custom Radio ممکن نشد: {0}
+Running the Vice Mod + Custom Radio installer... ||| در حال اجرای نصب‌کنندهٔ Vice Mod + Custom Radio...
+Could not start the Vice Mod + Custom Radio installer: {0} ||| اجرای نصب‌کنندهٔ Vice Mod + Custom Radio ممکن نشد: {0}
+Vice Mod + Custom Radio log ||| گزارش Vice Mod + Custom Radio
+# MiniXS: dialogs and status text
+Not installed. Click Install. ||| نصب نشده است. روی «نصب» کلیک کنید.
+Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| نصب‌شده: {0}. ابتدا Direct3D Agility SDK را از Runtime دریافت کنید؛ تا آن موقع «بازی» غیرفعال می‌ماند.
+Installed: {0}. Set the Game Executable in Settings. ||| نصب‌شده: {0}. فایل اجرایی بازی را در تنظیمات تعیین کنید.
+unknown ||| نامشخص
+No stable release was found. ||| هیچ نسخهٔ پایداری پیدا نشد.
+No version was picked. ||| هیچ نسخه‌ای انتخاب نشد.
+Select MiniXS version ||| انتخاب نسخهٔ MiniXS
+Up to date: {0} is the newest stable release. ||| به‌روز است: {0} جدیدترین نسخهٔ پایدار است.
+Up to date: {0} is the newest release, pre-releases included. ||| به‌روز است: {0} جدیدترین نسخه است، با احتساب پیش‌نسخه‌ها.
+New stable release: {0} -> {1}. Use Install to update. ||| نسخهٔ پایدار جدید: {0} -> {1}. برای به‌روزرسانی از «نصب» استفاده کنید.
+New release: {0} -> {1}. Use Install to update. ||| نسخهٔ جدید: {0} -> {1}. برای به‌روزرسانی از «نصب» استفاده کنید.
+Wait until MiniXS has finished. ||| صبر کنید تا کار MiniXS تمام شود.
+Choose the folder for MiniXS (a minixs folder is created inside it) ||| پوشه‌ای برای MiniXS انتخاب کنید (یک پوشهٔ minixs داخل آن ساخته می‌شود)
+The minixs folder in that location is not empty. Pick another folder. ||| پوشهٔ minixs در آن مکان خالی نیست. پوشهٔ دیگری انتخاب کنید.
+Could not move the MiniXS folder: {0} ||| جابه‌جایی پوشهٔ MiniXS ممکن نشد: {0}
+Vodka's source is not downloaded. Pick Install Stable in the Vodka Install Source menu first. ||| سورس Vodka دریافت نشده است. ابتدا در منوی منبع نصب Vodka گزینهٔ «نصب نسخهٔ پایدار» را انتخاب کنید.
+Download all ||| دریافت همه
+Creates the "Larp (shader heap)" NVIDIA driver profile. Run it once, from an administrator console. ||| پروفایل درایور NVIDIA با نام «Larp (shader heap)» را می‌سازد. یک بار آن را از یک کنسول با دسترسی مدیر اجرا کنید.
+NV-Profile did not start: {0} ||| NV-Profile اجرا نشد: {0}
+MiniXS runtime ||| Runtime برای MiniXS
+# SumoNoir Achievements: dialogs and status text
+Could not read the SumoNoir Achievements release page: {0} ||| خواندن صفحهٔ نسخهٔ SumoNoir Achievements ممکن نشد: {0}
+Delete Achievements.dll from: {0}? Other mods are not touched. Your progress and settings are kept. ||| Achievements.dll از اینها حذف شود: {0}؟ به مادهای دیگر دست زده نمی‌شود. پیشرفت و تنظیمات شما نگه داشته می‌شوند.
+Install Achievements.dll into: ||| نصب Achievements.dll در:
+Could not read the SumoNoir Achievements releases: {0} ||| خواندن نسخه‌های SumoNoir Achievements ممکن نشد: {0}
+No SumoNoir Achievements release with an Achievements.dll was found. ||| هیچ نسخه‌ای از SumoNoir Achievements با Achievements.dll پیدا نشد.
+Install an older SumoNoir Achievements ||| نصب نسخهٔ قدیمی‌تر SumoNoir Achievements
+Choose a SumoNoir Achievements version to download: ||| نسخه‌ای از SumoNoir Achievements را برای دریافت انتخاب کنید:
+Could not install SumoNoir Achievements: {0} ||| نصب SumoNoir Achievements ممکن نشد: {0}
 # Play time
 Play time ||| زمان بازی
 No play time yet. It is counted from Play until the game closes. ||| هنوز زمان بازی ثبت نشده است. از زدن اجرا تا بسته شدن بازی شمرده می‌شود.
@@ -1394,6 +1598,41 @@ There is no runner called '{0}'. Use cnf-original, cnf-community, cnf-amd, cnf-g
 # Discord button
 Discord ||| Discord
 Join our Discord for support ||| برای دریافت پشتیبانی به Discord ما بپیوندید
+# Save Backup, Steam, Install Release and the new mods
+Save Backup ||| پشتیبان‌گیری از ذخیره‌ها
+New Mods ||| مادهای جدید
+Resolution and the game's graphics settings. ||| وضوح تصویر و تنظیمات گرافیکی بازی.
+Install Release ▾ ||| نصب نسخهٔ منتشرشده ▾
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| یک بیلد آماده را از نسخه‌های منتشرشدهٔ مخزن در GitHub دریافت کنید. چیزی ساخته نمی‌شود.
+Install latest release ||| نصب جدیدترین نسخه
+The newest release with a Windows zip or exe. ||| جدیدترین نسخه‌ای که فایل zip یا exe ویندوز دارد.
+Choose a release ||| انتخاب نسخهٔ منتشرشده
+Pick any release, pre-releases included. ||| هر نسخه‌ای را انتخاب کنید، از جمله پیش‌نسخه‌ها.
+Download the runtime files MiniXS uses, into its folder. ||| فایل‌های Runtime موردنیاز MiniXS را در پوشهٔ آن دریافت کنید.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Direct3D Agility SDK وجود ندارد. برای فعال شدن «بازی»، آن را از Runtime دریافت کنید.
+Downloads the newest stable MiniXS.exe. ||| جدیدترین نسخهٔ پایدار MiniXS.exe را دریافت می‌کند.
+More runners will be added in the future. ||| اجراکننده‌های بیشتری در آینده اضافه می‌شوند.
+Vodka - Nvidia Only ||| Vodka - فقط Nvidia
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| کنترل با صفحه‌کلید و ماوس برای Vodka، از طریق نصب‌کنندهٔ خود نسخه. «نصب» جدیدترین نسخه را دریافت و بررسی می‌کند.
+Remove truekeys from Vodka ||| حذف truekeys از Vodka
+Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| منوی ترینر و بازی گروهی آنلاین (Co-Op) برای اجراکننده‌های DirectX 12. «نصب» می‌پرسد برای کدام اجراکننده است.
+Allow Co-Op ||| اجازهٔ بازی گروهی (Co-Op)
+Vice Mod + Custom Radio ||| Vice Mod + رادیوی سفارشی
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| ایستگاه خودتان را به چرخهٔ رادیو اضافه می‌کند: موسیقی محلی، YouTube، Plex یا Spotify. «نصب» نصب‌کنندهٔ سازنده را برای هر اجراکنندهٔ انتخاب‌شده اجرا می‌کند (اگر VISE نصب نباشد، آن هم نصب می‌شود). «حذف» موسیقی، تنظیمات و VISE شما را نگه می‌دارد.
+Music folder ||| پوشهٔ موسیقی
+Downloads the newest release and runs its installer. ||| جدیدترین نسخه را دریافت می‌کند و نصب‌کننده‌اش را اجرا می‌کند.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| اعلان باز شدن دستاوردها، فهرست پیشرفت و چک‌لیست 100%. فایل Achievements.dll را در اجراکننده‌هایی که انتخاب می‌کنید نصب می‌کند: Vodka، Community CNF-Larp، Larp-AMD و MiniXS. در بازی F11 را بزنید تا فهرست را ببینید.
+Downloads the newest Achievements.dll. ||| جدیدترین Achievements.dll را دریافت می‌کند.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| ماد گیم‌پلی برای VIctory، darner و اجراکننده‌های larp. «نصب» می‌پرسد برای کدام اجراکننده است.
+Find my game ||| پیدا کردن بازی من
+Show game name in Steam: OFF ||| نمایش نام بازی در Steam: خاموش
+Show game name in Steam: ON ||| نمایش نام بازی در Steam: روشن
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam این نام را برای میانبر Americas Launcher نشان می‌دهد. پس از تغییر آن، دوباره «افزودن اجراکننده به Steam» را بزنید.
+Game name shown in Steam ||| نام بازی در Steam
+Add your runner to steam ||| افزودن اجراکننده به Steam
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| یک میانبر به Steam اضافه می‌کند که لانچر را باز می‌کند. هنگام افزودن، Steam باید بسته باشد.
+Drop a runner folder to use it ||| یک پوشهٔ اجراکننده را اینجا رها کنید تا از آن استفاده شود
+Nothing is copied, moved or downloaded. ||| هیچ چیزی کپی، جابه‌جا یا دریافت نمی‌شود.
 # Portwatch Mods
 Browse Portwatch mods ||| مرور مادهای Portwatch
 Portwatch Mods ||| مادهای Portwatch
@@ -1453,5 +1692,132 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| م�
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub تعداد درخواست‌ها را محدود کرده است. بعداً تلاش کنید یا به صفحهٔ سازنده بروید.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| این رانر پوشهٔ اختصاصی ماد ندارد. تنظیمات رانر یا راهنمای سازنده را بررسی کنید.
 Wait for the current operation or game to finish. ||| تا پایان عملیات فعلی یا خروج از بازی صبر کنید.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| ایستگاه شخصی خودتان را به چرخ رادیو اضافه می‌کند: موسیقی محلی، YouTube، Plex یا Spotify. نصب، نصب‌کنندهٔ نویسنده را برای هر runner انتخاب‌شده اجرا می‌کند (در صورت نبودن VISE، آن هم نصب می‌شود). حذف، موسیقی و تنظیمات شما را نگه می‌دارد. اگر هیچ mod دیگری از VISE استفاده نکند، VISE هم حذف می‌شود.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| اصلی
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Choose the folder that has {0} ||| پوشه‌ای را که {0} در آن است انتخاب کنید
+Choose the parent folder of Vodka's data, cache or mods folder. ||| پوشهٔ والد داده، کش یا پوشهٔ mods مربوط به Vodka را انتخاب کنید.
+Continue? ||| ادامه می‌دهید؟
+Contributions ||| مشارکت‌ها
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start تمام شد. خروجی‌های ذخیره، داده‌ها، mod ها و پوشه‌های سفارشی شما نگه داشته شدند.
+Could not download Kerosene:  ||| Kerosene دانلود نشد: 
+Could not download Menyoo DX12:  ||| Menyoo DX12 دانلود نشد: 
+Could not download Vice Mod + Custom Radio:  ||| Vice Mod + Custom Radio دانلود نشد: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| نصب‌کنندهٔ Vice Mod + Custom Radio برای حذف آن دریافت نشد: 
+Could not install SumoNoir Achievements:  ||| SumoNoir Achievements نصب نشد: 
+Could not move the MiniXS folder:  ||| پوشهٔ MiniXS جابه‌جا نشد: 
+Could not move the Vodka folder:  ||| پوشهٔ Vodka جابه‌جا نشد: 
+Could not open the music folder:  ||| پوشهٔ موسیقی باز نشد: 
+Could not open truekeys.ini:  ||| truekeys.ini باز نشد: 
+Could not read the SumoNoir Achievements release page:  ||| صفحهٔ ریلیز SumoNoir Achievements خوانده نشد: 
+Could not read the SumoNoir Achievements releases:  ||| ریلیزهای SumoNoir Achievements خوانده نشدند: 
+Could not read the Vice Mod + Custom Radio release page:  ||| صفحهٔ ریلیز Vice Mod + Custom Radio خوانده نشد: 
+Could not read the Vice Mod + Custom Radio releases:  ||| ریلیزهای Vice Mod + Custom Radio خوانده نشدند: 
+Could not start the Kerosene script:  ||| اسکریپت Kerosene شروع نشد: 
+Could not start the Menyoo installer:  ||| نصب‌کنندهٔ Menyoo شروع نشد: 
+Could not start the Vice Mod + Custom Radio installer:  ||| نصب‌کنندهٔ Vice Mod + Custom Radio شروع نشد: 
+Delete Achievements.dll from:  ||| Achievements.dll را از این مسیر حذف کنید: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| فایل‌های runtime مورد استفادهٔ Vodka را دانلود کنید. «دانلود همه» هر فایل را کنار vodka.exe قرار می‌دهد.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| mod ها برای Darner فعال شوند؟ Darner در دفعهٔ بعدی اجرا، هر DLL موجود در پوشهٔ mods خود را بارگذاری می‌کند.
+Installs on this PC ||| روی این کامپیوتر نصب شده
+Larp build (not recognised) ||| Build لارپ (شناسایی نشد)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| جابه‌جایی پوشهٔ Vodka
+No Vice Mod + Custom Radio release with  ||| هیچ ریلیز Vice Mod + Custom Radio با 
+No default builds or caches to remove. Custom folders are kept. ||| هیچ build یا کش پیش‌فرضی برای حذف وجود ندارد. پوشه‌های سفارشی حفظ می‌شوند.
+No releases with a Windows zip or exe were found. ||| هیچ ریلیزی با فایل zip یا exe ویندوز پیدا نشد.
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| هیچ runnerی در این پوشه پیدا نشد. پوشه‌ای را که فایل .exe runner را دارد رها کنید.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| چیزی پیدا نشد. به‌جای آن، پوشهٔ runner را روی لانچر بکشید.
+Pick a place outside the Vodka folder. ||| یک مکان بیرون از پوشهٔ Vodka انتخاب کنید.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| حالت پرتابل به یک پوشهٔ قابل‌نوشتن نیاز دارد. لانچر را به پوشه‌ای منتقل کنید که بتوانید در آن بنویسید.
+Restore this save into  ||| بازیابی این ذخیره در 
+Search finished. ||| جستجو تمام شد.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| چند runner از این پوشه استفاده می‌کنند. پیش از حذف، پوشهٔ نمایش‌داده‌شده زیر دکمهٔ Play هر runner را بررسی کنید.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| مشکلی پیش آمد. لانچر باز می‌ماند؛ اگر رفتار غیرمنتظره داشت، آن را دوباره راه‌اندازی کنید. جزئیات در crash.log هم ثبت شده است.
+That folder is gone. ||| آن پوشه دیگر وجود ندارد.
+The Vodka folder was moved to:  ||| پوشهٔ Vodka به این مسیر منتقل شد: 
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| بازی در بیش از یک پوشه است. پوشه‌ای را که می‌خواهید با آن بازی کنید انتخاب کنید؛ می‌توانید آن را در تنظیمات تغییر دهید.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| بازی پیدا نشد. پوشهٔ بازی و فایل اجرایی بازی (Game Executable) را خودتان انتخاب کنید.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| لانچر این build را نمی‌شناسد. صفحه‌ای را انتخاب کنید که باید آن را اجرا کند. نصب یا به‌روزرسانی در آن صفحه فایل‌هایش را جایگزین می‌کند و لانچر پیش از آن می‌پرسد.
+The save folder is gone. Start Vodka once, then press Refresh. ||| پوشهٔ ذخیره وجود ندارد. یک بار Vodka را اجرا کنید، سپس Refresh را فشار دهید.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| پوشهٔ ذخیره وجود ندارد. یک بار یک runner مبتنی بر Victory را اجرا کنید، سپس Refresh را فشار دهید.
+The save folder is gone. Start the runner once, then press Refresh. ||| پوشهٔ ذخیره وجود ندارد. یک بار runner را اجرا کنید، سپس Refresh را فشار دهید.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| راه‌اندازی کامل نشد: configure تمام نشد. گزارش را بررسی کنید، سپس این نسخهٔ CNF را در Quick Play دوباره انتخاب کنید تا configure دوباره اجرا شود.
+This replaces the runner files in a folder you chose yourself: ||| این کار فایل‌های runner را در پوشه‌ای که خودتان انتخاب کرده‌اید جایگزین می‌کند:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| این برنامهٔ زیر را با nvprofile اجرا می‌کند. پروفایل درایور NVIDIA را برای vodka.exe و هر برنامهٔ دیگری که آن را به اشتراک می‌گذارد تغییر می‌دهد. این تنظیم پس از حذف Vodka باقی می‌ماند.
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| این victory.exe مشخص نمی‌کند متعلق به کدام runner است. runnerای را که باید از آن استفاده کند انتخاب کنید.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| برای افزودن پوشهٔ CNF که خودتان دانلود کرده‌اید، روی «انتخاب پوشه» زیر دکمهٔ Play کلیک کنید، یا پوشه را روی لانچر رها کنید.
+Use this folder for {0}? ||| از این پوشه برای {0} استفاده شود؟
+VISE was not removed, because its installer could not be downloaded:  ||| VISE حذف نشد، چون نصب‌کنندهٔ آن دانلود نشد: 
+VIctory build (not recognised) ||| Build VIctory (شناسایی نشد)
+Vodka now uses  ||| Vodka اکنون از این استفاده می‌کند 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| پیش از تغییر Custom Runner، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Wait for the current operation or game to finish before changing the folder. ||| پیش از تغییر پوشه، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Wait for the current operation or game to finish before deleting files. ||| پیش از حذف فایل‌ها، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Wait for the current operation or game to finish before resetting storage. ||| پیش از بازنشانی فضای ذخیره‌سازی، صبر کنید تا عملیات یا بازی فعلی تمام شود.
+Which CNF version should Quick Play use? ||| Quick Play باید از کدام نسخهٔ CNF استفاده کند؟
+Which copy of the game? ||| کدام نسخهٔ بازی؟
+Which runner is this? ||| این runner کدام است؟
+You can change it in Settings. ||| می‌توانید آن را در تنظیمات تغییر دهید.
+You have ||| شما دارید
+Your game was found and selected: ||| بازی شما پیدا و انتخاب شد:
+is ready to install ||| آماده نصب است
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} در این پوشه نیست. پوشه‌ای را که فایل .exe آن را دارد انتخاب کنید.
+Start welcome setup ||| شروع راه‌اندازی خوش‌آمدگویی
+Select your language ||| زبان خود را انتخاب کنید
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| به Americas Launcher خوش آمدید. این لانچر به‌طور خودکار لایه‌های سازگاری Xbox Series X|S (GDK) را راه‌اندازی، به‌روزرسانی، ساخت و اجرا می‌کند. این پروژه تنها برای بازی‌هایی در نظر گرفته شده که قانونی مالک آن‌ها هستید و روی رایانه شخصی خودتان از حالت فشرده خارج شده‌اند. Americas Launcher بازی، کلید یا فایل‌های SDK کنسول را شامل نمی‌شود، دانلود نمی‌کند و توزیع نمی‌کند.
+Lets Start: ||| شروع کنیم:
+Select Game folder and exe: ||| پوشه بازی و فایل exe را انتخاب کنید:
+We recommend selecting the game folder and exe. ||| توصیه می‌کنیم پوشه بازی و فایل exe را انتخاب کنید.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| فایل exe بازی باید مستقیماً داخل پوشه بازی باشد. اگر نیست، ابتدا فایل exe بازی را داخل پوشه بازی منتقل کنید.
+Lets Begin ||| شروع کنیم
+Set folder and exe ||| پوشه و exe
+How to use ||| نحوه استفاده
+empty ||| خالی
+Back ||| بازگشت
+Skip ||| رد کردن
+Finish ||| پایان
+Welcome ||| خوش آمدید
+to ||| به
+Setup your Runner ||| راه‌اندازی runner شما
+Xbox console ||| کنسول Xbox
+Resolution ||| وضوح تصویر
+Installing ||| در حال نصب
+Install Done ||| نصب انجام شد
+Building ||| در حال ساخت
+Build Done ||| ساخت انجام شد
+The install did not finish. Check the log. ||| نصب تمام نشد. گزارش را بررسی کنید.
+The build did not finish. Check the log. ||| ساخت تمام نشد. گزارش را بررسی کنید.
+Building can take 5 to 10 minutes. Please wait. ||| ساخت ممکن است ۵ تا ۱۰ دقیقه طول بکشد. لطفاً صبر کنید.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS آخرین نسخه پایدار را نصب می‌کند. نیازی به ساخت نیست.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| برای راه‌اندازی runner خود یکی از runnerهای زیر را انتخاب کنید، یا برای نصب runnerهای دیگر روی Other runners کلیک کنید.
+Other runners ||| runnerهای دیگر
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| برخی فایل‌های سورس این رانر روی این رایانه تغییر کرده‌اند و به‌روزرسانی هم آن‌ها را تغییر می‌دهد:
+Replace them with the new version? A copy of your files is saved first. ||| با نسخه جدید جایگزین شوند؟ ابتدا یک کپی از فایل‌های شما ذخیره می‌شود.
 """;
 }

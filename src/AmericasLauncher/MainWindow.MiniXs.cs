@@ -157,7 +157,7 @@ public partial class MainWindow
         if (tag != null) await MiniXsInstallAsync(stable: false, pickedTag: tag);
     }
 
-    private async Task MiniXsInstallAsync(bool stable, string? pickedTag)
+    private async Task<bool> MiniXsInstallAsync(bool stable, string? pickedTag)
     {
         _mxBusy = true;
         _mxCheckNote = null;
@@ -185,10 +185,12 @@ public partial class MainWindow
             MiniXsService.SaveState(state);
             Log($"MiniXS: installed {tag} ({(channel == "stable" ? "Install Stable" : "Select Version")}).");
             SyncPageRunnerStates();   // the card turns green
+            return true;
         }
         catch (Exception ex)
         {
             Log("ERROR: MiniXS install: " + ex.Message);
+            return false;
         }
         finally
         {

@@ -103,6 +103,12 @@ public sealed class AppConfig
     /// <summary>Launcher language code, including "fa" for Persian, "ar" for Arabic and "uk" for Ukrainian and "ro" for Romanian.</summary>
     public string Language { get; set; } = "en";
 
+    /// <summary>
+    /// First-start welcome setup. null = not decided yet (set on the first start after this version). false = still to
+    /// do (a fresh install that was closed before Finish). true = done or skipped.
+    /// </summary>
+    public bool? WelcomeSetupDone { get; set; }
+
     /// <summary>Interface size in percent (50 to 100). Smaller fits a 4K TV set to 300% scaling.</summary>
     public double UiScale { get; set; } = 100;
     public bool StartMaximized { get; set; }
