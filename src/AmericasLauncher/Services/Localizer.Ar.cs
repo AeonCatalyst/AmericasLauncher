@@ -2022,5 +2022,6 @@ Failed to delete pipeline cache: ||| فشل حذف ذاكرة خط المعال�
 Re-Save brings back the saves from before Install for: ||| إعادة الحفظ تستعيد الحفظات من ما قبل التثبيت لـ:
 This deletes darner.exe and the whole folder ||| يحذف هذا darner.exe والمجلد بأكمله
 This deletes victory.exe and the whole folder ||| يحذف هذا victory.exe والمجلد بأكمله
+Start welcome setup ||| ابدأ إعداد الترحيب
 """;
 }

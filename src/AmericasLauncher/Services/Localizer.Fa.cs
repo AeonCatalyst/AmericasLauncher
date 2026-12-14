@@ -1788,5 +1788,6 @@ You have ||| شما دارید
 Your game was found and selected: ||| بازی شما پیدا و انتخاب شد:
 is ready to install ||| آماده نصب است
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} در این پوشه نیست. پوشه‌ای را که فایل .exe آن را دارد انتخاب کنید.
+Start welcome setup ||| شروع راه‌اندازی خوش‌آمدگویی
 """;
 }

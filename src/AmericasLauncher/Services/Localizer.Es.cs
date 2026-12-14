@@ -1598,5 +1598,6 @@ Your game was found and selected: ||| Tu juego se encontró y se seleccionó:
 is ready to install ||| está listo para instalar
 truekeys is not installed in the game folder yet. ||| truekeys no está instalado en la carpeta del juego todavía.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} no está en esa carpeta. Elige la carpeta que contiene su .exe.
+Start welcome setup ||| Iniciar configuración de bienvenida
 """;
 }

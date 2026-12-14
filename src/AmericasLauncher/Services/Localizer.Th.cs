@@ -1589,5 +1589,6 @@ Your game was found and selected: ||| พบเกมของคุณและ
 is ready to install ||| พร้อมติดตั้งแล้ว
 truekeys is not installed in the game folder yet. ||| ยังไม่ได้ติดตั้ง truekeys ในโฟลเดอร์เกม
 {0} is not in that folder. Pick the folder that holds its .exe. ||| ไม่พบ {0} ในโฟลเดอร์นั้น เลือกโฟลเดอร์ที่มีไฟล์ .exe ของมัน
+Start welcome setup ||| เริ่มการตั้งค่าต้อนรับ
 """;
 }

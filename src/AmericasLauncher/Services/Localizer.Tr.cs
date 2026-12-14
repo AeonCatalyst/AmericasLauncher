@@ -1588,5 +1588,6 @@ Your game was found and selected: ||| Oyununuz bulundu ve seçildi:
 is ready to install ||| kurulmaya hazır
 truekeys is not installed in the game folder yet. ||| truekeys oyun klasöründe henüz kurulu değil.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} bu klasörde değil. Exe'sini içeren klasörü seçin.
+Start welcome setup ||| Karşılama kurulumunu başlat
 """;
 }

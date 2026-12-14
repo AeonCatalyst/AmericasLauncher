@@ -1580,5 +1580,6 @@ The Mods section will be improved and its mod list expanded. ||| Der Mods-Bereic
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| Die Runner Vodka, Larp-dilih und Gimzzy werden hinzugefügt.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Möchtest du eine neue Sprache im Launcher? Sende deine Sprachanfrage über den Link Fragen und Anfragen unten links.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Die hier ausgewählte Konsolenversion wird gespeichert, und künftige Starts öffnen direkt die ausgewählte Konsole. Du kannst diese Option später in den Einstellungen oben rechts auf der Quick-Play-Karte ändern.
+Start welcome setup ||| Willkommens-Einrichtung starten
 """;
 }

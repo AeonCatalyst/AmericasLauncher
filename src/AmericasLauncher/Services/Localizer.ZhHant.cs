@@ -1594,5 +1594,6 @@ Your game was found and selected: ||| 已找到並選取你的遊戲:
 is ready to install ||| 已準備好安裝
 truekeys is not installed in the game folder yet. ||| truekeys 尚未安裝到遊戲資料夾中。
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在該資料夾中。請選擇含有其 .exe 的資料夾。
+Start welcome setup ||| 開始歡迎設定
 """;
 }

@@ -1598,5 +1598,6 @@ Your game was found and selected: ||| Ваша игра найдена и выб
 is ready to install ||| готов к установке
 truekeys is not installed in the game folder yet. ||| truekeys ещё не установлен в папку игры.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} нет в этой папке. Выберите папку, в которой находится его .exe.
+Start welcome setup ||| Запустить приветственную настройку
 """;
 }

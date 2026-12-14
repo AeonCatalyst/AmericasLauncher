@@ -1594,5 +1594,6 @@ Your game was found and selected: ||| El teu joc s'ha trobat i seleccionat:
 is ready to install ||| està a punt per instal·lar
 truekeys is not installed in the game folder yet. ||| truekeys no està instal·lat a la carpeta del joc encara.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} no és en aquella carpeta. Tria la carpeta que conté el seu .exe.
+Start welcome setup ||| Inicia la configuració de benvinguda
 """;
 }

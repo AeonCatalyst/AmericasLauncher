@@ -2023,5 +2023,6 @@ Failed to delete pipeline cache: ||| Не вдалося видалити кеш
 Re-Save brings back the saves from before Install for: ||| Re-Save повертає збереження, зроблені до встановлення, для:
 This deletes darner.exe and the whole folder ||| Це видаляє darner.exe і всю папку
 This deletes victory.exe and the whole folder ||| Це видаляє victory.exe і всю папку
+Start welcome setup ||| Запустити вітальне налаштування
 """;
 }

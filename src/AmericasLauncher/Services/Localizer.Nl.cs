@@ -1581,5 +1581,6 @@ The Mods section will be improved and its mod list expanded. ||| Het modsgedeelt
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| De runners Vodka, Larp-dilih en Gimzzy worden toegevoegd.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Wil je een nieuwe taal in de launcher? Stuur je taalverzoek via de link Vragen en verzoeken linksonder.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| De consoleversie die je hier selecteert, wordt opgeslagen en volgende starts openen direct de geselecteerde console. Je kunt deze optie later wijzigen via de instellingen rechtsboven op de Quick Play-kaart.
+Start welcome setup ||| Welkomstinstallatie starten
 """;
 }

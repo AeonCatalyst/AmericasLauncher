@@ -1827,5 +1827,6 @@ Your game was found and selected: ||| Jocul tău a fost găsit și selectat:
 is ready to install ||| este gata de instalare
 truekeys is not installed in the game folder yet. ||| truekeys nu este încă instalat în folderul jocului.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} nu se află în acel folder. Alege folderul care conține exe-ul său.
+Start welcome setup ||| Pornește configurarea de bun venit
 """;
 }
