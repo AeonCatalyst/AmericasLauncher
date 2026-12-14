@@ -360,7 +360,7 @@ public partial class MainWindow
         if (OneClickProfile is { } p) ShowRunnerSettingsPopup(p, finishSetup: false);
     }
 
-    /// <summary>New Setup: pick a runner (or CNF, which asks for its version), then its settings in a pop-up; Save finishes the setup.</summary>
+    /// <summary>New Setup from Home: asks before it replaces an existing setup, then shows the list.</summary>
     private void OneClickNewSetup_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
@@ -369,11 +369,18 @@ public partial class MainWindow
             if (LocBox.Show("Start a new setup? It replaces the current one.", "New Setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
                 return;
         }
+        ShowNewSetup(null);
+    }
 
-        // The three CNF runners are entries of their own; choosing one starts its setup.
+    /// <summary>
+    /// The New Setup list: the three CNF runners and Gimzzy, then the launcher's runners. Used from Home and from the
+    /// welcome setup (owner = that window, so the list stays on top of it).
+    /// </summary>
+    internal void ShowNewSetup(Window? owner)
+    {
         var items = new List<object>
         {
-            new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd),   // the three CNF runners
+            new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd), new CnfListItem(CnfRunner.Gimzzy),
         };
         items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
@@ -383,6 +390,7 @@ public partial class MainWindow
         };
         object? picked = null;
         var win = NewDialog("New Setup", 460, 440);
+        if (owner != null) win.Owner = owner;
         var next = new Button { Content = "Next", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         next.Click += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
@@ -390,10 +398,16 @@ public partial class MainWindow
         list.MouseDoubleClick += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
         win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "Text.Heading"), list }, next, cancel);
         win.ShowDialog();
+        RouteNewSetup(picked, owner);
+    }
+
+    /// <summary>Starts the setup of the runner chosen in New Setup, or of a runner picked by its button in the welcome setup.</summary>
+    internal void RouteNewSetup(object? picked, Window? owner)
+    {
         if (picked is CnfListItem cnf) { StartCnfQuickSetup(cnf.Runner); return; }
         if (picked is not RunnerProfile profile) return;
-        // Vodka, VIctory - SandBar and VIctory-bogdy: install, build, then save (MainWindow.QuickSetup.cs).
-        if (profile.Id is "vodka" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile);
+        if (profile.Id is "vodka" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
+        else if (profile.Id == "minixs") ShowMiniXsQuickSetup(owner);
         else ShowRunnerSettingsPopup(profile, finishSetup: true);
     }
 

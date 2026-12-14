@@ -33,6 +33,8 @@ public partial class WelcomeSetupWindow : Window
         LanguageBox.SelectedValue = Localizer.Language;
         LanguageBox.SelectionChanged += Language_Changed;
 
+        // A setup that ran in another window (CNF keeps running after its dialog closes) is seen when this one is back.
+        Activated += (_, _) => UpdateFooter();
         Loaded += (_, _) =>
         {
             // A screen smaller than 1280x720 (at this Windows scale) gets the largest size that fits.
@@ -50,8 +52,8 @@ public partial class WelcomeSetupWindow : Window
     private bool PageComplete(int page) => page switch
     {
         0 => true,
-        // Placeholder until the folder and exe page is built: it does not check the game paths yet.
-        1 => true,
+        // The runner page: a Quick Play setup must be saved first.
+        1 => _owner.QuickSetupSaved,
         _ => false,
     };
 
@@ -91,6 +93,7 @@ public partial class WelcomeSetupWindow : Window
     {
         RecommendText.Visibility = _page == 0 && !GameChosen ? Visibility.Visible : Visibility.Collapsed;
         BackButton.Visibility = _page == 0 ? Visibility.Collapsed : Visibility.Visible;
+        NextButton.IsEnabled = _page != 1 || PageComplete(1);
         if (_page == PageCount - 1)
             NextButton.Content = Localizer.T("Finish");
         else if (_page == 0)
@@ -137,6 +140,19 @@ public partial class WelcomeSetupWindow : Window
     private void SelectGameExe_Click(object sender, RoutedEventArgs e)
     {
         _owner.ChooseGameExe(this);
+        UpdateFooter();
+    }
+
+    // The runner buttons set the runner up as if it had been picked in New Setup.
+    private void RunnerChip_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag }) _owner.StartQuickSetupFromWelcome(tag, this);
+        UpdateFooter();
+    }
+
+    private void OtherRunners_Click(object sender, RoutedEventArgs e)
+    {
+        _owner.ShowNewSetupFromWelcome(this);
         UpdateFooter();
     }
 }

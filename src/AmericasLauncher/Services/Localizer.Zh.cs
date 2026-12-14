@@ -1606,5 +1606,17 @@ Finish ||| 完成
 Welcome ||| 欢迎
 to ||| 使用
 Setup your Runner ||| 设置您的 Runner
+Xbox console ||| Xbox 主机
+Resolution ||| 分辨率
+Installing ||| 正在安装
+Install Done ||| 安装完成
+Building ||| 正在构建
+Build Done ||| 构建完成
+The install did not finish. Check the log. ||| 安装未完成，请查看日志。
+The build did not finish. Check the log. ||| 构建未完成，请查看日志。
+Building can take 5 to 10 minutes. Please wait. ||| 构建可能需要 5 到 10 分钟，请耐心等待。
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS 会安装最新的稳定版本，无需构建。
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| 点击下方的 runner 来设置您的 runner，或点击 Other runners 安装其他 runner。
+Other runners ||| 其他 runner
 """;
 }

@@ -1605,5 +1605,17 @@ Finish ||| Bitir
 Welcome ||| Hoş geldiniz
 to |||  
 Setup your Runner ||| Runner'ınızı kurun
+Xbox console ||| Xbox konsolu
+Resolution ||| Çözünürlük
+Installing ||| Kuruluyor
+Install Done ||| Kurulum tamamlandı
+Building ||| Derleniyor
+Build Done ||| Derleme tamamlandı
+The install did not finish. Check the log. ||| Kurulum tamamlanamadı. Günlüğü kontrol edin.
+The build did not finish. Check the log. ||| Derleme tamamlanamadı. Günlüğü kontrol edin.
+Building can take 5 to 10 minutes. Please wait. ||| Derleme 5 ila 10 dakika sürebilir. Lütfen bekleyin.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS en son kararlı sürümü kurar. Derlenecek bir şey yok.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Kurmak için aşağıdaki runner'lardan birine tıklayın veya diğer runner'ları kurmak için Other runners'a tıklayın.
+Other runners ||| Diğer runner'lar
 """;
 }

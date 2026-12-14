@@ -2040,5 +2040,17 @@ Finish ||| Готово
 Welcome ||| Ласкаво просимо
 to ||| до
 Setup your Runner ||| Налаштування вашого runner
+Xbox console ||| Консоль Xbox
+Resolution ||| РОЗДІЛЬНІСТЬ
+Installing ||| Встановлення
+Install Done ||| Встановлення завершено
+Building ||| Збирання
+Build Done ||| Збирання завершено
+The install did not finish. Check the log. ||| Встановлення не завершилося. Перевірте журнал.
+The build did not finish. Check the log. ||| Збирання не завершилося. Перевірте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Збирання може тривати від 5 до 10 хвилин. Будь ласка, зачекайте.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS встановлює останню стабільну версію. Збирати нічого не потрібно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Натисніть один із runner нижче, щоб налаштувати свій runner, або Other runners, щоб встановити інші runner.
+Other runners ||| Інші runner
 """;
 }

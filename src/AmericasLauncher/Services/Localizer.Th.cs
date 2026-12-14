@@ -1606,5 +1606,17 @@ Finish ||| เสร็จสิ้น
 Welcome ||| ยินดีต้อนรับ
 to ||| สู่
 Setup your Runner ||| ตั้งค่า runner ของคุณ
+Xbox console ||| คอนโซล Xbox
+Resolution ||| ความละเอียด
+Installing ||| กำลังติดตั้ง
+Install Done ||| ติดตั้งเสร็จแล้ว
+Building ||| กำลังบิลด์
+Build Done ||| บิลด์เสร็จแล้ว
+The install did not finish. Check the log. ||| การติดตั้งยังไม่เสร็จ ตรวจสอบบันทึก
+The build did not finish. Check the log. ||| การบิลด์ยังไม่เสร็จ ตรวจสอบบันทึก
+Building can take 5 to 10 minutes. Please wait. ||| การบิลด์อาจใช้เวลา 5 ถึง 10 นาที โปรดรอ
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS ติดตั้งเวอร์ชันเสถียรล่าสุด ไม่ต้องบิลด์อะไรเพิ่ม
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| คลิกที่ runner ด้านล่างเพื่อตั้งค่า runner ของคุณ หรือคลิก Other runners เพื่อติดตั้ง runner อื่น
+Other runners ||| runner อื่น
 """;
 }

@@ -1844,5 +1844,17 @@ Finish ||| Finalizează
 Welcome ||| Bun venit
 to ||| în
 Setup your Runner ||| Configurează runner-ul tău
+Xbox console ||| Consola Xbox
+Resolution ||| Rezoluție
+Installing ||| Se instalează
+Install Done ||| Instalare finalizată
+Building ||| Se compilează
+Build Done ||| Compilare finalizată
+The install did not finish. Check the log. ||| Instalarea nu s-a încheiat. Verifică jurnalul.
+The build did not finish. Check the log. ||| Compilarea nu s-a încheiat. Verifică jurnalul.
+Building can take 5 to 10 minutes. Please wait. ||| Compilarea poate dura între 5 și 10 minute. Te rugăm să aștepți.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instalează ultima versiune stabilă. Nu este nevoie de compilare.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Apasă pe unul dintre runnerele de mai jos pentru a-ți configura runnerul sau pe Other runners pentru a instala alte runnere.
+Other runners ||| Alte runnere
 """;
 }

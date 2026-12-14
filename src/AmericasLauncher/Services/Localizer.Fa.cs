@@ -1805,5 +1805,17 @@ Finish ||| پایان
 Welcome ||| خوش آمدید
 to ||| به
 Setup your Runner ||| راه‌اندازی runner شما
+Xbox console ||| کنسول Xbox
+Resolution ||| وضوح تصویر
+Installing ||| در حال نصب
+Install Done ||| نصب انجام شد
+Building ||| در حال ساخت
+Build Done ||| ساخت انجام شد
+The install did not finish. Check the log. ||| نصب تمام نشد. گزارش را بررسی کنید.
+The build did not finish. Check the log. ||| ساخت تمام نشد. گزارش را بررسی کنید.
+Building can take 5 to 10 minutes. Please wait. ||| ساخت ممکن است ۵ تا ۱۰ دقیقه طول بکشد. لطفاً صبر کنید.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS آخرین نسخه پایدار را نصب می‌کند. نیازی به ساخت نیست.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| برای راه‌اندازی runner خود یکی از runnerهای زیر را انتخاب کنید، یا برای نصب runnerهای دیگر روی Other runners کلیک کنید.
+Other runners ||| runnerهای دیگر
 """;
 }

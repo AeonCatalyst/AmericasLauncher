@@ -1615,5 +1615,17 @@ Finish ||| Готово
 Welcome ||| Добро пожаловать
 to ||| в
 Setup your Runner ||| Настройка вашего runner
+Xbox console ||| Консоль Xbox
+Resolution ||| Разрешение
+Installing ||| Установка
+Install Done ||| Установка завершена
+Building ||| Сборка
+Build Done ||| Сборка завершена
+The install did not finish. Check the log. ||| Установка не завершилась. Проверьте журнал.
+The build did not finish. Check the log. ||| Сборка не завершилась. Проверьте журнал.
+Building can take 5 to 10 minutes. Please wait. ||| Сборка может занять от 5 до 10 минут. Пожалуйста, подождите.
+MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS устанавливает последнюю стабильную версию. Собирать ничего не нужно.
+Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Нажмите на один из runner ниже, чтобы настроить свой runner, или на Other runners, чтобы установить другие runner.
+Other runners ||| Другие runner
 """;
 }
