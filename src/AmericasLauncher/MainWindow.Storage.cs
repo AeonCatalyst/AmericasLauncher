@@ -60,7 +60,7 @@ public partial class MainWindow
     {
         if (IsPlayerRunnerPath(folder) || string.IsNullOrWhiteSpace(folder) || !Path.IsPathFullyQualified(folder)) return true;
         var dir = new DirectoryInfo(folder);
-        if (dir.Parent == null) return true;
+        if (dir.Parent == null || _sharedSaves.Protects(folder, SaveRunners)) return true;
         for (var part = dir; part != null; part = part.Parent)
             if ((part.Attributes & FileAttributes.ReparsePoint) != 0) return true;
         var root = Path.TrimEndingDirectorySeparator(dir.FullName);

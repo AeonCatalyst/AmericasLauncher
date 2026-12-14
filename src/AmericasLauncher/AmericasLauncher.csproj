@@ -25,6 +25,7 @@
     <InternalsVisibleTo Include="VodkaBuildChecks" />
     <InternalsVisibleTo Include="PortwatchModsChecks" />
     <InternalsVisibleTo Include="FolderTransferChecks" />
+    <InternalsVisibleTo Include="SharedSavesChecks" />
     <InternalsVisibleTo Include="DownloadCheckChecks" />
     <Content Include="Data\runners.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

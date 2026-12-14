@@ -23,7 +23,7 @@ public partial class MainWindow
         _profiles.Where(p => !string.IsNullOrWhiteSpace(p.GitUrl)).ToDictionary(p => p.Id, p => p.GitUrl);
 
     private bool InstallsBusy =>
-        _launchCts != null || Progress.IsIndeterminate || _cnfRunning || _nvidiaRunning || _nvidiaBusy
+        _switchingSaves || _launchCts != null || Progress.IsIndeterminate || _cnfRunning || _nvidiaRunning || _nvidiaBusy
         || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _vodkaMoving;
 
     private bool CanChangeInstall()

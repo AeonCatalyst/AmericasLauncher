@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.IO;
+using System.Text.Json;
+using Source = AmericasLauncher.Services.SaveBackupStore.SaveOrigin;
+using Slot = AmericasLauncher.Services.SaveBackupStore.SharedSlot;
+
+namespace AmericasLauncher.Services;
+
+/// <summary>One local saves folder, shared by explicit opt-in. Only junctions are removed.
+/// Each runner's original directory stays on its own drive until it is put back.</summary>
+internal sealed class SharedSaves(string root)
+{
+    internal sealed record Runner(string Id, string Name, string Folder)
+    {
+        internal string Original => Folder + ".before-sharing";
+        internal string Title => Directory.GetParent(Folder)!.Name;
+    }
+
+    internal sealed record State(string Title, Source StartedFrom, List<Runner> Runners,
+        Dictionary<string, Source> Origins, bool Switching = false, List<Runner>? Previous = null)
+    {
+        internal bool Enabled => Runners.Count != 0;
+    }
+
+    internal sealed record Choice(Runner Runner, bool Included, bool PreviouslyIncluded, SaveScanner.SaveSummary? Personal, string? Problem);
+    internal sealed record Status(bool Enabled, bool NeedsRecovery, string Folder, string? Title, Source? StartedFrom,
+        IReadOnlyList<Choice> Runners, IReadOnlyList<Slot> Slots);
+
+    internal Status Describe(List<Runner> available)
+    {
+        var state = Read();
+        var members = state?.Runners ?? [];
+        var choices = new List<Choice>();
+        foreach (var runner in members.Concat(available).DistinctBy(r => r.Id, PathsEqual))
+        {
+            var included = members.Contains(runner);
+            var previous = state?.Previous?.Contains(runner) == true;
+            var privateFolder = included ? runner.Original : runner.Folder;
+            try
+            {
+                FolderTransfer.Measure(privateFolder);
+                var summary = SaveScanner.Scan(privateFolder);
+                string? problem = null;
+                if (included && (!available.Contains(runner) || !SaveJunction.PointsTo(runner.Folder, Folder)))
+                    problem = "The selected runner folder or its shared link changed.";
+                else if (!included && Path.Exists(runner.Original)) problem = "A saved original already exists.";
+                else if (state != null && !PathsEqual.Equals(state.Title, runner.Title)) problem = "Different game title.";
+                choices.Add(new Choice(runner, included, previous, summary, problem));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                choices.Add(new Choice(runner, included, previous, null, ex.Message));
+            }
+        }
+        var slots = new List<Slot>();
+        if (state != null && Directory.Exists(Folder))
+        {
+            FolderTransfer.Measure(Folder);
+            slots = AttributeSlots(state, SaveScanner.ReadSlots(Folder));
+        }
+        var recovery = state != null && (state.Switching || !Directory.Exists(Folder) || choices.Any(c => c.Included && c.Problem != null));
+        return new Status(state?.Enabled == true, recovery, Folder, state?.Title, state?.StartedFrom, choices, slots);
+    }
+
+    private volatile PlaySession? _active;
+
+    internal List<Slot> AttributeSlots(State state, IReadOnlyList<SaveScanner.SaveSlot> slots)
+    {
+        // A periodic backup can run before the game exits and the index is updated.
+        var active = _active;
+        return slots.Select(slot => new Slot(slot, active?.NewSave(slot) ?? state.Origins.GetValueOrDefault(slot.Identity))).ToList();
+    }
+
+    // A damaged or locked record must not block unrelated games or folders. Only use this
+    // fallback for checks that can identify our junctions on disk. Switches require Read().
+    private State? ReadAvailable()
+    {
+        try { return Read(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    // Read once per list. A storage reset of a whole runner would also take its private saves
+    // with it, so check the known runner paths when the record cannot identify the members.
+    internal bool Protects(string path, Func<List<Runner>>? discover = null) => Protection(discover)(path);
+
+    internal Func<string, bool> Protection(Func<List<Runner>>? discover = null)
+    {
+        var members = ReadAvailable()?.Runners;
+        if (members == null && discover != null && Directory.Exists(root))
+            members = discover().Where(r => SaveJunction.PointsTo(r.Folder, Folder)).ToList();
+        return path =>
+        {
+            var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+            if (Overlap(full, root) || members?.Any(r => Overlap(full, r.Folder) || Overlap(full, r.Original)) == true)
+                return true;
+            // Includes custom backup folders inside a live link or its saved original.
+            for (var dir = new DirectoryInfo(full); dir != null; dir = dir.Parent)
+            {
+                if (PathsEqual.Equals(dir.Name, "saves") && SaveJunction.PointsTo(dir.FullName, Folder)) return true;
+                if (PathsEqual.Equals(dir.Name, "saves.before-sharing") && dir.Parent != null
+                    && SaveJunction.PointsTo(Path.Combine(dir.Parent.FullName, "saves"), Folder)) return true;
+            }
+            return false;
+        };
+    }
+
+    // Recheck after any prompts, downloads or archive extraction, immediately before the swap.
+    internal void Replace(string ready, string target, string asideSuffix)
+    {
+        if (Protects(target)) throw new IOException("Cannot replace a shared saves folder. " + target);
+        FolderSwap.Replace(ready, target, asideSuffix, keepAside: true);
+    }
+
+    internal string Folder => Path.Combine(root, "saves");
+    private string Index => Path.Combine(root, "sharing.json");
+    private static readonly StringComparer PathsEqual = StringComparer.OrdinalIgnoreCase;
+
+    // Hold the same lock across a game and across a switch, including in a second launcher window.
+    private FileStream Lock()
+    {
+        FolderTransfer.CheckPath(root);
+        Directory.CreateDirectory(Path.GetDirectoryName(root)!);
+        try { return File.Open(root + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        catch (IOException ex) { throw new IOException("Shared saves are in use. Close the other game or wait for the switch to finish.", ex); }
+    }
+
+    internal State? Read()
+    {
+        if (!File.Exists(Index)) return null;
+        FolderTransfer.CheckPath(Folder);
+        FolderTransfer.CheckPath(Index);
+        using var file = File.Open(Index, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        var state = JsonSerializer.Deserialize<State>(file);
+        if (state?.Runners == null || state.Origins == null || state.StartedFrom == null || string.IsNullOrWhiteSpace(state.Title)
+            || state.Runners.Any(r => r == null || !ValidPath(r.Folder) || !PathsEqual.Equals(r.Title, state.Title)))
+            throw new InvalidDataException("The shared saves record is damaged. The original folders have not been removed.");
+        return state;
+    }
+
+    private static bool ValidPath(string path) =>
+        !string.IsNullOrWhiteSpace(path) && Path.IsPathFullyQualified(path)
+        && !path.StartsWith(@"\\", StringComparison.Ordinal) && PathsEqual.Equals(Path.GetFullPath(path), path)
+        && PathsEqual.Equals(Path.GetFileName(path), "saves") && Directory.GetParent(path)?.Parent != null;
+
+    private static void Write(string index, State state)
+    {
+        var temp = index + "." + Guid.NewGuid().ToString("N");
+        try
+        {
+            using (var file = File.Open(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                JsonSerializer.Serialize(file, state);
+                file.Flush(flushToDisk: true);
+            }
+            File.Move(temp, index, overwrite: true);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    private State Start(Runner from)
+    {
+        var stage = root + "." + Guid.NewGuid().ToString("N");
+        var copy = Path.Combine(stage, "saves");
+        try
+        {
+            var hash = SaveScanner.ContentHash(from.Folder);
+            SaveBackupStore.CopySnapshot(from.Folder, copy);
+            if (SaveScanner.ContentHash(copy) != hash || SaveScanner.ContentHash(from.Folder) != hash)
+                throw new IOException("The starting save changed during the copy. Close the game and try again.");
+            var summary = SaveScanner.Scan(copy, identifySlots: true);
+            if (!summary.HasSaves) throw new IOException("Choose a runner with a readable save first.");
+            var source = new Source(from.Id, from.Name);
+            var state = new State(from.Title, source, [], summary.Slots.ToDictionary(s => s.Identity, _ => source));
+            Write(Path.Combine(stage, "sharing.json"), state);
+            Directory.Move(stage, root);
+            return state;
+        }
+        finally { if (Directory.Exists(stage)) Directory.Delete(stage, true); }
+    }
+
+    internal void Enable(List<Runner> runners, Runner? from)
+    {
+        using var gate = Lock();
+        var saved = Read();
+        if (saved == null && Path.Exists(root))
+            throw new IOException("The shared saves directory already exists without its sharing record. Keep its contents and check " + root);
+        if (saved?.Enabled == true || (saved == null) != (from != null))
+            throw new IOException("The shared save changed. Refresh the page and try again.");
+        if (runners.Count < 2 || runners.Select(r => r.Folder).Distinct(PathsEqual).Count() != runners.Count
+            || runners.Select(r => r.Id).Distinct(PathsEqual).Count() != runners.Count || (from != null && !runners.Contains(from)))
+            throw new IOException("Choose at least two different runners, including the starting runner.");
+        var title = saved?.Title ?? from!.Title;
+        foreach (var runner in runners)
+        {
+            var path = runner.Folder;
+            if (!ValidPath(path) || !PathsEqual.Equals(runner.Title, title) || Overlap(path, root)
+                || runners.Any(other => other != runner && Overlap(path, other.Folder)))
+                throw new IOException("Choose separate local saves folders for the same title.");
+            FolderTransfer.Measure(path); // Reject existing links, including links inside a saves folder.
+            if (Path.Exists(runner.Original) || new DirectoryInfo(runner.Original).LinkTarget != null)
+                throw new IOException("An original save already exists. Nothing was replaced at " + runner.Original);
+        }
+        if (saved != null) FolderTransfer.Measure(Folder);
+
+        // Write the full undo list before the first rename. If the launcher closes during either
+        // transition, Turn off can finish it without guessing which runners had already switched.
+        var state = (saved ?? Start(from!)) with { Runners = runners, Switching = true, Previous = null };
+        Write(Index, state);
+        try
+        {
+            foreach (var runner in runners) Connect(runner);
+            Write(Index, state with { Switching = false });
+        }
+        catch (Exception error)
+        {
+            try { Restore(state); }
+            catch (Exception undo)
+            {
+                throw new IOException("Sharing stopped partway. Choose Turn off to finish restoring the original saves. " + undo.Message, error);
+            }
+            throw;
+        }
+    }
+
+    private static bool Overlap(string a, string b) => PathsEqual.Equals(a, b)
+        || a.StartsWith(b + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+        || b.StartsWith(a + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    private void Connect(Runner runner)
+    {
+        var link = runner.Folder + "." + Guid.NewGuid().ToString("N");
+        try
+        {
+            SaveJunction.Create(link, Folder);
+            if (!SaveJunction.PointsTo(link, Folder)) throw new IOException("Could not verify shared saves for " + runner.Name);
+            FolderTransfer.CheckPath(runner.Folder);
+            Directory.Move(runner.Folder, runner.Original);
+            Directory.Move(link, runner.Folder);
+        }
+        finally
+        {
+            if (Directory.Exists(link)) Directory.Delete(link); // Never recursive. The target belongs to the player.
+        }
+    }
+
+    internal void Disable()
+    {
+        using var gate = Lock();
+        if (Read() is not { Enabled: true } state) return;
+        if (!state.Switching)
+        {
+            foreach (var runner in state.Runners)
+            {
+                CheckOriginal(runner);
+                if ((Path.Exists(runner.Folder) || new DirectoryInfo(runner.Folder).LinkTarget != null)
+                    && !SaveJunction.PointsTo(runner.Folder, Folder))
+                    throw new IOException("The shared link changed. Check " + runner.Folder);
+            }
+            Write(Index, state with { Switching = true });
+        }
+        Restore(state);
+    }
+
+    private static void CheckOriginal(Runner runner)
+    {
+        FolderTransfer.CheckPath(runner.Original);
+        if (!Directory.Exists(runner.Original))
+            throw new IOException("Could not find the original saves at " + runner.Original);
+    }
+
+    private void Restore(State state)
+    {
+        foreach (var runner in state.Runners)
+        {
+            if (!Path.Exists(runner.Original) && Directory.Exists(runner.Folder))
+            {
+                FolderTransfer.CheckPath(runner.Folder); // Not switched yet or already restored.
+                continue;
+            }
+            CheckOriginal(runner);
+            if (SaveJunction.PointsTo(runner.Folder, Folder)) Directory.Delete(runner.Folder);
+            Directory.Move(runner.Original, runner.Folder); // Will never replace another directory.
+        }
+        Write(Index, state with { Runners = [], Switching = false, Previous = state.Runners });
+    }
+
+    // Record only writes from a known launcher session. Merely starting a runner must not
+    // claim the other runners' slots, or changes made while the launcher was closed.
+    internal IDisposable? BeginPlay(string id, string name, Func<string?> currentFolder, string? playId = null)
+    {
+        var saved = ReadAvailable();
+        if (saved == null)
+        {
+            if (Directory.Exists(root) && currentFolder() is { } path && SaveJunction.PointsTo(path, Folder))
+                throw new IOException("Cannot read the record for this shared folder. Check " + Index);
+            return null;
+        }
+        if (!saved.Runners.Any(r => r.Id == id)) return null;
+        var gate = Lock();
+        try
+        {
+            var state = Read()!;
+            var runner = state.Runners.Single(r => r.Id == id);
+            if (state.Switching || !PathsEqual.Equals(currentFolder(), runner.Folder)
+                || !SaveJunction.PointsTo(runner.Folder, Folder) || !Directory.Exists(Folder))
+                throw new IOException("Check the shared save folder for " + name + ". " + runner.Folder);
+            var before = SaveScanner.ReadSlots(Folder).Select(s => s.Identity).ToHashSet();
+            return _active = new PlaySession(this, gate, state, before, new Source(playId ?? id, name));
+        }
+        catch
+        {
+            gate.Dispose();
+            throw;
+        }
+    }
+
+    private sealed class PlaySession(SharedSaves store, FileStream gate, State state, HashSet<string> before, Source source) : IDisposable
+    {
+        internal Source? NewSave(SaveScanner.SaveSlot slot) => before.Contains(slot.Identity) ? null : source;
+
+        public void Dispose()
+        {
+            if (!gate.CanRead) return;
+            try
+            {
+                var slots = SaveScanner.ReadSlots(store.Folder);
+                if (before.SetEquals(slots.Select(s => s.Identity))) return;
+                var origins = store.AttributeSlots(state, slots).Where(s => s.WrittenBy != null)
+                    .ToDictionary(s => s.Save.Identity, s => s.WrittenBy!);
+                Write(store.Index, state with { Origins = origins });
+            }
+            finally
+            {
+                store._active = null;
+                gate.Dispose();
+            }
+        }
+    }
+}

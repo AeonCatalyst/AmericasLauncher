@@ -53,6 +53,7 @@ public partial class MainWindow
         PlayTimeCount(key, now);
         _playRuns.Remove(key);
         _gameEnded[key] = Stopwatch.GetTimestamp();
+        EndSharedPlay(key);
         if (_playRuns.Count == 0) StopPlayTracking();
         SavePlayTime();
         SessionEnded(key);

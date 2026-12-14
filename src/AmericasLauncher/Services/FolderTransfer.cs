@@ -16,7 +16,7 @@ internal static class FolderTransfer
     private sealed record Entry(string RelativePath, bool Directory, long Length, DateTime Modified, bool ReadOnly);
     private readonly record struct FileId(uint Volume, ulong Index);
 
-    private static void CheckPath(string path)
+    internal static void CheckPath(string path)
     {
         if (!Path.IsPathFullyQualified(path) || Directory.GetParent(Path.TrimEndingDirectorySeparator(path)) == null)
             throw new IOException("Choose a folder below the drive root.");

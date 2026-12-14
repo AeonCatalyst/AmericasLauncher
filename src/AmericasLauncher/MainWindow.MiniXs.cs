@@ -95,13 +95,14 @@ public partial class MainWindow
 
     private async void MiniXsPlay_Click(object sender, RoutedEventArgs e)
     {
-        if (!MiniXsService.IsInstalled || !_mxReady || !File.Exists(MiniXsGameExe) || BlockedByRunningGame()) return;
+        if (_mxRunning || _mxBusy || !MiniXsService.IsInstalled || !_mxReady || !File.Exists(MiniXsGameExe) || BlockedByRunningGame()) return;
         var state = MiniXsService.LoadState();
+        if (!BeginSharedPlay("minixs", "MiniXS")) return;
         _mxRunning = true;
-        await RefreshMiniXsPageAsync();
-        Log($"MiniXS: play {MiniXsGameExe} ({(state.SeriesS ? "Series S" : "Series X")})");
         try
         {
+            await RefreshMiniXsPageAsync();
+            Log($"MiniXS: play {MiniXsGameExe} ({(state.SeriesS ? "Series S" : "Series X")})");
             // MiniXS keeps its logs, saves and cache in its own folder, not in %LocalAppData%\victory.
             var env = new Dictionary<string, string?>
             {
@@ -121,6 +122,7 @@ public partial class MainWindow
         }
         finally
         {
+            EndSharedPlay("minixs");
             _mxRunning = false;
             await RefreshMiniXsPageAsync();
         }

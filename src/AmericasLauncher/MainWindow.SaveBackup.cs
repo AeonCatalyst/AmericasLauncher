@@ -22,7 +22,8 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     /// <summary>A place saves are looked for. <see cref="AutoSaveLabel"/> ties it to the Auto Save page, null when it has none.</summary>
-    private sealed record BackupSource(string Label, string? Saves, string Hint, bool Custom, string? AutoSaveLabel, string? CustomPath = null);
+    private sealed record BackupSource(string Label, string? Saves, string Hint, bool Custom, string? AutoSaveLabel,
+        string? CustomPath = null, string? RunnerId = null, SharedSaves.State? Shared = null);
 
     private sealed record ScannedSource(BackupSource Source, SaveScanner.SaveSummary? Summary, string? Error)
     {
@@ -56,23 +57,42 @@ public partial class MainWindow
 
     // ---- Sources ------------------------------------------------------------------------------------------------
 
+    private List<BackupSource> RunnerSaveSources()
+    {
+        static BackupSource Runner(string id, string label, string data, string? autoLabel = null) =>
+            new(label, FindSavesFolderIn(data), data, false, autoLabel, RunnerId: id);
+        var vodka = VodkaDataHome();
+        return
+        [
+            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner, RunnerId: "nvidia"),
+            Runner("victory", "VIctory Based Runners", Path.Combine(VictoryBasedHome(), "data"), AutoSaveVictory),
+            new("Vodka", FindSavesFolderIn(vodka), vodka ?? "Vodka's data folder (not set)", false, AutoSaveVodka, RunnerId: "vodka"),
+            Runner("vodka-rdna", "Vodka-RDNA", FamilyDataFolder("vodka-rdna")),
+            Runner("kovak", "Project-Kovak", FamilyDataFolder("kovak")),
+            Runner("revictory", "ReVIctory", Path.Combine(ReVIctoryLocalFolder, "data")),
+            Runner("cnf:original", "Original CNF", Path.Combine(CnfOriginalFolder, "data"), AutoSaveCnf),
+            Runner("cnf:community", "Larpcity (Community)", Path.Combine(CnfCommunityFolder, "data"), AutoSaveCommunity),
+            Runner("cnf:amd", "Larp-AMD", Path.Combine(CnfAmdFolder, "data"), AutoSaveAmd),
+            Runner("cnf:gimzzy", "Gimzzy", Path.Combine(GimzzyDataRoot, "data"), AutoSaveGimzzy),
+        ];
+    }
+
     private List<BackupSource> SaveBackupSources()
     {
-        var list = new List<BackupSource>
-        {
-            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner),
-            new("VIctory Based Runners", FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data")), Path.Combine(VictoryBasedHome(), "data"), false, AutoSaveVictory),
-            new("Vodka", FindSavesFolderIn(VodkaDataHome()), VodkaDataHome() ?? "Vodka's data folder (not set)", false, AutoSaveVodka),
-            new("Vodka-RDNA", FindSavesFolderIn(FamilyDataFolder("vodka-rdna")), FamilyDataFolder("vodka-rdna"), false, null),
-            new("Project-Kovak", FindSavesFolderIn(FamilyDataFolder("kovak")), FamilyDataFolder("kovak"), false, null),
-            new("ReVIctory", FindSavesFolderIn(Path.Combine(ReVIctoryLocalFolder, "data")), Path.Combine(ReVIctoryLocalFolder, "data"), false, null),
-            new("Original CNF", FindSavesFolderIn(Path.Combine(CnfOriginalFolder, "data")), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
-            new("Larpcity (Community)", FindSavesFolderIn(Path.Combine(CnfCommunityFolder, "data")), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
-            new("Larp-AMD", FindSavesFolderIn(Path.Combine(CnfAmdFolder, "data")), Path.Combine(CnfAmdFolder, "data"), false, AutoSaveAmd),
-            new("Gimzzy", FindSavesFolderIn(Path.Combine(GimzzyDataRoot, "data")), Path.Combine(GimzzyDataRoot, "data"), false, AutoSaveGimzzy),
-        };
+        var list = RunnerSaveSources();
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));
+
+        // A shared slot belongs to the runner that wrote it, not the first junction scanned.
+        try
+        {
+            if (_sharedSaves.Read() is { Enabled: true } state)
+            {
+                list.RemoveAll(s => s.Saves != null && state.Runners.Any(r => string.Equals(r.Folder, s.Saves, StringComparison.OrdinalIgnoreCase)));
+                if (!state.Switching) list.Insert(0, new("Shared saves", _sharedSaves.Folder, _sharedSaves.Folder, false, null, Shared: state));
+            }
+        }
+        catch (Exception ex) { Log("Could not read shared save information. " + ex.Message); }
 
         // Two runners can share a folder (a moved or added folder): each saves folder is listed once.
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -164,15 +184,22 @@ public partial class MainWindow
                 if (attempt > 0) Thread.Sleep(1500);
                 if (Directory.Exists(snapshot)) Directory.Delete(snapshot, true);
                 before = SaveScanner.Quick(saves);
-                CopyFolderShared(saves, snapshot);
+                SaveBackupStore.CopySnapshot(saves, snapshot);
                 steady = SaveScanner.Quick(saves) == before;
             }
             if (!steady) return source.Label + " is being written by the game. The next check tries again.";
 
-            var summary = SaveScanner.Scan(snapshot);
+            var summary = SaveScanner.Scan(snapshot, identifySlots: source.Shared != null);
             if (!summary.HasSaves && summary.FileCount == 0) return source.Label + ": the saves folder is empty.";
             var hash = SaveScanner.ContentHash(snapshot);
-            var result = BackupStore.Create(snapshot, source.Label, hash, summary, manual, note, saves);
+            var label = source.Label;
+            List<SaveBackupStore.SharedSlot>? sharedSlots = null;
+            if (source.Shared != null && _sharedSaves.Read() is { } shared && summary.HasSaves)
+            {
+                sharedSlots = _sharedSaves.AttributeSlots(shared, summary.Slots);
+                label += " · " + (sharedSlots.MaxBy(s => s.Save.SavedAtUtc)!.WrittenBy?.Name ?? "Unknown runner");
+            }
+            var result = BackupStore.Create(snapshot, label, hash, summary, manual, note, saves, sharedSlots);
             if (result.Outcome != SaveBackupStore.Outcome.AllLocked)
                 _saveBackupSeen[saves] = before;
             return result.Outcome switch
@@ -192,22 +219,6 @@ public partial class MainWindow
     private static string DescribeSave(SaveScanner.SaveSummary summary) => summary.HasSaves
         ? ": " + (string.IsNullOrEmpty(summary.Title) ? "save" : summary.Title) + ", " + SaveScanner.FormatProgress(summary.Progress) + "."
         : ".";
-
-    /// <summary>Copies a folder; files the game holds open are still read (FileShare.ReadWrite).</summary>
-    private static void CopyFolderShared(string from, string to)
-    {
-        Directory.CreateDirectory(to);
-        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, dir)));
-        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
-        {
-            var target = Path.Combine(to, Path.GetRelativePath(from, file));
-            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-            using (var output = File.Create(target))
-                input.CopyTo(output);
-            File.SetLastWriteTimeUtc(target, File.GetLastWriteTimeUtc(file));
-        }
-    }
 
     /// <summary>The automatic backup: scans every source, picks the best save and backs it up. Skipped when busy.</summary>
     private async Task AutoSaveBackupAsync(string reason)
@@ -719,9 +730,13 @@ public partial class MainWindow
 
         // Where to: every place that has a saves folder; the place the backup came from first.
         var targets = SaveBackupSources().Where(s => s.Saves != null && Directory.Exists(s.Saves)).ToList();
+        var isShared = _sharedSaves.Protection();
+        var excluded = targets.RemoveAll(s => isShared(s.Saves!));
         if (targets.Count == 0)
         {
-            LocBox.Show("No runner has a saves folder yet. Start a runner once so its saves folder (data\\TITLE_ID\\saves) is created.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show(excluded > 0 ? "Restore cannot replace shared saves. Choose a runner with its own saves folder."
+                : "No runner has a saves folder yet. Start a runner once so its saves folder (data\\TITLE_ID\\saves) is created.",
+                "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         targets = targets.OrderByDescending(s => string.Equals(s.Saves, e.SourcePath, StringComparison.OrdinalIgnoreCase) || s.Label == e.Source).ToList();

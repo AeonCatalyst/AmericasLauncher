@@ -18,6 +18,9 @@ public sealed class SaveBackupStore
     private const string FilePrefix = "backup-";
     private const string DeletingSuffix = ".deleting";
 
+    public sealed record SaveOrigin(string Id, string Name);
+    public sealed record SharedSlot(SaveScanner.SaveSlot Save, SaveOrigin? WrittenBy);
+
     public sealed class Entry
     {
         public string File { get; set; } = "";
@@ -36,6 +39,8 @@ public sealed class SaveBackupStore
         public bool Manual { get; set; }
         /// <summary>A free note, e.g. "Before restore".</summary>
         public string Note { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<SharedSlot>? SharedSlots { get; set; }
     }
 
     public enum Outcome { Created, Unchanged, AllLocked }
@@ -50,6 +55,22 @@ public sealed class SaveBackupStore
     public string Root { get; }
 
     public string PathOf(Entry e) => Path.Combine(Root, e.File);
+
+    /// <summary>Copies a folder; files the game holds open are still read (FileShare.ReadWrite).</summary>
+    internal static void CopySnapshot(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, dir)));
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var output = File.Create(target))
+                input.CopyTo(output);
+            File.SetLastWriteTimeUtc(target, File.GetLastWriteTimeUtc(file));
+        }
+    }
 
     /// <summary>The backups, newest first. Entries whose zip is gone are dropped.</summary>
     public List<Entry> List()
@@ -70,7 +91,8 @@ public sealed class SaveBackupStore
     /// <paramref name="hash"/> is <see cref="SaveScanner.ContentHash"/> of the folder, worked out by the caller.
     /// <paramref name="sourcePath"/> is the folder the save came from, when <paramref name="saves"/> is a snapshot of it.
     /// </summary>
-    public Result Create(string saves, string source, string hash, SaveScanner.SaveSummary summary, bool manual, string note = "", string? sourcePath = null)
+    public Result Create(string saves, string source, string hash, SaveScanner.SaveSummary summary, bool manual,
+        string note = "", string? sourcePath = null, IReadOnlyList<SharedSlot>? sharedSlots = null)
     {
         lock (_gate)
         {
@@ -116,6 +138,7 @@ public sealed class SaveBackupStore
                 Bytes = new FileInfo(path).Length,
                 Manual = manual,
                 Note = note,
+                SharedSlots = sharedSlots,
             };
             list.Add(entry);
 

@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Buffers.Binary;
+using System.Text;
+using System.Text.Json;
+using AmericasLauncher.Services;
+using Runner = AmericasLauncher.Services.SharedSaves.Runner;
+
+static void Check(bool condition, string message)
+{
+    if (!condition) throw new Exception(message);
+    Console.WriteLine("Passed " + message);
+}
+
+static void Blocked(Action action, string message)
+{
+    try { action(); }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+    {
+        Console.WriteLine("Blocked " + message);
+        return;
+    }
+    throw new Exception("Allowed " + message);
+}
+
+static string Write(string saves, string container, string title, int version = 18)
+{
+    var folder = Directory.CreateDirectory(Path.Combine(saves, "user", "profile", container, "v" + version));
+    var header = new byte[296];
+    BinaryPrimitives.WriteInt64LittleEndian(header.AsSpan(16), 1796068800 + version);
+    Encoding.Unicode.GetBytes(title).CopyTo(header, 36);
+    File.WriteAllBytes(Path.Combine(folder.FullName, "1"), header);
+    var data = Path.Combine(folder.FullName, "0");
+    File.WriteAllText(data, title);
+    return data;
+}
+
+var temp = Directory.CreateTempSubdirectory("launcher-shared-saves-");
+try
+{
+    Runner Make(string id, string name, string title = "7952987A") =>
+        new(id, name, Directory.CreateDirectory(Path.Combine(temp.FullName, id.Replace(':', '-'), "data", title, "saves")).FullName);
+
+    var root = Path.Combine(temp.FullName, "shared-saves");
+    var store = new SharedSaves(root);
+    var a = Make("vodka", "Vodka");
+    var b = Make("cnf:community", "Larpcity (Community)");
+    var c = Make("minixs", "MiniXS");
+    var other = Make("other", "Other game", "22222222");
+    Write(a.Folder, "SARC0000", "Original chapter");
+    Write(a.Folder, "SARC0015", "Original autosave");
+    var locked = Write(b.Folder, "SARC0000", "Different chapter", 19);
+    var originalA = SaveScanner.ContentHash(a.Folder);
+    var originalB = SaveScanner.ContentHash(b.Folder);
+    var settings = Path.Combine(Directory.GetParent(a.Folder)!.FullName, "settings.ini");
+    File.WriteAllText(settings, "private");
+    Check(store.Read() == null && store.BeginPlay(a.Id, a.Name, () => a.Folder) == null, "off by default");
+    var initial = store.Describe([a, b, c]);
+    Check(!initial.Enabled && initial.StartedFrom == null && initial.Slots.Count == 0
+        && initial.Runners.Single(r => r.Runner.Id == a.Id).Personal?.Slots.Count == 2,
+        "setup exposes each runner's own slots without enabling sharing");
+    Blocked(() => store.Enable([a], a), "only one runner");
+    Blocked(() => store.Enable([a, a], a), "duplicate runner");
+    Blocked(() => store.Enable([a, other], a), "different title IDs");
+    Blocked(() => store.Enable([a, b], c), "source outside the group");
+    Blocked(() => store.Enable([c, b], c), "empty starting save");
+    Directory.CreateDirectory(b.Original);
+    Blocked(() => store.Enable([a, b], a), "existing private copy");
+    Directory.Delete(b.Original);
+    var outside = Directory.CreateDirectory(Path.Combine(temp.FullName, "untouched")).FullName;
+    var nested = Path.Combine(b.Folder, "nested");
+    SaveJunction.Create(nested, outside);
+    Blocked(() => store.Enable([a, b], a), "nested junction");
+    Directory.Delete(nested);
+    Check(!Directory.Exists(root), "rejected setup did not publish a shared folder");
+
+    using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
+        Blocked(() => store.Enable([a, b], a), "second runner locked");
+    Check(SaveScanner.ContentHash(a.Folder) == originalA && SaveScanner.ContentHash(b.Folder) == originalB
+        && !Directory.Exists(a.Original) && !Directory.Exists(b.Original), "failed switch restored both originals");
+    Check(store.Read() is { Enabled: false }, "interrupted setup kept the verified shared copy");
+
+    store.Enable([a, b, c], null);
+    store = new SharedSaves(root);
+    Check(store.Read() is { Enabled: true, Switching: false, Runners.Count: 3 }, "sharing survived reopening");
+    Check(store.Protects(a.Folder) && store.Protects(b.Original) && store.Protects(Path.GetDirectoryName(c.Folder)!)
+        && store.Protects(store.Folder) && !store.Protects(other.Folder), "storage protects only shared locations and their parents");
+    var incoming = Directory.CreateDirectory(Path.Combine(temp.FullName, "incoming")).FullName;
+    Blocked(() => store.Replace(incoming, a.Folder, ".replaced"), "restore over a shared link");
+    var foreign = Path.Combine(temp.FullName, "manual", "saves");
+    var personal = Write(outside, "SARC0003", "Player's own link");
+    SaveJunction.Create(foreign, outside);
+    Directory.CreateDirectory(foreign + ".before-sharing");
+    Check(!store.Protects(foreign) && !store.Protects(Path.Combine(foreign, "user"))
+        && !store.Protects(foreign + ".before-sharing"), "unrelated links and similarly named folders are not shared");
+    store.Replace(incoming, foreign, ".replaced");
+    Check(new DirectoryInfo(foreign).LinkTarget == null && SaveJunction.PointsTo(foreign + ".replaced", outside)
+        && File.ReadAllText(personal) == "Player's own link", "restore still moves a player-created link aside without changing its target");
+    Directory.Delete(foreign + ".replaced");
+
+    var index = Path.Combine(root, "sharing.json");
+    var record = File.ReadAllBytes(index);
+    void CheckUnreadable(string reason)
+    {
+        Check(store.BeginPlay(other.Id, other.Name, () => other.Folder) == null
+            && store.BeginPlay("custom", "Custom", () => null) == null, reason + " record allows unrelated games");
+        Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), reason + " record with a managed link");
+        var protects = store.Protection(() => [a, b, c, other]);
+        Check(protects(a.Folder) && protects(b.Original) && protects(Path.GetDirectoryName(c.Folder)!)
+            && store.Protects(Path.Combine(a.Original, "user")) && !protects(other.Folder)
+            && !protects(Path.GetDirectoryName(other.Folder)!), reason + " record protects only managed locations");
+        Blocked(() => store.Replace(foreign, b.Folder, ".replaced"), reason + " record still protects shared saves at replacement");
+    }
+    using (File.Open(index, FileMode.Open, FileAccess.Read, FileShare.None)) CheckUnreadable("locked");
+    File.WriteAllText(index, "{");
+    CheckUnreadable("damaged");
+    File.Delete(index);
+    CheckUnreadable("missing");
+    File.WriteAllBytes(index, record);
+    Check(new[] { a, b, c }.All(r => SaveJunction.PointsTo(r.Folder, store.Folder)
+        && SaveScanner.ContentHash(r.Folder) == originalA), "all runners see the selected save");
+    Check(SaveScanner.ContentHash(a.Original) == originalA && SaveScanner.ContentHash(b.Original) == originalB
+        && !Directory.EnumerateFileSystemEntries(c.Original).Any(), "independent originals stayed intact");
+    string? Origin(string title) => store.Describe([a, b, c]).Slots.Single(s => s.Save.Title == title).WrittenBy?.Name;
+    Check(Origin("Original chapter") == a.Name && Origin("Original autosave") == a.Name, "starting runner per slot");
+    Blocked(() => store.BeginPlay(b.Id, b.Name, () => other.Folder), "changed title folder");
+    using (store.BeginPlay(b.Id, b.Name, () => b.Folder))
+    {
+        Blocked(() => new SharedSaves(root).Disable(), "second window switching during play");
+        Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), "two writers");
+        Write(b.Folder, "SARC0015", "Later autosave", 19);
+        var live = store.Describe([a, b, c, other]);
+        Check(live.Enabled && !live.NeedsRecovery && live.Title == a.Title && live.StartedFrom?.Id == a.Id
+            && live.Runners.Single(r => r.Runner.Id == b.Id).Personal?.Title == "Different chapter"
+            && live.Runners.Single(r => r.Runner.Id == other.Id).Problem != null,
+            "shared view separates private progress and incompatible titles");
+        Check(live.Slots.Single(s => s.Save.Title == "Later autosave").WrittenBy?.Id == b.Id
+            && live.Slots.Single(s => s.Save.Title == "Original chapter").WrittenBy?.Id == a.Id,
+            "a backup during play knows both runners");
+        var backups = new SaveBackupStore(Path.Combine(temp.FullName, "backups"));
+        backups.Create(store.Folder, "Shared saves", SaveScanner.ContentHash(store.Folder),
+            SaveScanner.Scan(store.Folder), false, sharedSlots: live.Slots);
+        var saved = new SaveBackupStore(backups.Root).List().Single().SharedSlots!;
+        Check(saved.Count == 2 && saved.Any(s => s.WrittenBy?.Id == b.Id) && saved.Any(s => s.WrittenBy?.Id == a.Id),
+            "typed runner and slot information survived reading the backup index");
+    }
+    Check(Origin("Original chapter") == a.Name && Origin("Later autosave") == b.Name, "only the changed slot gets the new runner");
+    using (store.BeginPlay(c.Id, c.Name, () => c.Folder))
+    {
+        Blocked(() => store.BeginPlay(c.Id, c.Name, () => c.Folder), "a second MiniXS Play");
+        Blocked(() => new SharedSaves(root).Disable(), "failed second Play did not release the first session");
+        Write(c.Folder, "SARC0003", "MiniXS after second Play");
+    }
+    Check(Origin("MiniXS after second Play") == c.Name, "first MiniXS session keeps attributing new saves");
+    using (store.BeginPlay(c.Id, c.Name, () => c.Folder)) { }
+    Check(Origin("Later autosave") == b.Name, "starting without saving preserves the origin");
+    Write(a.Folder, "SARC0002", "Outside launcher");
+    using (store.BeginPlay(a.Id, a.Name, () => a.Folder)) { }
+    Check(Origin("Outside launcher") == null, "untracked writes are not misattributed");
+    var sharedHash = SaveScanner.ContentHash(store.Folder);
+    Check(sharedHash == SaveScanner.ContentHash(a.Folder) && sharedHash == SaveScanner.ContentHash(c.Folder)
+        && File.ReadAllText(settings) == "private", "live sharing with private settings");
+
+    Directory.Delete(b.Folder);
+    SaveJunction.Create(b.Folder, outside);
+    Blocked(store.Disable, "a link replaced by the user");
+    Check(SaveJunction.PointsTo(a.Folder, store.Folder) && SaveJunction.PointsTo(b.Folder, outside), "foreign link left alone");
+    Directory.Delete(b.Folder);
+    Check(store.Describe([a, c]).NeedsRecovery, "missing junction is reported for recovery");
+    store.Disable();
+    Check(store.Read() is { Enabled: false } && SaveScanner.ContentHash(store.Folder) == sharedHash
+        && Origin("Later autosave") == b.Name, "turning off retained shared progress and origins");
+    Check(!store.Protects(a.Folder) && store.Protects(store.Folder)
+        && store.Describe([a, b, c]).Slots.Any(s => s.WrittenBy?.Id == b.Id), "retained slots stay visible after turn off");
+    Check(store.Describe([a, b, c]).Runners.All(r => r.PreviouslyIncluded && !r.Included), "remember the last group separately");
+    Check(SaveScanner.ContentHash(a.Folder) == originalA && SaveScanner.ContentHash(b.Folder) == originalB
+        && !Directory.EnumerateFileSystemEntries(c.Folder).Any() && new DirectoryInfo(a.Folder).LinkTarget == null,
+        "turning off restored every runner including an empty original");
+    Write(a.Folder, "SARC0001", "Private progress");
+    var privateHash = SaveScanner.ContentHash(a.Folder);
+    Blocked(() => store.Enable([a, b], a), "overwriting retained progress");
+    store.Enable([a, b], null);
+    Check(SaveScanner.ContentHash(a.Folder) == sharedHash && !Directory.Exists(c.Original), "resume with a different selection");
+
+    // Simulate an exit after restoring the first runner and removing the second junction.
+    File.WriteAllText(index, JsonSerializer.Serialize(store.Read()! with { Switching = true }));
+    Directory.Delete(a.Folder);
+    Directory.Move(a.Original, a.Folder);
+    Directory.Delete(b.Folder);
+    new SharedSaves(root).Disable();
+    Check(SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
+        && SaveScanner.ContentHash(store.Folder) == sharedHash, "reopen and finish interrupted restore");
+    Console.WriteLine("Shared saves checks passed.");
+}
+finally
+{
+    temp.Delete(recursive: true);
+}

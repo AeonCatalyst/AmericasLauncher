@@ -24,3 +24,6 @@ OpenProcess
 QueryFullProcessImageName
 GetExitCodeProcess
 TerminateProcess
+DeviceIoControl
+FSCTL_SET_REPARSE_POINT
+IO_REPARSE_TAG_MOUNT_POINT
