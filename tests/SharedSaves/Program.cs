@@ -63,12 +63,19 @@ try
     Check(!initial.Enabled && initial.StartedFrom == null && initial.Slots.Count == 0
         && initial.Runners.Single(r => r.Runner.Id == a.Id).Personal?.Slots.Count == 2,
         "setup exposes each runner's own slots without enabling sharing");
+    var empty = Make("empty", "New runner");
+    Check(initial.CanEnable && store.Describe([a, c]).CanEnable && !store.Describe([a, other]).CanEnable
+        && !store.Describe([c, empty]).CanEnable, "setup needs two matching runners and one readable starting save");
+    var withBadPath = store.Describe([a, invalid, c]);
+    Check(withBadPath.CanEnable && withBadPath.Runners.Single(r => r.Runner == invalid).Problem != null,
+        "an unusable runner does not hide valid setup choices");
     Blocked(() => store.Enable([a], a), "only one runner");
     Blocked(() => store.Enable([a, a], a), "duplicate runner");
     Blocked(() => store.Enable([a, other], a), "different title IDs");
     Blocked(() => store.Enable([a, b], c), "source outside the group");
     Blocked(() => store.Enable([c, b], c), "empty starting save");
     Directory.CreateDirectory(b.Original);
+    Check(!store.Describe([a, b]).CanEnable, "unavailable runner does not count toward the minimum");
     Blocked(() => store.Enable([a, b], a), "existing private copy");
     Directory.Delete(b.Original);
     var outside = Directory.CreateDirectory(Path.Combine(temp.FullName, "untouched")).FullName;
@@ -148,6 +155,11 @@ try
         Check(live.Slots.Single(s => s.Save.Title == "Later autosave").WrittenBy?.Id == b.Id
             && live.Slots.Single(s => s.Save.Title == "Original chapter").WrittenBy?.Id == a.Id,
             "a backup during play knows both runners");
+        var view = store.Describe([a, b, c], scanPersonal: false);
+        Check(!view.CanEnable && view.Runners.All(r => r.Personal == null) && view.Slots.SequenceEqual(live.Slots),
+            "viewing shared slot writers does not require scanning private saves");
+        Check(store.Describe([a, c], scanPersonal: false).NeedsRecovery,
+            "the slot view still detects a missing runner");
         var backups = new SaveBackupStore(Path.Combine(temp.FullName, "backups"));
         backups.Create(store.Folder, "Shared saves", SaveScanner.ContentHash(store.Folder),
             SaveScanner.Scan(store.Folder), false, sharedSlots: live.Slots);
@@ -188,6 +200,8 @@ try
     Check(!store.Protects(a.Folder) && store.Protects(store.Folder)
         && store.Describe([a, b, c]).Slots.Any(s => s.WrittenBy?.Id == b.Id), "retained slots stay visible after turn off");
     Check(store.Describe([a, b, c]).Runners.All(r => r.PreviouslyIncluded && !r.Included), "remember the last group separately");
+    Check(store.Describe([c, empty]).CanEnable && !store.Describe([c, other]).CanEnable,
+        "resume uses retained progress even when neither selected runner has a private save");
     Check(SaveScanner.ContentHash(a.Folder) == originalA && SaveScanner.ContentHash(b.Folder) == originalB
         && !Directory.EnumerateFileSystemEntries(c.Folder).Any() && new DirectoryInfo(a.Folder).LinkTarget == null,
         "turning off restored every runner including an empty original");

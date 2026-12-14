@@ -26,9 +26,15 @@ internal sealed partial class SharedSaves(string root)
 
     internal sealed record Choice(Runner Runner, bool Included, bool PreviouslyIncluded, SaveScanner.SaveSummary? Personal, string? Problem);
     internal sealed record Status(bool Enabled, bool NeedsRecovery, string Folder, string? Title, Source? StartedFrom,
-        IReadOnlyList<Choice> Runners, IReadOnlyList<Slot> Slots);
+        IReadOnlyList<Choice> Runners, IReadOnlyList<Slot> Slots)
+    {
+        // An empty folder may join a group. Only the first setup needs a readable private save.
+        internal bool CanEnable => !Enabled && !NeedsRecovery && Runners.Where(c => c.Problem == null)
+            .GroupBy(c => c.Runner.Title, PathsEqual)
+            .Any(g => g.Count() >= 2 && (StartedFrom != null || g.Any(c => c.Personal?.HasSaves == true)));
+    }
 
-    internal Status Describe(List<Runner> available)
+    internal Status Describe(List<Runner> available, bool scanPersonal = true)
     {
         var state = Read();
         var members = state?.Runners ?? [];
@@ -40,16 +46,20 @@ internal sealed partial class SharedSaves(string root)
             var privateFolder = included ? runner.Original : runner.Folder;
             try
             {
-                FolderTransfer.Measure(privateFolder);
-                var summary = SaveScanner.Scan(privateFolder);
+                SaveScanner.SaveSummary? summary = null;
+                if (scanPersonal)
+                {
+                    FolderTransfer.Measure(privateFolder);
+                    summary = SaveScanner.Scan(privateFolder);
+                }
                 string? problem = null;
-                if (included && (!available.Contains(runner) || !SaveJunction.PointsTo(runner.Folder, Folder)))
+                if (included && (!available.Contains(runner) || !SaveJunction.PointsTo(runner.Folder, Folder) || !Directory.Exists(privateFolder)))
                     problem = "The selected runner folder or its shared link changed.";
                 else if (!included && Path.Exists(runner.Original)) problem = "A saved original already exists.";
                 else if (state != null && !PathsEqual.Equals(state.Title, runner.Title)) problem = "Different game title.";
                 choices.Add(new Choice(runner, included, previous, summary, problem));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (IsPathError(ex))
             {
                 choices.Add(new Choice(runner, included, previous, null, ex.Message));
             }

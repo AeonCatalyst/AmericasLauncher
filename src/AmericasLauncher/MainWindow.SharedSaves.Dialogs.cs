@@ -65,9 +65,9 @@ public partial class MainWindow
         try
         {
             RefreshSharedSaveFolder();
-            var status = await GetSharedSavesAsync();
+            var status = await GetSharedSavesAsync(scanPersonal: false);
             if (!SaveFoldersPanel.IsVisible || status.StartedFrom == null) return;
-            ShowSharedSlots(status.Slots, status.Folder);
+            ShowSharedSlots(status.Slots, status.Folder, status);
         }
         catch (Exception ex) { LocBox.Show(ex.Message, "Shared saves", MessageBoxButton.OK, MessageBoxImage.Warning); }
         finally
@@ -85,11 +85,21 @@ public partial class MainWindow
         var apply = SharedDialogButton(first ? "Turn on" : "Resume", primary: true);
         var cancel = SharedDialogButton("Cancel");
         var rows = new List<(SharedSaves.Choice Choice, CheckBox Member, RadioButton Start, TextBlock Details)>();
-        body.Children.Add(CardTitle(first ? "Choose runners" : "Resume shared saves"));
+        var heading = CardTitle(first ? "Choose runners" : "Resume shared saves");
+        heading.Margin = new Thickness(0, 0, 0, 6);
+        body.Children.Add(heading);
+        if (!first)
+        {
+            body.Children.Add(Txt(status.Slots.MaxBy(s => s.Save.SavedAtUtc) is { } latest
+                ? SlotDetails(latest) : "No readable saves", 13, "Text.Heading"));
+            body.Children.Add(SharedPath(status.Folder));
+        }
         body.Children.Add(Txt(first
             ? "Choose at least two runners for the same game. All saves from the starting runner will be copied."
             : "Choose at least two runners. Progress made while sharing was off stays separate."));
         body.Children.Add(Txt("Use compatible save versions. The launcher does not merge or convert saves.", 12, "Status.Attention"));
+        if (!status.CanEnable)
+            body.Children.Add(Txt("Start two runners for the same game and save in at least one of them.", 13, "Status.Attention"));
 
         foreach (var choice in status.Runners)
         {
@@ -127,13 +137,11 @@ public partial class MainWindow
             };
         }
 
-        var available = status.Runners.Where(c => c.Problem == null).GroupBy(c => c.Runner.Title, StringComparer.OrdinalIgnoreCase);
-        if (!available.Any(g => g.Count() >= 2 && (!first || g.Any(c => c.Personal?.HasSaves == true))))
-            body.Children.Add(Txt("Start two runners for the same game and save in at least one of them.", 13, "Status.Attention"));
-        body.Children.Add(Txt("Shared save folder", 13, "Text.Heading"));
-        body.Children.Add(SharedPath(status.Folder));
-        if (!first && status.Slots.MaxBy(s => s.Save.SavedAtUtc) is { } latest)
-            body.Children.Add(Txt(SlotDetails(latest), 12));
+        if (first)
+        {
+            body.Children.Add(Txt("Shared save folder", 13, "Text.Heading"));
+            body.Children.Add(SharedPath(status.Folder));
+        }
 
         void UpdateSelection()
         {
@@ -142,7 +150,7 @@ public partial class MainWindow
             foreach (var (choice, member, start, details) in rows)
             {
                 var problem = choice.Problem;
-                if (title != null && !string.Equals(choice.Runner.Title, title, StringComparison.OrdinalIgnoreCase))
+                if (problem == null && title != null && !string.Equals(choice.Runner.Title, title, StringComparison.OrdinalIgnoreCase))
                     problem = "Different game title.";
                 member.IsEnabled = start.IsEnabled = problem == null;
                 details.Text = problem != null ? Localizer.T(problem)
@@ -155,7 +163,7 @@ public partial class MainWindow
 
         UpdateSelection();
         apply.Click += (_, _) => win.DialogResult = true;
-        win.Content = DialogLayout(SharedScroll(body), apply, cancel);
+        win.Content = DialogLayout(SharedScroll(body), cancel, apply);
         if (win.ShowDialog() != true) return null;
         var chosen = rows.Where(r => r.Member.IsChecked == true).Select(r => r.Choice.Runner).ToList();
         return (chosen, rows.SingleOrDefault(r => r.Start.IsChecked == true).Choice?.Runner);
@@ -167,17 +175,25 @@ public partial class MainWindow
     private static string SlotDetails(Slot slot) =>
         (slot.WrittenBy?.Name ?? Localizer.T("Unknown runner")) + " · " + SaveDetails(slot.Save);
 
-    private void ShowSharedSlots(IReadOnlyList<Slot> slots, string source)
+    private void ShowSharedSlots(IReadOnlyList<Slot> slots, string source, SharedSaves.Status? live = null)
     {
         var win = SharedDialog("View saves");
         var body = new StackPanel();
-        body.Children.Add(CardTitle("Last saved by"));
+        body.Children.Add(CardTitle(live == null ? "Shared save backups" : "Shared saves"));
         body.Children.Add(SharedPath(source));
+        if (live?.NeedsRecovery == true)
+        {
+            foreach (var member in live.Runners.Where(r => r.Included && r.Problem != null))
+            {
+                body.Children.Add(Txt(member.Runner.Name + " · " + Localizer.T(member.Problem!), 13, "Status.Attention"));
+                body.Children.Add(SharedPath(member.Runner.Folder));
+            }
+        }
         if (slots.Count == 0) body.Children.Add(Txt("No readable saves"));
         foreach (var slot in slots.Where(s => s?.Save != null).OrderByDescending(s => s.Save.SavedAtUtc))
         {
             var contents = new StackPanel { Margin = new Thickness(14, 10, 14, 10) };
-            var label = Txt(slot.WrittenBy?.Name ?? Localizer.T("Unknown runner"), 14, "Text.Heading");
+            var label = Txt(string.Format(Localizer.T("Last saved by {0}"), slot.WrittenBy?.Name ?? Localizer.T("Unknown runner")), 14, "Text.Heading");
             label.FontWeight = FontWeights.SemiBold;
             contents.Children.Add(label);
             contents.Children.Add(Txt(SaveDetails(slot.Save)));
@@ -200,7 +216,7 @@ public partial class MainWindow
 
     private Button SharedDialogButton(string text, bool primary = false) => new()
     {
-        Content = text, Style = (Style)FindResource(primary ? "PatriotBlueButton" : "SecondaryButton"),
+        Content = text, Style = (Style)FindResource(primary ? "PatriotRedButton" : "SecondaryButton"),
         IsCancel = !primary, Padding = new Thickness(20, 8, 20, 8), Margin = new Thickness(8, 0, 0, 0)
     };
 

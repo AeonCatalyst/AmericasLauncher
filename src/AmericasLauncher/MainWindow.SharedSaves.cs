@@ -22,11 +22,11 @@ public partial class MainWindow
         return runners.DistinctBy(r => r.Folder, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    internal Task<SharedSaves.Status> GetSharedSavesAsync()
+    internal Task<SharedSaves.Status> GetSharedSavesAsync(bool scanPersonal = true)
     {
         Dispatcher.VerifyAccess();
         var runners = SaveRunners();
-        return Task.Run(() => _sharedSaves.Describe(runners));
+        return Task.Run(() => _sharedSaves.Describe(runners, scanPersonal));
     }
 
     internal Task SetSharedSavesEnabledAsync(bool enabled, IEnumerable<SharedSaves.Runner>? runners = null,
@@ -96,7 +96,8 @@ public partial class MainWindow
             SharedSavesToggle.IsEnabled = false;
             SharedSavesToggle.ToolTip = null;
             SharedFolderRow.Visibility = SharedSavesFinish.Visibility = Visibility.Collapsed;
-            SharedSavesMessage.Text = Localizer.T("Could not read shared saves. Check the folder and refresh.") + " " + ex.Message;
+            var detail = ex is System.Text.Json.JsonException ? Path.Combine(Paths.Root, "shared-saves", "sharing.json") : ex.Message;
+            SharedSavesMessage.Text = Localizer.T("Could not read shared saves. Check the folder and refresh.") + " " + detail;
             SharedSavesNotice.Visibility = Visibility.Visible;
             return;
         }
@@ -104,7 +105,7 @@ public partial class MainWindow
         bool pending = group?.Moving != null || group?.Restoring != null;
         SharedSavesToggle.IsChecked = group?.Enabled == true;
         bool missing = group != null && !Directory.Exists(_sharedSaves.DataFolder(group));
-        SharedSavesToggle.IsEnabled = !pending && (!missing || group!.Enabled);
+        SharedSavesToggle.IsEnabled = !pending && (!missing || group?.Enabled == true);
         SharedSavesToggle.ToolTip = group == null ? "Share progress across runners and keep each runner’s original saves."
             : group.Enabled ? "Sharing with " + string.Join(", ", group.Runners.Select(r => r.Name))
             : "Shared progress is kept. Turn on to resume or change runners.";
