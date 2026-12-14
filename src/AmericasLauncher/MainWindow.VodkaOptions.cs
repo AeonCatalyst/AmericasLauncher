@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using AmericasLauncher.Models;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// Vodka's game options as checkboxes. Each one writes the same launch option (environment variable or
+/// start argument) that the Launch options editor shows, so both stay in step.
+/// When the variable is missing, the state is DefaultOn (what Vodka's own launcher does).
+/// </summary>
+public partial class MainWindow
+{
+    private sealed record VodkaToggle(string Label, string Key, string OnValue, string OffValue, bool DefaultOn);
+
+    private static readonly VodkaToggle[] VodkaToggles =
+    {
+        new("Hardware ray tracing (LARP_RT)", "LARP_RT", "hardware", "off", true),
+        new("Ultrawide (LARP_ULTRAWIDE)", "LARP_ULTRAWIDE", "1", "0", false),
+        new("Weather fix (LARP_WEATHER_FIX)", "LARP_WEATHER_FIX", "1", "", false),
+        new("VSync (LARP_VSYNC)", "LARP_VSYNC", "1", "", false),
+        // Written as "1" when tearing is off; removed when it is on.
+        new("Allow tearing (LARP_NO_TEARING)", "LARP_NO_TEARING", "", "1", true),
+        // Written as "0" when async compute is off; removed when it is on.
+        new("Async compute (LARP_ASYNC_COMPUTE)", "LARP_ASYNC_COMPUTE", "", "0", true),
+    };
+
+    private const string VodkaSkipIntroArg = "-skipToIIS";
+
+    /// <summary>Rebuilds the Vodka game option checkboxes from the saved launch options.</summary>
+    private void BuildVodkaGameOptions(RunnerProfile profile)
+    {
+        VodkaGameOptionsPanel.Children.Clear();
+        var options = _launchStore.Get(profile.Id);
+        var env = options?.Env ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var toggle in VodkaToggles)
+        {
+            var current = toggle;
+            var box = new CheckBox
+            {
+                Content = current.Label,
+                IsChecked = IsVodkaToggleOn(current, env),
+                Margin = new Thickness(0, 0, 0, 8),
+                Foreground = Themed("Text.Body"),
+            };
+            box.Click += (_, _) => SetVodkaToggle(profile, current, box.IsChecked == true);
+            VodkaGameOptionsPanel.Children.Add(box);
+        }
+
+        var skip = new CheckBox
+        {
+            Content = "Skip intro (-skipToIIS)",
+            IsChecked = VodkaArgs(options?.ExtraArgs ?? "").Contains(VodkaSkipIntroArg),
+            Margin = new Thickness(0, 0, 0, 8),
+            Foreground = Themed("Text.Body"),
+        };
+        skip.Click += (_, _) => SetVodkaSkipIntro(profile, skip.IsChecked == true);
+        VodkaGameOptionsPanel.Children.Add(skip);
+    }
+
+    private static bool IsVodkaToggleOn(VodkaToggle toggle, IDictionary<string, string> env) =>
+        env.TryGetValue(toggle.Key, out var value) ? value == toggle.OnValue : toggle.DefaultOn;
+
+    private void SetVodkaToggle(RunnerProfile profile, VodkaToggle toggle, bool on)
+    {
+        var options = _launchStore.Get(profile.Id);
+        var env = new Dictionary<string, string>(options?.Env ?? new(), StringComparer.OrdinalIgnoreCase);
+        var value = on ? toggle.OnValue : toggle.OffValue;
+        if (value == "") env.Remove(toggle.Key);
+        else env[toggle.Key] = value;
+        SaveVodkaOptions(profile, env, options?.ExtraArgs ?? "");
+    }
+
+    private void SetVodkaSkipIntro(RunnerProfile profile, bool on)
+    {
+        var options = _launchStore.Get(profile.Id);
+        var args = VodkaArgs(options?.ExtraArgs ?? "").Where(a => a != VodkaSkipIntroArg).ToList();
+        if (on) args.Add(VodkaSkipIntroArg);
+        SaveVodkaOptions(profile, new Dictionary<string, string>(options?.Env ?? new(), StringComparer.OrdinalIgnoreCase), string.Join(' ', args));
+    }
+
+    private static List<string> VodkaArgs(string extra) =>
+        extra.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+
+    private void SaveVodkaOptions(RunnerProfile profile, Dictionary<string, string> env, string args)
+    {
+        _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = args });
+        if (_launchStore.Save() is { } saveError)
+        {
+            LocBox.Show("Not saved: " + saveError, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        BuildVodkaGameOptions(profile);
+        if (_launchOptionsRunner is { } open && SameId(open.Id, profile.Id)) ShowLaunchOptions(open);
+    }
+}
