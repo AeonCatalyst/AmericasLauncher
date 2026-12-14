@@ -116,7 +116,7 @@ public partial class MainWindow
     }
 
     private void MfgGitHub_Click(object sender, RoutedEventArgs e) =>
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(MfgPage) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(MfgPage);
 
     /// <summary>Deletes only the MFGUnlocker.dll this mod placed, from the runners it is installed for.</summary>
     private void MfgDelete_Click(object sender, RoutedEventArgs e)

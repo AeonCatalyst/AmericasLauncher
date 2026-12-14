@@ -349,8 +349,15 @@ public sealed class DependencyService
         try
         {
             using var http = new HttpClient();
-            var bytes = await http.GetByteArrayAsync(
-                "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe", ct);
+            const string url = "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe";
+            var bytes = await http.GetByteArrayAsync(url, ct);
+            // rust-lang.org publishes the file's SHA-256 beside it: nothing else is run.
+            var listed = (await http.GetStringAsync(url + ".sha256", ct)).Split(' ', '*', '\r', '\n')[0];
+            if (!listed.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)), StringComparison.OrdinalIgnoreCase))
+            {
+                log("[!!] rustup-init.exe does not match the SHA-256 rust-lang.org lists. It was not run.");
+                return;
+            }
             await File.WriteAllBytesAsync(exe, bytes, ct);
         }
         catch (Exception e) when (e is HttpRequestException or IOException)

@@ -162,6 +162,7 @@ public partial class MainWindow
                 throw new InvalidOperationException($"the latest release has no {FoxHoundZipName}. Use the Releases page.");
 
             await ReleaseDownload.DownloadAsync(NvidiaHttp, url, part);
+            await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, part);
 
             SetFoxHoundProgress("Unpacking...");
             if (target != FoxHoundRoot) throw new IOException("FoxHound's folder changed. Start the install again.");
@@ -225,7 +226,7 @@ public partial class MainWindow
     }
 
     private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(FoxHoundPage) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(FoxHoundPage);
 }
 
 // ---- FoxHound settings: %LOCALAPPDATA%\foxhound\launcher.ini (the file its own window writes) ----

@@ -239,7 +239,6 @@ public partial class MainWindow
         LaunchGroupToggle.Opacity = 1;
         LaunchGroupToggle.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
 
-        SetHeaderImmediate(NavGeneralHeader, NavGeneralLabel, null, collapsed);
         SetHeaderImmediate(NavPlayHeader, NavPlayLabel, NavPlayDivider, collapsed);
         SetHeaderImmediate(NavLibraryHeader, NavLibraryLabel, NavLibraryDivider, collapsed);
         SetHeaderImmediate(NavMoreHeader, NavMoreLabel, NavMoreDivider, collapsed);
@@ -287,7 +286,6 @@ public partial class MainWindow
         FadeElement(LaunchSubLine, !collapsed, collapsed ? hideSpan : showSpan, ease, gen, collapsed ? null : showDelay);
         AnimateLaunchGroupToggle(collapsed, hideSpan, showSpan, showDelay, ease, gen);
 
-        AnimateHeader(NavGeneralHeader, NavGeneralLabel, null, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
         AnimateHeader(NavPlayHeader, NavPlayLabel, NavPlayDivider, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
         AnimateHeader(NavLibraryHeader, NavLibraryLabel, NavLibraryDivider, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
         AnimateHeader(NavMoreHeader, NavMoreLabel, NavMoreDivider, collapsed, duration, hideSpan, showSpan, showDelay, ease, gen);
@@ -540,7 +538,7 @@ public partial class MainWindow
             for (int i = 1; i < row.Children.Count; i++)
             {
                 var child = row.Children[i];
-                if (child is TextBlock tb && label == null) label = tb;
+                label ??= child as TextBlock ?? (child as Panel)?.Children.OfType<TextBlock>().FirstOrDefault();
                 if (animate && ease != null)
                 {
                     var span = collapsed ? TimeSpan.FromMilliseconds(110) : TimeSpan.FromMilliseconds(180);
