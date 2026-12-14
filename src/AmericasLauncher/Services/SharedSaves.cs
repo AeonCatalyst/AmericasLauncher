@@ -17,9 +17,11 @@ internal sealed partial class SharedSaves(string root)
     }
 
     internal sealed record State(string Title, Source StartedFrom, List<Runner> Runners,
-        Dictionary<string, Source> Origins, bool Switching = false, List<Runner>? Previous = null)
+        Dictionary<string, Source> Origins, bool Switching = false, List<Runner>? Previous = null,
+        string? Location = null, Relocation? Moving = null)
     {
         internal bool Enabled => Runners.Count != 0;
+        internal bool Busy => Switching || Moving != null;
     }
 
     internal sealed record Choice(Runner Runner, bool Included, bool PreviouslyIncluded, SaveScanner.SaveSummary? Personal, string? Problem);
@@ -52,14 +54,15 @@ internal sealed partial class SharedSaves(string root)
                 choices.Add(new Choice(runner, included, previous, null, ex.Message));
             }
         }
+        var folder = DataFolder(state);
         var slots = new List<Slot>();
-        if (state != null && Directory.Exists(Folder))
+        if (state != null && state.Moving == null && Directory.Exists(folder))
         {
-            FolderTransfer.Measure(Folder);
-            slots = AttributeSlots(state, SaveScanner.ReadSlots(Folder));
+            FolderTransfer.Measure(folder);
+            slots = AttributeSlots(state, SaveScanner.ReadSlots(folder));
         }
-        var recovery = state != null && (state.Switching || !Directory.Exists(Folder) || choices.Any(c => c.Included && c.Problem != null));
-        return new Status(state?.Enabled == true, recovery, Folder, state?.Title, state?.StartedFrom, choices, slots);
+        var recovery = state != null && (state.Busy || !Directory.Exists(folder) || choices.Any(c => c.Included && c.Problem != null));
+        return new Status(state?.Enabled == true, recovery, folder, state?.Title, state?.StartedFrom, choices, slots);
     }
 
     private volatile PlaySession? _active;
@@ -91,7 +94,8 @@ internal sealed partial class SharedSaves(string root)
 
     internal Func<string, bool> Protection(Func<List<Runner>>? discover = null)
     {
-        var members = ReadAvailable()?.Runners;
+        var state = ReadAvailable();
+        var members = state?.Runners;
         List<Runner>? candidates = null;
         return path =>
         {
@@ -100,6 +104,9 @@ internal sealed partial class SharedSaves(string root)
                 var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
                 bool Affects(Runner r) => Overlap(full, r.Folder) || Overlap(full, r.Original);
                 if (Overlap(full, root) || members?.Any(Affects) == true) return true;
+                var location = state?.Location;
+                if (state == null && Directory.Exists(root)) location = new DirectoryInfo(Folder).LinkTarget;
+                if ((location != null && Overlap(full, location)) || (state?.Moving is { } move && Overlap(full, move.To))) return true;
                 if (members == null && discover != null && Directory.Exists(root))
                 {
                     // Only inspect links this operation could touch. Another runner may be inaccessible.
@@ -130,7 +137,9 @@ internal sealed partial class SharedSaves(string root)
         FolderSwap.Replace(ready, target, asideSuffix, keepAside: true);
     }
 
+    // Runner junctions always point here. Only this one path changes when moving the data.
     internal string Folder => Path.Combine(root, "saves");
+    internal string DataFolder(State? state) => state?.Location ?? Folder;
     private string Index => Path.Combine(root, "sharing.json");
     private static readonly StringComparer PathsEqual = StringComparer.OrdinalIgnoreCase;
 
@@ -146,13 +155,13 @@ internal sealed partial class SharedSaves(string root)
     internal State? Read()
     {
         if (!File.Exists(Index)) return null;
-        FolderTransfer.CheckPath(Folder);
         FolderTransfer.CheckPath(Index);
         using var file = File.Open(Index, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
         var state = JsonSerializer.Deserialize<State>(file);
         if (state?.Runners == null || state.Origins == null || state.StartedFrom == null || string.IsNullOrWhiteSpace(state.Title)
             || state.Runners.Any(r => r == null || !ValidPath(r.Folder) || !PathsEqual.Equals(r.Title, state.Title)))
             throw new InvalidDataException("The shared saves record is damaged. The original folders have not been removed.");
+        ValidateLocation(state);
         return state;
     }
 
@@ -200,7 +209,7 @@ internal sealed partial class SharedSaves(string root)
     internal void Enable(List<Runner> runners, Runner? from)
     {
         using var gate = Lock();
-        var saved = Read();
+        var saved = FinishMove(Read());
         if (saved == null && Path.Exists(root))
             throw new IOException("The shared saves directory already exists without its sharing record. Keep its contents and check " + root);
         if (saved?.Enabled == true || (saved == null) != (from != null))
@@ -213,13 +222,14 @@ internal sealed partial class SharedSaves(string root)
         {
             var path = runner.Folder;
             if (!ValidPath(path) || !PathsEqual.Equals(runner.Title, title) || Overlap(path, root)
+                || Overlap(path, DataFolder(saved)) || Overlap(runner.Original, DataFolder(saved))
                 || runners.Any(other => other != runner && Overlap(path, other.Folder)))
                 throw new IOException("Choose separate local saves folders for the same title.");
             FolderTransfer.Measure(path); // Reject existing links, including links inside a saves folder.
             if (Path.Exists(runner.Original) || new DirectoryInfo(runner.Original).LinkTarget != null)
                 throw new IOException("An original save already exists. Nothing was replaced at " + runner.Original);
         }
-        if (saved != null) FolderTransfer.Measure(Folder);
+        if (saved != null) FolderTransfer.Measure(DataFolder(saved));
 
         // Write the full undo list before the first rename. If the launcher closes during either
         // transition, Turn off can finish it without guessing which runners had already switched.
@@ -265,7 +275,7 @@ internal sealed partial class SharedSaves(string root)
     internal void Disable()
     {
         using var gate = Lock();
-        if (Read() is not { Enabled: true } state) return;
+        if (FinishMove(Read()) is not { Enabled: true } state) return;
         if (!state.Switching)
         {
             foreach (var runner in state.Runners)
@@ -321,10 +331,10 @@ internal sealed partial class SharedSaves(string root)
         {
             var state = Read()!;
             var runner = state.Runners.Single(r => r.Id == id);
-            if (state.Switching || !PathsEqual.Equals(currentFolder(), runner.Folder)
-                || !SaveJunction.PointsTo(runner.Folder, Folder) || !Directory.Exists(Folder))
+            if (state.Busy || !PathsEqual.Equals(currentFolder(), runner.Folder)
+                || !SaveJunction.PointsTo(runner.Folder, Folder) || !Directory.Exists(DataFolder(state)))
                 throw new IOException("Check the shared save folder for " + name + ". " + runner.Folder);
-            var before = SaveScanner.ReadSlots(Folder).Select(s => s.Identity).ToHashSet();
+            var before = SaveScanner.ReadSlots(DataFolder(state)).Select(s => s.Identity).ToHashSet();
             return _active = new PlaySession(this, gate, state, before, new Source(playId ?? id, name));
         }
         catch
@@ -343,7 +353,7 @@ internal sealed partial class SharedSaves(string root)
             if (!gate.CanRead) return;
             try
             {
-                var slots = SaveScanner.ReadSlots(store.Folder);
+                var slots = SaveScanner.ReadSlots(store.DataFolder(state));
                 if (before.SetEquals(slots.Select(s => s.Identity))) return;
                 var origins = store.AttributeSlots(state, slots).Where(s => s.WrittenBy != null)
                     .ToDictionary(s => s.Save.Identity, s => s.WrittenBy!);

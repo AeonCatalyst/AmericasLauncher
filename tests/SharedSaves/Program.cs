@@ -268,6 +268,83 @@ try
             && SaveScanner.ZipContentHash(store.Backups.PathOf(e)) == latest.Hash)
         && ordinary.List().Single().Hash == privateHash, "restore survives rotation of its input and leaves the normal history alone");
     store.Disable();
+    var picks = new List<Runner> { a, b, c, other };
+    var parent = Directory.CreateDirectory(Path.Combine(temp.FullName, "new location")).FullName;
+    var custom = store.Destination(parent);
+    var retained = store.Describe(picks).Folder;
+    var beforeMove = store.Backups.List().Select(e => e.File).ToList();
+    void MoveTo(string? target) => store.Move(store.Describe(picks).Folder, target, picks);
+    Blocked(() => MoveTo(retained), "a new location inside the live saves");
+    Blocked(() => MoveTo(a.Folder), "a location inside an independent runner");
+    Blocked(() => MoveTo(store.Backups.Root), "a location inside the backup history");
+    Blocked(() => MoveTo("relative"), "a relative location");
+    Directory.CreateDirectory(custom);
+    File.WriteAllText(Path.Combine(custom, "untouched"), "unrelated");
+    Blocked(() => MoveTo(parent), "occupied destination");
+    Check(File.ReadAllText(Path.Combine(custom, "untouched")) == "unrelated", "nothing merged into an occupied folder");
+    Directory.Delete(custom, true);
+    var alias = Path.Combine(temp.FullName, "location-link");
+    SaveJunction.Create(alias, parent);
+    Blocked(() => MoveTo(alias), "linked destination parent");
+    Directory.Delete(alias);
+    MoveTo(parent);
+    store = new SharedSaves(root);
+    Check(store.Describe(picks) is { Enabled: false, NeedsRecovery: false } moved && moved.Folder == custom
+        && SaveScanner.ContentHash(custom) == first.Hash && SaveScanner.ContentHash(a.Folder) == privateHash
+        && store.Protects(parent) && store.Protects(custom) && store.Backups.List().Select(e => e.File).SequenceEqual(beforeMove),
+        "moving retained progress survives restart, protects the new folder and leaves history and private saves in place");
+    Blocked(() => store.Move(retained, null, picks), "stale folder selection");
+    store.Enable([a, b], null);
+    Check(SaveScanner.ContentHash(a.Folder) == first.Hash && SaveScanner.ContentHash(b.Folder) == first.Hash,
+        "runners resume shared progress in its new location");
+    using (store.BeginPlay(b.Id, b.Name, () => b.Folder))
+    {
+        Blocked(() => MoveTo(null), "moving shared saves during play");
+        Write(b.Folder, "SARC0009", "After moving", 41);
+    }
+    Check(Origin("After moving") == b.Name && SaveScanner.ContentHash(custom) == SaveScanner.ContentHash(a.Folder),
+        "shared writes reach the chosen folder with runner attribution");
+    var current = SaveScanner.ContentHash(custom);
+    var parent2 = Directory.CreateDirectory(Path.Combine(temp.FullName, "second")).FullName;
+    var custom2 = store.Destination(parent2);
+    using (File.Open(Path.Combine(custom, "user", "profile", "SARC0009", "v41", "0"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        Blocked(() => MoveTo(parent2), "locked file during relocation");
+    Check(store.Read() is { Moving: null } && SaveScanner.ContentHash(a.Folder) == current && !Directory.Exists(custom2),
+        "failed move restored the original shared location");
+    MoveTo(parent2);
+    Check(!Directory.Exists(custom) && store.Describe(picks).Folder == custom2 && SaveScanner.ContentHash(b.Folder) == current,
+        "changing an active custom location keeps every runner connected");
+    using (File.Open(index, FileMode.Open, FileAccess.Read, FileShare.None))
+        Check(store.Protects(custom2) && store.Protects(a.Folder) && !store.Protects(other.Folder),
+            "damaged metadata still protects a moved folder and its group");
+    var previous = store.Backups.List().Single(e => e.Hash == first.Hash);
+    store.RestoreBackup(previous, custom2);
+    Check(SaveScanner.ContentHash(a.Folder) == first.Hash && SaveScanner.ContentHash(custom2) == first.Hash
+        && store.Backups.List().Any(e => e.Hash == current && e.SourcePath == custom2),
+        "restore targets the moved folder and its safety copy records that path");
+    MoveTo(null);
+    Check(!Directory.Exists(custom2) && new DirectoryInfo(retained).LinkTarget == null
+        && store.Describe(picks).Folder == retained && SaveScanner.ContentHash(b.Folder) == first.Hash,
+        "reset moves live saves back to the launcher without disabling sharing");
+
+    // Simulate an interruption on either side of the publication step.
+    var inFlight = store.Read()! with { Moving = new(custom, first.Hash) };
+    File.WriteAllText(index, JsonSerializer.Serialize(inFlight));
+    Directory.Move(retained, retained + ".moving");
+    Check(store.Describe(picks).NeedsRecovery && store.Protects(custom), "interrupted move protects both locations");
+    Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), "starting before move recovery");
+    new SharedSaves(root).Move(retained, parent, picks);
+    Check(store.Read() is { Moving: null, Location: null } && SaveScanner.ContentHash(a.Folder) == first.Hash,
+        "interruption before publication puts the verified original back");
+    File.WriteAllText(index, JsonSerializer.Serialize(inFlight));
+    Directory.Move(retained, custom);
+    new SharedSaves(root).Move(retained, parent, picks);
+    Check(store.Describe(picks).Folder == custom && SaveScanner.ContentHash(b.Folder) == first.Hash,
+        "interruption after publication reconnects the verified destination");
+    store.Disable();
+    Check(SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
+        && SaveScanner.ContentHash(custom) == first.Hash, "turn off after moving preserves shared and independent saves");
+    MoveTo(null);
     Console.WriteLine("Shared saves checks passed.");
 }
 finally

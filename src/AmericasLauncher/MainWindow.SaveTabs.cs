@@ -14,6 +14,7 @@ public partial class MainWindow
         SaveBackupView.Visibility = SaveBackupsTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SaveFoldersPanel.Visibility = SaveFoldersTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveBackupsTab.IsChecked == true) _ = RefreshSaveBackupPageAsync();
+        if (SaveFoldersTab.IsChecked == true) RefreshSharedSaveFolder();
         if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
     }
 

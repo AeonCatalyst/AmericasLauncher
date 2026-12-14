@@ -55,6 +55,55 @@ public partial class MainWindow
         return true;
     }
 
+    // The picker supplies the parent. A null parent moves the saves back to the launcher.
+    internal Task MoveSharedSavesAsync(string expectedFolder, string? parent)
+    {
+        Dispatcher.VerifyAccess();
+        var runners = SaveRunners();
+        return ChangeSharedSavesAsync(() => _sharedSaves.Move(expectedFolder, parent, runners));
+    }
+
+    private void RefreshSharedSaveFolder()
+    {
+        var group = _sharedSaves.ReadAvailable();
+        SharedFolderRow.Visibility = group == null ? Visibility.Collapsed : Visibility.Visible;
+        if (group == null) return;
+        SharedFolderPath.Text = _sharedSaves.DataFolder(group);
+        SharedFolderOpen.IsEnabled = !_switchingSaves && !group.Busy && Directory.Exists(SharedFolderPath.Text);
+        SharedFolderMove.IsEnabled = !_switchingSaves && !group.Switching;
+        SharedFolderMove.ToolTip = group.Moving == null ? Localizer.T("Move folder") : "Finish the interrupted move";
+        SharedFolderReset.Visibility = group.Location != null && !group.Busy ? Visibility.Visible : Visibility.Collapsed;
+        SharedFolderReset.IsEnabled = !_switchingSaves;
+    }
+
+    private void SharedFolderOpen_Click(object sender, RoutedEventArgs e) => OpenFolder(SharedFolderPath.Text);
+
+    private async void SharedFolderMove_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_sharedSaves.Read() is not { } state) return;
+            var current = SharedFolderPath.Text;
+            string? parent = null;
+            if (state.Moving == null)
+            {
+                if (sender != SharedFolderReset)
+                {
+                    parent = PickFolder("Choose the new folder", Path.GetDirectoryName(current)!);
+                    if (parent == null) return;
+                }
+                var target = _sharedSaves.Destination(parent);
+                if (string.Equals(current, target, StringComparison.OrdinalIgnoreCase)) return;
+                if (LocBox.Show("Move shared saves to this folder?\n\n" + target
+                    + "\n\nPrivate saves and backup history will stay where they are.", "Folders",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            }
+            await MoveSharedSavesAsync(current, parent);
+        }
+        catch (Exception ex) { LocBox.Show(ex.Message, "Folders", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        finally { RefreshSharedSaveFolder(); }
+    }
+
     private async Task ChangeSharedSavesAsync(Action change)
     {
         Dispatcher.VerifyAccess();
@@ -64,6 +113,7 @@ public partial class MainWindow
         _switchingSaves = _saveBackupBusy = true;
         try
         {
+            RefreshSharedSaveFolder();
             await Task.Run(change);
         }
         finally
@@ -71,6 +121,7 @@ public partial class MainWindow
             _saveBackupSeen.Clear();
             _switchingSaves = _saveBackupBusy = false;
             _saveBackupGate.Release();
+            RefreshSharedSaveFolder();
         }
     }
 
@@ -111,6 +162,6 @@ public partial class MainWindow
         try { session.Dispose(); }
         catch (Exception ex) { Log("Could not record the shared save's runner. " + ex.Message); }
         // A slot can change without changing the folder's aggregate size or newest timestamp.
-        _saveBackupSeen.TryRemove(_sharedSaves.Folder, out _);
+        _saveBackupSeen.TryRemove(_sharedSaves.DataFolder(_sharedSaves.ReadAvailable()), out _);
     }
 }

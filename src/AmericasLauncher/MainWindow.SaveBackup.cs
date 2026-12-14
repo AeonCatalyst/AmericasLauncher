@@ -86,11 +86,13 @@ public partial class MainWindow
         // A shared slot belongs to the runner that wrote it, not the first junction scanned.
         try
         {
-            if (_sharedSaves.Read() is { Enabled: true } state)
+            if (_sharedSaves.Read() is { } state)
             {
+                var shared = SharedSource(state);
                 list.RemoveAll(s => s.Saves != null && (state.Runners.Any(r => string.Equals(r.Folder, s.Saves, StringComparison.OrdinalIgnoreCase))
-                    || string.Equals(s.Saves, _sharedSaves.Folder, StringComparison.OrdinalIgnoreCase)));
-                if (!state.Switching) list.Insert(0, new("Shared saves", _sharedSaves.Folder, _sharedSaves.Folder, false, null, Shared: state));
+                    || string.Equals(s.Saves, _sharedSaves.Folder, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(s.Saves, shared.Saves, StringComparison.OrdinalIgnoreCase)));
+                if (state.Enabled && !state.Busy) list.Insert(0, shared);
             }
         }
         catch (Exception ex) { Log("Could not read shared save information. " + ex.Message); }
@@ -98,6 +100,12 @@ public partial class MainWindow
         // Two runners can share a folder (a moved or added folder): each saves folder is listed once.
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         return list.Where(s => s.Saves == null || seen.Add(Path.GetFullPath(s.Saves))).ToList();
+    }
+
+    private static BackupSource SharedSource(SharedSaves.State state)
+    {
+        var folder = _sharedSaves.DataFolder(state);
+        return new("Shared saves", folder, folder, false, null, Shared: state);
     }
 
     private static string CustomFolderLabel(string folder)
@@ -754,7 +762,7 @@ public partial class MainWindow
         var isShared = _sharedSaves.Protection();
         var excluded = targets.RemoveAll(s => isShared(s.Saves!));
         if (store == _sharedSaves.Backups && _sharedSaves.ReadAvailable() is { } group && SharedSaves.CanRestore(group, e))
-            targets.Insert(0, new("Shared saves", _sharedSaves.Folder, _sharedSaves.Folder, false, null, Shared: group));
+            targets.Insert(0, SharedSource(group));
         if (targets.Count == 0)
         {
             LocBox.Show(excluded > 0 ? "Restore cannot replace shared saves. Choose a runner with its own saves folder."

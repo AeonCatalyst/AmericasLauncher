@@ -12,7 +12,7 @@ internal sealed partial class SharedSaves
     internal SaveBackupStore.Result BackUp(string snapshot, string source, SaveScanner.SaveSummary summary,
         string hash, bool manual, string note)
     {
-        if (Read() is not { Enabled: true, Switching: false } state || !PathsEqual.Equals(source, Folder))
+        if (Read() is not { Enabled: true, Busy: false } state || !PathsEqual.Equals(source, DataFolder(state)))
             throw new IOException("The shared saves changed. Refresh and try again.");
         return StoreBackup(state, snapshot, summary, hash, manual, note);
     }
@@ -24,14 +24,14 @@ internal sealed partial class SharedSaves
         FolderTransfer.CheckPath(Backups.Root);
         var slots = AttributeSlots(state, summary.Slots);
         var label = "Shared saves · " + (slots.MaxBy(s => s.Save.SavedAtUtc)!.WrittenBy?.Name ?? "Unknown runner");
-        return Backups.Create(snapshot, label, hash, summary, manual, note, Folder, slots, state.Title);
+        return Backups.Create(snapshot, label, hash, summary, manual, note, DataFolder(state), slots, state.Title);
     }
 
     // The game lock is held. Always check the bytes, regardless of the automatic backup
     // setting or the last periodic fingerprint. Create verifies both new and reused zips.
     private void EnsureBackup(State state, string note)
     {
-        var folder = Folder;
+        var folder = DataFolder(state);
         FolderTransfer.Measure(folder);
         var hash = SaveScanner.ContentHash(folder);
         var summary = SaveScanner.Scan(folder, identifySlots: true);
@@ -43,16 +43,16 @@ internal sealed partial class SharedSaves
     }
 
     internal static bool CanRestore(State state, Backup entry) =>
-        !state.Switching && PathsEqual.Equals(entry.SharedTitle, state.Title) && entry.SharedSlots is { Count: > 0 };
+        !state.Busy && PathsEqual.Equals(entry.SharedTitle, state.Title) && entry.SharedSlots is { Count: > 0 };
 
     // Only a confirmed, indexed backup of this title may bypass the normal shared-folder guard.
     // Restore the central directory once. Runner links and private originals never move.
     internal void RestoreBackup(Backup selected, string expectedFolder)
     {
         using var gate = Lock();
-        var folder = Folder;
-        if (Read() is not { } state || !PathsEqual.Equals(expectedFolder, folder))
+        if (Read() is not { Busy: false } state || !PathsEqual.Equals(expectedFolder, DataFolder(state)))
             throw new IOException("The shared save folder changed. Refresh and try again.");
+        var folder = DataFolder(state);
         foreach (var runner in state.Runners)
         {
             CheckOriginal(runner);

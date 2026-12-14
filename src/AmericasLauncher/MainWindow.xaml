@@ -2928,6 +2928,20 @@
                         <ScrollViewer x:Name="SaveFoldersPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                             <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>
+                                <Border x:Name="SharedFolderRow" Style="{StaticResource FolderListRow}" Visibility="Collapsed">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button x:Name="SharedFolderOpen" Style="{StaticResource FolderRowButton}" Tag="&#xE838;" ToolTip="Open save folder" Click="SharedFolderOpen_Click"/>
+                                                <Button x:Name="SharedFolderMove" Style="{StaticResource FolderRowButton}" Tag="&#xE8DE;" ToolTip="Move folder" Click="SharedFolderMove_Click"/>
+                                                <Button x:Name="SharedFolderReset" Style="{StaticResource FolderRowButton}" Tag="&#xE777;" ToolTip="Move back to the default folder" Click="SharedFolderMove_Click"/>
+                                            </StackPanel>
+                                            <Ellipse Style="{StaticResource FolderDot}" Tag="{Binding IsEnabled, ElementName=SharedFolderOpen}"/>
+                                            <TextBlock Text="Shared saves" Style="{StaticResource FolderRowTitle}" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <controls:PathChip x:Name="SharedFolderPath" Margin="20,6,0,0"/>
+                                    </StackPanel>
+                                </Border>
                                 <Border Style="{StaticResource FolderListRow}">
                                                     <StackPanel>
                                                         <DockPanel>
