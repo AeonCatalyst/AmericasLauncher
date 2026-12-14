@@ -84,7 +84,40 @@ try
     runner.Id = "retry";
     Check(await Update() && File.ReadAllText(Path.Combine(RunnerService.SourceDir(runner), "example.txt")) == "second",
         "A new checkout did not complete");
-    Console.WriteLine("Occupied, failed, retried, edited, updated and new checkout checks passed.");
+    // Old releases need a local matrix -> mtx edit. The newer release changes the same lines.
+    const string shader = "shaders/replace/example.compute.hlsl";
+    const string oldText = "ByteAddressBuffer matrix = buffer;\nuint n = matrix.Load(0);\n";
+    const string newText = "ByteAddressBuffer matrix_buf = buffer;\nuint n = matrix_buf.Load(0);\n";
+    Directory.CreateDirectory(Path.Combine(origin, "shaders", "replace"));
+    File.WriteAllText(Path.Combine(origin, shader), oldText);
+    Git("add", shader);
+    Commit("old shader");
+    Git("tag", "v1");
+    runner.Id = "vodka";
+    Task<bool> Version(string tag) => service.UpdateVodkaSourceAsync(runner, VodkaSource.Version, log.Enqueue, version: tag);
+    Check(await Version("v1"), "Could not check out the old release");
+    var vodka = RunnerService.SourceDir(runner);
+    var local = Path.Combine(vodka, shader);
+    Check(VodkaShaderFix.Apply(vodka, log.Enqueue) == 1, "Build did not patch the shader");
+    File.WriteAllText(Path.Combine(origin, shader), newText);
+    Git("add", shader);
+    Commit("new shader");
+    Git("tag", "v2");
+
+    var patched = File.ReadAllText(local);
+    Check(await Version("v1") && File.ReadAllText(local) == patched, "Same version undid the build fix");
+    Git("-C", vodka, "add", shader);
+    Check(!await Version("v2") && File.ReadAllText(local) == patched, "Staged shader was lost");
+    Git("-C", vodka, "diff", "--quiet", "--", shader);
+    Git("-C", vodka, "restore", "--staged", "--", shader);
+    File.AppendAllText(local, "// local edit\n");
+    Check(!await Version("v2") && File.ReadAllText(local) == patched + "// local edit\n", "Overwrote an edited shader");
+    File.WriteAllText(local, patched);
+    var unrelated = Path.Combine(vodka, "personal.txt");
+    File.WriteAllText(unrelated, "keep");
+    Check(await Version("v2") && File.ReadAllText(local) == newText, "Build's rename blocked the update: " + string.Join("\n", log));
+    Check(File.ReadAllText(unrelated) == "keep", "Update removed an unrelated file");
+    Console.WriteLine("Occupied, failed, retried, edited, updated, new checkout and Vodka shader checks passed.");
 }
 finally
 {
