@@ -64,6 +64,9 @@ try
         && initial.Runners.Single(r => r.Runner.Id == a.Id).Personal?.Slots.Count == 2,
         "setup exposes each runner's own slots without enabling sharing");
     var empty = Make("empty", "New runner");
+    var rdna = new Runner("vodka-rdna", "Vodka-RDNA", a.Folder);
+    Check(store.Describe([a, rdna]) is { CanEnable: false, Runners.Count: 1 },
+        "two profiles using the same data folder cannot form a group by themselves");
     Check(initial.CanEnable && store.Describe([a, c]).CanEnable && !store.Describe([a, other]).CanEnable
         && !store.Describe([c, empty]).CanEnable, "setup needs two matching runners and one readable starting save");
     var withBadPath = store.Describe([a, invalid, c]);
@@ -177,6 +180,13 @@ try
     Check(Origin("MiniXS after second Play") == c.Name, "first MiniXS session keeps attributing new saves");
     using (store.BeginPlay(c.Id, c.Name, () => c.Folder)) { }
     Check(Origin("Later autosave") == b.Name, "starting without saving preserves the origin");
+    using (store.BeginPlay(rdna.Id, rdna.Name, () => rdna.Folder))
+    {
+        Blocked(store.Disable, "a second profile using a shared data folder holds the same game lock");
+        Write(rdna.Folder, "SARC0014", "RDNA manual save");
+    }
+    Check(Origin("RDNA manual save") == rdna.Name && Origin("Original chapter") == a.Name,
+        "a shared folder with two profiles credits the profile that saved");
     Write(a.Folder, "SARC0002", "Outside launcher");
     using (store.BeginPlay(a.Id, a.Name, () => a.Folder)) { }
     Check(Origin("Outside launcher") == null, "untracked writes are not misattributed");

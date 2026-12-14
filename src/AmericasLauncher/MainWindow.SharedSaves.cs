@@ -19,7 +19,7 @@ public partial class MainWindow
             .Select(s => new SharedSaves.Runner(s.RunnerId!, s.Label, s.Saves!)).ToList();
         if (FindSavesFolderIn(Path.Combine(MiniXsService.Dir, "data")) is { } saves)
             runners.Add(new("minixs", "MiniXS", saves));
-        return runners.DistinctBy(r => r.Folder, StringComparer.OrdinalIgnoreCase).ToList();
+        return runners;
     }
 
     internal Task<SharedSaves.Status> GetSharedSavesAsync(bool scanPersonal = true)
@@ -186,12 +186,14 @@ public partial class MainWindow
     }
 
     // Sandbar and Bogdy use one VIctory data directory, but each play session has its own name.
+    private static string SaveRunnerId(string key) => key is "sandbar" or "victory-bogdy" ? "victory" : key;
+
     private bool BeginSharedPlay(string key, string name)
     {
         try
         {
             if (_switchingSaves) throw new IOException("Wait for the shared saves switch to finish.");
-            var id = key is "sandbar" or "victory-bogdy" ? "victory" : key;
+            var id = SaveRunnerId(key);
             var session = _sharedSaves.BeginPlay(id, name, () => SaveRunners().FirstOrDefault(r => r.Id == id)?.Folder, key);
             if (session != null && !_sharedGames.TryAdd(key, session))
             {

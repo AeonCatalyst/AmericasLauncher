@@ -39,7 +39,7 @@ internal sealed partial class SharedSaves(string root)
         var state = Read();
         var members = state?.Runners ?? [];
         var choices = new List<Choice>();
-        foreach (var runner in members.Concat(available).DistinctBy(r => r.Id, PathsEqual))
+        foreach (var runner in members.Concat(available).DistinctBy(r => r.Id, PathsEqual).DistinctBy(r => r.Folder, PathsEqual))
         {
             var included = members.Contains(runner);
             var previous = state?.Previous?.Contains(runner) == true;
@@ -337,12 +337,21 @@ internal sealed partial class SharedSaves(string root)
                 throw new IOException("Cannot read the record for this shared folder. Check " + Index);
             return null;
         }
-        if (!saved.Runners.Any(r => r.Id == id)) return null;
+        if (!saved.Enabled) return null;
+        // Launch options can make two profiles use one folder. Offer the folder once
+        // during setup, but track and lock writes under the actual playing profile.
+        var member = saved.Runners.FirstOrDefault(r => r.Id == id);
+        if (member == null)
+        {
+            var folder = currentFolder();
+            member = saved.Runners.FirstOrDefault(r => PathsEqual.Equals(r.Folder, folder));
+            if (member == null) return null;
+        }
         var gate = Lock();
         try
         {
             var state = Read()!;
-            var runner = state.Runners.Single(r => r.Id == id);
+            var runner = state.Runners.Single(r => r.Id == member.Id);
             if (state.Moving != null || state.Restoring != null)
                 throw new IOException("Open Save → Folders and use the move button beside Shared saves to finish the interrupted operation.");
             if (state.Switching || !PathsEqual.Equals(currentFolder(), runner.Folder)

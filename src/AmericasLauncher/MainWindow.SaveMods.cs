@@ -331,7 +331,7 @@ public partial class MainWindow
 
     private string? VodkaDataHome(RunnerProfile? family = null)
     {
-        // The data folder of the given Vodka family runner (Vodka by default), where its launch points LARP_DATA_DIR.
+        // Match the data directory passed to this runner by LaunchService.
         var profile = family ?? _profiles.FirstOrDefault(IsVodkaOnly);
         var normal = Path.Combine(RunnerService.VodkaRootFor(profile), "data");
         if (profile == null) return normal;
@@ -340,7 +340,8 @@ public partial class MainWindow
         var data = VodkaOption(profile, EnvPrefix(profile) + "DATA_DIR");
         if (data == null)
         {
-            if (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            // RDNA always gets its own default, even in a non-portable installation.
+            if (profile.Id == "vodka-rdna" || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
             if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
                 return VodkaOptionPath(profile, inherited, expand: false);
         }
