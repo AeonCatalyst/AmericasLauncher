@@ -214,16 +214,8 @@ public partial class MainWindow
         };
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
         text.Children.Add(Label(Localizer.T(caption), 12, "Text.Tertiary"));
-        var path = spot.State != SpotState.NotInstalled;
-        var line = Label(path ? detail : Localizer.T(detail), 13, "Text.Primary");
-        if (path)
-        {
-            line.FlowDirection = FlowDirection.LeftToRight;
-            line.TextWrapping = TextWrapping.NoWrap;
-            line.TextTrimming = TextTrimming.CharacterEllipsis;
-        }
-        line.ToolTip = detail;
-        text.Children.Add(line);
+        if (spot.State == SpotState.NotInstalled) text.Children.Add(Label(Localizer.T(detail), 13, "Text.Primary"));
+        else text.Children.Add(new Controls.PathChip { Text = detail, Margin = new Thickness(0, 4, 0, 0) });
 
         var actions = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         Button Action(string label, string icon16, Action run, bool accent = false)

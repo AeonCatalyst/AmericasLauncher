@@ -163,6 +163,7 @@ public partial class MainWindow : Window
             await OnRunnerSelectionChangedAsync();
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
+        Loaded += (_, _) => StartGameDetection();
         Closing += (_, _) => FlushLaunchOptionsSave();
         Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
         Closed += (_, _) => StopPlayTracking();
@@ -224,13 +225,14 @@ public partial class MainWindow : Window
         Closed += (_, _) => { _logTimer!.Stop(); DiscordRpcService.Shutdown(); };
     }
 
-    private static void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)
+    private void FlushLog(ConcurrentQueue<string> queue, AnsiLogBox log)
     {
         if (queue.IsEmpty) return;
         var lines = new List<string>();
         while (lines.Count < 80 && queue.TryDequeue(out var line))
             lines.Add(line);
         log.AppendLines(lines);
+        MirrorSessionLog(log, lines);
     }
 
     private int _refreshCounter;
@@ -247,12 +249,6 @@ public partial class MainWindow : Window
     internal string? GamePathProblem() => GamePaths.Problem(_config.GameFolder, _config.GameExe);
 
     // Two long paths often share a prefix. Show the file name and keep the full path available on hover.
-    private void GamePath_Changed(object sender, RoutedEventArgs e)
-    {
-        if (sender is not TextBox box) return;
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => box.ScrollToHorizontalOffset(double.MaxValue));
-    }
-
     private void UpdateMissingPathsBanner()
     {
         if (MissingPathsBanner == null || GamePathHint == null) return;
@@ -266,6 +262,7 @@ public partial class MainWindow : Window
         UpdateMissingPathsBanner();
         UpdateGameSetupIndicators();
         SettingsNavButton.IsChecked = true;
+        ShowSettingsCategory(GameSetupCard);
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => GameSetupCard.BringIntoView());
     }
 
@@ -591,7 +588,7 @@ public partial class MainWindow : Window
         var installed = NvidiaInstalled;
         if (!_nvidiaBusy)
             NvidiaStatusText.Text = installed
-                ? $"Installed: {NvidiaExe}" + (string.IsNullOrEmpty(_config.NvidiaTag) ? "" : $" (release {_config.NvidiaTag})")
+                ? (string.IsNullOrEmpty(_config.NvidiaTag) ? "Installed" : $"Installed: release {_config.NvidiaTag}")
                 : "Not installed yet. Click Install.";
         NvidiaInstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
         NvidiaCheckButton.IsEnabled = !_nvidiaBusy && installed;
@@ -1005,7 +1002,7 @@ public partial class MainWindow : Window
 
     private async void NvidiaFramegen_Click(object sender, RoutedEventArgs e)
     {
-        if (!NvidiaInstalled || _nvidiaRunning) return;
+        if (!NvidiaInstalled || _nvidiaRunning || BlockedByRunningGame()) return;
         var exe = NvidiaExe;
         var cts = new CancellationTokenSource();
         _nvidiaCts = cts;
@@ -1499,8 +1496,7 @@ public partial class MainWindow : Window
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshVodkaSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        SaveBackupView.Visibility = SaveBackupNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (SaveBackupNavButton.IsChecked == true) _ = RefreshSaveBackupPageAsync();
+        if (SaveNavButton.IsChecked == true && SaveBackupsTab.IsChecked == true) _ = RefreshSaveBackupPageAsync();
         if (ModsNavButton.IsChecked != true && PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();
         RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
@@ -1645,6 +1641,7 @@ public partial class MainWindow : Window
 
         if (SettingsNavButton.IsChecked == true) LoadLaunchOptionsEditor();
         else SettingsNavButton.IsChecked = true;   // Nav_Checked loads the editor
+        ShowSettingsCategory(RunnerSettingsExpander);
         RunnerSettingsExpander.IsExpanded = true;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => LaunchOptionsCard.BringIntoView());
     }
@@ -1930,7 +1927,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Shows one shared cache row: the cache folder inside a CNF runner's folder.</summary>
-    private static async Task RefreshCacheRowAsync(string folder, System.Windows.Controls.TextBlock pathText, System.Windows.Controls.TextBlock sizeText, System.Windows.Controls.Button deleteButton, System.Windows.Controls.TextBlock loadingText)
+    private static async Task RefreshCacheRowAsync(string folder, Controls.PathChip pathText, System.Windows.Controls.TextBlock sizeText, System.Windows.Controls.Button deleteButton, System.Windows.Controls.TextBlock loadingText)
     {
         var cache = Path.Combine(folder, "cache");
         var bytes = await Task.Run(() => RunnerService.GetDirectorySize(cache));
@@ -2134,7 +2131,7 @@ public partial class MainWindow : Window
     {
         if (!_config.LimitStartupChecks) return;
         var check = result is { HasRelease: true } && Version.TryParse(result.LatestVersion?.TrimStart('v', 'V'), out _)
-            ? new LauncherCheck(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, result.IsUpdateAvailable)
+            ? new LauncherCheck(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, result.IsUpdateAvailable, result.LatestVersion)
             : null;
         if (_config.LastLauncherCheck == check) return;
         _config.LastLauncherCheck = check;
@@ -2154,6 +2151,7 @@ public partial class MainWindow : Window
             var res = await _launcherUpdates.CheckForUpdateAsync();
             RememberLauncherCheck(res);
             SetUpdateIndicator(res.IsUpdateAvailable);
+            ShowOutdatedWarning(res.LatestVersion);
             LauncherUpdateStatusText.Text = res.Message;
             LauncherUpdateStatusText.Foreground = res.IsUpdateAvailable
                 ? ThemeBrushes.Get("Status.WarningVivid")
@@ -2242,7 +2240,7 @@ public partial class MainWindow : Window
     /// runner, a configure, or a game it started.
     /// </summary>
     private bool LauncherBusyExcludingSaveOps =>
-        _runnerBusy || _launchCts != null
+        _runnerBusy || _launchCts != null || _detected.Count > 0
         || _nvidiaBusy || _nvidiaRunning
         || _cnfBusy || _cnfRunning
         || _reviBusy || _reviRunning
@@ -2282,6 +2280,7 @@ public partial class MainWindow : Window
             && check.CanReuse(DateTimeOffset.UtcNow, LauncherUpdateService.CurrentVersionString, _config.AutoUpdate))
         {
             SetUpdateIndicator(check.UpdateAvailable);
+            ShowOutdatedWarning(check.LatestVersion);
             return;
         }
         var generation = ++_launcherCheckGeneration;
@@ -2296,6 +2295,7 @@ public partial class MainWindow : Window
                 if (generation != _launcherCheckGeneration) return;
                 RememberLauncherCheck(res);
                 SetUpdateIndicator(res.IsUpdateAvailable);
+                ShowOutdatedWarning(res.LatestVersion);
                 _latestReleaseUrl = res.ReleaseUrl;
                 _latestUpdate = res.IsUpdateAvailable ? res : null;
                 ShowAvailableRelease();
@@ -3169,6 +3169,7 @@ public partial class MainWindow : Window
         if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (location bar)
 
         if (Selected is not { } profile) return;
+        if (!profile.IsPageRunner && BlockedByRunningGame()) return;
         if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
         FlushLaunchOptionsSave();
 

@@ -95,7 +95,7 @@ public partial class MainWindow
 
     private async void MiniXsPlay_Click(object sender, RoutedEventArgs e)
     {
-        if (!MiniXsService.IsInstalled || !_mxReady || !File.Exists(MiniXsGameExe)) return;
+        if (!MiniXsService.IsInstalled || !_mxReady || !File.Exists(MiniXsGameExe) || BlockedByRunningGame()) return;
         var state = MiniXsService.LoadState();
         _mxRunning = true;
         await RefreshMiniXsPageAsync();

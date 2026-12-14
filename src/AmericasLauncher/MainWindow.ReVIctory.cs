@@ -38,7 +38,7 @@ public partial class MainWindow
         _reviNote ?? (_reviBusy ? "Working..."
             : _reviRunning ? "Running..."
             : ReVIctoryInstalled
-                ? $"Installed: {ReVIctoryExe}" + (string.IsNullOrEmpty(_config.ReVIctoryTag) ? "" : $" (release {_config.ReVIctoryTag})")
+                ? (string.IsNullOrEmpty(_config.ReVIctoryTag) ? "Installed" : $"Installed: release {_config.ReVIctoryTag}")
                 : "Not installed yet. Click Install.");
 
     /// <summary>Its card and panel on the Launch page follow its state (installed, busy, running, the status line).</summary>
@@ -228,7 +228,7 @@ public partial class MainWindow
     /// <summary>Play: starts victory.exe in the game folder it was downloaded to.</summary>
     private async void ReVIctoryPlay_Click(object sender, RoutedEventArgs e)
     {
-        if (!ReVIctoryInstalled || _reviRunning || _reviBusy) return;
+        if (!ReVIctoryInstalled || _reviRunning || _reviBusy || BlockedByRunningGame()) return;
         var exe = ReVIctoryExe;
         var cts = new CancellationTokenSource();
         _reviCts = cts;

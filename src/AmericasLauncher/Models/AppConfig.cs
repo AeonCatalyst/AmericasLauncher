@@ -2,7 +2,7 @@
 namespace AmericasLauncher.Models;
 
 /// <summary>The startup check only needs to remember the notice. Always fetch fresh download details.</summary>
-public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, bool UpdateAvailable)
+public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, bool UpdateAvailable, string? LatestVersion = null)
 {
     public bool CanReuse(DateTimeOffset now, string version, bool autoUpdate) =>
         Version == version && now >= CheckedAt && now - CheckedAt < TimeSpan.FromHours(10)
