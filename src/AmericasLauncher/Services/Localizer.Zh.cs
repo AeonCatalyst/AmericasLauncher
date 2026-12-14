@@ -1618,5 +1618,7 @@ Building can take 5 to 10 minutes. Please wait. ||| 构建可能需要 5 到 10 
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS 会安装最新的稳定版本，无需构建。
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| 点击下方的 runner 来设置您的 runner，或点击 Other runners 安装其他 runner。
 Other runners ||| 其他 runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| 此运行器源代码中的部分文件在本机上被修改过，而更新也会更改这些文件：
+Replace them with the new version? A copy of your files is saved first. ||| 要用新版本替换它们吗？会先保存一份你的文件副本。
 """;
 }

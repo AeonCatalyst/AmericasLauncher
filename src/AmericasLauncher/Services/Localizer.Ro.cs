@@ -1856,5 +1856,7 @@ Building can take 5 to 10 minutes. Please wait. ||| Compilarea poate dura între
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS instalează ultima versiune stabilă. Nu este nevoie de compilare.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Apasă pe unul dintre runnerele de mai jos pentru a-ți configura runnerul sau pe Other runners pentru a instala alte runnere.
 Other runners ||| Alte runnere
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Unele fișiere din sursa acestui runner au fost modificate pe acest PC, iar actualizarea le modifică și ea:
+Replace them with the new version? A copy of your files is saved first. ||| Le înlocuiești cu versiunea nouă? Mai întâi se salvează o copie a fișierelor tale.
 """;
 }

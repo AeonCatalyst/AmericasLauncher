@@ -1817,5 +1817,7 @@ Building can take 5 to 10 minutes. Please wait. ||| ساخت ممکن است ۵ 
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS آخرین نسخه پایدار را نصب می‌کند. نیازی به ساخت نیست.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| برای راه‌اندازی runner خود یکی از runnerهای زیر را انتخاب کنید، یا برای نصب runnerهای دیگر روی Other runners کلیک کنید.
 Other runners ||| runnerهای دیگر
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| برخی فایل‌های سورس این رانر روی این رایانه تغییر کرده‌اند و به‌روزرسانی هم آن‌ها را تغییر می‌دهد:
+Replace them with the new version? A copy of your files is saved first. ||| با نسخه جدید جایگزین شوند؟ ابتدا یک کپی از فایل‌های شما ذخیره می‌شود.
 """;
 }
