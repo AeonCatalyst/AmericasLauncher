@@ -1802,5 +1802,8 @@ empty ||| خالی
 Back ||| بازگشت
 Skip ||| رد کردن
 Finish ||| پایان
+Welcome ||| خوش آمدید
+to ||| به
+Setup your Runner ||| راه‌اندازی runner شما
 """;
 }

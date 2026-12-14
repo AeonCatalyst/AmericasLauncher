@@ -1612,5 +1612,8 @@ empty ||| vide
 Back ||| Retour
 Skip ||| Passer
 Finish ||| Terminer
+Welcome ||| Bienvenue
+to ||| dans
+Setup your Runner ||| Configurez votre runner
 """;
 }

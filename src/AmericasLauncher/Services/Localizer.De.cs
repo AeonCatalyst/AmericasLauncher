@@ -1594,5 +1594,8 @@ empty ||| leer
 Back ||| Zurück
 Skip ||| Überspringen
 Finish ||| Fertig
+Welcome ||| Willkommen
+to ||| bei
+Setup your Runner ||| Runner einrichten
 """;
 }

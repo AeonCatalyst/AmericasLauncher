@@ -1610,5 +1610,8 @@ empty ||| vazio
 Back ||| Voltar
 Skip ||| Pular
 Finish ||| Concluir
+Welcome ||| Bem-vindo
+to ||| ao
+Setup your Runner ||| Configure seu runner
 """;
 }

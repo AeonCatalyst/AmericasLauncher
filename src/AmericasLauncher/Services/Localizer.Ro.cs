@@ -1841,5 +1841,8 @@ empty ||| gol
 Back ||| Înapoi
 Skip ||| Omite
 Finish ||| Finalizează
+Welcome ||| Bun venit
+to ||| în
+Setup your Runner ||| Configurează runner-ul tău
 """;
 }

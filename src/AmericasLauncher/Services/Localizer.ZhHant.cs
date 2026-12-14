@@ -1608,5 +1608,8 @@ empty ||| 空
 Back ||| 返回
 Skip ||| 略過
 Finish ||| 完成
+Welcome ||| 歡迎
+to ||| 使用
+Setup your Runner ||| 設定您的 Runner
 """;
 }

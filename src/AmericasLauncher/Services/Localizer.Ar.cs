@@ -2036,5 +2036,8 @@ empty ||| فارغ
 Back ||| رجوع
 Skip ||| تخطي
 Finish ||| إنهاء
+Welcome ||| مرحباً بكم
+to ||| في
+Setup your Runner ||| إعداد المشغّل الخاص بك
 """;
 }

@@ -1608,5 +1608,8 @@ empty ||| buit
 Back ||| Enrere
 Skip ||| Omet
 Finish ||| Acaba
+Welcome ||| Benvingut
+to ||| a
+Setup your Runner ||| Configura el teu runner
 """;
 }

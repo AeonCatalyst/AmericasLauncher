@@ -1612,5 +1612,8 @@ empty ||| vacío
 Back ||| Atrás
 Skip ||| Omitir
 Finish ||| Terminar
+Welcome ||| Bienvenido
+to ||| a
+Setup your Runner ||| Configura tu runner
 """;
 }

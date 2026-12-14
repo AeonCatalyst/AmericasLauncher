@@ -1612,5 +1612,8 @@ empty ||| пусто
 Back ||| Назад
 Skip ||| Пропустить
 Finish ||| Готово
+Welcome ||| Добро пожаловать
+to ||| в
+Setup your Runner ||| Настройка вашего runner
 """;
 }

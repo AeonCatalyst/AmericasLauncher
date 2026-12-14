@@ -1595,5 +1595,8 @@ empty ||| leeg
 Back ||| Terug
 Skip ||| Overslaan
 Finish ||| Voltooien
+Welcome ||| Welkom
+to ||| bij
+Setup your Runner ||| Je runner instellen
 """;
 }

@@ -21,7 +21,7 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
             <Button x:Name="Step0" Tag="0" Content="Lets Begin" Width="220" Height="48" Click="Step_Click" Style="{StaticResource CompactSecondaryButton}"/>
             <TextBlock Text="&#x2192;" FontSize="24" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center" Margin="14,0"/>
-            <Button x:Name="Step1" Tag="1" Content="Set folder and exe" Width="220" Height="48" Click="Step_Click" Style="{StaticResource CompactSecondaryButton}"/>
+            <Button x:Name="Step1" Tag="1" Content="Setup your Runner" Width="220" Height="48" Click="Step_Click" Style="{StaticResource CompactSecondaryButton}"/>
             <TextBlock Text="&#x2192;" FontSize="24" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center" Margin="14,0"/>
             <Button x:Name="Step2" Tag="2" Content="How to use" Width="220" Height="48" Click="Step_Click" Style="{StaticResource CompactSecondaryButton}"/>
         </StackPanel>
@@ -77,14 +77,15 @@
                         <Button Content="Select Game Folder" MinWidth="240" Style="{StaticResource CompactSecondaryButton}" Click="SelectGameFolder_Click"/>
                         <Button Content="Select Game Exe" MinWidth="240" Margin="16,0,0,0" Style="{StaticResource CompactSecondaryButton}" Click="SelectGameExe_Click"/>
                     </StackPanel>
-                    <TextBlock FontSize="16" TextWrapping="Wrap" Margin="0,14,0,0" MaxWidth="980" Foreground="{DynamicResource Accent.Gold}"
-                               Text="The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder."/>
                 </StackPanel>
+                <TextBlock Grid.Row="4" VerticalAlignment="Top" Margin="0,16,0,0" FontSize="16" TextWrapping="Wrap" TextAlignment="Left"
+                           HorizontalAlignment="Left" Foreground="{DynamicResource Accent.Gold}"
+                           Text="The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder."/>
             </Grid>
 
             <Grid x:Name="Page1" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock Text="Set folder and exe" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,12"/>
+                    <TextBlock Text="Setup your Runner" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,12"/>
                     <TextBlock Text="empty" FontSize="18" Foreground="{DynamicResource Text.Body}"/>
                 </StackPanel>
             </Grid>

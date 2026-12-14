@@ -1602,5 +1602,8 @@ empty ||| boş
 Back ||| Geri
 Skip ||| Atla
 Finish ||| Bitir
+Welcome ||| Hoş geldiniz
+to |||  
+Setup your Runner ||| Runner'ınızı kurun
 """;
 }

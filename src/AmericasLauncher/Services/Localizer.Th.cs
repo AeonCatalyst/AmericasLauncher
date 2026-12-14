@@ -1603,5 +1603,8 @@ empty ||| ว่าง
 Back ||| ย้อนกลับ
 Skip ||| ข้าม
 Finish ||| เสร็จสิ้น
+Welcome ||| ยินดีต้อนรับ
+to ||| สู่
+Setup your Runner ||| ตั้งค่า runner ของคุณ
 """;
 }

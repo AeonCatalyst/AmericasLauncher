@@ -1608,5 +1608,8 @@ empty ||| baleiro
 Back ||| Atrás
 Skip ||| Omitir
 Finish ||| Rematar
+Welcome ||| Benvido
+to ||| a
+Setup your Runner ||| Configura o teu runner
 """;
 }

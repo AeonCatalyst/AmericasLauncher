@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -21,21 +22,31 @@ public partial class MainWindow
 
     private void StartWelcomeIntro()
     {
-        var text = new TextBlock
+        // Three centred lines: "Welcome" / "to" / "Americas Launcher".
+        Brush light = ThemeBrushes.Get("Text.Heading");
+        TextBlock Line(string value) => new()
         {
-            Text = Localizer.T("Welcome to Americas Launcher"),
-            FontSize = 40,
+            Text = value,
+            FontSize = 80,
             FontWeight = FontWeights.SemiBold,
-            Foreground = ThemeBrushes.Get("Text.Heading"),
+            Foreground = light,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        var text = new StackPanel
+        {
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Opacity = 0,
             IsHitTestVisible = false,
+            Children = { Line(Localizer.T("Welcome")), Line(Localizer.T("to")), Line("Americas Launcher") },
         };
+        // The launcher behind the setup is blurred until the setup is finished. The blur goes on the launcher's own
+        // parts before the text layer is added, so the text itself stays sharp.
+        ApplyWelcomeBlur();
         // A transparent layer over the whole window takes the clicks while the text is shown.
         var layer = new Grid { Background = Brushes.Transparent, Children = { text } };
-        var span = Math.Max(1, RootGrid.RowDefinitions.Count);
-        Grid.SetRowSpan(layer, span);
+        Grid.SetRowSpan(layer, Math.Max(1, RootGrid.RowDefinitions.Count));
         Grid.SetColumnSpan(layer, Math.Max(1, RootGrid.ColumnDefinitions.Count));
         Panel.SetZIndex(layer, 1000);
         RootGrid.Children.Add(layer);
@@ -53,6 +64,18 @@ public partial class MainWindow
         text.BeginAnimation(UIElement.OpacityProperty, fade);
     }
 
+    private void ApplyWelcomeBlur()
+    {
+        foreach (UIElement child in RootGrid.Children)
+            child.Effect = new BlurEffect { Radius = 60 };
+    }
+
+    private void ClearWelcomeBlur()
+    {
+        foreach (UIElement child in RootGrid.Children)
+            child.Effect = null;
+    }
+
     // The settings test button plays the same intro as the first start, then opens the setup.
     private void StartWelcomeSetup_Click(object sender, RoutedEventArgs e) => StartWelcomeIntro();
 
@@ -60,6 +83,7 @@ public partial class MainWindow
     {
         var setup = new WelcomeSetupWindow(this, _config);
         setup.ShowDialog();
+        ClearWelcomeBlur();
         // The launcher's language box follows the language picked in the setup.
         SyncLanguageBox();
     }

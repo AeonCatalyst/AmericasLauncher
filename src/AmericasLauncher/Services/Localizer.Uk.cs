@@ -2037,5 +2037,8 @@ empty ||| порожньо
 Back ||| Назад
 Skip ||| Пропустити
 Finish ||| Готово
+Welcome ||| Ласкаво просимо
+to ||| до
+Setup your Runner ||| Налаштування вашого runner
 """;
 }
