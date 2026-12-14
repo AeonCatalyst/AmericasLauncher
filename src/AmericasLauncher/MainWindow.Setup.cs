@@ -391,7 +391,10 @@ public partial class MainWindow
         win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "Text.Heading"), list }, next, cancel);
         win.ShowDialog();
         if (picked is CnfListItem cnf) { StartCnfQuickSetup(cnf.Runner); return; }
-        if (picked is RunnerProfile profile) ShowRunnerSettingsPopup(profile, finishSetup: true);
+        if (picked is not RunnerProfile profile) return;
+        // Vodka, VIctory - SandBar and VIctory-bogdy: install, build, then save (MainWindow.QuickSetup.cs).
+        if (profile.Id is "vodka" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile);
+        else ShowRunnerSettingsPopup(profile, finishSetup: true);
     }
 
     /// <summary>One CNF runner in the New Setup list.</summary>
