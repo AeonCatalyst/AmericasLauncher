@@ -78,6 +78,29 @@ try
     Expect("data/next", "new default");
     Expect("a/new", "new file");
     if (Directory.EnumerateDirectories(root.FullName, ".launcher-*").Any()) throw new Exception("Left staging files behind");
-    Console.WriteLine("Runner package, wrapper, checksum, locked-file rollback, player data and retry checks passed.");
+    if (OperatingSystem.IsWindows())
+    {
+        // A runner folder the player linked to another place: refused as it is, updated where it leads.
+        var link = Path.Combine(root.FullName, "linked runner");
+        using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                   $"/c mklink /J \"{link}\" \"{target}\"") { RedirectStandardOutput = true, UseShellExecute = false })!)
+            mklink.WaitForExit();
+        try
+        {
+            try
+            {
+                RunnerPackage.Install(Zip((runner, "through link")), link, runner, _ => false);
+                throw new Exception("Installed through a link");
+            }
+            catch (IOException) { }
+            var real = RunnerPackage.ResolveLinks(link);
+            if (!real.Equals(RunnerPackage.ResolveLinks(target), StringComparison.OrdinalIgnoreCase))
+                throw new Exception("Link not followed: " + real);
+            RunnerPackage.Install(Zip((runner, "through link")), real, runner, _ => false);
+            Expect(runner, "through link");
+        }
+        finally { Directory.Delete(link); }
+    }
+    Console.WriteLine("Runner package, wrapper, checksum, locked-file rollback, player data, linked folder and retry checks passed.");
 }
 finally { root.Delete(recursive: true); }

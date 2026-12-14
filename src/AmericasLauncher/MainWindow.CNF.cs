@@ -1095,7 +1095,9 @@ public partial class MainWindow
                 await resp.Content.CopyToAsync(fs);
             }
             await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zipPath);
-            await Task.Run(() => RunnerPackage.Install(zipPath, dir, "bin/larp.exe", CnfIsKeptFile,
+            // A linked runner folder is updated where it leads.
+            var realDir = RunnerPackage.ResolveLinks(dir);
+            await Task.Run(() => RunnerPackage.Install(zipPath, realDir, "bin/larp.exe", CnfIsKeptFile,
                 gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
             _configService.Save(_config);
