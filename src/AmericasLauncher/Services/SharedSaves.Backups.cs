@@ -6,6 +6,11 @@ namespace AmericasLauncher.Services;
 
 internal sealed partial class SharedSaves
 {
+    internal sealed record Replacement(Guid Id, string Before, string After, Dictionary<string, SaveBackupStore.SaveOrigin> Origins)
+    {
+        internal string Suffix => ".previous-" + Id.ToString("N");
+    }
+
     // Keep this rotation beside the ordinary backups, even when the player moves the live folder.
     internal SaveBackupStore Backups { get; } = new(Path.Combine(Path.GetDirectoryName(root)!, "save-backups", "shared"));
 
@@ -29,7 +34,7 @@ internal sealed partial class SharedSaves
 
     // The game lock is held. Always check the bytes, regardless of the automatic backup
     // setting or the last periodic fingerprint. Create verifies both new and reused zips.
-    private void EnsureBackup(State state, string note)
+    private string EnsureBackup(State state, string note)
     {
         var folder = DataFolder(state);
         FolderTransfer.Measure(folder);
@@ -40,6 +45,7 @@ internal sealed partial class SharedSaves
             throw new IOException("All shared backup slots are locked. Unlock or delete a shared backup and try again.");
         if (hash != SaveScanner.ContentHash(folder))
             throw new IOException("Shared saves changed during the backup. Close the game and try again.");
+        return hash;
     }
 
     internal static bool CanRestore(State state, Backup entry) =>
@@ -75,18 +81,41 @@ internal sealed partial class SharedSaves
                 throw new InvalidDataException("The shared backup does not match its record.");
             var origins = entry.SharedSlots!.Where(s => s.WrittenBy != null)
                 .ToDictionary(s => s.Save.Identity, s => s.WrittenBy!);
-            EnsureBackup(state, "Before restoring shared saves");
-            var suffix = ".previous-" + Guid.NewGuid().ToString("N");
-            FolderSwap.Replace(ready, folder, suffix, keepAside: true);
-            try { Write(Index, state with { Origins = origins }); }
-            catch
-            {
-                Directory.Move(folder, ready);
-                Directory.Move(folder + suffix, folder);
-                throw;
-            }
-            try { RunnerService.DeleteDirectorySafe(folder + suffix); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* The old copy stays. */ }
+            var before = EnsureBackup(state, "Before restoring shared saves");
+            var change = new Replacement(Guid.NewGuid(), before, entry.Hash, origins);
+            var pending = state with { Restoring = change };
+            Write(Index, pending);
+            try { FolderSwap.Replace(ready, folder, change.Suffix, keepAside: true); }
+            finally { FinishPendingChange(pending); }
         });
+    }
+
+    // A crash can land between the two renames or before the new writer map is published.
+    // Resolve it from the actual files under the same lock used for the original operation.
+    private State? FinishPendingChange(State? state)
+    {
+        if (state?.Restoring is not { } change) return FinishMove(state);
+        var folder = DataFolder(state);
+        var previous = folder + change.Suffix;
+        var keepNew = false;
+        if (Directory.Exists(previous))
+        {
+            FolderTransfer.Measure(previous);
+            if (SaveScanner.ContentHash(previous) != change.Before)
+                throw new IOException("The previous shared saves changed. Check " + previous);
+            if (!Directory.Exists(folder)) Directory.Move(previous, folder);
+            else keepNew = true;
+        }
+        FolderTransfer.Measure(folder);
+        if (SaveScanner.ContentHash(folder) != (keepNew ? change.After : change.Before))
+            throw new IOException("Could not verify the restored shared saves. Check " + folder);
+        state = state with { Restoring = null, Origins = keepNew ? change.Origins : state.Origins };
+        Write(Index, state);
+        if (keepNew)
+        {
+            try { RunnerService.DeleteDirectorySafe(previous); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* The old copy stays. */ }
+        }
+        return state;
     }
 }

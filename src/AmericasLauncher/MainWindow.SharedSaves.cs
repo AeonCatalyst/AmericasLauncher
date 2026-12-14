@@ -71,7 +71,8 @@ public partial class MainWindow
         SharedFolderPath.Text = _sharedSaves.DataFolder(group);
         SharedFolderOpen.IsEnabled = !_switchingSaves && !group.Busy && Directory.Exists(SharedFolderPath.Text);
         SharedFolderMove.IsEnabled = !_switchingSaves && !group.Switching;
-        SharedFolderMove.ToolTip = group.Moving == null ? Localizer.T("Move folder") : "Finish the interrupted move";
+        SharedFolderMove.ToolTip = group.Restoring != null ? "Finish the interrupted restore"
+            : group.Moving != null ? "Finish the interrupted move" : Localizer.T("Move folder");
         SharedFolderReset.Visibility = group.Location != null && !group.Busy ? Visibility.Visible : Visibility.Collapsed;
         SharedFolderReset.IsEnabled = !_switchingSaves;
     }
@@ -85,7 +86,7 @@ public partial class MainWindow
             if (_sharedSaves.Read() is not { } state) return;
             var current = SharedFolderPath.Text;
             string? parent = null;
-            if (state.Moving == null)
+            if (state.Moving == null && state.Restoring == null)
             {
                 if (sender != SharedFolderReset)
                 {

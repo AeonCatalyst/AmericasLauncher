@@ -18,10 +18,10 @@ internal sealed partial class SharedSaves(string root)
 
     internal sealed record State(string Title, Source StartedFrom, List<Runner> Runners,
         Dictionary<string, Source> Origins, bool Switching = false, List<Runner>? Previous = null,
-        string? Location = null, Relocation? Moving = null)
+        string? Location = null, Relocation? Moving = null, Replacement? Restoring = null)
     {
         internal bool Enabled => Runners.Count != 0;
-        internal bool Busy => Switching || Moving != null;
+        internal bool Busy => Switching || Moving != null || Restoring != null;
     }
 
     internal sealed record Choice(Runner Runner, bool Included, bool PreviouslyIncluded, SaveScanner.SaveSummary? Personal, string? Problem);
@@ -56,7 +56,7 @@ internal sealed partial class SharedSaves(string root)
         }
         var folder = DataFolder(state);
         var slots = new List<Slot>();
-        if (state != null && state.Moving == null && Directory.Exists(folder))
+        if (state != null && state.Moving == null && state.Restoring == null && Directory.Exists(folder))
         {
             FolderTransfer.Measure(folder);
             slots = AttributeSlots(state, SaveScanner.ReadSlots(folder));
@@ -92,9 +92,10 @@ internal sealed partial class SharedSaves(string root)
     // with it, so check the known runner paths when the record cannot identify the members.
     internal bool Protects(string path, Func<List<Runner>>? discover = null) => Protection(discover)(path);
 
-    internal Func<string, bool> Protection(Func<List<Runner>>? discover = null)
+    internal Func<string, bool> Protection(Func<List<Runner>>? discover = null) => ProtectionFor(ReadAvailable(), discover);
+
+    internal Func<string, bool> ProtectionFor(State? state, Func<List<Runner>>? discover = null)
     {
-        var state = ReadAvailable();
         var members = state?.Runners;
         List<Runner>? candidates = null;
         return path =>
@@ -107,6 +108,7 @@ internal sealed partial class SharedSaves(string root)
                 var location = state?.Location;
                 if (state == null && Directory.Exists(root)) location = new DirectoryInfo(Folder).LinkTarget;
                 if ((location != null && Overlap(full, location)) || (state?.Moving is { } move && Overlap(full, move.To))) return true;
+                if (state?.Restoring is { } restore && Overlap(full, DataFolder(state) + restore.Suffix)) return true;
                 if (members == null && discover != null && Directory.Exists(root))
                 {
                     // Only inspect links this operation could touch. Another runner may be inaccessible.
@@ -209,7 +211,7 @@ internal sealed partial class SharedSaves(string root)
     internal void Enable(List<Runner> runners, Runner? from)
     {
         using var gate = Lock();
-        var saved = FinishMove(Read());
+        var saved = FinishPendingChange(Read());
         if (saved == null && Path.Exists(root))
             throw new IOException("The shared saves directory already exists without its sharing record. Keep its contents and check " + root);
         if (saved?.Enabled == true || (saved == null) != (from != null))
@@ -275,7 +277,7 @@ internal sealed partial class SharedSaves(string root)
     internal void Disable()
     {
         using var gate = Lock();
-        if (FinishMove(Read()) is not { Enabled: true } state) return;
+        if (FinishPendingChange(Read()) is not { Enabled: true } state) return;
         if (!state.Switching)
         {
             foreach (var runner in state.Runners)

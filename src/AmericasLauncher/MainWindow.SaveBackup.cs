@@ -84,18 +84,13 @@ public partial class MainWindow
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));
 
         // A shared slot belongs to the runner that wrote it, not the first junction scanned.
-        try
+        var state = _sharedSaves.ReadAvailable();
+        if (state != null || Directory.Exists(_sharedSaves.Folder))
         {
-            if (_sharedSaves.Read() is { } state)
-            {
-                var shared = SharedSource(state);
-                list.RemoveAll(s => s.Saves != null && (state.Runners.Any(r => string.Equals(r.Folder, s.Saves, StringComparison.OrdinalIgnoreCase))
-                    || string.Equals(s.Saves, _sharedSaves.Folder, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(s.Saves, shared.Saves, StringComparison.OrdinalIgnoreCase)));
-                if (state.Enabled && !state.Busy) list.Insert(0, shared);
-            }
+            var isShared = _sharedSaves.ProtectionFor(state);
+            list.RemoveAll(s => s.Saves != null && isShared(s.Saves));
         }
-        catch (Exception ex) { Log("Could not read shared save information. " + ex.Message); }
+        if (state is { Enabled: true, Busy: false }) list.Insert(0, SharedSource(state));
 
         // Two runners can share a folder (a moved or added folder): each saves folder is listed once.
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -180,6 +175,7 @@ public partial class MainWindow
         if (saves == null || !Directory.Exists(saves)) return source.Label + ": no saves folder found.";
 
         if (source.Shared != null) FolderTransfer.Measure(saves);
+        else if (_sharedSaves.Protects(saves)) throw new IOException("The shared saves changed. Refresh and try again.");
         var now = SaveScanner.Quick(saves);
         if (!manual && _saveBackupSeen.TryGetValue(saves, out var seen) && seen == now)
             return source.Label + " has not changed since the last backup.";

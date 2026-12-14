@@ -333,6 +333,11 @@ try
     Directory.Move(retained, retained + ".moving");
     Check(store.Describe(picks).NeedsRecovery && store.Protects(custom), "interrupted move protects both locations");
     Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), "starting before move recovery");
+    var partial = Path.Combine(retained + ".moving", "extra");
+    File.WriteAllText(partial, "unexpected change");
+    Blocked(() => new SharedSaves(root).Disable(), "reconnecting an unverified original after an interrupted move");
+    Check(!Directory.Exists(retained) && File.Exists(partial), "interrupted move keeps both paths intact for recovery");
+    File.Delete(partial);
     new SharedSaves(root).Move(retained, parent, picks);
     Check(store.Read() is { Moving: null, Location: null } && SaveScanner.ContentHash(a.Folder) == first.Hash,
         "interruption before publication puts the verified original back");
@@ -344,6 +349,23 @@ try
     store.Disable();
     Check(SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
         && SaveScanner.ContentHash(custom) == first.Hash, "turn off after moving preserves shared and independent saves");
+    var change = new SharedSaves.Replacement(Guid.NewGuid(), first.Hash, changed,
+        safety.SharedSlots!.Where(s => s.WrittenBy != null).ToDictionary(s => s.Save.Identity, s => s.WrittenBy!));
+    var restoring = store.Read()! with { Restoring = change };
+    File.WriteAllText(index, JsonSerializer.Serialize(restoring));
+    Directory.Move(custom, custom + change.Suffix);
+    Check(store.Describe(picks).NeedsRecovery && store.Protects(custom + change.Suffix),
+        "interruption between restore renames protects the previous folder");
+    new SharedSaves(root).Disable();
+    Check(store.Read() is { Enabled: false, Restoring: null } && SaveScanner.ContentHash(custom) == first.Hash
+        && Origin("Original chapter") == a.Name, "restart before publishing a restore puts shared progress and writers back");
+    File.WriteAllText(index, JsonSerializer.Serialize(restoring));
+    Directory.Move(custom, custom + change.Suffix);
+    VerifiedZip.WithSaves(store.Backups.PathOf(safety), custom, ready => Directory.Move(ready, custom));
+    new SharedSaves(root).Disable();
+    Check(store.Read() is { Enabled: false, Restoring: null } && SaveScanner.ContentHash(custom) == changed
+        && Origin("New chapter") == b.Name && SaveScanner.ContentHash(a.Folder) == privateHash,
+        "restart after publishing a restore commits its writers without changing private saves");
     MoveTo(null);
     Console.WriteLine("Shared saves checks passed.");
 }

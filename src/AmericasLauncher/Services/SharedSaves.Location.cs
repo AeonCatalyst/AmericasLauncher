@@ -45,9 +45,9 @@ internal sealed partial class SharedSaves
         using var gate = Lock();
         if (Read() is not { Switching: false } state)
             throw new IOException("Finish setting up or turning off shared saves before moving them.");
-        if (state.Moving != null)
+        if (state.Moving != null || state.Restoring != null)
         {
-            FinishMove(state);
+            FinishPendingChange(state);
             return;
         }
         var source = DataFolder(state);
@@ -88,7 +88,20 @@ internal sealed partial class SharedSaves
                         throw new IOException("Shared saves changed while copying. No files were moved.");
                 });
         }
-        finally { FinishMove(pending); }
+        catch (FolderTransfer.LeftoverException)
+        {
+            FinishMove(pending);
+            throw;
+        }
+        catch
+        {
+            // A new, unrelated folder at the requested destination must not be adopted.
+            if (Directory.Exists(Parked) && !Path.Exists(Folder)) Directory.Move(Parked, Folder);
+            ValidateLocation(state);
+            Write(Index, state);
+            throw;
+        }
+        FinishMove(pending);
     }
 
     // Called under the game lock, including after a restart. A complete destination wins.
@@ -118,10 +131,14 @@ internal sealed partial class SharedSaves
         }
         else
         {
-            if (state.Location == null && Directory.Exists(Parked)) FolderTransfer.CheckPath(Parked);
+            // If a drive disconnected after publication, the source may already have
+            // been partially retired. Never reconnect a partial tree as the live save.
+            var original = state.Location ?? (Directory.Exists(Parked) ? Parked : Folder);
+            FolderTransfer.Measure(original);
+            if (SaveScanner.ContentHash(original) != move.Hash)
+                throw new IOException("Reconnect the drive containing " + move.To + " and retry the move.");
             if (Directory.Exists(Parked) && (state.Location == null || SaveJunction.PointsTo(Parked, state.Location)))
                 Directory.Move(Parked, Folder);
-            if (!Directory.Exists(DataFolder(state))) throw new IOException("Reconnect the drive containing " + DataFolder(state));
         }
         state = state with { Moving = null };
         ValidateLocation(state);
