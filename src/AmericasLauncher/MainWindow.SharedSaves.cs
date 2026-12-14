@@ -74,18 +74,54 @@ public partial class MainWindow
         }
     }
 
+    private void SaveFoldersPanel_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (SaveFoldersPanel.IsVisible) RefreshSharedSaveFolder();
+    }
+
+    private void SharedSavesRefresh_Click(object sender, RoutedEventArgs e) => RefreshSharedSaveFolder();
+
+    // Opening Folders only needs the small sharing record. Scan the saves on demand.
     private void RefreshSharedSaveFolder()
     {
-        var group = _sharedSaves.ReadAvailable();
+        bool ready = !_switchingSaves && !_choosingSharedSaves;
+        SharedSavesToggle.IsEnabled = SharedFolderRow.IsEnabled = SharedSavesNotice.IsEnabled = ready;
+        if (!ready) return;
+
+        SharedSaves.State? group;
+        try { group = _sharedSaves.Read(); }
+        catch (Exception ex)
+        {
+            SharedSavesToggle.IsChecked = null;
+            SharedSavesToggle.IsEnabled = false;
+            SharedSavesToggle.ToolTip = null;
+            SharedFolderRow.Visibility = SharedSavesFinish.Visibility = Visibility.Collapsed;
+            SharedSavesMessage.Text = Localizer.T("Could not read shared saves. Check the folder and refresh.") + " " + ex.Message;
+            SharedSavesNotice.Visibility = Visibility.Visible;
+            return;
+        }
+
+        bool pending = group?.Moving != null || group?.Restoring != null;
+        SharedSavesToggle.IsChecked = group?.Enabled == true;
+        bool missing = group != null && !Directory.Exists(_sharedSaves.DataFolder(group));
+        SharedSavesToggle.IsEnabled = !pending && (!missing || group!.Enabled);
+        SharedSavesToggle.ToolTip = group == null ? "Share progress across runners and keep each runner’s original saves."
+            : group.Enabled ? "Sharing with " + string.Join(", ", group.Runners.Select(r => r.Name))
+            : "Shared progress is kept. Turn on to resume or change runners.";
+        if (Localizer.Translating) Localizer.Apply(SharedSavesToggle);
+        SharedSavesFinish.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
+        SharedSavesMessage.Text = pending ? Localizer.T("Finish the interrupted move or restore before playing.")
+            : group?.Switching == true ? Localizer.T("Turn off sharing to finish restoring the original saves.")
+            : missing ? Localizer.T("Could not read shared saves. Check the folder and refresh.") + " " + _sharedSaves.DataFolder(group) : "";
+        SharedSavesNotice.Visibility = SharedSavesMessage.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         SharedFolderRow.Visibility = group == null ? Visibility.Collapsed : Visibility.Visible;
         if (group == null) return;
         SharedFolderPath.Text = _sharedSaves.DataFolder(group);
-        SharedFolderOpen.IsEnabled = !_switchingSaves && !group.Busy && Directory.Exists(SharedFolderPath.Text);
-        SharedFolderMove.IsEnabled = !_switchingSaves && !group.Switching;
+        SharedFolderView.IsEnabled = SharedFolderOpen.IsEnabled = !group.Busy && !missing;
+        SharedFolderMove.IsEnabled = !group.Switching;
         SharedFolderMove.ToolTip = group.Restoring != null ? "Finish the interrupted restore"
             : group.Moving != null ? "Finish the interrupted move" : Localizer.T("Move folder");
         SharedFolderReset.Visibility = group.Location != null && !group.Busy ? Visibility.Visible : Visibility.Collapsed;
-        SharedFolderReset.IsEnabled = !_switchingSaves;
     }
 
     private void SharedFolderOpen_Click(object sender, RoutedEventArgs e) => OpenFolder(SharedFolderPath.Text);
@@ -105,6 +141,7 @@ public partial class MainWindow
             string? parent = null;
             if (state.Moving == null && state.Restoring == null)
             {
+                if (sender == SharedSavesFinish) return; // Another window already finished the operation.
                 if (sender != SharedFolderReset)
                 {
                     parent = PickFolder("Choose the new folder", Path.GetDirectoryName(current)!);
@@ -181,5 +218,6 @@ public partial class MainWindow
         catch (Exception ex) { Log("Could not record the shared save's runner. " + ex.Message); }
         // A slot can change without changing the folder's aggregate size or newest timestamp.
         _saveBackupSeen.TryRemove(_sharedSaves.DataFolder(_sharedSaves.ReadAvailable()), out _);
+        if (SaveFoldersPanel.IsVisible) RefreshSharedSaveFolder();
     }
 }

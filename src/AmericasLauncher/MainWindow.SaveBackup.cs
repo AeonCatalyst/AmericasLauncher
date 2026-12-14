@@ -691,6 +691,12 @@ public partial class MainWindow
         var actions = new WrapPanel { Margin = new Thickness(-10, 6, 0, 0) };
         actions.Children.Add(RowButton("Restore", "", true, () => RestoreBackupAsync(store, e),
             store == _sharedSaves.Backups ? "Restore shared progress or choose an independent runner" : "Put this save back into a runner's saves folder"));
+        if (store == _sharedSaves.Backups && e.SharedSlots is { Count: > 0 } slots)
+            actions.Children.Add(RowButton("View saves", "", true, () =>
+            {
+                ShowSharedSlots(slots, e.CreatedUtc.ToLocalTime().ToString("g"));
+                return Task.CompletedTask;
+            }));
         actions.Children.Add(RowButton(e.Locked ? "Unlock" : "Lock", e.Locked ? "" : "", true, () =>
             RunSaveBackupActionAsync("", async () =>
             {

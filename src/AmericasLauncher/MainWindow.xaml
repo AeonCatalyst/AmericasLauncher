@@ -2925,9 +2925,17 @@
                         </Grid>
 
                         <!-- FOLDERS: one card per runner -->
-                        <ScrollViewer x:Name="SaveFoldersPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+                        <ScrollViewer x:Name="SaveFoldersPanel" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0"
+                                      IsVisibleChanged="SaveFoldersPanel_IsVisibleChanged">
                             <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>
+                                <ToggleButton x:Name="SharedSavesToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE72D;" Content="Shared saves"
+                                              Click="SharedSavesToggle_Click" Margin="0,-1,0,0"/>
+                                <DockPanel x:Name="SharedSavesNotice" Visibility="Collapsed" Margin="20,0,20,14">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SharedSavesRefresh_Click"/>
+                                    <Button x:Name="SharedSavesFinish" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource DockButton}" Content="Finish" Tag="&#xE73E;" Click="SharedFolderMove_Click"/>
+                                    <TextBlock x:Name="SharedSavesMessage" Style="{StaticResource FolderRowNote}" Foreground="{DynamicResource Status.Attention}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                </DockPanel>
                                 <Border x:Name="SharedFolderRow" Style="{StaticResource FolderListRow}" Visibility="Collapsed">
                                     <StackPanel>
                                         <DockPanel>
@@ -2937,7 +2945,10 @@
                                                 <Button x:Name="SharedFolderReset" Style="{StaticResource FolderRowButton}" Tag="&#xE777;" ToolTip="Move back to the default folder" Click="SharedFolderMove_Click"/>
                                             </StackPanel>
                                             <Ellipse Style="{StaticResource FolderDot}" Tag="{Binding IsEnabled, ElementName=SharedFolderOpen}"/>
-                                            <TextBlock Text="Shared saves" Style="{StaticResource FolderRowTitle}" TextWrapping="Wrap"/>
+                                            <WrapPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Shared save folder" Style="{StaticResource FolderRowTitle}" TextWrapping="Wrap"/>
+                                                <Button x:Name="SharedFolderView" Content="View saves" Style="{StaticResource DockButton}" Tag="&#xE8A5;" Margin="10,0,0,0" Click="SharedFolderView_Click"/>
+                                            </WrapPanel>
                                         </DockPanel>
                                         <controls:PathChip x:Name="SharedFolderPath" Margin="20,6,0,0"/>
                                     </StackPanel>
