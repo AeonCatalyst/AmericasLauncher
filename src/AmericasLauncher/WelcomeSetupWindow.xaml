@@ -77,6 +77,8 @@
                         <Button Content="Select Game Folder" MinWidth="240" Style="{StaticResource CompactSecondaryButton}" Click="SelectGameFolder_Click"/>
                         <Button Content="Select Game Exe" MinWidth="240" Margin="16,0,0,0" Style="{StaticResource CompactSecondaryButton}" Click="SelectGameExe_Click"/>
                     </StackPanel>
+                    <TextBlock FontSize="16" TextWrapping="Wrap" Margin="0,14,0,0" MaxWidth="980" Foreground="{DynamicResource Accent.Gold}"
+                               Text="The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder."/>
                 </StackPanel>
             </Grid>
 

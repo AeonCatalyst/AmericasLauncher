@@ -1595,5 +1595,18 @@ is ready to install ||| está listo para instalar
 truekeys is not installed in the game folder yet. ||| truekeys aínda non está instalado no cartafol do xogo.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} non está nese cartafol. Escolle o cartafol que contén o seu .exe.
 Start welcome setup ||| Iniciar a configuración de benvida
+Select your language ||| Selecciona o teu idioma
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Benvido a Americas Launcher. Este launcher configura, actualiza, compila e inicia automaticamente as capas de compatibilidade de Xbox Series X|S (GDK). Este proxecto está pensado só para xogos que posúes legalmente e que están descomprimidos no teu propio PC. Americas Launcher non inclúe, non descarga nin distribúe xogos, claves nin ficheiros SDK de consola.
+Lets Start: ||| Comecemos:
+Select Game folder and exe: ||| Selecciona o cartafol e o exe do xogo:
+We recommend selecting the game folder and exe. ||| Recomendámosche seleccionar o cartafol e o exe do xogo.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| O exe do xogo debe estar directamente dentro do cartafol do xogo. Se non é así, move primeiro o exe do xogo ao cartafol do xogo.
+Lets Begin ||| Comecemos
+Set folder and exe ||| Cartafol e exe
+How to use ||| Como se usa
+empty ||| baleiro
+Back ||| Atrás
+Skip ||| Omitir
+Finish ||| Rematar
 """;
 }

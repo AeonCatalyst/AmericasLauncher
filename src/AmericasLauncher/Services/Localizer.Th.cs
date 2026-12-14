@@ -1590,5 +1590,18 @@ is ready to install ||| พร้อมติดตั้งแล้ว
 truekeys is not installed in the game folder yet. ||| ยังไม่ได้ติดตั้ง truekeys ในโฟลเดอร์เกม
 {0} is not in that folder. Pick the folder that holds its .exe. ||| ไม่พบ {0} ในโฟลเดอร์นั้น เลือกโฟลเดอร์ที่มีไฟล์ .exe ของมัน
 Start welcome setup ||| เริ่มการตั้งค่าต้อนรับ
+Select your language ||| เลือกภาษาของคุณ
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| ยินดีต้อนรับสู่ Americas Launcher ตัวเรียกใช้นี้จะตั้งค่า อัปเดต คอมไพล์ และเปิดใช้ชั้นความเข้ากันได้ของ Xbox Series X|S (GDK) โดยอัตโนมัติ โปรเจกต์นี้มีไว้สำหรับเกมที่คุณเป็นเจ้าของอย่างถูกกฎหมายและแตกไฟล์บนพีซีของคุณเองเท่านั้น Americas Launcher ไม่ได้รวม ดาวน์โหลด หรือแจกจ่ายเกม คีย์ หรือไฟล์ SDK ของคอนโซล
+Lets Start: ||| มาเริ่มกันเลย:
+Select Game folder and exe: ||| เลือกโฟลเดอร์เกมและไฟล์ exe:
+We recommend selecting the game folder and exe. ||| แนะนำให้เลือกโฟลเดอร์เกมและไฟล์ exe
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| ไฟล์ exe ของเกมต้องอยู่ในโฟลเดอร์เกมโดยตรง หากไม่ได้อยู่ ให้ย้ายไฟล์ exe ของเกมไปไว้ในโฟลเดอร์เกมก่อน
+Lets Begin ||| มาเริ่มกันเลย
+Set folder and exe ||| โฟลเดอร์และ exe
+How to use ||| วิธีใช้งาน
+empty ||| ว่าง
+Back ||| ย้อนกลับ
+Skip ||| ข้าม
+Finish ||| เสร็จสิ้น
 """;
 }

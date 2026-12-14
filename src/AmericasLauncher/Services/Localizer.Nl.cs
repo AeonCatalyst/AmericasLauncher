@@ -1582,5 +1582,18 @@ Vodka, Larp-dilih and Gimzzy runners will be added. ||| De runners Vodka, Larp-d
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Wil je een nieuwe taal in de launcher? Stuur je taalverzoek via de link Vragen en verzoeken linksonder.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| De consoleversie die je hier selecteert, wordt opgeslagen en volgende starts openen direct de geselecteerde console. Je kunt deze optie later wijzigen via de instellingen rechtsboven op de Quick Play-kaart.
 Start welcome setup ||| Welkomstinstallatie starten
+Select your language ||| Selecteer je taal
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Welkom bij Americas Launcher. Deze launcher zet Xbox Series X|S (GDK)-compatibiliteitslagen automatisch op, werkt ze bij, bouwt ze en start ze. Dit project is alleen bedoeld voor games die je legaal bezit en die je op je eigen pc hebt uitgepakt. Americas Launcher bevat, downloadt of verspreidt geen games, sleutels of console-SDK-bestanden.
+Lets Start: ||| Laten we beginnen:
+Select Game folder and exe: ||| Selecteer de gamemap en exe:
+We recommend selecting the game folder and exe. ||| We raden aan de gamemap en de exe te selecteren.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| De game-exe moet direct in de gamemap staan. Zo niet, verplaats de game-exe dan eerst naar de gamemap.
+Lets Begin ||| Laten we beginnen
+Set folder and exe ||| Map en exe
+How to use ||| Gebruik
+empty ||| leeg
+Back ||| Terug
+Skip ||| Overslaan
+Finish ||| Voltooien
 """;
 }

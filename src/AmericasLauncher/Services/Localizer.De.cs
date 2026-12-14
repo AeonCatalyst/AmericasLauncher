@@ -1581,5 +1581,18 @@ Vodka, Larp-dilih and Gimzzy runners will be added. ||| Die Runner Vodka, Larp-d
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Möchtest du eine neue Sprache im Launcher? Sende deine Sprachanfrage über den Link Fragen und Anfragen unten links.
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| Die hier ausgewählte Konsolenversion wird gespeichert, und künftige Starts öffnen direkt die ausgewählte Konsole. Du kannst diese Option später in den Einstellungen oben rechts auf der Quick-Play-Karte ändern.
 Start welcome setup ||| Willkommens-Einrichtung starten
+Select your language ||| Wähle deine Sprache
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Willkommen bei Americas Launcher. Dieser Launcher richtet Xbox-Series-X|S-(GDK)-Kompatibilitätsebenen automatisch ein, aktualisiert, baut und startet sie. Dieses Projekt ist nur für Spiele gedacht, die du rechtmäßig besitzt und auf deinem eigenen PC entpackt hast. Americas Launcher enthält, lädt herunter oder verteilt keine Spiele, Schlüssel oder Konsolen-SDK-Dateien.
+Lets Start: ||| Los geht's:
+Select Game folder and exe: ||| Spielordner und exe auswählen:
+We recommend selecting the game folder and exe. ||| Wir empfehlen, den Spielordner und die exe auszuwählen.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Die Spiel-exe muss direkt im Spielordner liegen. Falls nicht, verschiebe die Spiel-exe zuerst in den Spielordner.
+Lets Begin ||| Los geht's
+Set folder and exe ||| Ordner und exe
+How to use ||| So wird's benutzt
+empty ||| leer
+Back ||| Zurück
+Skip ||| Überspringen
+Finish ||| Fertig
 """;
 }

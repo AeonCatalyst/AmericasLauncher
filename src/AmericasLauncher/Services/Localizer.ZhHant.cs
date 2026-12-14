@@ -1595,5 +1595,18 @@ is ready to install ||| 已準備好安裝
 truekeys is not installed in the game folder yet. ||| truekeys 尚未安裝到遊戲資料夾中。
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} 不在該資料夾中。請選擇含有其 .exe 的資料夾。
 Start welcome setup ||| 開始歡迎設定
+Select your language ||| 選擇您的語言
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| 歡迎使用 Americas Launcher。本啟動器會自動設定、更新、建置並啟動 Xbox Series X|S (GDK) 相容層。本專案僅適用於您合法擁有且已在自己電腦上解壓的遊戲。Americas Launcher 不包含、不下載，也不散布遊戲、金鑰或主機 SDK 檔案。
+Lets Start: ||| 開始吧：
+Select Game folder and exe: ||| 選擇遊戲資料夾和 exe：
+We recommend selecting the game folder and exe. ||| 建議選擇遊戲資料夾和 exe。
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| 遊戲 exe 必須直接位於遊戲資料夾中。如果不在，請先把遊戲 exe 移到遊戲資料夾中。
+Lets Begin ||| 開始吧
+Set folder and exe ||| 資料夾和 exe
+How to use ||| 使用方法
+empty ||| 空
+Back ||| 返回
+Skip ||| 略過
+Finish ||| 完成
 """;
 }

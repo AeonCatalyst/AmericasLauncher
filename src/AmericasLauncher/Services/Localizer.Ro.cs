@@ -1828,5 +1828,18 @@ is ready to install ||| este gata de instalare
 truekeys is not installed in the game folder yet. ||| truekeys nu este încă instalat în folderul jocului.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} nu se află în acel folder. Alege folderul care conține exe-ul său.
 Start welcome setup ||| Pornește configurarea de bun venit
+Select your language ||| Selectează limba
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Bun venit în Americas Launcher. Acest launcher configurează, actualizează, compilează și pornește automat straturile de compatibilitate Xbox Series X|S (GDK). Acest proiect este destinat doar jocurilor pe care le deții legal, dezarhivate pe propriul PC. Americas Launcher nu include, nu descarcă și nu distribuie jocuri, chei sau fișiere SDK ale consolelor.
+Lets Start: ||| Să începem:
+Select Game folder and exe: ||| Selectează folderul jocului și exe-ul:
+We recommend selecting the game folder and exe. ||| Îți recomandăm să selectezi folderul jocului și exe-ul.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Exe-ul jocului trebuie să fie direct în folderul jocului. Dacă nu este, mută mai întâi exe-ul jocului în folderul jocului.
+Lets Begin ||| Să începem
+Set folder and exe ||| Folder și exe
+How to use ||| Cum se folosește
+empty ||| gol
+Back ||| Înapoi
+Skip ||| Omite
+Finish ||| Finalizează
 """;
 }

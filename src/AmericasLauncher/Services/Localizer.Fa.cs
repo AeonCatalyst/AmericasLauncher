@@ -1789,5 +1789,18 @@ Your game was found and selected: ||| بازی شما پیدا و انتخاب �
 is ready to install ||| آماده نصب است
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} در این پوشه نیست. پوشه‌ای را که فایل .exe آن را دارد انتخاب کنید.
 Start welcome setup ||| شروع راه‌اندازی خوش‌آمدگویی
+Select your language ||| زبان خود را انتخاب کنید
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| به Americas Launcher خوش آمدید. این لانچر به‌طور خودکار لایه‌های سازگاری Xbox Series X|S (GDK) را راه‌اندازی، به‌روزرسانی، ساخت و اجرا می‌کند. این پروژه تنها برای بازی‌هایی در نظر گرفته شده که قانونی مالک آن‌ها هستید و روی رایانه شخصی خودتان از حالت فشرده خارج شده‌اند. Americas Launcher بازی، کلید یا فایل‌های SDK کنسول را شامل نمی‌شود، دانلود نمی‌کند و توزیع نمی‌کند.
+Lets Start: ||| شروع کنیم:
+Select Game folder and exe: ||| پوشه بازی و فایل exe را انتخاب کنید:
+We recommend selecting the game folder and exe. ||| توصیه می‌کنیم پوشه بازی و فایل exe را انتخاب کنید.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| فایل exe بازی باید مستقیماً داخل پوشه بازی باشد. اگر نیست، ابتدا فایل exe بازی را داخل پوشه بازی منتقل کنید.
+Lets Begin ||| شروع کنیم
+Set folder and exe ||| پوشه و exe
+How to use ||| نحوه استفاده
+empty ||| خالی
+Back ||| بازگشت
+Skip ||| رد کردن
+Finish ||| پایان
 """;
 }

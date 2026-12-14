@@ -1599,5 +1599,18 @@ is ready to install ||| готов к установке
 truekeys is not installed in the game folder yet. ||| truekeys ещё не установлен в папку игры.
 {0} is not in that folder. Pick the folder that holds its .exe. ||| {0} нет в этой папке. Выберите папку, в которой находится его .exe.
 Start welcome setup ||| Запустить приветственную настройку
+Select your language ||| Выберите язык
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| Добро пожаловать в Americas Launcher. Этот лаунчер автоматически настраивает, обновляет, собирает и запускает слои совместимости Xbox Series X|S (GDK). Проект предназначен только для игр, которыми вы владеете на законных основаниях и которые распакованы на вашем ПК. Americas Launcher не включает, не скачивает и не распространяет игры, ключи или SDK консолей.
+Lets Start: ||| Начнём:
+Select Game folder and exe: ||| Выберите папку игры и exe:
+We recommend selecting the game folder and exe. ||| Рекомендуем выбрать папку игры и exe.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| Exe игры должен находиться прямо в папке игры. Если это не так, сначала переместите exe игры в папку игры.
+Lets Begin ||| Начнём
+Set folder and exe ||| Папка и exe
+How to use ||| Как пользоваться
+empty ||| пусто
+Back ||| Назад
+Skip ||| Пропустить
+Finish ||| Готово
 """;
 }

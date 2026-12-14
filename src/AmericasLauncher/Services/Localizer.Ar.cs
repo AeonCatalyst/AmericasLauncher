@@ -2023,5 +2023,18 @@ Re-Save brings back the saves from before Install for: ||| إعادة الحفظ
 This deletes darner.exe and the whole folder ||| يحذف هذا darner.exe والمجلد بأكمله
 This deletes victory.exe and the whole folder ||| يحذف هذا victory.exe والمجلد بأكمله
 Start welcome setup ||| ابدأ إعداد الترحيب
+Select your language ||| اختر لغتك
+Welcome to Americas Launcher. This launcher automatically sets up, updates, builds, and launches Xbox Series X|S (GDK) compatibility layers. This project is intended only for games you legally own, unpacked on your own PC. Americas Launcher does not include, download, or distribute games, keys, or console SDK files. ||| مرحباً بكم في Americas Launcher. يقوم هذا المشغّل تلقائياً بإعداد طبقات التوافق الخاصة بـ Xbox Series X|S (GDK) وتحديثها وبنائها وتشغيلها. هذا المشروع مخصص فقط للألعاب التي تملكها بشكل قانوني والمستخرجة على جهازك الشخصي. لا يتضمن Americas Launcher الألعاب أو المفاتيح أو ملفات SDK الخاصة بالأجهزة، ولا يقوم بتنزيلها أو توزيعها.
+Lets Start: ||| لنبدأ:
+Select Game folder and exe: ||| اختر مجلد اللعبة وملف exe:
+We recommend selecting the game folder and exe. ||| نوصي باختيار مجلد اللعبة وملف exe.
+The game exe must be directly inside the game folder. If it is not, first move the game exe into the game folder. ||| يجب أن يكون ملف exe للعبة موجوداً مباشرةً داخل مجلد اللعبة. إذا لم يكن كذلك، فانقل ملف exe إلى مجلد اللعبة أولاً.
+Lets Begin ||| لنبدأ
+Set folder and exe ||| المجلد وexe
+How to use ||| طريقة الاستخدام
+empty ||| فارغ
+Back ||| رجوع
+Skip ||| تخطي
+Finish ||| إنهاء
 """;
 }

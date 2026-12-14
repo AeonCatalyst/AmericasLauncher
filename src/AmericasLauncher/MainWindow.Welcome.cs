@@ -16,8 +16,11 @@ public partial class MainWindow
 
     private void StartWelcomeIntroIfPending()
     {
-        if (!WelcomePending) return;
+        if (WelcomePending) StartWelcomeIntro();
+    }
 
+    private void StartWelcomeIntro()
+    {
         var text = new TextBlock
         {
             Text = Localizer.T("Welcome to Americas Launcher"),
@@ -50,7 +53,8 @@ public partial class MainWindow
         text.BeginAnimation(UIElement.OpacityProperty, fade);
     }
 
-    private void StartWelcomeSetup_Click(object sender, RoutedEventArgs e) => ShowWelcomeSetup();
+    // The settings test button plays the same intro as the first start, then opens the setup.
+    private void StartWelcomeSetup_Click(object sender, RoutedEventArgs e) => StartWelcomeIntro();
 
     private void ShowWelcomeSetup()
     {
