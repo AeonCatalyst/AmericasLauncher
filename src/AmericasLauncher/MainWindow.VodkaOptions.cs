@@ -19,23 +19,29 @@ public partial class MainWindow
 
     private static readonly VodkaToggle[] VodkaToggles =
     {
-        new("Hardware ray tracing (LARP_RT)", "LARP_RT", "hardware", "off", true),
-        new("Ultrawide (LARP_ULTRAWIDE)", "LARP_ULTRAWIDE", "1", "0", false),
-        new("Weather fix (LARP_WEATHER_FIX)", "LARP_WEATHER_FIX", "1", "", false),
-        new("VSync (LARP_VSYNC)", "LARP_VSYNC", "1", "", false),
+        new("Hardware ray tracing", "LARP_RT", "hardware", "off", true),
+        new("Ultrawide", "LARP_ULTRAWIDE", "1", "0", false),
+        new("Weather fix", "LARP_WEATHER_FIX", "1", "", false),
+        new("VSync", "LARP_VSYNC", "1", "", false),
         // Written as "1" when tearing is off; removed when it is on.
-        new("Allow tearing (LARP_NO_TEARING)", "LARP_NO_TEARING", "", "1", true),
+        new("Allow tearing", "LARP_NO_TEARING", "", "1", true),
         // Written as "0" when async compute is off; removed when it is on.
-        new("Async compute (LARP_ASYNC_COMPUTE)", "LARP_ASYNC_COMPUTE", "", "0", true),
+        new("Async compute", "LARP_ASYNC_COMPUTE", "", "0", true),
     };
 
     private const string VodkaSkipIntroArg = "-skipToIIS";
 
-    /// <summary>Adds the Vodka launch option checkboxes to the Game Settings dialog.</summary>
+    /// <summary>Adds the Vodka launch option checkboxes to the Game Settings dialog (2x3 grid + Skip intro below).</summary>
     private void AddVodkaToggles(StackPanel panel, RunnerProfile profile)
     {
         var options = _launchStore.Get(profile.Id);
         var env = options?.Env ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        var grid = new System.Windows.Controls.Primitives.UniformGrid
+        {
+            Columns = 2,
+            Margin = new Thickness(0, 12, 0, 4),
+        };
 
         foreach (var toggle in VodkaToggles)
         {
@@ -44,18 +50,19 @@ public partial class MainWindow
             {
                 Content = current.Label,
                 IsChecked = IsVodkaToggleOn(current, env),
-                Margin = new Thickness(0, 0, 0, 10),
+                Margin = new Thickness(0, 0, 12, 8),
                 Foreground = Themed("Text.Body"),
             };
             box.Click += (_, _) => SetVodkaToggle(profile, current, box.IsChecked == true);
-            panel.Children.Add(box);
+            grid.Children.Add(box);
         }
+        panel.Children.Add(grid);
 
         var skip = new CheckBox
         {
-            Content = "Skip intro (-skipToIIS)",
+            Content = "Skip intro",
             IsChecked = VodkaArgs(options?.ExtraArgs ?? "").Contains(VodkaSkipIntroArg),
-            Margin = new Thickness(0, 0, 0, 10),
+            Margin = new Thickness(0, 2, 0, 14),
             Foreground = Themed("Text.Body"),
         };
         skip.Click += (_, _) => SetVodkaSkipIntro(profile, skip.IsChecked == true);
