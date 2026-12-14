@@ -148,8 +148,44 @@ public static class VodkaShaderFix
         }
     }
 
+    /// <summary>
+    /// The rename for the length of one build: disposing puts the shaders back, so the checkout is left as downloaded
+    /// and a later update has nothing of the launcher's in its way.
+    /// </summary>
+    public static IDisposable ApplyForBuild(string sourceDir, Action<string> log)
+    {
+        var edits = new BuildEdits(log);
+        Apply(sourceDir, log, edits);
+        return edits;
+    }
+
+    private sealed class BuildEdits(Action<string> log) : IDisposable
+    {
+        public readonly List<(string File, byte[] Original, byte[] Patched)> Files = new();
+
+        public void Dispose()
+        {
+            foreach (var (file, original, patched) in Files)
+            {
+                try
+                {
+                    // Only the launcher's own edit is undone: a file changed since then is left alone.
+                    if (File.Exists(file) && File.ReadAllBytes(file).AsSpan().SequenceEqual(patched))
+                        File.WriteAllBytes(file, original);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // The next Update Source undoes it (UndoForUpdateAsync).
+                    log($"[!] Could not restore {file}: {ex.Message}");
+                }
+            }
+        }
+    }
+
     /// <summary>Returns how many shader files were changed.</summary>
-    public static int Apply(string sourceDir, Action<string> log)
+    public static int Apply(string sourceDir, Action<string> log) => Apply(sourceDir, log, null);
+
+    private static int Apply(string sourceDir, Action<string> log, BuildEdits? edits)
     {
         var replace = Path.Combine(sourceDir, "shaders", "replace");
         if (!Directory.Exists(replace)) return 0;
@@ -157,7 +193,9 @@ public static class VodkaShaderFix
         foreach (var file in Directory.EnumerateFiles(replace, "*.hlsl"))
         {
             if (ForBuild(File.ReadAllText(file)) is not { } patched) continue;
+            var original = File.ReadAllBytes(file);
             File.WriteAllText(file, patched);
+            edits?.Files.Add((file, original, File.ReadAllBytes(file)));
             changed++;
         }
         if (changed > 0)

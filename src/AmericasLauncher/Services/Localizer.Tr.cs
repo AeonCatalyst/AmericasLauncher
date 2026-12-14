@@ -1617,5 +1617,7 @@ Building can take 5 to 10 minutes. Please wait. ||| Derleme 5 ila 10 dakika sür
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS en son kararlı sürümü kurar. Derlenecek bir şey yok.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Kurmak için aşağıdaki runner'lardan birine tıklayın veya diğer runner'ları kurmak için Other runners'a tıklayın.
 Other runners ||| Diğer runner'lar
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Bu runner'ın kaynak kodundaki bazı dosyalar bu bilgisayarda değiştirilmiş ve güncelleme de onları değiştiriyor:
+Replace them with the new version? A copy of your files is saved first. ||| Yeni sürümle değiştirilsin mi? Önce dosyalarınızın bir kopyası kaydedilir.
 """;
 }

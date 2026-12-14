@@ -2052,5 +2052,7 @@ Building can take 5 to 10 minutes. Please wait. ||| Збирання може т
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS встановлює останню стабільну версію. Збирати нічого не потрібно.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Натисніть один із runner нижче, щоб налаштувати свій runner, або Other runners, щоб встановити інші runner.
 Other runners ||| Інші runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Деякі файли вихідного коду цього ранера змінено на цьому ПК, і оновлення теж їх змінює:
+Replace them with the new version? A copy of your files is saved first. ||| Замінити їх новою версією? Спочатку буде збережено копію ваших файлів.
 """;
 }

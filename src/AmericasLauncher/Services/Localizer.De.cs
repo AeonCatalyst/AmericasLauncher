@@ -1609,5 +1609,7 @@ Building can take 5 to 10 minutes. Please wait. ||| Das Bauen kann 5 bis 10 Minu
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS installiert die neueste stabile Version. Es muss nichts gebaut werden.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Klicke unten auf einen Runner, um deinen Runner einzurichten, oder auf Other runners, um weitere Runner zu installieren.
 Other runners ||| Weitere Runner
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| Einige Dateien im Quellcode dieses Runners wurden auf diesem PC geändert, und das Update ändert sie ebenfalls:
+Replace them with the new version? A copy of your files is saved first. ||| Durch die neue Version ersetzen? Vorher wird eine Kopie deiner Dateien gespeichert.
 """;
 }

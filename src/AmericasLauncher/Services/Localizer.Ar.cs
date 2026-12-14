@@ -2051,5 +2051,7 @@ Building can take 5 to 10 minutes. Please wait. ||| قد يستغرق البنا
 MiniXS installs its latest stable release. Nothing needs to be built. ||| يثبّت MiniXS أحدث إصدار مستقر. لا حاجة إلى بناء أي شيء.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| اضغط على أحد المشغّلات أدناه لإعداد المشغّل الخاص بك، أو اضغط على Other runners لتثبيت مشغّلات أخرى.
 Other runners ||| مشغّلات أخرى
+Some files in this runner's source were changed on this PC, and the update changes them too: ||| بعض ملفات مصدر هذا المشغّل تم تغييرها على هذا الكمبيوتر، والتحديث يغيّرها أيضًا:
+Replace them with the new version? A copy of your files is saved first. ||| هل تريد استبدالها بالإصدار الجديد؟ تُحفظ نسخة من ملفاتك أولًا.
 """;
 }

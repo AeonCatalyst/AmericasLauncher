@@ -705,7 +705,13 @@ public sealed class RunnerService
         return false;
     }
 
-    private static async Task<bool> SwitchSourceRevisionAsync(RunnerProfile p, string dir, string target, Action<string> log, CancellationToken ct)
+    /// <summary>
+    /// Asked when files changed on this PC block an update: the runner's name and those files. True replaces them
+    /// (a copy is saved first). Without it the update stops and leaves them alone.
+    /// </summary>
+    public Func<string, IReadOnlyList<string>, bool>? ConfirmReplaceLocalChanges { get; set; }
+
+    private async Task<bool> SwitchSourceRevisionAsync(RunnerProfile p, string dir, string target, Action<string> log, CancellationToken ct)
     {
         // A reset also clears the index. Never unstage the user's work, even on unrelated files.
         if (await ProcessRunner.RunAsync("git", "diff --cached --quiet HEAD --", dir, log, ct) != 0)
@@ -722,10 +728,25 @@ public sealed class RunnerService
                 return false;
             }
         }
-        // A file edited and then restored by hand has a new timestamp. Refresh the index's file
-        // information so --keep can distinguish that case from a conflicting local change.
-        if (await ProcessRunner.RunAsync("git", "update-index -q --refresh", dir, log, ct) == 0
-            && await ProcessRunner.RunAsync("git", $"reset --keep {target}", dir, log, ct) == 0) return true;
+        async Task<bool> Switch() =>
+            // A file edited and then restored by hand has a new timestamp. Refresh the index's file
+            // information so --keep can distinguish that case from a conflicting local change.
+            await ProcessRunner.RunAsync("git", "update-index -q --refresh", dir, log, ct) == 0
+            && await ProcessRunner.RunAsync("git", $"reset --keep {target}", dir, log, ct) == 0;
+
+        if (await Switch()) return true;
+        try
+        {
+            if (ConfirmReplaceLocalChanges is { } confirm
+                && await SourceConflicts.FindAsync(dir, target, ct) is { Count: > 0 } blocking
+                && confirm(p.Name, blocking.Select(c => c.Path).ToList())
+                && await SourceConflicts.SetAsideAsync(p.Id, dir, blocking, log, ct)
+                && await Switch()) return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log("[!!] Could not save a copy of your changed files: " + ex.Message);
+        }
         log("[!!] Could not update the source. Check the Git output above for conflicting local changes.");
         return false;
     }
@@ -934,7 +955,10 @@ public sealed class RunnerService
         // Vodka and VIctory-Bogdy both compile the same replacement HLSL shaders, which name a variable 'matrix'
         // (a reserved word in HLSL) and need a dxc that accepts -HV 2021.
         var isVodka = IsChannelRunner(p);
-        if (isVodka) VodkaShaderFix.Apply(dir, log);
+        // Vodka's build reads the shaders once, so the rename is undone when the build ends, however it ends.
+        // VIctory-Bogdy's own scripts may read them again later: there it stays until the next Update Source.
+        using var shaderEdits = p.Id == "vodka" ? VodkaShaderFix.ApplyForBuild(dir, log) : null;
+        if (p.Id == "victory-bogdy") VodkaShaderFix.Apply(dir, log);
         // Vodka's shader build needs a dxc that accepts -HV 2021. Name one for the build (unless DXC is already set).
         string? dxcLine = null;
         if (isVodka && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DXC")))

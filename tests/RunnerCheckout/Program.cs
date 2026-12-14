@@ -98,6 +98,14 @@ try
     Check(await Version("v1"), "Could not check out the old release");
     var vodka = RunnerService.SourceDir(runner);
     var local = Path.Combine(vodka, shader);
+    var downloaded = File.ReadAllBytes(local);
+    using (VodkaShaderFix.ApplyForBuild(vodka, log.Enqueue))
+        Check(!File.ReadAllBytes(local).SequenceEqual(downloaded), "The build's rename is missing while building");
+    Check(File.ReadAllBytes(local).SequenceEqual(downloaded), "The build left the shader modified");
+    using (VodkaShaderFix.ApplyForBuild(vodka, log.Enqueue))
+        File.WriteAllText(local, "edited during the build");
+    Check(File.ReadAllText(local) == "edited during the build", "Restoring overwrote a later edit");
+    File.WriteAllBytes(local, downloaded);
     Check(VodkaShaderFix.Apply(vodka, log.Enqueue) == 1, "Build did not patch the shader");
     File.WriteAllText(Path.Combine(origin, shader), newText);
     Git("add", shader);
@@ -117,7 +125,38 @@ try
     File.WriteAllText(unrelated, "keep");
     Check(await Version("v2") && File.ReadAllText(local) == newText, "Build's rename blocked the update: " + string.Join("\n", log));
     Check(File.ReadAllText(unrelated) == "keep", "Update removed an unrelated file");
-    Console.WriteLine("Occupied, failed, retried, edited, updated, new checkout and Vodka shader checks passed.");
+    // Any other local change that blocks an update: asked once; "no" leaves it, "yes" saves a copy and updates.
+    File.WriteAllText(Path.Combine(origin, shader), "float4 third;\n");
+    Git("add", shader);
+    File.WriteAllText(Path.Combine(origin, "added.txt"), "from the runner");
+    Git("add", "added.txt");
+    Commit("third");
+    Git("tag", "v3");
+    var added = Path.Combine(vodka, "added.txt");
+    File.WriteAllText(local, "my own edit\n");
+    File.WriteAllText(added, "my own file");
+    var asked = new List<string>();
+    var answer = false;
+    service.ConfirmReplaceLocalChanges = (_, files) => { asked.AddRange(files); return answer; };
+    Check(!await Version("v3") && File.ReadAllText(local) == "my own edit\n" && File.ReadAllText(added) == "my own file",
+        "A declined replacement changed the files");
+    Check(asked.Order().SequenceEqual(new[] { "added.txt", shader }), "Wrong files named: " + string.Join(", ", asked));
+    answer = true;
+    Check(await Version("v3") && File.ReadAllText(local) == "float4 third;\n" && File.ReadAllText(added) == "from the runner",
+        "Confirmed update failed: " + string.Join("\n", log));
+    var saved = Directory.GetDirectories(Path.GetFullPath(Path.Combine(vodka, "..", "..", "source-backups"))).Single();
+    Check(File.ReadAllText(Path.Combine(saved, shader)) == "my own edit\n"
+        && File.ReadAllText(Path.Combine(saved, "added.txt")) == "my own file", "The copy of the changed files is missing");
+    Check(File.ReadAllText(unrelated) == "keep", "Replacing files removed an unrelated file");
+    // A checkout Git calls "dubious" (owned by Administrators after an elevated run) still works for the launcher.
+    Environment.SetEnvironmentVariable("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1");
+    try
+    {
+        var head = await ProcessRunner.RunAndCaptureAsync("git", "rev-parse HEAD", vodka);
+        Check(head.Trim().Length == 40, "A checkout with another owner was refused");
+    }
+    finally { Environment.SetEnvironmentVariable("GIT_TEST_ASSUME_DIFFERENT_OWNER", null); }
+    Console.WriteLine("Occupied, failed, retried, edited, updated, new checkout, ownership and Vodka shader checks passed.");
 }
 finally
 {
