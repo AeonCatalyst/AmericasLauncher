@@ -20,6 +20,12 @@ internal static class RustupInstallation
         return null;
     }
 
+    // PATH with dir in front, or unchanged when it is already listed.
+    internal static string WithOnPath(string path, string dir) =>
+        path.Split(';').Any(p => string.Equals(p.Trim().Trim('"').TrimEnd('\\'), dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+            ? path
+            : dir + ";" + path;
+
     internal static async Task<bool> EnsureAsync(Func<string?> find, Func<Task<int>> winget,
         Func<Task> installDirect, Action refreshPath, Func<string, Task<int>> probe, Action<string> log)
     {

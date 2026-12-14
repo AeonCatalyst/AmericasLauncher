@@ -60,12 +60,16 @@ public sealed class DependencyService
         {
             var bin = CargoBinDir;
             if (!File.Exists(Path.Combine(bin, command + ".exe"))) return false;
-            var path = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.Process) ?? "";
-            if (!path.Split(';').Any(p => string.Equals(p.TrimEnd('\\'), bin.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
-                Environment.SetEnvironmentVariable("Path", bin + ";" + path, EnvironmentVariableTarget.Process);
+            AddToProcessPath(bin);
             return true;
         }
         catch { return false; }
+    }
+
+    private static void AddToProcessPath(string dir)
+    {
+        var path = Environment.GetEnvironmentVariable("Path", EnvironmentVariableTarget.Process) ?? "";
+        Environment.SetEnvironmentVariable("Path", RustupInstallation.WithOnPath(path, dir), EnvironmentVariableTarget.Process);
     }
 
     private static string VsInstallerDir => Path.Combine(
@@ -284,13 +288,21 @@ public sealed class DependencyService
     public async Task<bool> EnsureAsync(Dependency d, Action<string> log, CancellationToken ct = default)
     {
         if (d.Check == "command:rustup")
-            return await RustupInstallation.EnsureAsync(
-                () => RustupInstallation.Find(CargoBinDir, Environment.GetEnvironmentVariable("PATH")),
-                () => InstallWithWingetAsync(d, log, ct),
-                () => InstallRustupDirectAsync(log, ct),
-                RefreshPath,
-                exe => ProcessRunner.RunAsync(exe, "--version", null, _ => { }, ct,
-                    new Dictionary<string, string?> { ["RUSTUP_AUTO_INSTALL"] = "0" }), log);
+        {
+            string? Find() => RustupInstallation.Find(CargoBinDir, Environment.GetEnvironmentVariable("PATH"));
+            if (!await RustupInstallation.EnsureAsync(
+                    Find,
+                    () => InstallWithWingetAsync(d, log, ct),
+                    () => InstallRustupDirectAsync(log, ct),
+                    RefreshPath,
+                    exe => ProcessRunner.RunAsync(exe, "--version", null, _ => { }, ct,
+                        new Dictionary<string, string?> { ["RUSTUP_AUTO_INSTALL"] = "0" }), log))
+                return false;
+            // rustc is started by name later (AgilityService): its folder must be on this process's PATH, also when
+            // the player's PATH does not list it.
+            if (Path.GetDirectoryName(Find()) is { Length: > 0 } rustupDir) AddToProcessPath(rustupDir);
+            return true;
+        }
 
         if (await IsInstalledAsync(d, ct))
         {
