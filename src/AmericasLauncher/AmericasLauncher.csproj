@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="RunnerListChecks" />
+    <InternalsVisibleTo Include="VodkaBuildChecks" />
     <InternalsVisibleTo Include="PortwatchModsChecks" />
     <InternalsVisibleTo Include="FolderTransferChecks" />
     <InternalsVisibleTo Include="DownloadCheckChecks" />
