@@ -76,11 +76,14 @@ internal sealed class SharedSaves(string root)
     private State? ReadAvailable()
     {
         try { return Read(); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or ArgumentException)
+        catch (Exception ex) when (IsPathError(ex) || ex is JsonException or InvalidDataException)
         {
             return null;
         }
     }
+
+    private static bool IsPathError(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
 
     // Read once per list. A storage reset of a whole runner would also take its private saves
     // with it, so check the known runner paths when the record cannot identify the members.
@@ -89,21 +92,34 @@ internal sealed class SharedSaves(string root)
     internal Func<string, bool> Protection(Func<List<Runner>>? discover = null)
     {
         var members = ReadAvailable()?.Runners;
-        if (members == null && discover != null && Directory.Exists(root))
-            members = discover().Where(r => SaveJunction.PointsTo(r.Folder, Folder)).ToList();
+        List<Runner>? candidates = null;
         return path =>
         {
-            var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-            if (Overlap(full, root) || members?.Any(r => Overlap(full, r.Folder) || Overlap(full, r.Original)) == true)
-                return true;
-            // Includes custom backup folders inside a live link or its saved original.
-            for (var dir = new DirectoryInfo(full); dir != null; dir = dir.Parent)
+            try
             {
-                if (PathsEqual.Equals(dir.Name, "saves") && SaveJunction.PointsTo(dir.FullName, Folder)) return true;
-                if (PathsEqual.Equals(dir.Name, "saves.before-sharing") && dir.Parent != null
-                    && SaveJunction.PointsTo(Path.Combine(dir.Parent.FullName, "saves"), Folder)) return true;
+                var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+                bool Affects(Runner r) => Overlap(full, r.Folder) || Overlap(full, r.Original);
+                if (Overlap(full, root) || members?.Any(Affects) == true) return true;
+                if (members == null && discover != null && Directory.Exists(root))
+                {
+                    // Only inspect links this operation could touch. Another runner may be inaccessible.
+                    candidates ??= discover();
+                    if (candidates.Any(r => Affects(r) && SaveJunction.PointsTo(r.Folder, Folder))) return true;
+                }
+                // Includes custom backup folders inside a live link or its saved original.
+                for (var dir = new DirectoryInfo(full); dir != null; dir = dir.Parent)
+                {
+                    if (PathsEqual.Equals(dir.Name, "saves") && SaveJunction.PointsTo(dir.FullName, Folder)) return true;
+                    if (PathsEqual.Equals(dir.Name, "saves.before-sharing") && dir.Parent != null
+                        && SaveJunction.PointsTo(Path.Combine(dir.Parent.FullName, "saves"), Folder)) return true;
+                }
+                return false;
             }
-            return false;
+            catch (Exception ex) when (IsPathError(ex))
+            {
+                // A failed check is never permission to replace or delete this folder.
+                return true;
+            }
         };
     }
 

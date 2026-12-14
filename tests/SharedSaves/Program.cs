@@ -54,6 +54,11 @@ try
     var settings = Path.Combine(Directory.GetParent(a.Folder)!.FullName, "settings.ini");
     File.WriteAllText(settings, "private");
     Check(store.Read() == null && store.BeginPlay(a.Id, a.Name, () => a.Folder) == null, "off by default");
+    var invalidRoot = Path.Combine(temp.FullName, "bad-runner");
+    var invalid = new Runner("bad", "Bad path", invalidRoot + "\\bad\0title\\saves");
+    var isProtected = store.Protection();
+    Check(store.Protects(invalid.Folder) && isProtected("") && isProtected(invalid.Folder)
+        && !isProtected(a.Folder), "an invalid target is protected without blocking the next valid folder");
     var initial = store.Describe([a, b, c]);
     Check(!initial.Enabled && initial.StartedFrom == null && initial.Slots.Count == 0
         && initial.Runners.Single(r => r.Runner.Id == a.Id).Personal?.Slots.Count == 2,
@@ -85,6 +90,8 @@ try
     Check(store.Protects(a.Folder) && store.Protects(b.Original) && store.Protects(Path.GetDirectoryName(c.Folder)!)
         && store.Protects(store.Folder) && !store.Protects(other.Folder), "storage protects only shared locations and their parents");
     var incoming = Directory.CreateDirectory(Path.Combine(temp.FullName, "incoming")).FullName;
+    Blocked(() => store.Replace(incoming, invalid.Folder, ".replaced"), "replacement with an invalid target");
+    Check(Directory.Exists(incoming), "invalid destination leaves the incoming save in place");
     Blocked(() => store.Replace(incoming, a.Folder, ".replaced"), "restore over a shared link");
     var foreign = Path.Combine(temp.FullName, "manual", "saves");
     var personal = Write(outside, "SARC0003", "Player's own link");
@@ -104,7 +111,8 @@ try
         Check(store.BeginPlay(other.Id, other.Name, () => other.Folder) == null
             && store.BeginPlay("custom", "Custom", () => null) == null, reason + " record allows unrelated games");
         Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), reason + " record with a managed link");
-        var protects = store.Protection(() => [a, b, c, other]);
+        var protects = store.Protection(() => [invalid, a, b, c, other]);
+        Check(protects(invalidRoot) && !protects(other.Folder), reason + " record keeps a bad link check local to its runner");
         Check(protects(a.Folder) && protects(b.Original) && protects(Path.GetDirectoryName(c.Folder)!)
             && store.Protects(Path.Combine(a.Original, "user")) && !protects(other.Folder)
             && !protects(Path.GetDirectoryName(other.Folder)!), reason + " record protects only managed locations");
@@ -113,6 +121,10 @@ try
     using (File.Open(index, FileMode.Open, FileAccess.Read, FileShare.None)) CheckUnreadable("locked");
     File.WriteAllText(index, "{");
     CheckUnreadable("damaged");
+    var attempts = 0;
+    var retry = store.Protection(() => ++attempts == 1 ? throw new UnauthorizedAccessException() : [a, b, c, other]);
+    Check(retry(Path.GetDirectoryName(a.Folder)!) && !retry(other.Folder) && retry(b.Original) && attempts == 2,
+        "discovery failure protects the first target and the next check retries once");
     File.Delete(index);
     CheckUnreadable("missing");
     File.WriteAllBytes(index, record);
