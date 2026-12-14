@@ -21,11 +21,15 @@ internal static class ModPackage
         try
         {
             if (zipMember == null)
+            {
                 await DownloadTo(dll);
+                await DownloadCheck.EnsureAsync(client, url, dll);
+            }
             else
             {
                 using var archive = ScratchFile();
                 await DownloadTo(archive);
+                await DownloadCheck.EnsureAsync(client, url, archive);
                 using var zip = new ZipArchive(archive, ZipArchiveMode.Read);
                 var entries = zip.Entries.Where(e => Path.GetFileName(e.FullName)
                     .Equals(zipMember, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();

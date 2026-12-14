@@ -75,6 +75,7 @@ public static class MenyooService
             await using var fs = File.Create(zip);
             await resp.Content.CopyToAsync(fs, ct);
         }
+        await DownloadCheck.EnsureFileAsync(Http, release.ZipUrl, zip, ct);
         if (Directory.Exists(pkg)) Directory.Delete(pkg, true);
         ZipFile.ExtractToDirectory(zip, pkg);
         File.Delete(zip);

@@ -14,6 +14,7 @@ public partial class MainWindow
 {
     private void CnfPhotos_Click(object sender, RoutedEventArgs e)
     {
+        CnfGearMenu.IsOpen = false;
         if (CnfActive != CnfRunner.Community) return;
         var folder = Path.Combine(CnfCommunityFolder, "data", "7952987A", "storage");
         var win = NewDialog("LarpCity · " + Localizer.T("Phone photos"), 760, 560);

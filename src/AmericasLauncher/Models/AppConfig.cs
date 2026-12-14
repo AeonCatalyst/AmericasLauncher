@@ -40,6 +40,8 @@ public sealed class AppConfig
 
     /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
     public bool SidebarCollapsed { get; set; }
+    /// <summary>"New" tags the player has already opened (MainWindow.NewTags.cs).</summary>
+    public List<string> SeenNewTags { get; set; } = new();
 
     /// <summary>Sidebar: the runner pages under Launch are folded away.</summary>
     public bool LaunchMenuCollapsed { get; set; }
@@ -95,6 +97,10 @@ public sealed class AppConfig
     public bool DiscordRpcShowBuild { get; set; } = true;
     /// <summary>Shows the "Before you launch" tips before the game starts. Turned off from the dialog or in Settings.</summary>
     public bool ShowPreLaunchTips { get; set; } = true;
+    public bool SteamShowGameName { get; set; }
+    public string SteamGameName { get; set; } = "Grand Theft Auto 6";
+    /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>
+    public string TrueKeysInstalledTag { get; set; } = "";
 
     /// <summary>Xbox (XInput) controller moves focus and clicks in the launcher. Paused while a game runs.</summary>
     public bool EnableControllerNavigation { get; set; } = true;

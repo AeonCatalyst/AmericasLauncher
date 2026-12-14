@@ -253,6 +253,7 @@ public partial class MainWindow
         ApplyCnfConsoleThumb(animate: false);
         CnfStopButton.IsEnabled = _cnfRunning;
         UpdateCnfCards(hasUpdate);
+        RefreshCnfLocationBar();
         // The error guide is for LarpCity only (the Community runner).
         CnfPhotosButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
         CnfErrorFixButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
@@ -316,7 +317,7 @@ public partial class MainWindow
     private async void CnfCheck_Click(object sender, RoutedEventArgs e)
     {
         if (_cnfBusy || _cnfRunning) return;
-        _cnfBusy = true;
+        _cnfBusy = _cnfChecking = true;
         _cnfNote = "Checking for updates...";
         UpdateCnfState();
         try
@@ -330,10 +331,18 @@ public partial class MainWindow
         }
         finally
         {
-            _cnfBusy = false;
+            _cnfBusy = _cnfChecking = false;
             UpdateCnfState();
+            var next = _cnfAfterCheck;
+            _cnfAfterCheck = null;
+            next?.Invoke();
         }
     }
+
+    private const int DoubleClickMs = 500;
+    private (CnfRunner Runner, long At) _cnfLastClick;
+    private bool _cnfChecking;
+    private Action? _cnfAfterCheck;
 
     private void CnfCardOriginal_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
 
@@ -342,12 +351,17 @@ public partial class MainWindow
 
     private void CnfCardVodka_Click(object sender, RoutedEventArgs e)
     {
+        _cnfAfterCheck = null;
+        if (_cnfChecking) { _cnfAfterCheck = () => CnfCardVodka_Click(sender, e); return; }
+        // Clicking Vodka again looks for updates, as the other runners do.
+        if (_vodkaOnCnf) { ClickCheckForUpdates(); return; }
         if (_cnfBusy || _cnfRunning)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         SetVodkaOnCnf(true);
+        VersionOpened();
     }
 
     /// <summary>
@@ -475,6 +489,7 @@ public partial class MainWindow
                 if (vodkaInstalled) CnfCardVodkaTint.SetResourceReference(Border.BackgroundProperty, vodkaUpdate ? "Status.Warning" : "Status.Success");
                 else CnfCardVodkaTint.Background = System.Windows.Media.Brushes.Transparent;
             }
+            if (CnfCardVodkaTint != null) DimPortrait(CnfCardVodkaTint, vodkaInstalled);
             if (CnfCardVodkaIcon != null)
             {
                 CnfCardVodkaIcon.Text = vodkaUpdate ? "\uE895" : vodkaInstalled ? "\uE73E" : "\uE896";
@@ -495,10 +510,17 @@ public partial class MainWindow
             var update = installed && activeHasUpdate && CnfActive == runner;
             if (installed) tint.SetResourceReference(Border.BackgroundProperty, update ? "Status.Warning" : "Status.Success");
             else tint.Background = System.Windows.Media.Brushes.Transparent;
+            DimPortrait(tint, installed);
             icon.Text = update ? "\uE895" : installed ? "\uE73E" : "\uE896";
             icon.SetResourceReference(TextBlock.ForegroundProperty, installed ? "Text.Heading" : "Text.Muted");
         }
     }
+
+    private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
+
+    /// <summary>As on Launch: the notices scroll, so the input and at least two log lines stay visible.</summary>
+    private void CnfDetail_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        CnfSummary.MaxHeight = Math.Max(0, e.NewSize.Height - 116);
 
     /// <summary>The version the CNF page showed last; Community when none was chosen yet.</summary>
     private CnfRunner SavedCnfRunner =>
@@ -510,10 +532,12 @@ public partial class MainWindow
     /// </summary>
     private void ShowCnfRunner(CnfRunner runner, bool clearUpdateUrl = true)
     {
+        if (!_cnfExpanded || CnfActive != runner) RevealBannerText(CnfBannerText);
         SetVodkaOnCnf(false);   // a CNF version replaces Vodka's panel
         CnfActive = runner;
         _cnfExpanded = true;
         _cnfNote = null;
+        VersionOpened();
         _cnfUnreachable = false;
         _cnfLatestTag = null;
         _cnfLatestUrl = null;
@@ -577,7 +601,18 @@ public partial class MainWindow
     private void CnfSelectRunner(CnfRunner runner)
     {
         // Every click on a card checks that runner for updates, also when it is the one already shown.
-        if (_cnfExpanded && CnfActive == runner) { CnfCheck_Click(this, new RoutedEventArgs()); return; }
+        // The second click of a double-click is not another request.
+        var now = Environment.TickCount64;
+        var repeated = _cnfLastClick.Runner == runner && now - _cnfLastClick.At < DoubleClickMs;
+        _cnfLastClick = (runner, now);
+        _cnfAfterCheck = null;
+        if (_cnfExpanded && CnfActive == runner)
+        {
+            if (!repeated) CnfCheck_Click(this, new RoutedEventArgs());
+            return;
+        }
+        // A check takes a moment: the click is carried out when it ends.
+        if (_cnfChecking) { _cnfAfterCheck = () => CnfSelectRunner(runner); return; }
         if (_cnfBusy || _cnfRunning)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -593,6 +628,7 @@ public partial class MainWindow
     /// </summary>
     private void CnfGameSettings_Click(object sender, RoutedEventArgs e)
     {
+        CnfGearMenu.IsOpen = false;
         LoadCnfSettings();
         if (CnfSettingsExpander.Content is not UIElement content) return;
         CnfSettingsExpander.Content = null;
@@ -873,7 +909,7 @@ public partial class MainWindow
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(CnfIsCommunity ? CommunityPageFor(CnfActive) : CnfPage) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(CnfIsCommunity ? CommunityPageFor(CnfActive) : CnfPage);
 
     private void CnfInstall_Click(object sender, RoutedEventArgs e)
     {
@@ -1068,6 +1104,7 @@ public partial class MainWindow
                 ownsDownload = true;
                 await resp.Content.CopyToAsync(fs);
             }
+            await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zipPath);
             await Task.Run(() => RunnerPackage.Install(zipPath, dir, "bin/larp.exe", CnfIsKeptFile,
                 gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
@@ -1111,8 +1148,11 @@ public partial class MainWindow
             || r.Equals("options.ini", StringComparison.OrdinalIgnoreCase);
     }
 
-    private void CnfErrorFix_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo("https://larpcity.xyz/wiki/errors.html") { UseShellExecute = true });
+    private void CnfErrorFix_Click(object sender, RoutedEventArgs e)
+    {
+        CnfGearMenu.IsOpen = false;
+        AmericasLauncher.Services.ExternalLink.Open("https://larpcity.xyz/wiki/errors.html");
+    }
 
     private void CnfPlayS_Click(object sender, RoutedEventArgs e) => _ = CnfRunAsync("series-s.cmd");
 

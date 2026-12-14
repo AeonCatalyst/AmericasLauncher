@@ -545,7 +545,7 @@ Custom Runner ||| Executor personalizado
 Auto Update failed: ||| A actualización automática fallou:
 Could not check for updates: ||| Non se puido buscar actualizacións:
 Failed to load: ||| Non se puido cargar:
-Install failed: ||| A instalación fallou:
+Install failed:  ||| A instalación fallou: 
 Loaded from ||| Cargado desde
 Update failed: ||| A actualización fallou:
 Custom Runner 1 ||| Executor personalizado 1
@@ -574,7 +574,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| Instalador automático de mods
+Mods Installer ||| Instalador de mods
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Clear all mods ||| Borrar todos os mods
@@ -1342,7 +1342,6 @@ Open page ||| Abrir a páxina
 Installed ||| Instalado
 Has its own page: Launch > {0} ||| Ten a súa propia páxina: Iniciar > {0}
 Settings on its own page ||| Axustes na súa propia páxina
-UI design by ||| Deseño da interface por
 Open its page: settings, updates and the log. ||| Abre a súa páxina: axustes, actualizacións e o rexistro.
 Game Settings ||| Axustes do xogo
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| A versión de consola que escollas aquí gardarase e os seguintes inicios abrirán directamente a consola seleccionada. Máis tarde podes cambiar esta opción na configuración de arriba á dereita de Quick Play.
@@ -1444,5 +1443,156 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| O S
 GitHub is limiting requests. Try again later or open the creator’s page. ||| GitHub limita as solicitudes. Téntao máis tarde ou abre a páxina do creador.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner non ten un cartafol propio de mods. Revisa a configuración ou as instrucións do creador.
 Wait for the current operation or game to finish. ||| Agarda a que remate a operación actual ou o xogo.
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Engade un atallo a Steam que abre o lanzador. Steam ten que estar pechado mentres se engade.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Engade a túa propia estación á roda de radio: música local, YouTube, Plex ou Spotify. Instalar executa o instalador do autor para cada runner escollido (VISE instálase tamén se falta). Eliminar conserva a túa música e os teus axustes. VISE elimínase tamén cando ningún outro mod o usa.
+Allow Co-Op ||| Permitir Co-Op
+Before you start the game, press Runtime and download the required files. ||| Antes de iniciar o xogo, preme Runtime e descarga os ficheiros necesarios.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| Falta Direct3D Agility SDK. Descárgao en Runtime para activar Xogar.
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| Descarga unha compilación lista desde as versións de GitHub do repositorio. Non se compila nada.
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| Descarga os ficheiros de runtime (DLSS, Streamline, FSR, ...) xunto a vodka.exe.
+Download the runtime files MiniXS uses, into its folder. ||| Descarga os ficheiros de runtime que usa MiniXS, no seu cartafol.
+Downloads the newest release and runs its installer. ||| Descarga a versión máis nova e executa o seu instalador.
+Downloads the newest stable MiniXS.exe. ||| Descarga o MiniXS.exe estable máis recente.
+Drop a runner folder to use it ||| Solta un cartafol de runner para usalo
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8. ||| Para Darner, activa os mods cando se pregunte durante a instalación. Tamén podes cambiar Cargar mods en Configuración do xogo → Outros axustes → Ferramentas. Reinicia o xogo e preme F8.
+Found automatically: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Atopado automaticamente: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. O ID do título é distinto en cada ordenador, polo que o lanzador o busca por ti. Este cartafol non se pode cambiar aquí.
+Game settings: to change the game's settings, press F10 in the game. ||| Configuración do xogo: para cambiar os axustes do xogo, preme F10 dentro del.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| Mod de xogabilidade para VIctory, darner e os runners larp. Ao instalar pregunta para que runner é.
+Install Stable ||| Instalar estable
+Install latest release ||| Instalar a última versión
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| Controis de teclado e rato para Vodka, mediante o instalador propio da versión. Instalar descarga a versión máis nova e comprobaa.
+More runners will be added in the future. ||| No futuro engadiranse máis runners.
+Music folder ||| Cartafol de música
+New Mods ||| Mods novos
+Nothing is copied, moved or downloaded. ||| Non se copia, move nin descarga nada.
+Open the LarpCity error guide ||| Abrir a guía de erros de LarpCity
+Pick any release, pre-releases included. ||| Escolle calquera versión, incluídas as versións previas.
+Remove truekeys from Vodka ||| Eliminar truekeys de Vodka
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| Steam mostra este nome para o atallo de Americas Launcher. Preme de novo en Engadir o teu runner a Steam despois de cambialo.
+The commit of the latest GitHub release (recommended). ||| O commit da última versión de GitHub (recomendado).
+The newest release with a Windows zip or exe. ||| A versión máis nova cun zip ou exe de Windows.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| Notificacións de desbloqueo, lista de progreso e lista de control do 100%. Instala Achievements.dll nos runners que escolles: Vodka, Community CNF-Larp, Larp-AMD e MiniXS. Preme F11 dentro do xogo para ver a lista.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| orixinal
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Changes are saved at once. The game reads most of them while it runs. ||| Os cambios gárdanse de inmediato. O xogo lee a maioría deles mentres funciona.
+Choose a SumoNoir Achievements version to download: ||| Escolle unha versión de SumoNoir Achievements para descargar:
+Choose a Vice Mod + Custom Radio version to download: ||| Escolle unha versión de Vice Mod + Custom Radio para descargar:
+Choose the folder that has {0} ||| Escolle o cartafol que contén {0}
+Choose the parent folder of Vodka's data, cache or mods folder. ||| Escolle o cartafol pai dos datos, da caché ou dos mods de Vodka.
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Pecha Steam primeiro e logo téntao de novo. Steam reescribe o seu ficheiro de atallo mentres funciona, así que o cambio perderíase.
+Close the game first, then install or remove truekeys. ||| Pecha o xogo primeiro e despois instala ou elimina truekeys.
+Close the game first. A save cannot be restored while a game is running. ||| Pecha o xogo primeiro. Non se pode restaurar un gardado mentres hai un xogo en execución.
+Continue? ||| Continuar?
+Contributions ||| Contribucións
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start rematou. Conserváronse as túas exportacións de gardados, datos, mods e cartafoles personalizados.
+Could not download Kerosene:  ||| Non se puido descargar Kerosene: 
+Could not download Menyoo DX12:  ||| Non se puido descargar Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| Non se puido descargar Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Non se puido obter o instalador de Vice Mod + Custom Radio para eliminalo: 
+Could not install SumoNoir Achievements:  ||| Non se puido instalar SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| Non se puido mover o cartafol de MiniXS: 
+Could not move the Vodka folder:  ||| Non se puido mover o cartafol de Vodka: 
+Could not open the music folder:  ||| Non se puido abrir o cartafol de música: 
+Could not open truekeys.ini:  ||| Non se puido abrir truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| Non se puido ler a páxina de versións de SumoNoir Achievements: 
+Could not read the SumoNoir Achievements releases:  ||| Non se puideron ler as versións de SumoNoir Achievements: 
+Could not read the Vice Mod + Custom Radio release page:  ||| Non se puido ler a páxina de versións de Vice Mod + Custom Radio: 
+Could not read the Vice Mod + Custom Radio releases:  ||| Non se puideron ler as versións de Vice Mod + Custom Radio: 
+Could not start the Kerosene script:  ||| Non se puido iniciar o script de Kerosene: 
+Could not start the Menyoo installer:  ||| Non se puido iniciar o instalador de Menyoo: 
+Could not start the Vice Mod + Custom Radio installer:  ||| Non se puido iniciar o instalador de Vice Mod + Custom Radio: 
+Delete Achievements.dll from:  ||| Eliminar Achievements.dll de: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Descarga os ficheiros de runtime que usa Vodka. «Descargar todo» pon cada ficheiro xunto a vodka.exe.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Activar os mods para Darner? Darner cargará todas as DLL do seu cartafol de mods na próxima vez que se inicie.
+Install Achievements.dll into: ||| Instalar Achievements.dll en:
+Install an older SumoNoir Achievements ||| Instalar un SumoNoir Achievements anterior
+Install an older Vice Mod + Custom Radio ||| Instalar un Vice Mod + Custom Radio anterior
+Install into the plugins folder of: ||| Instalar no cartafol de plugins de:
+Installs on this PC ||| Instalado neste PC
+Kerosene is not installed for any runner. ||| Kerosene non está instalado en ningún runner.
+Larp build (not recognised) ||| Compilación larp (non recoñecida)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| Mover o cartafol de Vodka
+No SumoNoir Achievements release with an Achievements.dll was found. ||| Non se atopou ningunha versión de SumoNoir Achievements con Achievements.dll.
+No Vice Mod + Custom Radio release with  ||| Non se atopou ningunha versión de Vice Mod + Custom Radio con 
+No default builds or caches to remove. Custom folders are kept. ||| Non hai compilacións predeterminadas nin cachés que eliminar. Os cartafoles personalizados consérvanse.
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Non se atopou ningún runner larp ou de Vodka co seu exe do xogo. Primeiro define o cartafol do runner (debaixo do seu botón Xogar).
+No releases with a Windows zip or exe were found. ||| Non se atoparon versións cun zip ou exe de Windows.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| Ningún runner ten aínda cartafol de gardados. Inicia un runner unha vez para crear o seu cartafol de gardados (data\TITLE_ID\saves).
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| Non se atopou ningún runner neste cartafol. Solta o cartafol que contén o .exe do runner.
+No runner with its game exe was found. Install the runner first, then try again. ||| Non se atopou ningún runner co seu exe do xogo. Instala primeiro o runner e logo téntao de novo.
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Non se atopou ningún runner co seu exe do xogo. Primeiro define o cartafol do runner (debaixo do seu botón Xogar).
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| Non se atoparon gardados neste cartafol. Escolle un cartafol de gardados, o cartafol data que contén TITLE_ID\saves, ou o cartafol do runner que contén data.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| Non se atopou nada. Arrastra o cartafol do runner ao lanzador.
+Pick a place outside the Vodka folder. ||| Escolle un lugar fóra do cartafol de Vodka.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| O modo portátil necesita un cartafol con permiso de escritura. Move o lanzador a un cartafol no que poidas escribir.
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| Eliminar truekeys do cartafol do xogo? O seu truekeys.ini (as túas asignacións de teclas) tamén se elimina. Copia primeiro ese ficheiro se queres conservalo.
+Restore this save into  ||| Restaurar este gardado en 
+Search finished. ||| Busca rematada.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| Define primeiro o xogo (o seu cartafol e game.exe). truekeys vai no cartafol do xogo.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| Varios runners usan este cartafol. Revisa o cartafol que se amosa baixo o botón Xogar de cada runner antes de eliminalo.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| Algo saíu mal. O lanzador segue aberto; reinícialo se non se comporta como esperas. Os detalles tamén están en crash.log.
+That folder is gone. ||| Ese cartafol xa non existe.
+The Vodka folder was moved to:  ||| O cartafol de Vodka moveuse a: 
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| O gardado actual gárdase primeiro dunha copia e despois substitúese. O cartafol substituído consérvase tamén como saves.replaced ata a seguinte restauración ou instalación.
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| O xogo aínda non creou o seu ficheiro de axustes. Inicia o xogo unha vez (Iniciar xogo) e logo abre de novo Configuración do xogo.
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| O xogo está en máis dun cartafol. Escolle o que queres xogar; podes cambialo en Configuración.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| Non se atopou o xogo. Escolle ti mesmo o Cartafol do xogo e o Executable do xogo.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| O lanzador non coñece esta compilación. Escolle a páxina que debería executala. Instalar ou Actualizar nesa páxina substituiría os seus ficheiros, e o lanzador pregunta antes.
+The minixs folder in that location is not empty. Pick another folder. ||| O cartafol minixs desa localización non está baleiro. Escolle outro cartafol.
+The save folder is gone. Start Vodka once, then press Refresh. ||| O cartafol de gardados desapareceu. Inicia Vodka unha vez e logo preme Actualizar.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| O cartafol de gardados desapareceu. Inicia unha vez un runner baseado en Victory e logo preme Actualizar.
+The save folder is gone. Start the runner once, then press Refresh. ||| O cartafol de gardados desapareceu. Inicia o runner unha vez e logo preme Actualizar.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| A configuración non se completou: configure non terminou. Revisa o rexistro e logo escolle de novo esta versión de CNF en Inicio rápido para executar configure outra vez.
+This backup is locked. ||| Este gardado está bloqueado.
+This replaces the runner files in a folder you chose yourself: ||| Isto substitúe os ficheiros do runner nun cartafol que escolles ti mesmo:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| Isto executa o programa seguinte con nvprofile. Cambia o perfil do controlador NVIDIA para vodka.exe e para calquera outra aplicación que o comparta. O axuste mantense despois de desinstalar Vodka.
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Esta versión de truekeys non ten lista SHA-256, así que a descarga non se pode comprobar. Instalala igualmente?
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| Este victory.exe non indica para que runner é. Escolle o runner que debe usalo.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| Para engadir un cartafol de CNF que descargaches ti mesmo, preme Escoller cartafol debaixo do botón Xogar, ou solta o cartafol no lanzador.
+Use this folder for {0}? ||| Usar este cartafol para {0}?
+VISE was not removed, because its installer could not be downloaded:  ||| VISE non se eliminou, porque non se puido descargar o seu instalador: 
+VIctory build (not recognised) ||| Compilación VIctory (non recoñecida)
+Vodka now uses  ||| Vodka usa agora 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| Agarda a que remate a operación ou o xogo actual antes de cambiar un Custom Runner.
+Wait for the current operation or game to finish before changing the folder. ||| Agarda a que remate a operación ou o xogo actual antes de cambiar o cartafol.
+Wait for the current operation or game to finish before deleting files. ||| Agarda a que remate a operación ou o xogo actual antes de eliminar ficheiros.
+Wait for the current operation or game to finish before resetting storage. ||| Agarda a que remate a operación ou o xogo actual antes de restablecer o almacenamento.
+Which CNF version should Quick Play use? ||| Que versión de CNF debe usar Inicio rápido?
+Which copy of the game? ||| Que copia do xogo?
+Which runner is Kerosene for? ||| Para que runner é Kerosene?
+Which runner is Menyoo for? ||| Para que runner é Menyoo?
+Which runner is this? ||| Que runner é este?
+You can change it in Settings. ||| Podes cambialo en Configuración.
+You have ||| Tes
+Your game was found and selected: ||| O teu xogo foi atopado e seleccionado:
+is ready to install ||| está listo para instalar
+truekeys is not installed in the game folder yet. ||| truekeys aínda non está instalado no cartafol do xogo.
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} non está nese cartafol. Escolle o cartafol que contén o seu .exe.
 """;
 }

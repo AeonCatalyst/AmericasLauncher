@@ -117,6 +117,9 @@ public partial class MainWindow : Window
         ReviewBeforeBuildToggle.IsChecked = _config.ReviewBeforeBuild;
         ApplyReviewBeforeBuild();
         ShowPreLaunchTipsToggle.IsChecked = _config.ShowPreLaunchTips;
+        SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;
+        SteamGameNameBox.Text = _config.SteamGameName;
+        SteamUpdateLabels();
         ApplyShowPreLaunchTips();
         ControllerNavToggle.IsChecked = _config.EnableControllerNavigation;
         ApplyControllerNav();
@@ -137,8 +140,19 @@ public partial class MainWindow : Window
         Loaded += (_, _) => StartSaveBackupTimers();
         UpdateRunnerLegendAndButtons(Selected);
 
+        InitNewTags();
+
         // Attached after the initial selection so it does not fire during setup.
-        RunnerBox.SelectionChanged += async (_, _) => await OnRunnerSelectionChangedAsync();
+        RunnerBox.PreviewMouseLeftButtonDown += RunnerBox_CardClicked;
+        RunnerBox.SelectionChanged += async (_, _) =>
+        {
+            if (Selected?.Id is { } shown && shown != _revealedRunnerId)
+            {
+                _revealedRunnerId = shown;
+                RevealBannerText(LaunchBannerText);
+            }
+            await OnRunnerSelectionChangedAsync();
+        };
         Loaded += async (_, _) => await RefreshVersionAsync();
         Closing += (_, _) => FlushLaunchOptionsSave();
         Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
@@ -511,12 +525,6 @@ public partial class MainWindow : Window
         TitleSectionText.Text = string.IsNullOrWhiteSpace(label) ? "" : " - " + label;
     }
 
-    private void UiCredit_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/codepanda347") { UseShellExecute = true }); }
-        catch (Exception) { /* no browser available: nothing to do */ }
-    }
-
     private void SetUpdateIndicator(bool available)
     {
         var v = available ? Visibility.Visible : Visibility.Collapsed;
@@ -826,7 +834,7 @@ public partial class MainWindow : Window
                     NvidiaStatusText.Text = total > 0
                         ? $"Downloading darner.exe... {done * 100 / total}%"
                         : $"Downloading darner.exe... {done / 1048576} MB";
-                });
+                }, verify: file => DownloadCheck.EnsureAsync(NvidiaHttp, exeUrl, file));
             NvidiaLog($"Downloaded: {target}" + (tag.Length > 0 ? $" (release {tag})" : ""));
         }
         catch (Exception ex)
@@ -1479,7 +1487,7 @@ public partial class MainWindow : Window
         HomeView.Visibility = HomeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (HomeNavButton.IsChecked == true) UpdateOneClickState();
         ReleaseNotesView.Visibility = ReleaseNotesNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (ReleaseNotesNavButton.IsChecked == true) LoadReleaseNotes();
+        if (ReleaseNotesNavButton.IsChecked == true) { LoadReleaseNotes(); _ = FetchAvailableReleaseAsync(); }
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshVodkaSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -2063,11 +2071,11 @@ public partial class MainWindow : Window
     }
 
     private void GithubPageButton_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo("https://github.com/isaac-btw/AmericasLauncher") { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open("https://github.com/isaac-btw/AmericasLauncher");
 
     private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
     {
-        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open(e.Uri.AbsoluteUri);
         e.Handled = true;
     }
 
@@ -2107,7 +2115,7 @@ public partial class MainWindow : Window
 
     private static void OpenSite(string url)
     {
-        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open(url); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
@@ -2145,6 +2153,7 @@ public partial class MainWindow : Window
 
             _latestReleaseUrl = res.ReleaseUrl;
             _latestUpdate = res.IsUpdateAvailable ? res : null;
+            ShowAvailableRelease();
             OpenReleaseButton.Content = CanInstall(res) ? "Update Now" : "Open Release";
             OpenReleaseButton.Visibility = res.IsUpdateAvailable &&
                 (!string.IsNullOrWhiteSpace(res.DownloadUrl) || !string.IsNullOrWhiteSpace(res.ReleaseUrl))
@@ -2192,7 +2201,7 @@ public partial class MainWindow : Window
         }
 
         if (!string.IsNullOrWhiteSpace(_latestReleaseUrl))
-            Process.Start(new ProcessStartInfo(_latestReleaseUrl) { UseShellExecute = true });
+            AmericasLauncher.Services.ExternalLink.Open(_latestReleaseUrl);
     }
 
     /// <summary>"Update Now" installs in place; a release without its zip yet, or a development build, opens the page.</summary>
@@ -2277,6 +2286,7 @@ public partial class MainWindow : Window
                 SetUpdateIndicator(res.IsUpdateAvailable);
                 _latestReleaseUrl = res.ReleaseUrl;
                 _latestUpdate = res.IsUpdateAvailable ? res : null;
+                ShowAvailableRelease();
                 // A development build (run from the source tree) never installs over its own build output.
                 // Started from a shortcut with --play: the game starts now, the update waits for the next normal start.
                 if (_config.AutoUpdate && res.IsUpdateAvailable && LauncherUpdateService.CanSelfUpdate && !StartedToPlay)
@@ -2329,7 +2339,7 @@ public partial class MainWindow : Window
     private void DownloadGameNav_Click(object sender, RoutedEventArgs e)
     {
         DownloadGameNavButton.IsChecked = false;
-        try { Process.Start(new ProcessStartInfo("https://gtahub.st/a/ddls") { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://gtahub.st/a/ddls"); }
         catch (Exception ex) { LocBox.Show(ex.Message, "Game", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
@@ -2341,19 +2351,19 @@ public partial class MainWindow : Window
 
     private void Coffee_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://buymeacoffee.com/americaslauncher") { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://buymeacoffee.com/americaslauncher"); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void Discord_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://discord.gg/NSMRVUbHmJ") { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://discord.gg/NSMRVUbHmJ"); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private void Discussions_Click(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo("https://github.com/isaac-btw/AmericasLauncher/discussions") { UseShellExecute = true }); }
+        try { AmericasLauncher.Services.ExternalLink.Open("https://github.com/isaac-btw/AmericasLauncher/discussions"); }
         catch (Exception ex) { LocBox.Show("Could not open browser: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
@@ -2563,7 +2573,7 @@ public partial class MainWindow : Window
             url = url[..^4];
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            AmericasLauncher.Services.ExternalLink.Open(url);
         }
         catch (Exception ex)
         {
@@ -3313,7 +3323,7 @@ public partial class MainWindow : Window
             url = url[..^4];
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            AmericasLauncher.Services.ExternalLink.Open(url);
         }
         catch (Exception ex)
         {

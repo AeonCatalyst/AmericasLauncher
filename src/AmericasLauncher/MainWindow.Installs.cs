@@ -13,7 +13,7 @@ namespace AmericasLauncher;
 // searching the PC for copies, and dropping a folder onto the window.
 public partial class MainWindow
 {
-    private enum SpotState { NotInstalled, Installed, Linked, LinkBroken }
+    private enum SpotState { NotInstalled, SourceOnly, Installed, Linked, LinkBroken }
 
     /// <summary>One runner's place on disk and what can be done with it.</summary>
     private sealed record Spot(string RunnerId, string Name, string Folder, SpotState State, Action? Use, Action? Unlink,
@@ -69,8 +69,23 @@ public partial class MainWindow
     {
         if (LaunchLocationBar == null || CnfLocationBar == null || NvidiaLocationBar == null) return;
         FillLocationBar(LaunchLocationBar, Selected is { } p && p.Id != RunnerProfile.AddCustomItemId ? SpotOf(p) : null);
-        FillLocationBar(CnfLocationBar, CnfSpot(CnfActive));
+        _cnfBarShown = null;
+        RefreshCnfLocationBar();
         FillLocationBar(NvidiaLocationBar, DarnerSpot());
+    }
+
+    private (string, string, SpotState, int)? _cnfBarShown;
+
+    /// <summary>The bar of the CNF page belongs to the version that is shown: it is filled again whenever that version,
+    /// its folder or its state changes, and left alone otherwise, so an open menu stays open.</summary>
+    private void RefreshCnfLocationBar()
+    {
+        if (CnfLocationBar == null) return;
+        var spot = CnfSpot(CnfActive);
+        var shown = (spot.RunnerId, spot.Folder, spot.State, spot.More.Count);
+        if (shown == _cnfBarShown) return;
+        FillLocationBar(CnfLocationBar, spot);
+        _cnfBarShown = shown;
     }
 
     private Spot SpotOf(RunnerProfile p)
@@ -104,7 +119,9 @@ public partial class MainWindow
         var spot = new Spot(p.Id, p.Name,
             link != null ? InstallFinder.RootOf(link) : RunnerService.SourceDir(p),
             link != null ? File.Exists(link) ? SpotState.Linked : SpotState.LinkBroken
-                : _runners.IsInstalled(p) || RunnerService.HasSource(p) ? SpotState.Installed : SpotState.NotInstalled,
+                : _runners.IsInstalled(p) ? SpotState.Installed
+                // Downloaded but not built is not installed, and must not be called that.
+                : RunnerService.HasSource(p) ? SpotState.SourceOnly : SpotState.NotInstalled,
             () => Pick(p.Id, p.Name, link ?? ""),
             link != null ? () => SetLinkedRunner(p, null) : null,
             IsVodka(p) ? VodkaDataActions() : []);
@@ -179,6 +196,7 @@ public partial class MainWindow
             SpotState.Linked => ("", "Accent.Light", "Using your copy", spot.Folder),
             SpotState.LinkBroken => ("", "Status.Attention", "Your copy is no longer there", spot.Folder),
             SpotState.Installed => ("", "Text.Secondary", "Installed in", spot.Folder),
+            SpotState.SourceOnly => ("", "Text.Secondary", "Source downloaded, not built", spot.Folder),
             _ => ("", "Accent.Light", "Already have it?", "Use the copy on your PC instead of downloading it again.")
         };
 
@@ -306,6 +324,11 @@ public partial class MainWindow
             if (ChooseCnfSlot(found.Folder) is not { } slot) return false;
             found = found with { RunnerId = slot };
         }
+        if (found.RunnerId == InstallFinder.VictoryOwn)
+        {
+            if (ChooseVictorySlot(found) is not { } slot) return false;
+            found = found with { RunnerId = slot };
+        }
         switch (found.RunnerId)
         {
             case InstallFinder.CnfOriginal or InstallFinder.CnfCommunity or InstallFinder.CnfAmd:
@@ -418,6 +441,32 @@ public partial class MainWindow
         return chosen;
     }
 
+    /// <summary>Which runner a victory.exe of unknown origin belongs to. Null when cancelled.</summary>
+    private string? ChooseVictorySlot(FoundInstall found)
+    {
+        var win = NewDialog(Localizer.T("Which runner is this?"), 520, 420);
+        win.SizeToContent = SizeToContent.Height;
+        string? chosen = null;
+        var stack = new StackPanel();
+        var note = Label(Localizer.T("This victory.exe does not say which runner it is. Choose the runner that should use it."), 13, "Text.Secondary");
+        note.Margin = new Thickness(0, 0, 0, 14);
+        stack.Children.Add(note);
+        foreach (var id in InstallFinder.VictorySlots(found))
+        {
+            var button = new Button
+            {
+                Content = InstallName(id), Style = (Style)FindResource("SecondaryButton"),
+                HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(14, 9, 14, 9), Margin = new Thickness(0, 0, 0, 6)
+            };
+            button.Click += (_, _) => { chosen = id; win.Close(); };
+            stack.Children.Add(button);
+        }
+        var cancel = new Button { Content = Localizer.T("Cancel"), Style = (Style)FindResource("SecondaryButton"), MinWidth = 96, IsCancel = true };
+        win.Content = DialogLayout(new UIElement[] { stack }, cancel);
+        win.ShowDialog();
+        return chosen;
+    }
+
     // ---- Search this PC -------------------------------------------------------------------------------------------
 
     private string InstallName(string id) => id switch
@@ -426,6 +475,7 @@ public partial class MainWindow
         InstallFinder.CnfCommunity => CnfDisplayName(CnfRunner.Community),
         InstallFinder.CnfAmd => CnfDisplayName(CnfRunner.Amd),
         InstallFinder.CnfOwn => Localizer.T("Larp build (not recognised)"),
+        InstallFinder.VictoryOwn => Localizer.T("VIctory build (not recognised)"),
         "nvidia" => "Darner",
         "foxhound" => "FoxHound",
         "revictory" => "ReVIctory",
@@ -438,6 +488,8 @@ public partial class MainWindow
         if (f.RunnerId == InstallFinder.CnfOwn)
             return new[] { InstallFinder.CnfOriginal, InstallFinder.CnfCommunity, InstallFinder.CnfAmd }
                 .Any(id => InUse(f with { RunnerId = id }));
+        if (f.RunnerId == InstallFinder.VictoryOwn)
+            return InstallFinder.VictorySlots(f).Any(id => InUse(f with { RunnerId = id }));
         var current = f.RunnerId switch
         {
             InstallFinder.CnfOriginal => CnfFolderFor(CnfRunner.Original),
@@ -469,6 +521,9 @@ public partial class MainWindow
 
         void Add(FoundInstall f)
         {
+            // The search was opened for one of the runners this could be: offer it as that one.
+            if (f.RunnerId == InstallFinder.VictoryOwn && first != null && InstallFinder.VictorySlots(f).Contains(first))
+                f = f with { RunnerId = first };
             if (!seen.Add((f.RunnerId, f.Folder.ToUpperInvariant()))) return;
             var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
             info.Children.Add(Bold(Label(InstallName(f.RunnerId), 14, "Text.Heading")));
@@ -596,8 +651,8 @@ public partial class MainWindow
         if (found.Count == 0) found = InstallFinder.Identify(InstallFinder.RootOf(Path.Combine(folder, "x")), repositories);
         foreach (var install in found)
         {
-            // An unrecognised Larp build has its own question.
-            if (install.RunnerId == InstallFinder.CnfOwn) { await Adopt(install); return; }
+            // An unrecognised build has its own question.
+            if (install.RunnerId is InstallFinder.CnfOwn or InstallFinder.VictoryOwn) { await Adopt(install); return; }
             var answer = LocBox.Show(string.Format(Localizer.T("Use this folder for {0}?"), InstallName(install.RunnerId)) + "\n\n" + install.Folder,
                 "AmericasLauncher", found.Count > 1 ? MessageBoxButton.YesNoCancel : MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer == MessageBoxResult.Yes) { await Adopt(install); return; }

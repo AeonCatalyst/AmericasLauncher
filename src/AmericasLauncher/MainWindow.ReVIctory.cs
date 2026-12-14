@@ -184,7 +184,7 @@ public partial class MainWindow
                         (_config.ReVIctoryFolder, _config.ReVIctoryTag, _config.LauncherInstalledReVIctoryExe) = previous;
                         throw;
                     }
-                });
+                }, verify: file => DownloadCheck.EnsureAsync(NvidiaHttp, url, file));
             _reviNote = null;
         }
         catch (Exception ex)
@@ -223,7 +223,7 @@ public partial class MainWindow
     }
 
     private void ReVIctoryReleases_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo($"https://github.com/{ReVIctoryRepo}/releases") { UseShellExecute = true });
+        AmericasLauncher.Services.ExternalLink.Open($"https://github.com/{ReVIctoryRepo}/releases");
 
     /// <summary>Play: starts victory.exe in the game folder it was downloaded to.</summary>
     private async void ReVIctoryPlay_Click(object sender, RoutedEventArgs e)

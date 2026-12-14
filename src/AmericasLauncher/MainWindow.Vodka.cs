@@ -45,12 +45,7 @@ public partial class MainWindow
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))
         {
-            VodkaSeriesSButton.IsChecked = ConsoleModeFor(profile!) != "x";
-            VodkaSeriesXButton.IsChecked = ConsoleModeFor(profile!) == "x";
-            var saved = _config.Resolution.GetValueOrDefault("vodka", "default");
-            VodkaResolutionBox.SelectedItem = VodkaResolutionBox.Items.Cast<ComboBoxItem>()
-                .FirstOrDefault(i => string.Equals(i.Tag as string, saved, StringComparison.OrdinalIgnoreCase))
-                ?? VodkaResolutionBox.Items[0];
+            ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
             RuntimeButton.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             VodkaFirstLaunchCard.Visibility = Visibility.Visible;
@@ -255,15 +250,16 @@ public partial class MainWindow
     private string ResolutionFor(RunnerProfile profile) =>
         IsVodka(profile) ? _config.Resolution.GetValueOrDefault("vodka", "default") : "default";
 
-    private void VodkaResolution_Changed(object sender, SelectionChangedEventArgs e)
+    /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
+    private void ApplyVodkaConsoleThumb(bool seriesS)
     {
-        if (VodkaResolutionBox.SelectedItem is not ComboBoxItem item || item.Tag is not string value) return;
-        if (_config is null) return;
-        // Selecting a runner also selects its saved value: only a real change is saved and logged.
-        if (_config.Resolution.GetValueOrDefault("vodka", "default") == value) return;
-        _config.Resolution["vodka"] = value;
-        _configService.Save(_config);
-        Log($"Vodka resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
+        double target = seriesS ? 0 : 101;
+        if (Math.Abs(VodkaConsoleThumbOffset.X - target) < 0.5) return;
+        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+        VodkaConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
     }
 
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>
@@ -272,6 +268,7 @@ public partial class MainWindow
         var mode = ReferenceEquals(sender, VodkaSeriesXButton) ? "x" : "s";
         _config.ConsoleMode["vodka"] = mode;
         _configService.Save(_config);
+        ApplyVodkaConsoleThumb(mode == "s");
         Log($"Vodka console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 

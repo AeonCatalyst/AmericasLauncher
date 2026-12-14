@@ -558,7 +558,7 @@ Custom Runner ||| Runner personalizado
 Auto Update failed: ||| Falha na atualização automática:
 Could not check for updates: ||| Não foi possível verificar atualizações:
 Failed to load: ||| Falha ao carregar:
-Install failed: ||| Falha na instalação:
+Install failed:  ||| Falha na instalação: 
 Loaded from ||| Carregado de
 Update failed: ||| Falha na atualização:
 Custom Runner 1 ||| Runner personalizado 1
@@ -587,7 +587,7 @@ AMD ||| AMD
 •  Darner ||| •  Darner
 •  Foxhound ||| •  Foxhound
 •  ReVIctory ||| •  ReVIctory
-Auto Mod Installer ||| Instalador automático de mods
+Mods Installer ||| Instalador de mods
 ViceX-Darner ||| ViceX-Darner
 GitHub ||| GitHub
 Check for updates ||| Verificar atualizações
@@ -1344,7 +1344,6 @@ Open page ||| Abrir página
 Installed ||| Instalado
 Has its own page: Launch > {0} ||| Tem a sua própria página: Iniciar > {0}
 Settings on its own page ||| Ajustes na própria página
-UI design by ||| Design da interface por
 Open its page: settings, updates and the log. ||| Abre a sua página: definições, atualizações e o registo.
 Game Settings ||| Configurações do jogo
 The console version you select here will be saved, and subsequent launches will start the selected console directly. You can change this option later from the settings in the top right of the Quick Play card. ||| A versão do console selecionada aqui será salva, e os próximos inícios iniciarão diretamente o console escolhido. Você pode alterar esta opção depois nas configurações no canto superior direito do Quick Play.
@@ -1446,5 +1445,156 @@ The download does not match GitHub’s SHA-256. No files were installed. ||| O S
 GitHub is limiting requests. Try again later or open the creator’s page. ||| O GitHub está limitando as solicitações. Tente mais tarde ou abra a página do criador.
 This runner has no dedicated mods folder. Check its settings or use the creator’s instructions. ||| Este runner não tem uma pasta própria de mods. Confira as configurações ou as instruções do criador.
 Wait for the current operation or game to finish. ||| Aguarde o fim da operação atual ou do jogo.
+Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| Adiciona um atalho no Steam que abre o launcher. O Steam deve estar fechado enquanto ele é adicionado.
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| Adiciona sua própria estação à roda de rádio: música local, YouTube, Plex ou Spotify. Instalar executa o instalador do autor para cada runner escolhido (o VISE também é instalado se estiver faltando). Excluir mantém sua música e configurações. O VISE também é removido quando nenhum outro mod o usa.
+Allow Co-Op ||| Permitir Co-Op
+Before you start the game, press Runtime and download the required files. ||| Antes de iniciar o jogo, pressione Runtime e baixe os arquivos necessários.
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| O Direct3D Agility SDK está faltando. Baixe-o em Runtime para ativar Jogar.
+Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| Baixe uma build pronta das releases do GitHub do repositório. Nada é compilado.
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| Baixe os arquivos de runtime (DLSS, Streamline, FSR, ...) ao lado de vodka.exe.
+Download the runtime files MiniXS uses, into its folder. ||| Baixe os arquivos de runtime que o MiniXS usa, na pasta dele.
+Downloads the newest release and runs its installer. ||| Baixa a release mais recente e executa seu instalador.
+Downloads the newest stable MiniXS.exe. ||| Baixa o MiniXS.exe estável mais recente.
+Drop a runner folder to use it ||| Arraste uma pasta de runner para usá-la
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8. ||| Para o Darner, ative os mods quando solicitado durante a instalação. Você também pode alterar Carregar mods em Configurações do jogo → Outras configurações → Ferramentas. Reinicie o jogo e pressione F8.
+Found automatically: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Encontrado automaticamente: %LOCALAPPDATA%\larp\data\<TITLE_ID>\saves. O ID do título é diferente em cada computador, então o launcher o procura para você. A pasta não pode ser alterada aqui.
+Game settings: to change the game's settings, press F10 in the game. ||| Configurações do jogo: para alterar as configurações do jogo, pressione F10 dentro dele.
+Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for. ||| Mod de gameplay para VIctory, darner e os runners larp. A instalação pergunta de qual runner se trata.
+Install Stable ||| Instalar estável
+Install latest release ||| Instalar a release mais recente
+Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it. ||| Controles de teclado e mouse para o Vodka, pelo instalador da própria release. Instalar baixa a release mais recente e a verifica.
+More runners will be added in the future. ||| Mais runners serão adicionados no futuro.
+Music folder ||| Pasta de música
+New Mods ||| Novos mods
+Nothing is copied, moved or downloaded. ||| Nada é copiado, movido ou baixado.
+Open the LarpCity error guide ||| Abrir o guia de erros do LarpCity
+Pick any release, pre-releases included. ||| Escolha qualquer release, incluindo pré-releases.
+Remove truekeys from Vodka ||| Remover truekeys do Vodka
+Steam shows this name for the Americas Launcher shortcut. Click Add your runner to steam again after changing it. ||| O Steam mostra este nome para o atalho do Americas Launcher. Clique em Adicionar seu runner ao Steam novamente depois de alterá-lo.
+The commit of the latest GitHub release (recommended). ||| O commit da release mais recente do GitHub (recomendado).
+The newest release with a Windows zip or exe. ||| A release mais recente com um zip ou exe para Windows.
+Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list. ||| Notificações de desbloqueio, uma lista de progresso e a checklist de 100%. Instala o Achievements.dll nos runners escolhidos: Vodka, Community CNF-Larp, Larp-AMD e MiniXS. Pressione F11 no jogo para ver a lista.
+custom3 ||| custom3
+dlaa ||| dlaa
+dlss ||| dlss
+fsr ||| fsr
+fsr4 ||| fsr4
+gimzzy ||| gimzzy
+https://buymeacoffee.com/americaslauncher ||| https://buymeacoffee.com/americaslauncher
+https://git.gtahub.st/recklessfish/CNF-Larp/ ||| https://git.gtahub.st/recklessfish/CNF-Larp/
+minixs ||| minixs
+new:game ||| new:game
+new:gimzzy ||| new:gimzzy
+new:larp ||| new:larp
+new:launch ||| new:launch
+new:mods ||| new:mods
+new:runtime ||| new:runtime
+new:savebackup ||| new:savebackup
+new:vodka ||| new:vodka
+original ||| original
+portwatch-vi.xyz ||| portwatch-vi.xyz
+runnerNew ||| runnerNew
+series-s ||| series-s
+series-x ||| series-x
+ultraperformance ||| ultraperformance
+vodka ||| vodka
+zh-Hans ||| zh-Hans
+zh-Hant ||| zh-Hant
+Changes are saved at once. The game reads most of them while it runs. ||| As alterações são salvas imediatamente. O jogo lê a maioria delas enquanto está em execução.
+Choose a SumoNoir Achievements version to download: ||| Escolha uma versão do SumoNoir Achievements para baixar:
+Choose a Vice Mod + Custom Radio version to download: ||| Escolha uma versão do Vice Mod + Custom Radio para baixar:
+Choose the folder that has {0} ||| Escolha a pasta que contém {0}
+Choose the parent folder of Vodka's data, cache or mods folder. ||| Escolha a pasta-pai da pasta de dados, cache ou mods do Vodka.
+Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Feche o Steam primeiro e tente novamente. O Steam reescreve o arquivo de atalho enquanto está em execução, então a alteração seria perdida.
+Close the game first, then install or remove truekeys. ||| Feche o jogo primeiro e depois instale ou remova o truekeys.
+Close the game first. A save cannot be restored while a game is running. ||| Feche o jogo primeiro. Um save não pode ser restaurado enquanto um jogo está em execução.
+Continue? ||| Continuar?
+Contributions ||| Contribuições
+Cool Start ||| Cool Start
+Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start concluído. Suas exportações de saves, dados, mods e pastas personalizadas foram mantidas.
+Could not download Kerosene:  ||| Não foi possível baixar o Kerosene: 
+Could not download Menyoo DX12:  ||| Não foi possível baixar o Menyoo DX12: 
+Could not download Vice Mod + Custom Radio:  ||| Não foi possível baixar o Vice Mod + Custom Radio: 
+Could not get the Vice Mod + Custom Radio installer to remove it:  ||| Não foi possível obter o instalador do Vice Mod + Custom Radio para removê-lo: 
+Could not install SumoNoir Achievements:  ||| Não foi possível instalar o SumoNoir Achievements: 
+Could not move the MiniXS folder:  ||| Não foi possível mover a pasta do MiniXS: 
+Could not move the Vodka folder:  ||| Não foi possível mover a pasta do Vodka: 
+Could not open the music folder:  ||| Não foi possível abrir a pasta de música: 
+Could not open truekeys.ini:  ||| Não foi possível abrir o truekeys.ini: 
+Could not read the SumoNoir Achievements release page:  ||| Não foi possível ler a página de releases do SumoNoir Achievements: 
+Could not read the SumoNoir Achievements releases:  ||| Não foi possível ler as releases do SumoNoir Achievements: 
+Could not read the Vice Mod + Custom Radio release page:  ||| Não foi possível ler a página de releases do Vice Mod + Custom Radio: 
+Could not read the Vice Mod + Custom Radio releases:  ||| Não foi possível ler as releases do Vice Mod + Custom Radio: 
+Could not start the Kerosene script:  ||| Não foi possível iniciar o script do Kerosene: 
+Could not start the Menyoo installer:  ||| Não foi possível iniciar o instalador do Menyoo: 
+Could not start the Vice Mod + Custom Radio installer:  ||| Não foi possível iniciar o instalador do Vice Mod + Custom Radio: 
+Delete Achievements.dll from:  ||| Excluir Achievements.dll de: 
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Baixe os arquivos de runtime que o Vodka usa. "Baixar tudo" coloca cada arquivo ao lado de vodka.exe.
+Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Ativar mods para o Darner? O Darner carregará cada DLL da pasta de mods na próxima vez que iniciar.
+Install Achievements.dll into: ||| Instalar Achievements.dll em:
+Install an older SumoNoir Achievements ||| Instalar um SumoNoir Achievements anterior
+Install an older Vice Mod + Custom Radio ||| Instalar um Vice Mod + Custom Radio anterior
+Install into the plugins folder of: ||| Instalar na pasta plugins de:
+Installs on this PC ||| Instalados neste PC
+Kerosene is not installed for any runner. ||| O Kerosene não está instalado para nenhum runner.
+Larp build (not recognised) ||| Build larp (não reconhecida)
+LarpCity ·  ||| LarpCity · 
+Move Vodka folder ||| Mover pasta do Vodka
+No SumoNoir Achievements release with an Achievements.dll was found. ||| Nenhuma release do SumoNoir Achievements com um Achievements.dll foi encontrada.
+No Vice Mod + Custom Radio release with  ||| Nenhuma release do Vice Mod + Custom Radio com 
+No default builds or caches to remove. Custom folders are kept. ||| Não há builds padrão nem caches para remover. As pastas personalizadas são mantidas.
+No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Nenhum runner larp ou Vodka com seu exe do jogo foi encontrado. Defina primeiro a pasta do runner (no botão Jogar dele).
+No releases with a Windows zip or exe were found. ||| Nenhuma release com zip ou exe para Windows foi encontrada.
+No runner has a saves folder yet. Start a runner once so its saves folder (data\TITLE_ID\saves) is created. ||| Nenhum runner tem uma pasta de saves ainda. Inicie um runner uma vez para que sua pasta de saves (data\TITLE_ID\saves) seja criada.
+No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| Nenhum runner foi encontrado nessa pasta. Arraste a pasta que contém o .exe do runner.
+No runner with its game exe was found. Install the runner first, then try again. ||| Nenhum runner com seu exe do jogo foi encontrado. Instale o runner primeiro e tente novamente.
+No runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Nenhum runner com seu exe do jogo foi encontrado. Defina primeiro a pasta do runner (no botão Jogar dele).
+No saves were found in that folder. Choose a saves folder, the data folder that holds TITLE_ID\saves, or the runner folder that holds data. ||| Nenhum save foi encontrado nessa pasta. Escolha uma pasta de saves, a pasta data que contém TITLE_ID\saves, ou a pasta do runner que contém data.
+Nothing found. Drag the runner's folder onto the launcher instead. ||| Nada encontrado. Arraste a pasta do runner para o launcher.
+Pick a place outside the Vodka folder. ||| Escolha um local fora da pasta do Vodka.
+Portable mode needs a writable folder. Move the launcher to a folder you can write to. ||| O modo portátil precisa de uma pasta com permissão de gravação. Mova o launcher para uma pasta onde você possa gravar.
+Remove truekeys from the game folder? Its truekeys.ini (your key bindings) is deleted too. Copy that file first if you want to keep it. ||| Remover o truekeys da pasta do jogo? O truekeys.ini (suas teclas configuradas) também será excluído. Copie esse arquivo antes se quiser mantê-lo.
+Restore this save into  ||| Restaurar este save em 
+Search finished. ||| Pesquisa concluída.
+Set the game first (its folder and game.exe). truekeys goes into the game's folder. ||| Defina primeiro o jogo (a pasta e o game.exe). O truekeys vai para a pasta do jogo.
+Several runners use this folder. Check the folder shown under each runner's Play button before deleting it. ||| Vários runners usam esta pasta. Confira a pasta mostrada abaixo do botão Jogar de cada runner antes de excluí-la.
+Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log. ||| Algo deu errado. O launcher continua aberto; reinicie-o se não funcionar como esperado. Os detalhes também estão em crash.log.
+That folder is gone. ||| Essa pasta não existe mais.
+The Vodka folder was moved to:  ||| A pasta do Vodka foi movida para: 
+The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install. ||| O save atual ali é copiado primeiro para um backup e depois substituído. A pasta substituída também é mantida como saves.replaced até a próxima restauração ou instalação.
+The game has not created its settings file yet. Start the game once (Launch Game), then open Game Settings again. ||| O jogo ainda não criou seu arquivo de configurações. Inicie o jogo uma vez (Iniciar jogo) e abra as Configurações do jogo novamente.
+The game is in more than one folder. Choose the one to play; you can change it in Settings. ||| O jogo está em mais de uma pasta. Escolha a que deseja usar; você pode alterar isso em Configurações.
+The game was not found. Choose the Game Folder and Game Executable yourself. ||| O jogo não foi encontrado. Escolha você mesmo a Pasta do jogo e o Executável do jogo.
+The launcher does not know this build. Choose the page that should run it. Install or Update on that page would replace its files, and the launcher asks before it does. ||| O launcher não reconhece esta build. Escolha a página que deve executá-la. Instalar ou Atualizar nessa página substituiria os arquivos dela, e o launcher pergunta antes.
+The minixs folder in that location is not empty. Pick another folder. ||| A pasta minixs nesse local não está vazia. Escolha outra pasta.
+The save folder is gone. Start Vodka once, then press Refresh. ||| A pasta de saves sumiu. Inicie o Vodka uma vez e pressione Atualizar.
+The save folder is gone. Start a Victory based runner once, then press Refresh. ||| A pasta de saves sumiu. Inicie um runner baseado em Victory uma vez e pressione Atualizar.
+The save folder is gone. Start the runner once, then press Refresh. ||| A pasta de saves sumiu. Inicie o runner uma vez e pressione Atualizar.
+The setup was not completed: configure did not finish. Check the log, then choose this CNF version in Quick Play again to run configure again. ||| A configuração não foi concluída: o configure não terminou. Verifique o log e escolha esta versão do CNF no Início Rápido novamente para executar o configure outra vez.
+This backup is locked. ||| Este backup está bloqueado.
+This replaces the runner files in a folder you chose yourself: ||| Isto substitui os arquivos do runner em uma pasta escolhida por você:
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for vodka.exe and any other applications sharing it. The setting stays after uninstalling Vodka. ||| Isto executa o programa abaixo com o nvprofile. Altera o perfil do driver NVIDIA para o vodka.exe e quaisquer outros aplicativos que o compartilhem. A configuração permanece após desinstalar o Vodka.
+This truekeys release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Esta release do truekeys não tem uma lista SHA-256, então o download não pode ser verificado. Instalar mesmo assim?
+This victory.exe does not say which runner it is. Choose the runner that should use it. ||| Este victory.exe não informa a qual runner pertence. Escolha o runner que deve usá-lo.
+To add a CNF folder you downloaded yourself, click Choose folder under the Play button, or drop the folder onto the launcher. ||| Para adicionar uma pasta CNF que você baixou, clique em Escolher pasta abaixo do botão Jogar, ou arraste a pasta para o launcher.
+Use this folder for {0}? ||| Usar esta pasta para {0}?
+VISE was not removed, because its installer could not be downloaded:  ||| O VISE não foi removido, porque o instalador dele não pôde ser baixado: 
+VIctory build (not recognised) ||| Build VIctory (não reconhecida)
+Vodka now uses  ||| O Vodka agora usa 
+Wait for the current operation or game to finish before changing a Custom Runner. ||| Aguarde a operação ou o jogo atual terminar antes de alterar um Custom Runner.
+Wait for the current operation or game to finish before changing the folder. ||| Aguarde a operação ou o jogo atual terminar antes de alterar a pasta.
+Wait for the current operation or game to finish before deleting files. ||| Aguarde a operação ou o jogo atual terminar antes de excluir arquivos.
+Wait for the current operation or game to finish before resetting storage. ||| Aguarde a operação ou o jogo atual terminar antes de redefinir o armazenamento.
+Which CNF version should Quick Play use? ||| Qual versão do CNF o Início Rápido deve usar?
+Which copy of the game? ||| Qual cópia do jogo?
+Which runner is Kerosene for? ||| Para qual runner é o Kerosene?
+Which runner is Menyoo for? ||| Para qual runner é o Menyoo?
+Which runner is this? ||| Qual runner é este?
+You can change it in Settings. ||| Você pode alterar isso em Configurações.
+You have ||| Você tem
+Your game was found and selected: ||| Seu jogo foi encontrado e selecionado:
+is ready to install ||| está pronto para instalar
+truekeys is not installed in the game folder yet. ||| O truekeys ainda não está instalado na pasta do jogo.
+{0} is not in that folder. Pick the folder that holds its .exe. ||| {0} não está nessa pasta. Escolha a pasta que contém o .exe dele.
 """;
 }

@@ -18,6 +18,15 @@ public static class InstallFinder
     public const string CnfAmd = "cnf-amd";
     /// <summary>A Larp build none of the three releases signed: the player says which runner runs it.</summary>
     public const string CnfOwn = "cnf-own";
+    /// <summary>A victory.exe that does not say which runner it is: the player says.</summary>
+    public const string VictoryOwn = "victory-own";
+
+    /// <summary>The runners a <see cref="VictoryOwn"/> install can be. ReVIctory starts victory.exe from the folder
+    /// itself, so a source build (target\release) cannot be it.</summary>
+    public static IReadOnlyList<string> VictorySlots(FoundInstall found) =>
+        string.Equals(Path.GetDirectoryName(found.Exe), found.Folder, StringComparison.OrdinalIgnoreCase)
+            ? new[] { "revictory", "sandbar", "victory-bogdy" }
+            : new[] { "sandbar", "victory-bogdy" };
 
     private static readonly (string Exe, string Id)[] NamedExes =
     {
@@ -58,11 +67,8 @@ public static class InstallFinder
             var root = RootOf(victory);
             var origin = ReadText(Path.Combine(root, ".git", "config"));
             var owner = origin == "" ? null : gitUrls.FirstOrDefault(g => g.Key != "vodka" && Matches(origin, g.Value)).Key;
-            if (owner != null) found.Add(new(owner, root, victory));
-            else
-                // A victory.exe on its own could be any of these: the player chooses.
-                foreach (var id in new[] { "revictory", "sandbar", "victory-bogdy" })
-                    found.Add(new(id, root, victory));
+            // One entry, not one per runner it could be: listing all of them claims installs that are not there.
+            found.Add(new(owner ?? VictoryOwn, root, victory));
         }
         return found;
     }
@@ -77,8 +83,9 @@ public static class InstallFinder
         // target\release itself was picked: the checkout is two levels up.
         foreach (var dir in new[] { folder, RootOf(Path.Combine(folder, "x")) }.Concat(Children(folder)))
         {
-            var match = Identify(dir, gitUrls).FirstOrDefault(f => f.RunnerId == runnerId);
-            if (match != null) return match;
+            var match = Identify(dir, gitUrls).FirstOrDefault(f => f.RunnerId == runnerId
+                || (f.RunnerId == VictoryOwn && VictorySlots(f).Contains(runnerId)));
+            if (match != null) return match with { RunnerId = runnerId };
             // A custom runner's exe can have any runner's name: trust the slot the player is filling.
             if (runnerId.StartsWith("custom", StringComparison.Ordinal) && dir == folder)
             {
