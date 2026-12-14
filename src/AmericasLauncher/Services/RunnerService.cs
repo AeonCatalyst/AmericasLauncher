@@ -969,7 +969,7 @@ public sealed class RunnerService
             if (dxc != null) dxcLine = $"set \"DXC={dxc}\"";
         }
         string? bogdyOutput = null;
-        foreach (var command in p.BuildCommands)
+        foreach (var (command, useV3) in VodkaBuild.Steps(p))
         {
             log($"> {command}");
             // Run through a script file instead of one long "cmd /c" line: no quoting surprises with "(x86)" paths,
@@ -1001,14 +1001,16 @@ public sealed class RunnerService
                 log(line);
             }
 
-            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct, buildEnv);
+            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, BuildLog, ct,
+                VodkaBuild.CommandEnvironment(useV3, buildEnv));
             if (code != 0 && duplicateSymbols && buildEnv != null)
             {
                 // The runner already defines the Agility SDK symbols (its source was not recognised): link without
                 // the launcher's exports object and use the runner's own runtime version.
                 log("[!!] Duplicate D3D12SDKVersion / D3D12SDKPath symbols: the runner exports them itself. Building again without the launcher's exports.");
                 buildEnv = null;
-                code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct, null);
+                code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{buildScript}\"\"", dir, log, ct,
+                    VodkaBuild.CommandEnvironment(useV3, buildEnv));
             }
             if (code != 0)
             {

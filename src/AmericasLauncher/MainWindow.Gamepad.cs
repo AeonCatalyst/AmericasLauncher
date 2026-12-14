@@ -285,10 +285,15 @@ public partial class MainWindow
     /// Buttons and ComboBoxes unmarked. Draw the theme's ring on them until they lose focus. Controls that mark focus
     /// in their own template (CheckBox, TabItem, TextBox) need nothing.
     /// </summary>
+    private static bool IsThemedFocusVisual(Style style) =>
+        style == Application.Current.TryFindResource("ModernFocusVisual")
+        || style == Application.Current.TryFindResource("RunnerCardFocusVisual")
+        || style == Application.Current.TryFindResource("NavSubFocusVisual");
+
     private static void ShowControllerFocus()
     {
         if (Keyboard.FocusedElement is not FrameworkElement element || element.FocusVisualStyle is not { } style
-            || style != Application.Current.TryFindResource("ModernFocusVisual")
+            || !IsThemedFocusVisual(style)
             || AdornerLayer.GetAdornerLayer(element) is not { } layer
             || layer.GetAdorners(element)?.OfType<ControllerFocusAdorner>().Any() == true)
             return;

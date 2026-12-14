@@ -2192,14 +2192,18 @@ public partial class MainWindow : Window
     /// True while the launcher runs something that closing it would cut off: a download, an install or a build of any
     /// runner, a configure, or a game it started.
     /// </summary>
-    private bool LauncherBusy =>
+    private bool LauncherBusyExcludingSaveOps =>
         _runnerBusy || _launchCts != null
         || _nvidiaBusy || _nvidiaRunning
         || _cnfBusy || _cnfRunning
         || _reviBusy || _reviRunning
         || _mxBusy || _mxRunning || _menyooBusy || _vodkaMoving
         || _storageDeleting || _runtimeDownloads > 0
-        || _foxBusy || _wsBusy || _mfgBusy || _autoSaveBusy;
+        || _foxBusy || _wsBusy || _mfgBusy;
+
+    private bool LauncherBusyExcludingSaveBackup => LauncherBusyExcludingSaveOps || _autoSaveBusy;
+
+    private bool LauncherBusy => LauncherBusyExcludingSaveBackup || _saveBackupBusy;
 
     /// <summary>
     /// Returns once nothing is running. An update restarts the launcher, so it waits here: closing the launcher in the
