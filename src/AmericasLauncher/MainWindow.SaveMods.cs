@@ -311,7 +311,7 @@ public partial class MainWindow
                 if (value.Contains("{file:", StringComparison.Ordinal)) return null;
                 if (value.Contains("{gameFolder}", StringComparison.Ordinal) && string.IsNullOrEmpty(_config.GameFolder))
                     return null;
-                value = LaunchOptionsService.ExpandValue(value, RunnerService.SourceDir(profile),
+                value = LaunchOptionsService.ExpandValue(value, RunnerService.RunDir(profile),
                     _config.GameFolder, _config.GameExe, out var problem);
                 if (problem != null) return null;
             }
@@ -333,13 +333,38 @@ public partial class MainWindow
         var data = VodkaOption(profile, "LARP_DATA_DIR");
         if (data == null)
         {
-            if (!string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            if (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
             if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
                 return VodkaOptionPath(profile, inherited, expand: false);
         }
         else if (data.Length > 0) return VodkaOptionPath(profile, data);
 
-        // Clearing LARP_DATA_DIR makes Vodka fall back to the child process's LocalAppData.
+        // With LARP_DATA_DIR unset, Vodka prefers an existing data folder beside its exe
+        // outside a source checkout (larp-core/src/config.rs) before using LocalAppData.
+        var beside = VodkaOptionPath(profile, "data", expand: false);
+        if (Directory.Exists(beside))
+        {
+            try
+            {
+                // Check each directory on the way up. A junction at data or any parent
+                // can point into a checkout, or lead out of one.
+                var dir = new DirectoryInfo(beside);
+                while (dir != null)
+                {
+                    if ((dir.Attributes & FileAttributes.ReparsePoint) != 0
+                        && dir.ResolveLinkTarget(true) is DirectoryInfo target)
+                        dir = target;
+                    if (File.Exists(Path.Combine(dir.FullName, ".larp-root"))) break;
+                    dir = dir.Parent;
+                }
+                if (dir == null) return beside;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
         var local = VodkaOption(profile, "LOCALAPPDATA");
         var home = local == null ? Environment.GetEnvironmentVariable("LOCALAPPDATA") : VodkaOptionPath(profile, local);
         return string.IsNullOrWhiteSpace(home) ? null : Path.Combine(home, "larp", "data");
