@@ -17,6 +17,9 @@ public partial class MainWindow
     [
         ("default", "Default"),
         ("ultrawide", "Ultrawide (native)"),
+        ("2560x1080", "2560x1080"),
+        ("3440x1440", "3440x1440"),
+        ("3840x1600", "3840x1600"),
         ("3840x2160", "3840x2160"),
         ("2560x1440", "2560x1440"),
         ("1920x1080", "1920x1080"),
