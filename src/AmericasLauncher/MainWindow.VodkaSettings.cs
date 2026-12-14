@@ -9,7 +9,7 @@ namespace AmericasLauncher;
 
 /// <summary>
 /// Vodka's Game Settings window: the output resolution (passed to vodka.exe) and the game's own graphics settings,
-/// which the game keeps in %LOCALAPPDATA%\larp\data\7952987A\settings.ini. The game creates that file when it first runs.
+/// which the game keeps in 7952987A\settings.ini under its active data folder.
 /// </summary>
 public partial class MainWindow
 {
@@ -54,8 +54,9 @@ public partial class MainWindow
         new("vignette", "Vignette", ["default", "off", "on"]),
     ];
 
-    private static string VodkaGameSettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp", "data", "7952987A", "settings.ini");
+    // Do not fall back to a stale settings file if the selected data folder has no settings yet.
+    private string? VodkaGameSettingsPath => VodkaDataHome() is { } data
+        ? Path.Combine(data, "7952987A", "settings.ini") : null;
 
     private static string? ReadGameValue(string text, string key)
     {
@@ -77,6 +78,12 @@ public partial class MainWindow
     private void VodkaGameSettings_Click(object sender, RoutedEventArgs e)
     {
         var path = VodkaGameSettingsPath;
+        if (path == null)
+        {
+            LocBox.Show("Could not determine the Vodka data folder. Check LARP_DATA_DIR in Launch Options.",
+                "Game Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         if (!File.Exists(path))
         {
             LocBox.Show(
