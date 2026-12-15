@@ -1674,5 +1674,6 @@ Theme ||| Thema
 Dark ||| Donker
 Light ||| Licht
 System ||| Systeem
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Standaard uit. Zet het aan om één savemap te delen tussen runners van hetzelfde spel. Elke runner behoudt zijn eigen instellingen.
 """;
 }

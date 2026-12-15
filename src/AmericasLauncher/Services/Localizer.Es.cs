@@ -1691,5 +1691,6 @@ Theme ||| Tema
 Dark ||| Oscuro
 Light ||| Claro
 System ||| Sistema
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Desactivado por defecto. Actívalo para compartir una sola carpeta de partidas entre los runners del mismo juego. Cada runner conserva su propia configuración.
 """;
 }

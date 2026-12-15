@@ -68,7 +68,7 @@ public partial class MainWindow
             box.Click += (_, _) => SetVodkaToggle(profile, current, box.IsChecked == true);
             grid.Children.Add(box);
         }
-        // Skip intro sits in the free cell of the grid; Rain fix (LARP_RAIN_FIX, Vodka only) sits beside it when present.
+        // Skip intro sits in the free cell of the grid after the toggles.
         var skip = new CheckBox
         {
             Content = "Skip intro",
@@ -79,19 +79,6 @@ public partial class MainWindow
         skip.Click += (_, _) => SetVodkaSkipIntro(profile, skip.IsChecked == true);
         grid.Children.Add(skip);
 
-        if (profile.Id == "vodka")
-        {
-            var rain = VodkaToggles.First(t => t.Key == "LARP_RAIN_FIX");
-            var rainBox = new CheckBox
-            {
-                Content = rain.Label,
-                IsChecked = IsVodkaToggleOn(rain, env, EnvPrefix(profile)),
-                Margin = new Thickness(0, 0, 12, 8),
-                Foreground = Themed("Text.Body"),
-            };
-            rainBox.Click += (_, _) => SetVodkaToggle(profile, rain, rainBox.IsChecked == true);
-            grid.Children.Add(rainBox);
-        }
         panel.Children.Add(grid);
     }
 

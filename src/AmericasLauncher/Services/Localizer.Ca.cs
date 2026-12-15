@@ -1687,5 +1687,6 @@ Theme ||| Tema
 Dark ||| Fosc
 Light ||| Clar
 System ||| Sistema
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Desactivat per defecte. Activa-ho per compartir una sola carpeta de partides entre els executors del mateix joc. Cada executor manté la seva configuració.
 """;
 }

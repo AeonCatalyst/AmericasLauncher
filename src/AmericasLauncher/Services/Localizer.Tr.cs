@@ -1681,5 +1681,6 @@ Theme ||| Tema
 Dark ||| Koyu
 Light ||| Açık
 System ||| Sistem
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Varsayılan olarak kapalı. Aynı oyunun runner'ları arasında tek bir kayıt klasörü paylaşmak için açın. Her runner kendi ayarlarını korur.
 """;
 }

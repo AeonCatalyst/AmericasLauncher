@@ -1920,5 +1920,6 @@ Theme ||| Temă
 Dark ||| Întunecat
 Light ||| Luminos
 System ||| Sistem
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Dezactivat implicit. Activează-l pentru a partaja un singur dosar de salvări între runnerele aceluiași joc. Fiecare runner își păstrează setările.
 """;
 }

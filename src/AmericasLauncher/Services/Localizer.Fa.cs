@@ -1950,5 +1950,6 @@ Theme ||| پوسته
 Dark ||| تیره
 Light ||| روشن (حالت روز)
 System ||| هماهنگ با سیستم
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| به‌طور پیش‌فرض خاموش است. روشنش کنید تا یک پوشهٔ ذخیره بین runnerهای همان بازی مشترک شود. هر runner تنظیمات خودش را نگه می‌دارد.
 """;
 }

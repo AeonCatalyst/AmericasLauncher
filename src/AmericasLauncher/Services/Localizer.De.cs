@@ -1673,5 +1673,6 @@ Theme ||| Design
 Dark ||| Dunkel
 Light ||| Hell
 System ||| System
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Standardmäßig aus. Aktiviere es, um einen Speicherordner für Runner desselben Spiels zu teilen. Jeder Runner behält seine eigenen Einstellungen.
 """;
 }

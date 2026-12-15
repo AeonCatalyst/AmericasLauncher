@@ -1691,5 +1691,6 @@ Theme ||| Тема
 Dark ||| Тёмная
 Light ||| Светлая
 System ||| Системная
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| По умолчанию выключено. Включите, чтобы раннеры одной игры использовали одну папку сохранений. Каждый раннер сохраняет свои настройки.
 """;
 }

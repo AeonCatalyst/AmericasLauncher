@@ -2969,15 +2969,18 @@
                                     <StackPanel>
                                         <StackPanel x:Name="SaveSourcesPanel"/>
                                         <!-- Shared saves: the switch and its status, under Saves found -->
-                                        <StackPanel x:Name="SharedSavesHost" Margin="0,14,0,0">
+                                        <Border x:Name="SharedSavesHost" Style="{StaticResource FolderListCard}" Margin="0,14,0,0">
+                                            <StackPanel>
                                     <ToggleButton x:Name="SharedSavesToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE72D;" Content="Shared saves"
                                                   Checked="SharedSavesToggle_Changed" Unchecked="SharedSavesToggle_Changed" Margin="0,-1,0,0"/>
+                                                <TextBlock Text="Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings." Style="{StaticResource FolderRowNote}" TextWrapping="Wrap" Margin="20,0,20,14"/>
                                     <DockPanel x:Name="SharedSavesNotice" Visibility="Collapsed" Margin="20,0,20,14">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SharedSavesRefresh_Click"/>
                                         <Button x:Name="SharedSavesFinish" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource DockButton}" Content="Finish" Tag="&#xE73E;" Click="SharedFolderMove_Click"/>
                                         <TextBlock x:Name="SharedSavesMessage" Style="{StaticResource FolderRowNote}" Foreground="{DynamicResource Status.Attention}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                     </DockPanel>
-                                        </StackPanel>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </ScrollViewer>
                             </Grid>

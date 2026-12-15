@@ -1682,5 +1682,6 @@ Theme ||| 主题
 Dark ||| 深色
 Light ||| 浅色
 System ||| 跟随系统
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| 默认关闭。开启后，同一游戏的各个启动器共用一个存档文件夹。每个启动器保留自己的设置。
 """;
 }

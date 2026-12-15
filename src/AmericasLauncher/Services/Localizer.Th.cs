@@ -1682,5 +1682,6 @@ Theme ||| ธีม
 Dark ||| มืด
 Light ||| สว่าง
 System ||| ตามระบบ
+Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| ปิดไว้เป็นค่าเริ่มต้น เปิดเพื่อใช้โฟลเดอร์เซฟร่วมกันระหว่างรันเนอร์ของเกมเดียวกัน แต่ละรันเนอร์ยังคงการตั้งค่าของตัวเอง
 """;
 }
