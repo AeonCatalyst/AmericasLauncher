@@ -473,6 +473,8 @@ public partial class MainWindow
     {
         if (IsNvidiaProfile(p)) { NvidiaNavButton.IsChecked = true; return; }
         if (IsFoxHound(p)) { FoxHoundSettings_Click(this, new RoutedEventArgs()); return; }
+        // MiniXS has no settings of its own: the game it plays is the Game Executable in Settings.
+        if (IsMiniXs(p)) { ShowGameSettings(); return; }
         RunnerBox.SelectedItem = p;   // shows its banner, and the gear the menu opens beside
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
