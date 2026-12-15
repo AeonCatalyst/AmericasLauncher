@@ -25,7 +25,7 @@ public partial class MainWindow
     {
         if (Selected is not { } profile || !IsVodka(profile)) return;
 
-        var win = NewDialog("Use Pre-Settings - " + profile.Name, 500, 200);
+        var win = NewDialog("Use Pre-Settings - " + profile.Name, 500, 250);
         var status = Txt("Choose your graphics card. The runtime files, launch options and game settings are set for it.",
             13, "Text.Body");
         status.TextWrapping = TextWrapping.Wrap;
