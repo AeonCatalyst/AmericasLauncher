@@ -63,6 +63,8 @@ public partial class MainWindow
             new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner),
             new("VIctory Based Runners", FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data")), Path.Combine(VictoryBasedHome(), "data"), false, AutoSaveVictory),
             new("Vodka", FindSavesFolderIn(VodkaDataHome()), VodkaDataHome() ?? "Vodka's data folder (not set)", false, AutoSaveVodka),
+            new("Vodka-RDNA", FindSavesFolderIn(FamilyDataFolder("vodka-rdna")), FamilyDataFolder("vodka-rdna"), false, null),
+            new("Project-Kovak", FindSavesFolderIn(FamilyDataFolder("kovak")), FamilyDataFolder("kovak"), false, null),
             new("ReVIctory", FindSavesFolderIn(Path.Combine(ReVIctoryLocalFolder, "data")), Path.Combine(ReVIctoryLocalFolder, "data"), false, null),
             new("Original CNF", FindSavesFolderIn(Path.Combine(CnfOriginalFolder, "data")), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
             new("Larpcity (Community)", FindSavesFolderIn(Path.Combine(CnfCommunityFolder, "data")), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
