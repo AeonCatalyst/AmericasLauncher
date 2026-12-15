@@ -3103,6 +3103,8 @@ public partial class MainWindow : Window
             // Grey Build: nothing new to build. A source whose exe is missing (failed or deleted build) can still be built.
             if (!VodkaBuildPending(profile) && _runners.IsInstalled(profile)) return;
         }
+        // A first download and first build of Vodka or Vodka-RDNA: Use Pre-Settings opens by itself when the build is done.
+        var firstBuild = !_runners.IsInstalled(profile);
         SetBusy(true);
         try
         {
@@ -3112,6 +3114,9 @@ public partial class MainWindow : Window
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
             if (ok && RunnerService.IsChannelRunner(profile)) VodkaSource.MarkBuilt(RunnerService.SourceDir(profile));
+            if (ok && firstBuild && profile.Id is "vodka" or "vodka-rdna")
+                Dispatcher.BeginInvoke(new Action(() => VodkaPreSettings_Click(this, new RoutedEventArgs())),
+                    System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
             if (ok)
             {

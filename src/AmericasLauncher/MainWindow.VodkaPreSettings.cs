@@ -25,24 +25,24 @@ public partial class MainWindow
     {
         if (Selected is not { } profile || !IsVodka(profile)) return;
 
-        var win = NewDialog("Use Pre-Settings - " + profile.Name, 560, 360);
-        var status = Txt("Choose the graphics card. The runtime files, Ultimate Edition, launch options and game settings are set for it.",
+        var win = NewDialog("Use Pre-Settings - " + profile.Name, 500, 200);
+        var status = Txt("Choose your graphics card. The runtime files, launch options and game settings are set for it.",
             13, "Text.Body");
         status.TextWrapping = TextWrapping.Wrap;
         var amd = new Button
         {
             Content = "Use Pre-Settings for AMD", Style = (Style)FindResource("SecondaryButton"),
-            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 10, 0)
+            Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 0, 10, 0)
         };
         var nvidia = new Button
         {
             Content = "Use Pre-Settings for Nvidia", Style = (Style)FindResource("SecondaryButton"),
-            Padding = new Thickness(18, 8, 18, 8)
+            Padding = new Thickness(14, 6, 14, 6)
         };
         var close = new Button
         {
             Content = "Close", Style = (Style)FindResource("SecondaryButton"),
-            Padding = new Thickness(18, 8, 18, 8), IsCancel = true
+            Padding = new Thickness(14, 6, 14, 6), IsCancel = true
         };
 
         void SetBusy(bool busy)
