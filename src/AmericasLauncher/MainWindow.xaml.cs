@@ -1553,8 +1553,8 @@ public partial class MainWindow : Window
         var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
         if (!_vodkaOnCnf && _profiles.FirstOrDefault(IsVodkaOnly) is { } vodka && RunnerInstalled(vodka))
             installed.Add(vodka);
-        // The other Vodka family runners (Vodka-RDNA and Project-Kovak) are listed here too, whether or not they are on Launch.
-        foreach (var family in new[] { "vodka-rdna", "kovak" })
+        // Vodka-RDNA is listed here too, whether or not it is on Launch.
+        foreach (var family in new[] { "vodka-rdna" })
             if (_profiles.FirstOrDefault(p => p.Id == family) is { } member && RunnerInstalled(member) && installed.All(p => p.Id != family))
                 installed.Add(member);
         var requested = _launchOptionsTarget;

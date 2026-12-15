@@ -31,7 +31,6 @@ public partial class MainWindow
 
         AddPortrait(CnfCardVodkaIcon, CnfCardVodkaTint, "vodka");
         AddPortrait(CnfCardVodkaRdnaIcon, CnfCardVodkaRdnaTint, "vodka-rdna");
-        AddPortrait(CnfCardKovakIcon, CnfCardKovakTint, "kovak");
         AddPortrait(CnfCardCommunityIcon, CnfCardCommunityTint, "cnf-community");
         AddPortrait(CnfCardAmdIcon, CnfCardAmdTint, "cnf-amd");
         AddPortrait(CnfCardGimzzyIcon, CnfCardGimzzyTint, "cnf-gimzzy");

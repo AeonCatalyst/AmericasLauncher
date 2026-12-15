@@ -29,7 +29,6 @@ public partial class MainWindow
         new("gimzzy", "Gimzzy", () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
         new("vodka", "Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", ""),
         new("vodka-rdna", "Vodka-RDNA", () => { var p = RuntimeRdnaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", ""),
-        new("kovak", "Project-Kovak", () => { var p = RuntimeKovakProfile(); return p == null ? null : VodkaOutputDir(p); }, "kovak.exe", ""),
         new("minixs", "MiniXS", () => MiniXsService.Dir, "MiniXS.exe", ""),
     ];
 
