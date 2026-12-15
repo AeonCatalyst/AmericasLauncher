@@ -33,7 +33,13 @@ public partial class MainWindow
         new("FSR", "AMD FidelityFX SDK 2.4.0", @"fsr\amd_fidelityfx_loader_dx12.dll"),
         new("XeSS", "Intel XeSS SDK 3.0.2", @"xess\libxess.dll"),
         new("DLSSLATEWARP", "NVIDIA Reflex 2 Frame Warp 310.7 (optional)", @"dlss\nvngx_latewarp.dll"),
+        // The marker depends on the card (see MarkerOf); the download is the pinned archive, not get-runtimes.ps1.
+        new(DlssNeuralRendering.Key, "NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, optional)", ""),
     ];
+
+    /// <summary>The file that shows a runtime is installed: DLSS 5 has one per card generation.</summary>
+    private static string MarkerOf(VodkaRuntime runtime) =>
+        runtime.Key == DlssNeuralRendering.Key ? DlssNeuralRendering.RelativePath : runtime.Marker;
 
     /// <summary>Files changed on this PC block a source update: ask before they are replaced.</summary>
     private bool AskReplaceLocalChanges(string runner, IReadOnlyList<string> files) => Dispatcher.Invoke(() =>
@@ -304,7 +310,7 @@ public partial class MainWindow
     private void UpdateRuntimeButtonColor(RunnerProfile? profile)
     {
         var dir = profile != null && IsVodka(profile) ? VodkaOutputDir(profile) : null;
-        var anyInstalled = dir != null && VodkaRuntimes.Any(r => File.Exists(Path.Combine(dir, r.Marker)));
+        var anyInstalled = dir != null && VodkaRuntimes.Any(r => File.Exists(Path.Combine(dir, MarkerOf(r))));
         if (anyInstalled)
         {
             RuntimeButton.ClearValue(Control.BackgroundProperty);
@@ -496,7 +502,7 @@ public partial class MainWindow
             }
             foreach (var runtime in VodkaRuntimes)
             {
-                var installed = dir != null && File.Exists(Path.Combine(dir, runtime.Marker));
+                var installed = dir != null && File.Exists(Path.Combine(dir, MarkerOf(runtime)));
                 var grid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -544,7 +550,8 @@ public partial class MainWindow
             finally { applyingProfile = busy = false; Refresh(); }
         };
         win.Closing += (_, e) => { if (applyingProfile) e.Cancel = true; };
-        downloadAll.Click += async (_, _) => await RunAsync(VodkaRuntimes.Select(r => r.Key).ToArray());
+        // Neural Rendering is left out of "download all": it is experimental, off by default and a 745 MB archive.
+        downloadAll.Click += async (_, _) => await RunAsync(VodkaRuntimes.Select(r => r.Key).Where(k => k != DlssNeuralRendering.Key).ToArray());
 
         Refresh();
         win.Content = DialogLayout(new UIElement[]
@@ -604,6 +611,22 @@ public partial class MainWindow
 
     private async Task<bool> RunVodkaRuntimeDownloadAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination)
     {
+        if (keys.Contains(DlssNeuralRendering.Key))
+        {
+            // Neural Rendering comes from its own pinned archive; the rest still goes through get-runtimes.ps1.
+            var nrDir = destination ?? VodkaOutputDir(profile);
+            if (nrDir == null)
+            {
+                log("[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+                return false;
+            }
+            log($"=== Runtime: {DlssNeuralRendering.Key} into {nrDir} ===");
+            var nrOk = await DlssNeuralRendering.InstallAsync(nrDir, log, CancellationToken.None);
+            var rest = keys.Where(k => k != DlssNeuralRendering.Key).ToArray();
+            if (rest.Length == 0) return nrOk;
+            return nrOk && await RunVodkaRuntimeDownloadAsync(profile, rest, log, destination);
+        }
+
         var source = RunnerService.RunDir(profile);
         var script = Path.Combine(source, "scripts", "get-runtimes.ps1");
         if (File.Exists(script)) return await RunRuntimeScriptAsync(profile, script, source, keys, log, destination);

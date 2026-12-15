@@ -317,6 +317,8 @@
         "path": "dlss\\nvngx_latewarp.dll",
         "sha256": "4CD075C1602458F731480DB39C8C84965FB15C36E77C5ECC3304A6C199A893D2"
       },
+      {"component": "DLSSNR", "path": "dlss\\nvngx_dlssnr.dll", "sha256": "2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F"},
+      {"component": "DLSSNR", "path": "dlss-nr-compat\\nvngx_dlssnr.dll", "sha256": "CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED"},
       {
         "component": "FSR",
         "path": "fsr\\amd_fidelityfx_framegeneration_dx12.dll",
@@ -452,6 +454,8 @@
         "path": "dlss\\nvngx_latewarp.dll",
         "sha256": "4CD075C1602458F731480DB39C8C84965FB15C36E77C5ECC3304A6C199A893D2"
       },
+      {"component": "DLSSNR", "path": "dlss\\nvngx_dlssnr.dll", "sha256": "2BC19BC09A7B89DD44F73E2AC0108FCC586E2154BDD0830F242F4F040E28789F"},
+      {"component": "DLSSNR", "path": "dlss-nr-compat\\nvngx_dlssnr.dll", "sha256": "CDFA6C1EC784867182164C7836F324F087B5C9F374D0C9FE46F54999FEABF3ED"},
       {
         "component": "FSR",
         "path": "fsr\\amd_fidelityfx_framegeneration_dx12.dll",

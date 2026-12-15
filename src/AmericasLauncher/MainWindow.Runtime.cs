@@ -272,7 +272,7 @@ public partial class MainWindow
     }
 
     // The components of the other runners, in the order and with the names of the user's list.
-    private static readonly string[] RuntimeOrder = { "D3D12", "DLSS", "DLSSRR", "DLSSINT8", "Streamline", "MFG", "FSR", "XeSS", "DLSSLATEWARP" };
+    private static readonly string[] RuntimeOrder = { "D3D12", "DLSS", "DLSSRR", "DLSSINT8", "Streamline", "MFG", "FSR", "XeSS", "DLSSLATEWARP", "DLSSNR" };
     private static readonly Dictionary<string, string> RuntimeLabels = new()
     {
         ["D3D12"] = "Direct3D 12 Agility SDK",
@@ -284,6 +284,7 @@ public partial class MainWindow
         ["FSR"] = "AMD Fidelity SDK",
         ["XeSS"] = "Intel XeSS SDK",
         ["DLSSLATEWARP"] = "NVIDIA Reflex 2 Frame Warp",
+        ["DLSSNR"] = "NVIDIA DLSS 5 Neural Rendering",
     };
 
     private static RuntimeCheck.RuntimeResult PresenceResult(RuntimeCheck.RuntimeSet set, string root)
