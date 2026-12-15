@@ -403,18 +403,18 @@ public partial class MainWindow
         return VodkaProfileResult(code, profile.Name);
     }
 
-    /// <summary>Ultimate Edition Upgrade and Vice City Pack store ids, read by Vodka's xstore module from LARP_OWNED.</summary>
+    /// <summary>Ultimate Edition Upgrade and Vice City Pack store ids, read by the game's xstore module from LARP_OWNED (KOVAK_OWNED for Project-Kovak).</summary>
     private const string VodkaOwnedIds = "9PN4LLBR8RCH,9PLVSSH8849X";
 
     /// <summary>
-    /// Adds LARP_OWNED with both store ids to Vodka's launch options, keeping the other variables and arguments.
+    /// Adds LARP_OWNED (KOVAK_OWNED for Project-Kovak) with both store ids to the launch options, keeping the other variables and arguments.
     /// The launch options editor reads the same store, so the change shows there too.
     /// </summary>
     private void AddVodkaOwnedDurables(RunnerProfile profile)
     {
         var options = _launchStore.Get(profile.Id);
         var env = new Dictionary<string, string>(options?.Env ?? new(), StringComparer.OrdinalIgnoreCase);
-        env["LARP_OWNED"] = VodkaOwnedIds;
+        env[EnvPrefix(profile) + "OWNED"] = VodkaOwnedIds;
         _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = options?.ExtraArgs ?? "" });
         if (_launchStore.Save() is { } saveError)
         {
@@ -444,10 +444,8 @@ public partial class MainWindow
         {
             Content = "Ultimate Edition", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
-            ToolTip = "Adds the Ultimate Edition and Vice City Pack store ids to Vodka's launch options (LARP_OWNED)."
+            ToolTip = "Adds the Ultimate Edition and Vice City Pack store ids to the launch options (" + EnvPrefix(profile) + "OWNED)."
         };
-        // LARP_OWNED is read by Vodka's own store module only; Project-Kovak does not use it.
-        if (IsKovak(profile)) ownedDurables.Visibility = Visibility.Collapsed;
         ownedDurables.Click += (_, _) => AddVodkaOwnedDurables(profile);
 
         var downloadAll = new Button
