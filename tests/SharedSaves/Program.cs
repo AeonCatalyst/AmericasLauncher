@@ -145,6 +145,11 @@ try
         && !Directory.Exists(a.Original) && !Directory.Exists(b.Original), "failed switch restored both originals");
     Check(store.Read() is { Enabled: false }, "interrupted setup kept the verified shared copy");
 
+    var index = Path.Combine(root, "sharing.json");
+    using (File.Open(index, FileMode.Open, FileAccess.Read, FileShare.Read))
+        Blocked(() => store.Enable([a, b, c], null), "record reader that denies replacement");
+    Check(store.Read() is { Enabled: false, Switching: false } && !Directory.Exists(a.Original)
+        && Directory.EnumerateFiles(root).SequenceEqual([index]), "failed record write leaves the prior state and no staging file");
     store.Enable([a, b, c], null);
     store = new SharedSaves(root);
     Check(store.Read() is { Enabled: true, Switching: false, Runners.Count: 3 }, "sharing survived reopening");
@@ -165,7 +170,6 @@ try
         && File.ReadAllText(personal) == "Player's own link", "restore still moves a player-created link aside without changing its target");
     Directory.Delete(foreign + ".replaced");
 
-    var index = Path.Combine(root, "sharing.json");
     var record = File.ReadAllBytes(index);
     void CheckUnreadable(string reason)
     {
@@ -271,6 +275,36 @@ try
     Write(a.Folder, "SARC0001", "Private progress");
     var privateHash = SaveScanner.ContentHash(a.Folder);
     Blocked(() => store.Enable([a, b], a), "overwriting retained progress");
+    using (var stop = new CancellationTokenSource())
+    using (var ready = new ManualResetEventSlim())
+    {
+        var observer = new SharedSaves(root);
+        var reads = Task.Run(() =>
+        {
+            ready.Set();
+            do
+            {
+                if (observer.Read() == null) throw new Exception("Sharing record disappeared during a switch");
+            } while (!stop.IsCancellationRequested);
+        });
+        try
+        {
+            ready.Wait();
+            for (int i = 0; i < 4; i++)
+            {
+                store.Enable([a, b], null);
+                store.Disable();
+            }
+        }
+        finally
+        {
+            stop.Cancel();
+            reads.GetAwaiter().GetResult();
+        }
+        Check(store.Read() is { Enabled: false, Switching: false }
+            && SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(store.Folder) == sharedHash,
+            "concurrent status reads see complete records throughout Resume and Turn off");
+    }
     foreach (var runner in new[] { a, b })
     {
         using (HoldSubfolder(runner.Folder))

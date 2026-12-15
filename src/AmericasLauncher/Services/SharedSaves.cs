@@ -154,6 +154,9 @@ internal sealed partial class SharedSaves(string root)
     internal string DataFolder(State? state) => state?.Location ?? Folder;
     private string Index => Path.Combine(root, "sharing.json");
     private static readonly StringComparer PathsEqual = StringComparer.OrdinalIgnoreCase;
+    // Even with FileShare.Delete, an open reader can block an overwrite move on Windows.
+    // Serialize just the record read and publication, not the switch or the disk flush.
+    private static readonly object RecordGate = new();
 
     // Hold the same lock across a game and across a switch, including in a second launcher window.
     private FileStream Lock()
@@ -166,10 +169,14 @@ internal sealed partial class SharedSaves(string root)
 
     internal State? Read()
     {
-        if (!File.Exists(Index)) return null;
-        FolderTransfer.CheckPath(Index);
-        using var file = File.Open(Index, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-        var state = JsonSerializer.Deserialize<State>(file);
+        State? state;
+        lock (RecordGate)
+        {
+            if (!File.Exists(Index)) return null;
+            FolderTransfer.CheckPath(Index);
+            using var file = File.Open(Index, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            state = JsonSerializer.Deserialize<State>(file);
+        }
         if (state?.Runners == null || state.Origins == null || state.StartedFrom == null || string.IsNullOrWhiteSpace(state.Title)
             || state.Runners.Any(r => r == null || !ValidPath(r.Folder) || !PathsEqual.Equals(r.Title, state.Title)))
             throw new InvalidDataException("The shared saves record is damaged. The original folders have not been removed.");
@@ -192,7 +199,11 @@ internal sealed partial class SharedSaves(string root)
                 JsonSerializer.Serialize(file, state);
                 file.Flush(flushToDisk: true);
             }
-            File.Move(temp, index, overwrite: true);
+            // Another launcher process may still be finishing a read.
+            WithFileRetry(() =>
+            {
+                lock (RecordGate) File.Move(temp, index, overwrite: true);
+            }, delayMs: 10);
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
@@ -287,12 +298,14 @@ internal sealed partial class SharedSaves(string root)
         }
     }
 
-    private static void WithFolderRetry(Runner runner, string path, Action change)
+    private static bool IsAccessOrSharingError(Exception ex)
     {
         const uint accessDenied = 0x80070005, sharingViolation = 0x80070020, lockViolation = 0x80070021;
+        return unchecked((uint)ex.HResult) is accessDenied or sharingViolation or lockViolation;
+    }
 
-        // Windows can report access denied when Explorer has a subfolder open.
-        // Give short-lived handles a chance to close without retrying the entire switch.
+    private static void WithFileRetry(Action change, int delayMs)
+    {
         for (int attempt = 0; ; attempt++)
         {
             try
@@ -300,13 +313,21 @@ internal sealed partial class SharedSaves(string root)
                 change();
                 return;
             }
-            catch (Exception ex) when (unchecked((uint)ex.HResult) is accessDenied or sharingViolation or lockViolation)
+            catch (Exception ex) when (attempt < 2 && IsAccessOrSharingError(ex))
             {
-                if (attempt == 2)
-                    throw new IOException($"Windows could not switch save folders for {runner.Name}. "
-                        + "Close File Explorer tabs and apps using the save folders or their subfolders, then try again.\n\n" + path, ex);
-                Thread.Sleep(125);
+                Thread.Sleep(delayMs);
             }
+        }
+    }
+
+    private static void WithFolderRetry(Runner runner, string path, Action change)
+    {
+        // Windows can report access denied when Explorer has a subfolder open.
+        try { WithFileRetry(change, delayMs: 125); }
+        catch (Exception ex) when (IsAccessOrSharingError(ex))
+        {
+            throw new IOException($"Windows could not switch save folders for {runner.Name}. "
+                + "Close File Explorer tabs and apps using the save folders or their subfolders, then try again.\n\n" + path, ex);
         }
     }
 
