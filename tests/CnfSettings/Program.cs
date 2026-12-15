@@ -220,4 +220,62 @@ try
     Check(File.ReadAllText(controls) == "console = series-s\n", "Clear all F10 budget entries without touching the saved console");
 }
 finally { File.Delete(controls); }
+// Every larp-based runner (Larp-AMD, Vodka, Gimzzy, Original CNF) writes this format: the launcher takes each build's own
+// keys and choices from it. Shaped like Larp-AMD 4.6's settings.ini, with a [layer] key that takes a typed value.
+const string otherBuild = """
+    ; Settings whose effect was read in the title's code.
+    [picture]
+
+    ; Language. Display language for the menu, performance overlay and advisor. Takes effect immediately.
+    ; Values: default, en, de, fr, pl, tr, zh-CN, zh-TW. Takes effect at once. LARP_LANGUAGE wins over it.
+    language = default
+
+    ; Frame-rate cap. Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.
+    ; Values: default, 30, 40, 60. Takes effect at once. LARP_FRAME_RATE wins over it.
+    frame_rate = 40
+
+    ; AMD Anti-Lag 2. A key this launcher has no fixed entry for.
+    ; Values: default, off, on. Takes effect at once.
+    anti_lag = on
+
+    ; Layer settings read at startup.
+    [layer]
+
+    ; Pipeline cache folder. Where the pipelines are kept.
+    ; Values: default, a folder's path. Takes effect at the next start. LARP_PIPELINE_CACHE_DIR wins over it.
+    pipeline_cache_dir = D:\cache
+    """;
+var build = CnfIni.Rows(otherBuild).ToList();
+Check(build.Select(r => r.Key).SequenceEqual(["language", "frame_rate", "anti_lag", "pipeline_cache_dir"]) && build.All(r => r.Setting != null),
+    "Every annotated key of another build becomes a setting, section comments and blank lines left out");
+Check(build[0].Setting!.Label == "Language" && build[0].Setting!.Values.Select(v => v.Value).SequenceEqual(["default", "en", "de", "fr", "pl", "tr", "zh-CN", "zh-TW"]),
+    "Labels and choices come from the build's own comments");
+Check(build[1].Setting!.Values.Select(v => v.Value).SequenceEqual(["default", "30", "40", "60"]) && build[1].Value == "40",
+    "A build with fewer frame-rate choices offers only its own");
+Check(build[2].Setting!.Label == "AMD Anti-Lag 2" && !build[2].Setting!.FreeForm, "A key unknown to the launcher is still offered");
+var cacheDir = build[3].Setting!;
+Check(build[3].Section == "layer" && cacheDir.FreeForm && cacheDir.Values.Select(v => v.Value).SequenceEqual(["default"]),
+    "A described value (a folder's path) is typed by the user, not offered as a choice");
+Check(!rows[0].Setting!.FreeForm, "Listed tokens alone do not make a typed setting");
+
+var buildFile = Path.GetTempFileName();
+try
+{
+    var original = otherBuild.ReplaceLineEndings("\r\n");
+    File.WriteAllText(buildFile, original, new UTF8Encoding(false));
+    CnfIni.Save(buildFile, "picture", "anti_lag", "off", "on");
+    CnfIni.Save(buildFile, "layer", "pipeline_cache_dir", "default", "D:\\cache");
+    var saved = CnfIni.Rows(File.ReadAllText(buildFile)).ToList();
+    Check(saved.Single(r => r.Key == "anti_lag").Value == "off" && saved.Single(r => r.Key == "pipeline_cache_dir").Value == "default",
+        "Choices and typed values of another build are saved in their own section");
+    CnfIni.Save(buildFile, "picture", "anti_lag", "on", "off");
+    CnfIni.Save(buildFile, "layer", "pipeline_cache_dir", "D:\\cache", "default");
+    Check(File.ReadAllText(buildFile) == original, "Changing values back restores the file byte for byte, comments included");
+    var refused = false;
+    try { CnfIni.Save(buildFile, "layer", "pipeline_cache_dir", "D:\\a;b", "D:\\cache"); }
+    catch (ArgumentException) { refused = true; }
+    Check(refused && File.ReadAllText(buildFile) == original, "A typed value with an INI delimiter is refused and the file is left alone");
+}
+finally { File.Delete(buildFile); }
+
 Console.WriteLine("CNF settings checks passed.");
