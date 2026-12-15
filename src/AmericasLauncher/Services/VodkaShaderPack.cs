@@ -44,9 +44,18 @@ internal static class VodkaShaderPack
         }
 
         HashSet<string> retired;
+        var retiredFile = Path.Combine(repoDir, RetiredFile);
+        if (!File.Exists(retiredFile))
+        {
+            // Older sources (for example Vodka-RDNA) predate the retired list: nothing is retired there, so every
+            // replacement shader the build wrote is copied, as those sources always did.
+            retired = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            log("[..] This source has no retired shader list; all replacement shaders are copied.");
+        }
+        else
         try
         {
-            retired = RetiredStems(Path.Combine(repoDir, RetiredFile));
+            retired = RetiredStems(retiredFile);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
