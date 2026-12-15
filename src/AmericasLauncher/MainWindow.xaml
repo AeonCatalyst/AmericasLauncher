@@ -3336,6 +3336,7 @@
                                                     <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka" Margin="2,0,0,0" Click="TrueKeysDelete_Click"/>
                                                     <Button x:Name="TrueKeysCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="TrueKeysCheck_Click"/>
                                                     <Button x:Name="TrueKeysSettingsButton" Style="{StaticResource CompactDockButton}" Tag="&#xE713;" Content="Open settings" Margin="4,2,0,2" Click="TrueKeysSettings_Click"/>
+                                                    <Button x:Name="TrueKeysGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/FiveNine/truekeys" Margin="4,2,0,2" Click="TrueKeysGitHub_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>

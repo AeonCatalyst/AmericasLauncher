@@ -59,6 +59,11 @@ public partial class MainWindow
     }
 
     /// <summary>Asks GitHub for the newest truekeys release and shows whether it is newer than the installed one.</summary>
+    private const string TrueKeysRepoUrl = "https://github.com/FiveNine/truekeys";
+
+    private void TrueKeysGitHub_Click(object sender, RoutedEventArgs e) =>
+        AmericasLauncher.Services.ExternalLink.Open(TrueKeysRepoUrl);
+
     private async void TrueKeysCheck_Click(object sender, RoutedEventArgs e)
     {
         if (_trueKeysBusy) return;
