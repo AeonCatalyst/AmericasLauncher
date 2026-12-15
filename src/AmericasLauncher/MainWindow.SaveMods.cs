@@ -328,10 +328,12 @@ public partial class MainWindow
         }
     }
 
-    private string? VodkaDataHome()
+    private string? VodkaDataHome(RunnerProfile? family = null)
     {
-        var normal = Path.Combine(RunnerService.VodkaRootDirectory, "data");
-        if (_profiles.FirstOrDefault(IsVodkaOnly) is not { } profile) return normal;
+        // The data folder of the given Vodka family runner (Vodka by default), where its launch points LARP_DATA_DIR.
+        var profile = family ?? _profiles.FirstOrDefault(IsVodkaOnly);
+        var normal = Path.Combine(RunnerService.VodkaRootFor(profile), "data");
+        if (profile == null) return normal;
         var data = VodkaOption(profile, "LARP_DATA_DIR");
         if (data == null)
         {

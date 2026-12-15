@@ -55,7 +55,7 @@ public partial class MainWindow
     ];
 
     // Do not fall back to a stale settings file if the selected data folder has no settings yet.
-    private string? VodkaGameSettingsPath => VodkaDataHome() is { } data
+    private string? VodkaGameSettingsPath => VodkaDataHome(Selected is { } s && IsVodka(s) ? s : null) is { } data
         ? Path.Combine(data, "7952987A", "settings.ini") : null;
 
     private static string? ReadGameValue(string text, string key)
