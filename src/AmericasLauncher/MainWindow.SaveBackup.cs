@@ -14,7 +14,7 @@ namespace AmericasLauncher;
 /// <summary>
 /// Save Backup page. Looks in the saves folder of every runner (and in folders the user added), reads each save's
 /// header (<see cref="SaveScanner"/>) and picks the best save: the most story progress, then the newest (or the other
-/// way round). The automatic backup copies that save into one of 10 backup slots (<see cref="SaveBackupStore"/>):
+/// way round). Shared saves get their own 10 slots, independent of the best ordinary save. Both are checked
 /// when the launcher starts, every few minutes while it is open, and a few seconds after a game closes. A save that has
 /// not changed is not backed up again. Back up, Restore, Lock and Delete are there to do the same by hand.
 /// Backups are in %LOCALAPPDATA%\AmericasLauncher\save-backups.
@@ -22,7 +22,8 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     /// <summary>A place saves are looked for. <see cref="AutoSaveLabel"/> ties it to the Auto Save page, null when it has none.</summary>
-    private sealed record BackupSource(string Label, string? Saves, string Hint, bool Custom, string? AutoSaveLabel, string? CustomPath = null);
+    private sealed record BackupSource(string Label, string? Saves, string Hint, bool Custom, string? AutoSaveLabel,
+        string? CustomPath = null, string? RunnerId = null, SharedSaves.State? Shared = null);
 
     private sealed record ScannedSource(BackupSource Source, SaveScanner.SaveSummary? Summary, string? Error)
     {
@@ -56,27 +57,50 @@ public partial class MainWindow
 
     // ---- Sources ------------------------------------------------------------------------------------------------
 
+    private List<BackupSource> RunnerSaveSources()
+    {
+        static BackupSource Runner(string id, string label, string data, string? autoLabel = null) =>
+            new(label, FindSavesFolderIn(data), data, false, autoLabel, RunnerId: id);
+        var vodka = VodkaDataHome();
+        return
+        [
+            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner, RunnerId: "nvidia"),
+            Runner("victory", "VIctory Based Runners", Path.Combine(VictoryBasedHome(), "data"), AutoSaveVictory),
+            new("Vodka", FindSavesFolderIn(vodka), vodka ?? "Vodka's data folder (not set)", false, AutoSaveVodka, RunnerId: "vodka"),
+            Runner("vodka-rdna", "Vodka-RDNA", FamilyDataFolder("vodka-rdna")),
+            Runner("kovak", "Project-Kovak", FamilyDataFolder("kovak")),
+            Runner("revictory", "ReVIctory", Path.Combine(ReVIctoryLocalFolder, "data")),
+            Runner("cnf:original", "Original CNF", Path.Combine(CnfOriginalFolder, "data"), AutoSaveCnf),
+            Runner("cnf:community", "Larpcity (Community)", Path.Combine(CnfCommunityFolder, "data"), AutoSaveCommunity),
+            Runner("cnf:amd", "Larp-AMD", Path.Combine(CnfAmdFolder, "data"), AutoSaveAmd),
+            Runner("cnf:gimzzy", "Gimzzy", Path.Combine(GimzzyDataRoot, "data"), AutoSaveGimzzy),
+        ];
+    }
+
     private List<BackupSource> SaveBackupSources()
     {
-        var list = new List<BackupSource>
-        {
-            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner),
-            new("VIctory Based Runners", FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data")), Path.Combine(VictoryBasedHome(), "data"), false, AutoSaveVictory),
-            new("Vodka", FindSavesFolderIn(VodkaDataHome()), VodkaDataHome() ?? "Vodka's data folder (not set)", false, AutoSaveVodka),
-            new("Vodka-RDNA", FindSavesFolderIn(FamilyDataFolder("vodka-rdna")), FamilyDataFolder("vodka-rdna"), false, null),
-            new("Project-Kovak", FindSavesFolderIn(FamilyDataFolder("kovak")), FamilyDataFolder("kovak"), false, null),
-            new("ReVIctory", FindSavesFolderIn(Path.Combine(ReVIctoryLocalFolder, "data")), Path.Combine(ReVIctoryLocalFolder, "data"), false, null),
-            new("Original CNF", FindSavesFolderIn(Path.Combine(CnfOriginalFolder, "data")), Path.Combine(CnfOriginalFolder, "data"), false, AutoSaveCnf),
-            new("Larpcity (Community)", FindSavesFolderIn(Path.Combine(CnfCommunityFolder, "data")), Path.Combine(CnfCommunityFolder, "data"), false, AutoSaveCommunity),
-            new("Larp-AMD", FindSavesFolderIn(Path.Combine(CnfAmdFolder, "data")), Path.Combine(CnfAmdFolder, "data"), false, AutoSaveAmd),
-            new("Gimzzy", FindSavesFolderIn(Path.Combine(GimzzyDataRoot, "data")), Path.Combine(GimzzyDataRoot, "data"), false, AutoSaveGimzzy),
-        };
+        var list = RunnerSaveSources();
         foreach (var folder in _config.SaveBackupFolders)
             list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));
+
+        // A shared slot belongs to the runner that wrote it, not the first junction scanned.
+        var state = _sharedSaves.ReadAvailable();
+        if (state != null || Directory.Exists(_sharedSaves.Folder))
+        {
+            var isShared = _sharedSaves.ProtectionFor(state);
+            list.RemoveAll(s => s.Saves != null && isShared(s.Saves));
+        }
+        if (state is { Enabled: true, Busy: false }) list.Insert(0, SharedSource(state));
 
         // Two runners can share a folder (a moved or added folder): each saves folder is listed once.
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         return list.Where(s => s.Saves == null || seen.Add(Path.GetFullPath(s.Saves))).ToList();
+    }
+
+    private static BackupSource SharedSource(SharedSaves.State state)
+    {
+        var folder = _sharedSaves.DataFolder(state);
+        return new("Shared saves", folder, folder, false, null, Shared: state);
     }
 
     private static string CustomFolderLabel(string folder)
@@ -131,7 +155,7 @@ public partial class MainWindow
     /// <summary>The best save: most progress then newest ("progress"), or newest then most progress ("latest").</summary>
     private ScannedSource? PickBestSave(IEnumerable<ScannedSource> scanned)
     {
-        var withSaves = scanned.Where(s => s.HasSaves).ToList();
+        var withSaves = scanned.Where(s => s.HasSaves && s.Source.Shared == null).ToList();
         if (withSaves.Count == 0) return null;
         return _config.SaveBackupPick == "latest"
             ? withSaves.OrderByDescending(s => s.Summary!.SavedAtUtc).ThenByDescending(s => s.Summary!.Progress).First()
@@ -150,6 +174,8 @@ public partial class MainWindow
         var saves = source.Saves;
         if (saves == null || !Directory.Exists(saves)) return source.Label + ": no saves folder found.";
 
+        if (source.Shared != null) FolderTransfer.Measure(saves);
+        else if (_sharedSaves.Protects(saves)) throw new IOException("The shared saves changed. Refresh and try again.");
         var now = SaveScanner.Quick(saves);
         if (!manual && _saveBackupSeen.TryGetValue(saves, out var seen) && seen == now)
             return source.Label + " has not changed since the last backup.";
@@ -164,15 +190,17 @@ public partial class MainWindow
                 if (attempt > 0) Thread.Sleep(1500);
                 if (Directory.Exists(snapshot)) Directory.Delete(snapshot, true);
                 before = SaveScanner.Quick(saves);
-                CopyFolderShared(saves, snapshot);
+                SaveBackupStore.CopySnapshot(saves, snapshot);
                 steady = SaveScanner.Quick(saves) == before;
             }
             if (!steady) return source.Label + " is being written by the game. The next check tries again.";
 
-            var summary = SaveScanner.Scan(snapshot);
+            var summary = SaveScanner.Scan(snapshot, identifySlots: source.Shared != null);
             if (!summary.HasSaves && summary.FileCount == 0) return source.Label + ": the saves folder is empty.";
             var hash = SaveScanner.ContentHash(snapshot);
-            var result = BackupStore.Create(snapshot, source.Label, hash, summary, manual, note, saves);
+            var result = source.Shared != null
+                ? _sharedSaves.BackUp(snapshot, saves, summary, hash, manual, note)
+                : BackupStore.Create(snapshot, source.Label, hash, summary, manual, note, saves);
             if (result.Outcome != SaveBackupStore.Outcome.AllLocked)
                 _saveBackupSeen[saves] = before;
             return result.Outcome switch
@@ -180,7 +208,7 @@ public partial class MainWindow
                 SaveBackupStore.Outcome.Created => "Backed up " + source.Label + DescribeSave(summary)
                     + (result.Removed.Count > 0 ? " The oldest backup made room." : ""),
                 SaveBackupStore.Outcome.Unchanged => source.Label + " is already backed up (" + result.Entry!.CreatedUtc.ToLocalTime().ToString("g") + ").",
-                _ => "All " + SaveBackupStore.SlotCount + " slots are locked. Unlock or delete a backup to make room.",
+                _ => (source.Shared != null ? "Shared saves: " : "") + "All " + SaveBackupStore.SlotCount + " slots are locked. Unlock or delete a backup to make room.",
             };
         }
         finally
@@ -193,23 +221,7 @@ public partial class MainWindow
         ? ": " + (string.IsNullOrEmpty(summary.Title) ? "save" : summary.Title) + ", " + SaveScanner.FormatProgress(summary.Progress) + "."
         : ".";
 
-    /// <summary>Copies a folder; files the game holds open are still read (FileShare.ReadWrite).</summary>
-    private static void CopyFolderShared(string from, string to)
-    {
-        Directory.CreateDirectory(to);
-        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, dir)));
-        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
-        {
-            var target = Path.Combine(to, Path.GetRelativePath(from, file));
-            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-            using (var output = File.Create(target))
-                input.CopyTo(output);
-            File.SetLastWriteTimeUtc(target, File.GetLastWriteTimeUtc(file));
-        }
-    }
-
-    /// <summary>The automatic backup: scans every source, picks the best save and backs it up. Skipped when busy.</summary>
+    /// <summary>Try both rotations, even if one fails, is locked, or has higher story progress.</summary>
     private async Task AutoSaveBackupAsync(string reason)
     {
         if (!_config.SaveBackupAuto || SaveBackupFolderConflict) return;
@@ -219,8 +231,16 @@ public partial class MainWindow
         {
             _saveBackupScanned = await ScanSourcesAsync(SaveBackupSources());
             _saveBackupLastCheck = DateTime.Now;
+            var shared = _saveBackupScanned.FirstOrDefault(s => s.Source.Shared != null);
             var best = PickBestSave(_saveBackupScanned);
-            var line = best == null ? "No saves found yet." : await BackupSourceCoreAsync(best.Source, manual: false);
+            var lines = new List<string>();
+            foreach (var candidate in new[] { shared, best })
+            {
+                if (candidate == null) continue;
+                try { lines.Add(await BackupSourceCoreAsync(candidate.Source, manual: false)); }
+                catch (Exception ex) { lines.Add(candidate.Source.Label + ": automatic backup failed: " + ex.Message); }
+            }
+            var line = lines.Count == 0 ? "No saves found yet." : string.Join(" ", lines);
             SetSaveBackupStatus(DateTime.Now.ToString("t") + " (" + reason + "): " + line);
         }
         catch (Exception ex)
@@ -333,7 +353,8 @@ public partial class MainWindow
         if (SaveBackupPanel == null || SaveBackupSlotsPanel == null || SaveSourcesPanel == null) return;
         if (_saveBackupGate.CurrentCount > 0 && !SaveBackupFolderConflict)   // not while a backup or save/folder op runs: avoid reading headers mid-swap
             _saveBackupScanned = await ScanSourcesAsync(SaveBackupSources());
-        var backups = await Task.Run(() => BackupStore.List());
+        var backups = await ReadHistoryAsync(BackupStore);
+        var shared = await ReadHistoryAsync(_sharedSaves.Backups);
         var best = PickBestSave(_saveBackupScanned);
 
         SaveBackupPanel.Children.Clear();
@@ -341,8 +362,20 @@ public partial class MainWindow
         SaveSourcesPanel.Children.Clear();
         SaveSourcesPanel.Children.Add(SourcesCard(best));
         SaveBackupSlotsPanel.Children.Clear();
-        SaveBackupSlotsPanel.Children.Add(BackupsCard(backups));
+        if (shared.Count != 0 || _saveBackupScanned.Any(s => s.Source.Shared != null))
+            SaveBackupSlotsPanel.Children.Add(BackupsCard(_sharedSaves.Backups, shared));
+        SaveBackupSlotsPanel.Children.Add(BackupsCard(BackupStore, backups));
         if (Localizer.Translating) { Localizer.Apply(SaveBackupPanel); Localizer.Apply(SaveSourcesPanel); Localizer.Apply(SaveBackupSlotsPanel); }
+    }
+
+    private async Task<List<SaveBackupStore.Entry>> ReadHistoryAsync(SaveBackupStore store)
+    {
+        try { return await Task.Run(store.List); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            SetSaveBackupStatus("Could not read backups in " + store.Root + ". " + ex.Message);
+            return [];
+        }
     }
 
     private Border Card(UIElement content, double bottom = 20) => new()
@@ -395,7 +428,10 @@ public partial class MainWindow
             Margin = new Thickness(0, -1, 0, 0),
             ToolTip = null,
         };
-        ToolTipService.SetToolTip(toggle, Localizer.T("Keeps your best save in {0} backup slots.").Replace("{0}", SaveBackupStore.SlotCount.ToString()));
+        var hint = _saveBackupScanned.Any(s => s.Source.Shared != null)
+            ? Localizer.T("Shared saves and the best independent save each get {0} backup slots.")
+            : Localizer.T("Keeps your best save in {0} backup slots.");
+        ToolTipService.SetToolTip(toggle, hint.Replace("{0}", SaveBackupStore.SlotCount.ToString()));
         toggle.Click += async (_, _) =>
         {
             _config.SaveBackupAuto = toggle.IsChecked == true;
@@ -433,7 +469,9 @@ public partial class MainWindow
         bestStack.Children.Add(new TextBlock { Text = "Best save now", Style = (Style)FindResource("StatLabel") });
         var bestLine = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 0), Foreground = ThemeBrushes.Get("Text.Heading") };
         if (best == null)
-            bestLine.Text = "No saves found yet. Start a runner and save the game once, or add a folder below.";
+            bestLine.Text = _saveBackupScanned.Any(s => s.Source.Shared != null)
+                ? "No independent saves found. Shared saves have their own backup history."
+                : "No saves found yet. Start a runner and save the game once, or add a folder below.";
         else
         {
             var s = best.Summary!;
@@ -575,14 +613,14 @@ public partial class MainWindow
         return grid;
     }
 
-    private UIElement BackupsCard(List<SaveBackupStore.Entry> backups)
+    private UIElement BackupsCard(SaveBackupStore store, List<SaveBackupStore.Entry> backups)
     {
         var stack = new StackPanel();
         var head = new DockPanel { Margin = new Thickness(20, 16, 20, 10) };
         var count = new TextBlock { Text = Localizer.T("{0} of {1}").Replace("{0}", backups.Count.ToString()).Replace("{1}", SaveBackupStore.SlotCount.ToString()), Style = (Style)FindResource("StatLabel"), VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(count, Dock.Right);
         head.Children.Add(count);
-        head.Children.Add(CardTitle("Backup history"));
+        head.Children.Add(CardTitle(store == _sharedSaves.Backups ? "Shared save backups" : "Backup history"));
         stack.Children.Add(head);
 
         // One segment per slot: how full the rotation is, at a glance
@@ -613,9 +651,9 @@ public partial class MainWindow
         for (int i = 0; i < backups.Count; i++)
         {
             stack.Children.Add(Divider());
-            stack.Children.Add(BackupRow(i + 1, backups[i]));
+            stack.Children.Add(BackupRow(store, i + 1, backups[i]));
         }
-        return Card(stack, 0);
+        return Card(stack, store == _sharedSaves.Backups ? 20 : 0);
     }
 
     private static UIElement SlotNumber(int n, bool filled) => new TextBlock
@@ -624,7 +662,7 @@ public partial class MainWindow
         Foreground = ThemeBrushes.Get(filled ? "Text.Secondary" : "Text.Tertiary"),
     };
 
-    private UIElement BackupRow(int n, SaveBackupStore.Entry e)
+    private UIElement BackupRow(SaveBackupStore store, int n, SaveBackupStore.Entry e)
     {
         var grid = new Grid { Margin = new Thickness(20, 12, 14, 12) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -651,14 +689,23 @@ public partial class MainWindow
         grid.Children.Add(text);
 
         var actions = new WrapPanel { Margin = new Thickness(-10, 6, 0, 0) };
-        actions.Children.Add(RowButton("Restore", "", true, () => RestoreBackupAsync(e), "Put this save back into a runner's saves folder"));
-        actions.Children.Add(RowButton(e.Locked ? "Unlock" : "Lock", e.Locked ? "" : "", true, async () =>
-        {
-            await Task.Run(() => BackupStore.SetLocked(e, !e.Locked));
-            SetSaveBackupStatus(e.Locked ? "Locked: this backup is kept when the slots fill up." : "Unlocked: this backup can make room for newer ones.");
-            await RefreshSaveBackupPageAsync();
-        }, e.Locked ? "Let the rotation delete this backup when the slots are full" : "Keep this backup: the rotation never deletes a locked backup"));
-        actions.Children.Add(RowButton("Delete", "", true, () => DeleteBackupAsync(e)));
+        actions.Children.Add(RowButton("Restore", "", true, () => RestoreBackupAsync(store, e),
+            store == _sharedSaves.Backups ? "Restore shared progress or choose an independent runner" : "Put this save back into a runner's saves folder"));
+        if (store == _sharedSaves.Backups && e.SharedSlots is { Count: > 0 } slots)
+            actions.Children.Add(RowButton("View saves", "", true, () =>
+            {
+                ShowSharedSlots(slots, e.CreatedUtc.ToLocalTime().ToString("g"));
+                return Task.CompletedTask;
+            }));
+        actions.Children.Add(RowButton(e.Locked ? "Unlock" : "Lock", e.Locked ? "" : "", true, () =>
+            RunSaveBackupActionAsync("", async () =>
+            {
+                var locked = !e.Locked;
+                await Task.Run(() => store.SetLocked(e, locked));
+                return locked ? "Locked: this backup is kept when the slots fill up." : "Unlocked: this backup can make room for newer ones.";
+            }, allowDuringFolderConflict: true),
+            e.Locked ? "Let the rotation delete this backup when the slots are full" : "Keep this backup: the rotation never deletes a locked backup"));
+        actions.Children.Add(RowButton("Delete", "", true, () => DeleteBackupAsync(store, e)));
         text.Children.Add(actions);
         return grid;
     }
@@ -688,14 +735,16 @@ public partial class MainWindow
         await RefreshSaveBackupPageAsync();
     }
 
-    private async Task DeleteBackupAsync(SaveBackupStore.Entry e)
+    private async Task DeleteBackupAsync(SaveBackupStore store, SaveBackupStore.Entry e)
     {
         var text = "Delete the backup \"" + (string.IsNullOrEmpty(e.Title) ? "Untitled save" : e.Title) + "\" from " + e.CreatedUtc.ToLocalTime().ToString("g") + "? This cannot be undone.";
         if (e.Locked) text += "\n\n" + Localizer.T("This backup is locked.");
         if (LocBox.Show(text, "Save Backup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         await RunSaveBackupActionAsync("Deleting...", async () =>
         {
-            await Task.Run(() => BackupStore.Delete(e));
+            await Task.Run(() => store.Delete(e));
+            if (store == _sharedSaves.Backups)
+                _saveBackupSeen.TryRemove(_sharedSaves.DataFolder(_sharedSaves.ReadAvailable()), out _);
             return "Deleted the backup from " + e.CreatedUtc.ToLocalTime().ToString("g") + ".";
         }, allowDuringFolderConflict: true);
     }
@@ -703,14 +752,14 @@ public partial class MainWindow
     private bool SaveRestoreBlockedByGameOrBusy() =>
         _playRuns.Count > 0 || LauncherBusy || Progress.IsIndeterminate;
 
-    private async Task RestoreBackupAsync(SaveBackupStore.Entry e)
+    private async Task RestoreBackupAsync(SaveBackupStore store, SaveBackupStore.Entry e)
     {
         if (SaveRestoreBlockedByGameOrBusy())
         {
             LocBox.Show("Close any running game and wait for save or folder operations to finish before restoring.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var zip = BackupStore.PathOf(e);
+        var zip = store.PathOf(e);
         if (!File.Exists(zip))
         {
             await RefreshSaveBackupPageAsync();
@@ -719,14 +768,31 @@ public partial class MainWindow
 
         // Where to: every place that has a saves folder; the place the backup came from first.
         var targets = SaveBackupSources().Where(s => s.Saves != null && Directory.Exists(s.Saves)).ToList();
+        var isShared = _sharedSaves.Protection();
+        var excluded = targets.RemoveAll(s => isShared(s.Saves!));
+        if (store == _sharedSaves.Backups && _sharedSaves.ReadAvailable() is { } group && SharedSaves.CanRestore(group, e))
+            targets.Insert(0, SharedSource(group));
         if (targets.Count == 0)
         {
-            LocBox.Show("No runner has a saves folder yet. Start a runner once so its saves folder (data\\TITLE_ID\\saves) is created.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show(excluded > 0 ? "Restore cannot replace shared saves. Choose a runner with its own saves folder."
+                : "No runner has a saves folder yet. Start a runner once so its saves folder (data\\TITLE_ID\\saves) is created.",
+                "Restore", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         targets = targets.OrderByDescending(s => string.Equals(s.Saves, e.SourcePath, StringComparison.OrdinalIgnoreCase) || s.Label == e.Source).ToList();
         var target = PickRestoreTarget(targets, e);
         if (target == null) return;
+        if (target.Shared != null)
+        {
+            try
+            {
+                if (await RestoreSharedSavesAsync(e, target.Saves!))
+                    SetSaveBackupStatus("Restored shared saves.");
+            }
+            catch (Exception ex) { LocBox.Show(ex.Message, "Restore", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            await RefreshSaveBackupPageAsync();
+            return;
+        }
 
         if (LocBox.Show(Localizer.T("Restore this save into " + target.Label + "?") + "\n\n"
                 + Localizer.T("The current save there is backed up first, then replaced. The replaced folder is also kept as saves.replaced until the next restore or install."),

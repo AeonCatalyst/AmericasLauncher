@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
-using System.IO.Compression;
 using System.Windows;
 using System.Windows.Controls;
 using AmericasLauncher.Services;
@@ -58,10 +57,11 @@ public partial class MainWindow
     /// <summary>True when a runner's saves.old backup exists, so Re-Save has something to bring back.</summary>
     private bool AutoSaveHasBackup()
     {
+        var isShared = _sharedSaves.Protection();
         foreach (var label in AutoSaveAllLabels)
         {
             var saves = AutoSaveSavesFolder(label);
-            if (saves != null && Directory.Exists(AutoSaveBackupPath(saves))) return true;
+            if (saves != null && Directory.Exists(AutoSaveBackupPath(saves)) && !isShared(saves)) return true;
         }
         return false;
     }
@@ -176,6 +176,7 @@ public partial class MainWindow
 
         // 1) The first Install keeps the current saves folder of each runner as saves.old. Made only when there is none yet.
         var made = new List<string>();
+        var isShared = _sharedSaves.Protection();
         _autoSaveBusy = true;
         UpdateAutoSaveButtons();
         try
@@ -183,7 +184,7 @@ public partial class MainWindow
             foreach (var label in AutoSaveAllLabels)
             {
                 var saves = AutoSaveSavesFolder(label);
-                if (saves == null) continue;
+                if (saves == null || isShared(saves)) continue;
                 var backup = AutoSaveBackupPath(saves);
                 if (Directory.Exists(backup)) continue;
                 await Task.Run(() => CopyAutoSaveBackup(saves, backup));
@@ -254,6 +255,12 @@ public partial class MainWindow
         if (communityBox.IsChecked == true) targets.Add(AutoSaveCommunity);
         if (amdBox.IsChecked == true) targets.Add(AutoSaveAmd);
         if (gimzzyBox.IsChecked == true) targets.Add(AutoSaveGimzzy);
+        isShared = _sharedSaves.Protection();
+        if (targets.Any(label => AutoSaveSavesFolder(label) is { } path && isShared(path)))
+        {
+            LocBox.Show("Auto Save cannot replace a shared saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         var missing = targets.Where(t => AutoSaveSavesFolder(t) == null).ToList();
         if (missing.Count > 0)
         {
@@ -358,10 +365,11 @@ public partial class MainWindow
         if (!CanModifyAutoSaves("Re-Save")) return;
         if (!AutoSaveHasBackup()) { UpdateAutoSaveButtons(); return; }
         var backups = new List<(string Label, string Saves, string Backup)>();
+        var isShared = _sharedSaves.Protection();
         foreach (var label in AutoSaveAllLabels)
         {
             var saves = AutoSaveSavesFolder(label);
-            if (saves == null) continue;
+            if (saves == null || isShared(saves)) continue;
             var backup = AutoSaveBackupPath(saves);
             if (Directory.Exists(backup)) backups.Add((label, saves, backup));
         }
@@ -394,7 +402,7 @@ public partial class MainWindow
         {
             foreach (var b in backups)
             {
-                await Task.Run(() => FolderSwap.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix, keepAside: true));
+                await Task.Run(() => _sharedSaves.Replace(b.Backup, b.Saves, AutoSaveReplacedSuffix));
                 _saveBackupSeen.TryRemove(b.Saves, out _);
                 _config.AutoSaveInstalled.Remove(b.Label);
                 done.Add(b.Label);
@@ -439,43 +447,6 @@ public partial class MainWindow
     /// Extracts the "saves" folder of the zip and puts it in place of the given saves folder. The zip is unpacked
     /// beside it first, so a broken zip leaves the current saves folder as it was.
     /// </summary>
-    private static void ReplaceSavesFolder(string zipPath, string saves)
-    {
-        var staging = saves + "." + Guid.NewGuid().ToString("N") + ".new";
-        Directory.CreateDirectory(staging);
-        try
-        {
-            var root = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
-            var files = 0;
-            var buffer = new byte[81920];
-            using var zip = ZipFile.OpenRead(zipPath);
-            foreach (var entry in zip.Entries)
-            {
-                // Some zips were made on Windows and use backslashes.
-                var name = entry.FullName.Replace('\\', '/');
-                if (!name.StartsWith("saves/", StringComparison.OrdinalIgnoreCase)) continue;
-                var relative = name["saves/".Length..];
-                if (relative.Length == 0) continue;
-                var target = Path.GetFullPath(Path.Combine(staging, relative.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("Unsafe path in the save: " + entry.FullName);
-                if (name.EndsWith('/'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-                VerifiedZip.Extract(entry, target, buffer);
-                files++;
-            }
-            // Never delete the current saves for an empty or wrongly packed zip.
-            if (files == 0) throw new InvalidDataException("The save zip has no saves folder.");
-            // Keep the current save until the entire archive has passed verification.
-            FolderSwap.Replace(staging, saves, AutoSaveReplacedSuffix, keepAside: true);
-        }
-        catch
-        {
-            if (Directory.Exists(staging)) Directory.Delete(staging, true);
-            throw;
-        }
-    }
+    private static void ReplaceSavesFolder(string zipPath, string saves) =>
+        VerifiedZip.WithSaves(zipPath, saves, staging => _sharedSaves.Replace(staging, saves, AutoSaveReplacedSuffix));
 }

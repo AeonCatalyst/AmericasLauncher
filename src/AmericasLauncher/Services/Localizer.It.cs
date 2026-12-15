@@ -1309,6 +1309,40 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Installazione non riuscita: 
 Launch Options ||| Opzioni di avvio
 Move folder ||| Sposta cartella
+Shared saves ||| Salvataggi condivisi
+Share progress across runners and keep each runner’s original saves. ||| Condividi i progressi tra i runner e mantieni i salvataggi originali di ciascuno.
+Sharing with {0} ||| Condivisi con {0}
+Shared progress is kept. Turn on to resume or change runners. ||| I progressi condivisi vengono conservati. Attiva la condivisione per riprendere o cambiare runner.
+Shared save folder ||| Cartella dei salvataggi condivisi
+View saves ||| Vedi salvataggi
+Choose runners ||| Scegli i runner
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Scegli almeno due runner per lo stesso gioco. Verranno copiati tutti i salvataggi del runner di partenza.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Usa versioni di salvataggio compatibili. Il launcher non unisce né converte i salvataggi.
+Start here ||| Inizia qui
+Turn on ||| Attiva
+Resume shared saves ||| Riprendi i salvataggi condivisi
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Scegli almeno due runner. I progressi fatti con la condivisione disattivata rimangono separati.
+Resume ||| Riprendi
+No readable saves ||| Nessun salvataggio leggibile
+Different game title. ||| Gioco diverso.
+Start two runners for the same game and save in at least one of them. ||| Avvia due runner per lo stesso gioco e salva con almeno uno dei due.
+Last saved by {0} ||| Ultimo salvataggio con {0}
+Unknown runner ||| Runner sconosciuto
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Ripristinare i salvataggi originali di ciascun runner? I progressi condivisi rimarranno in questa cartella.
+Could not read shared saves. Check the folder and refresh. ||| Impossibile leggere i salvataggi condivisi. Controlla la cartella e aggiorna la vista.
+Finish the interrupted move or restore before playing. ||| Completa lo spostamento o il ripristino interrotto prima di giocare.
+Turn off sharing to finish restoring the original saves. ||| Disattiva la condivisione per completare il ripristino dei salvataggi originali.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows non è riuscito a cambiare la cartella dei salvataggi di {0}. Chiudi le schede di Esplora file e le app che usano le cartelle dei salvataggi o le relative sottocartelle, poi riprova.
+Close the game and wait for save or folder operations to finish first. ||| Chiudi il gioco e attendi il completamento delle operazioni sui salvataggi o sulle cartelle.
+The selected runner folder or its shared link changed. ||| La cartella del runner selezionato o il relativo collegamento condiviso è cambiato.
+A saved original already exists. ||| Esiste già una copia dell’originale.
+Shared save backups ||| Backup dei salvataggi condivisi
+Move back to the default folder ||| Riporta nella cartella predefinita
+Move shared saves to this folder? ||| Spostare i salvataggi condivisi in questa cartella?
+Private saves and backup history will stay where they are. ||| I salvataggi privati e la cronologia dei backup rimarranno dove si trovano.
+Restore the shared backup from {0}? ||| Ripristinare il backup condiviso del {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| I progressi condivisi verranno sostituiti per tutti i runner partecipanti. Il launcher verificherà prima un backup. I salvataggi privati rimarranno invariati.
+Shared saves and the best independent save each get {0} backup slots. ||| I salvataggi condivisi e il miglior salvataggio indipendente hanno {0} slot di backup ciascuno.
 New ||| Nuovo
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Non ancora trovato. Avvia CNF una volta in modo che venga creata la cartella data\\TITLE_ID\\saves, poi premi Aggiorna.
 Open this runner's GitHub page in your browser. ||| Apri nel browser la pagina GitHub di questo runner.

@@ -1251,6 +1251,40 @@ Found automatically: %LOCALAPPDATA%\victory\data\&lt;TITLE_ID&gt;\saves. The tit
 Install failed:  ||| Не вдалося встановити: 
 Launcher Language ||| Мова лаунчера
 Move folder ||| Перемістити папку
+Shared saves ||| Спільні збереження
+Share progress across runners and keep each runner’s original saves. ||| Використовуйте спільний прогрес у різних раннерах, зберігаючи початкові збереження кожного з них.
+Sharing with {0} ||| Спільний прогрес із {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Спільний прогрес збережено. Увімкніть спільний доступ, щоб продовжити або змінити раннери.
+Shared save folder ||| Папка спільних збережень
+View saves ||| Переглянути збереження
+Choose runners ||| Виберіть раннери
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Виберіть принаймні два раннери для однієї гри. Усі збереження початкового раннера буде скопійовано.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Використовуйте сумісні версії збережень. Лаунчер не об’єднує та не перетворює збереження.
+Start here ||| Почати звідси
+Turn on ||| Увімкнути
+Resume shared saves ||| Продовжити зі спільними збереженнями
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Виберіть принаймні два раннери. Прогрес, здобутий за вимкненого спільного доступу, залишиться окремо.
+Resume ||| Продовжити
+No readable saves ||| Немає доступних для читання збережень
+Different game title. ||| Інша гра.
+Start two runners for the same game and save in at least one of them. ||| Запустіть два раннери для однієї гри та створіть збереження хоча б в одному з них.
+Last saved by {0} ||| Востаннє збережено в {0}
+Unknown runner ||| Невідомий раннер
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Відновити початкові збереження кожного раннера? Спільний прогрес залишиться в цій папці.
+Could not read shared saves. Check the folder and refresh. ||| Не вдалося прочитати спільні збереження. Перевірте папку й оновіть список.
+Finish the interrupted move or restore before playing. ||| Перед грою завершіть перерване переміщення або відновлення.
+Turn off sharing to finish restoring the original saves. ||| Вимкніть спільний доступ, щоб завершити відновлення початкових збережень.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows не вдалося змінити папку збережень для {0}. Закрийте вкладки Провідника та програми, які використовують папки збережень або їхні підпапки, і повторіть спробу.
+Close the game and wait for save or folder operations to finish first. ||| Закрийте гру й дочекайтеся завершення операцій зі збереженнями або папками.
+The selected runner folder or its shared link changed. ||| Папку вибраного раннера або її посилання на спільні збереження змінено.
+A saved original already exists. ||| Копія початкових збережень уже існує.
+Shared save backups ||| Резервні копії спільних збережень
+Move back to the default folder ||| Повернути до стандартної папки
+Move shared saves to this folder? ||| Перемістити спільні збереження до цієї папки?
+Private saves and backup history will stay where they are. ||| Особисті збереження та історія резервних копій залишаться на місці.
+Restore the shared backup from {0}? ||| Відновити спільну резервну копію від {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Спільний прогрес буде замінено для всіх підключених засобів запуску. Спочатку лаунчер перевірить резервну копію. Особисті збереження не зміняться.
+Shared saves and the best independent save each get {0} backup slots. ||| Спільні збереження та найкраще окреме збереження мають по {0} слотів для резервних копій.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Керуйте лаунчером контролером Xbox (XInput): хрестовина або лівий стик — переміщення, A — вибір, B — назад, LB/RB — перемикання сторінок. Призупиняється, поки запущена гра. Геймпади PlayStation працюють через Steam Input або DS4Windows.
 New ||| Нове
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Ще не знайдено. Запустіть CNF один раз, щоб створилася папка data\\TITLE_ID\\saves, потім натисніть «Перезавантажити».

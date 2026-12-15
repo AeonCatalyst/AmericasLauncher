@@ -246,7 +246,11 @@ public partial class MainWindow
     private async Task UpdateSessionBackupAsync()
     {
         DateTime? newest = null;
-        try { newest = await Task.Run(() => BackupStore.List().Select(e => (DateTime?)e.CreatedUtc).Max()); }
+        try
+        {
+            var store = _sessionKey is { } key && SessionSource(key)?.Shared != null ? _sharedSaves.Backups : BackupStore;
+            newest = await Task.Run(() => store.List().Select(e => (DateTime?)e.CreatedUtc).Max());
+        }
         catch { /* shown as none */ }
         SessionBackupText.Text = newest is { } when
             ? when.ToLocalTime().ToString(when.ToLocalTime().Date == DateTime.Today ? "t" : "d")
@@ -370,18 +374,14 @@ public partial class MainWindow
     /// <summary>The saves source of the running game, as Save Backup lists it.</summary>
     private BackupSource? SessionSource(string key)
     {
-        var label = key == "nvidia" ? "Darner"
-            : key == "revictory" ? "ReVIctory"
-            : SessionCnf(key) switch
-            {
-                CnfRunner.Original => "Original CNF",
-                CnfRunner.Community => "Larpcity (Community)",
-                CnfRunner.Amd => "Larp-AMD",
-                CnfRunner.Gimzzy => "Gimzzy",
-                _ => SessionProfile(key) is not { IsCustom: false } profile ? null
-                    : IsVodka(profile) ? "Vodka" : "VIctory Based Runners"
-            };
-        return label == null ? null : SaveBackupSources().FirstOrDefault(s => s.Label == label);
+        // Look up the playing profile before the backup list combines identical folders.
+        var id = SaveRunnerId(key);
+        var source = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == id);
+        if (source?.Saves is not { } folder) return null;
+        var state = _sharedSaves.ReadAvailable();
+        if (state != null && state.Runners.Any(r => string.Equals(r.Folder, folder, StringComparison.OrdinalIgnoreCase)))
+            return state.Busy ? null : SharedSource(state);
+        return _sharedSaves.ProtectionFor(state)(folder) ? null : source;
     }
 
     private string? SessionModsFolder(string key)

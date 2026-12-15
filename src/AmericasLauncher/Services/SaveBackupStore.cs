@@ -18,6 +18,9 @@ public sealed class SaveBackupStore
     private const string FilePrefix = "backup-";
     private const string DeletingSuffix = ".deleting";
 
+    public sealed record SaveOrigin(string Id, string Name);
+    public sealed record SharedSlot(SaveScanner.SaveSlot Save, SaveOrigin? WrittenBy);
+
     public sealed class Entry
     {
         public string File { get; set; } = "";
@@ -36,6 +39,11 @@ public sealed class SaveBackupStore
         public bool Manual { get; set; }
         /// <summary>A free note, e.g. "Before restore".</summary>
         public string Note { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<SharedSlot>? SharedSlots { get; set; }
+        /// <summary>Game title ID for the shared group. Title above is the mission name.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? SharedTitle { get; set; }
     }
 
     public enum Outcome { Created, Unchanged, AllLocked }
@@ -50,6 +58,22 @@ public sealed class SaveBackupStore
     public string Root { get; }
 
     public string PathOf(Entry e) => Path.Combine(Root, e.File);
+
+    /// <summary>Copies a folder; files the game holds open are still read (FileShare.ReadWrite).</summary>
+    internal static void CopySnapshot(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var dir in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, dir)));
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(to, Path.GetRelativePath(from, file));
+            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var output = File.Create(target))
+                input.CopyTo(output);
+            File.SetLastWriteTimeUtc(target, File.GetLastWriteTimeUtc(file));
+        }
+    }
 
     /// <summary>The backups, newest first. Entries whose zip is gone are dropped.</summary>
     public List<Entry> List()
@@ -70,7 +94,8 @@ public sealed class SaveBackupStore
     /// <paramref name="hash"/> is <see cref="SaveScanner.ContentHash"/> of the folder, worked out by the caller.
     /// <paramref name="sourcePath"/> is the folder the save came from, when <paramref name="saves"/> is a snapshot of it.
     /// </summary>
-    public Result Create(string saves, string source, string hash, SaveScanner.SaveSummary summary, bool manual, string note = "", string? sourcePath = null)
+    public Result Create(string saves, string source, string hash, SaveScanner.SaveSummary summary, bool manual,
+        string note = "", string? sourcePath = null, IReadOnlyList<SharedSlot>? sharedSlots = null, string? sharedTitle = null)
     {
         lock (_gate)
         {
@@ -78,7 +103,13 @@ public sealed class SaveBackupStore
             var raw = Load();
             var list = raw.Where(e => System.IO.File.Exists(PathOf(e))).ToList();
             var adopted = AdoptOrphans(list);
-            var same = list.FirstOrDefault(e => e.Hash == hash);
+            // A matching index row is not proof the player can restore it. Reuse a shared
+            // backup only if the actual archive and slot owners still match.
+            var same = list.FirstOrDefault(e => e.Hash == hash && (sharedTitle == null ||
+                (e.SharedTitle == sharedTitle && e.SharedSlots != null && sharedSlots != null
+                    && e.SharedSlots.Select(s => (s.Save.Identity, s.WrittenBy)).OrderBy(s => s.Identity)
+                        .SequenceEqual(sharedSlots.Select(s => (s.Save.Identity, s.WrittenBy)).OrderBy(s => s.Identity))
+                    && VerifiedCopy(PathOf(e), hash))));
             if (same != null)
             {
                 if (list.Count != raw.Count || adopted) Write(list);
@@ -101,6 +132,11 @@ public sealed class SaveBackupStore
                 file = FilePrefix + now.ToString("yyyyMMdd-HHmmss") + "-" + n + ".zip";
             var path = Path.Combine(Root, file);
             WriteZip(saves, path);
+            if (sharedTitle != null && !VerifiedCopy(path, hash))
+            {
+                TryDelete(path);
+                throw new IOException("Could not verify the shared save backup. No earlier backup was removed.");
+            }
 
             var entry = new Entry
             {
@@ -116,6 +152,8 @@ public sealed class SaveBackupStore
                 Bytes = new FileInfo(path).Length,
                 Manual = manual,
                 Note = note,
+                SharedSlots = sharedSlots,
+                SharedTitle = sharedTitle,
             };
             list.Add(entry);
 
@@ -160,6 +198,20 @@ public sealed class SaveBackupStore
                 TryDelete(pending);
             var removed = stagedDeletes.Select(x => x.Old).ToList();
             return new Result(Outcome.Created, entry, removed);
+        }
+    }
+
+    private static bool VerifiedCopy(string path, string hash)
+    {
+        try
+        {
+            var matches = false;
+            VerifiedZip.WithSaves(path, path, folder => matches = SaveScanner.ContentHash(folder) == hash);
+            return matches;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 
@@ -271,7 +323,11 @@ public sealed class SaveBackupStore
         try
         {
             if (!System.IO.File.Exists(path)) return new List<Entry>();
-            return JsonSerializer.Deserialize<List<Entry>>(System.IO.File.ReadAllText(path)) ?? new List<Entry>();
+            var entries = JsonSerializer.Deserialize<List<Entry>>(System.IO.File.ReadAllText(path)) ?? [];
+            // Rotation and restore may only touch backup archives directly under this root.
+            return entries.Where(e => e?.File != null && e.File.StartsWith(FilePrefix, StringComparison.OrdinalIgnoreCase)
+                && e.File.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                && !e.File.Contains(':') && Path.GetFileName(e.File) == e.File).ToList();
         }
         catch (JsonException)
         {

@@ -1282,6 +1282,40 @@ Install failed:  ||| 安裝失敗：
 Launch Options ||| 啟動選項
 Launcher Language ||| 啟動器語言
 Move folder ||| 移動資料夾
+Shared saves ||| 共用存檔
+Share progress across runners and keep each runner’s original saves. ||| 在執行器之間共用進度，並保留每個執行器的原始存檔。
+Sharing with {0} ||| 與下列執行器共用：{0}
+Shared progress is kept. Turn on to resume or change runners. ||| 已保留共用進度。開啟後可繼續遊戲或變更執行器。
+Shared save folder ||| 共用存檔資料夾
+View saves ||| 檢視存檔
+Choose runners ||| 選擇執行器
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| 請為同一款遊戲選擇至少兩個執行器。系統會複製起始執行器的所有存檔。
+Use compatible save versions. The launcher does not merge or convert saves. ||| 請使用彼此相容的存檔版本。啟動器不會合併或轉換存檔。
+Start here ||| 從這裡開始
+Turn on ||| 開啟
+Resume shared saves ||| 繼續使用共用存檔
+Choose at least two runners. Progress made while sharing was off stays separate. ||| 請選擇至少兩個執行器。關閉共用期間的遊戲進度會分開保留。
+Resume ||| 繼續
+No readable saves ||| 沒有可讀取的存檔
+Different game title. ||| 遊戲不同。
+Start two runners for the same game and save in at least one of them. ||| 請分別用兩個執行器啟動同一款遊戲，並至少在其中一個執行器中儲存遊戲。
+Last saved by {0} ||| 上次儲存使用的執行器：{0}
+Unknown runner ||| 未知執行器
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| 要還原每個執行器的原始存檔嗎？共用進度將保留在此資料夾中。
+Could not read shared saves. Check the folder and refresh. ||| 無法讀取共用存檔。請檢查資料夾並重新整理。
+Finish the interrupted move or restore before playing. ||| 請先完成中斷的移動或還原作業，再開始遊戲。
+Turn off sharing to finish restoring the original saves. ||| 請關閉共用以完成原始存檔的還原。
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows 無法切換 {0} 的存檔資料夾。請關閉正在使用存檔資料夾或其子資料夾的檔案總管索引標籤和應用程式，然後再試一次。
+Close the game and wait for save or folder operations to finish first. ||| 請先關閉遊戲，並等候存檔或資料夾作業完成。
+The selected runner folder or its shared link changed. ||| 所選執行器的資料夾或其共用存檔連結已變更。
+A saved original already exists. ||| 原始存檔的複本已存在。
+Shared save backups ||| 共用存檔備份
+Move back to the default folder ||| 移回預設資料夾
+Move shared saves to this folder? ||| 要將共用存檔移至此資料夾嗎？
+Private saves and backup history will stay where they are. ||| 個人存檔和備份記錄會保留在原本的位置。
+Restore the shared backup from {0}? ||| 要還原 {0} 的共用備份嗎？
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| 這會取代所有參與共用之執行器的共用進度。啟動器會先驗證一份備份。個人存檔維持不變。
+Shared saves and the best independent save each get {0} backup slots. ||| 共用存檔和最佳獨立存檔各有 {0} 個備份欄位。
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| 使用 Xbox（XInput）控制器瀏覽啟動器：方向鍵或左搖桿移動，A 選取，B 返回，LB/RB 切換頁面。遊戲執行時暫停。PlayStation 控制器可透過 Steam Input 或 DS4Windows 使用。
 New ||| 新增
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| 尚未找到。請先啟動一次 CNF 以建立 data\\TITLE_ID\\saves 資料夾，然後按下重新整理。

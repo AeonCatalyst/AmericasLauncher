@@ -28,6 +28,13 @@ try
     Reject(() => FolderTransfer.Move(source, source, quiet, total));
     Reject(() => FolderTransfer.CopyThenRemove(source, target, new Report(_ => throw new IOException("Interrupted")), total));
     Check(!Directory.Exists(target) && File.ReadAllText(Slot(source)) == "player");
+    var verified = false;
+    Reject(() => FolderTransfer.CopyThenRemove(source, target, quiet, total, verifyCopy: staged =>
+    {
+        verified = File.ReadAllText(Slot(staged)) == "player" && File.Exists(Slot(source)) && !Directory.Exists(target);
+        throw new IOException("Verification failed");
+    }));
+    Check(verified && !Directory.Exists(target) && File.ReadAllText(Slot(source)) == "player");
     var arriving = Path.Combine(source, "new.txt");
     Reject(() => FolderTransfer.CopyThenRemove(source, target, new Report(_ => File.WriteAllText(arriving, "new")), total));
     Check(!Directory.Exists(target) && File.ReadAllText(arriving) == "new" && File.ReadAllText(Slot(source)) == "player");

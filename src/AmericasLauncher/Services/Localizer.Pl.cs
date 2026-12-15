@@ -1312,6 +1312,40 @@ GAME EXE (game_scarlett_master.exe) ||| PLIK EXE GRY (game_scarlett_master.exe)
 Install failed:  ||| Instalacja nie powiodła się: 
 Launch Options ||| Opcje uruchamiania
 Move folder ||| Przenieś folder
+Shared saves ||| Wspólne zapisy
+Share progress across runners and keep each runner’s original saves. ||| Udostępniaj postępy między runnerami, zachowując oryginalne zapisy każdego z nich.
+Sharing with {0} ||| Udostępniono runnerom {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Wspólne postępy zostają zachowane. Włącz udostępnianie, aby wznowić grę lub zmienić runnery.
+Shared save folder ||| Folder wspólnych zapisów
+View saves ||| Pokaż zapisy
+Choose runners ||| Wybierz runnery
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Wybierz co najmniej dwa runnery dla tej samej gry. Wszystkie zapisy z początkowego runnera zostaną skopiowane.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Używaj zgodnych wersji zapisów. Launcher nie łączy ani nie konwertuje zapisów.
+Start here ||| Zacznij tutaj
+Turn on ||| Włącz
+Resume shared saves ||| Wznów grę ze wspólnymi zapisami
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Wybierz co najmniej dwa runnery. Postępy osiągnięte przy wyłączonym udostępnianiu pozostaną oddzielne.
+Resume ||| Wznów
+No readable saves ||| Brak czytelnych zapisów
+Different game title. ||| Inna gra.
+Start two runners for the same game and save in at least one of them. ||| Uruchom dwa runnery dla tej samej gry i zapisz grę w co najmniej jednym z nich.
+Last saved by {0} ||| Ostatnio zapisano w {0}
+Unknown runner ||| Nieznany runner
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Przywrócić oryginalne zapisy każdego runnera? Wspólne postępy pozostaną w tym folderze.
+Could not read shared saves. Check the folder and refresh. ||| Nie udało się odczytać wspólnych zapisów. Sprawdź folder i odśwież widok.
+Finish the interrupted move or restore before playing. ||| Przed rozpoczęciem gry dokończ przerwane przenoszenie lub przywracanie.
+Turn off sharing to finish restoring the original saves. ||| Wyłącz udostępnianie, aby dokończyć przywracanie oryginalnych zapisów.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| System Windows nie mógł zmienić folderu zapisów dla {0}. Zamknij karty Eksploratora plików i aplikacje korzystające z folderów zapisów lub ich podfolderów, a następnie spróbuj ponownie.
+Close the game and wait for save or folder operations to finish first. ||| Zamknij grę i poczekaj na zakończenie operacji na zapisach lub folderach.
+The selected runner folder or its shared link changed. ||| Folder wybranego runnera lub jego łącze do wspólnych zapisów uległy zmianie.
+A saved original already exists. ||| Kopia oryginalnych zapisów już istnieje.
+Shared save backups ||| Kopie zapasowe wspólnych zapisów
+Move back to the default folder ||| Przenieś z powrotem do folderu domyślnego
+Move shared saves to this folder? ||| Przenieść wspólne zapisy do tego folderu?
+Private saves and backup history will stay where they are. ||| Prywatne zapisy i historia kopii zapasowych pozostaną na miejscu.
+Restore the shared backup from {0}? ||| Przywrócić wspólną kopię zapasową z {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Wspólny postęp zostanie zastąpiony we wszystkich dołączonych runnerach. Launcher najpierw sprawdzi kopię zapasową. Prywatne zapisy pozostaną bez zmian.
+Shared saves and the best independent save each get {0} backup slots. ||| Wspólne zapisy i najlepszy niezależny zapis mają po {0} miejsc na kopie zapasowe.
 New ||| Nowy
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Jeszcze nie znaleziono. Uruchom CNF raz, aby utworzyć folder data\\TITLE_ID\\saves, a następnie naciśnij Odśwież.
 Open this runner's GitHub page in your browser. ||| Otwórz stronę GitHub tego runnera w przeglądarce.

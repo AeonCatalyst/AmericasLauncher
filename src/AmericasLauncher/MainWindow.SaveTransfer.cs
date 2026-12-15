@@ -140,7 +140,8 @@ public partial class MainWindow
             LocBox.Show("That runner no longer has a saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var stem = chosen + "." + DateTime.Now.ToString("dd.MM.yyyy-HH.mm");
+        var origin = SaveJunction.PointsTo(saves, _sharedSaves.Folder) ? "Shared saves" : chosen;
+        var stem = origin + "." + DateTime.Now.ToString("dd.MM.yyyy-HH.mm");
         var zipPath = Path.Combine(LocalSavesRoot, LocalSavePrefix + stem + ".zip");
         for (var n = 2; File.Exists(zipPath); n++)
             zipPath = Path.Combine(LocalSavesRoot, LocalSavePrefix + stem + "-" + n + ".zip");

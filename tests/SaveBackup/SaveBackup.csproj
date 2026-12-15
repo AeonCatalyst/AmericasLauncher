@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="../../src/AmericasLauncher/Services/SaveScanner.cs" />
     <Compile Include="../../src/AmericasLauncher/Services/SaveBackupStore.cs" />
+    <Compile Include="../../src/AmericasLauncher/Services/VerifiedZip.cs" />
   </ItemGroup>
 </Project>

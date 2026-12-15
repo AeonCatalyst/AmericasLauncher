@@ -1282,6 +1282,40 @@ Install failed:  ||| Fallou a instalación:
 Launch Options ||| Opcións de inicio
 Launcher Language ||| Idioma do launcher
 Move folder ||| Mover cartafol
+Shared saves ||| Partidas compartidas
+Share progress across runners and keep each runner’s original saves. ||| Comparte o progreso entre runners e conserva as partidas orixinais de cada un.
+Sharing with {0} ||| Compártese con {0}
+Shared progress is kept. Turn on to resume or change runners. ||| Consérvase o progreso compartido. Activa a opción para continuar ou cambiar os runners.
+Shared save folder ||| Cartafol de partidas compartidas
+View saves ||| Ver partidas
+Choose runners ||| Escoller runners
+Choose at least two runners for the same game. All saves from the starting runner will be copied. ||| Escolle polo menos dous runners para o mesmo xogo. Copiaranse todas as partidas do runner inicial.
+Use compatible save versions. The launcher does not merge or convert saves. ||| Usa versións de partidas compatibles. O iniciador non combina nin converte as partidas.
+Start here ||| Comezar aquí
+Turn on ||| Activar
+Resume shared saves ||| Retomar as partidas compartidas
+Choose at least two runners. Progress made while sharing was off stays separate. ||| Escolle polo menos dous runners. O progreso acadado coa opción desactivada mantense separado.
+Resume ||| Retomar
+No readable saves ||| Non hai partidas lexibles
+Different game title. ||| Xogo diferente.
+Start two runners for the same game and save in at least one of them. ||| Inicia dous runners para o mesmo xogo e garda unha partida con polo menos un deles.
+Last saved by {0} ||| Última partida gardada con {0}
+Unknown runner ||| Runner descoñecido
+Restore each runner’s original saves? Shared progress will stay in this folder. ||| Restaurar as partidas orixinais de cada runner? O progreso compartido quedará neste cartafol.
+Could not read shared saves. Check the folder and refresh. ||| Non se puideron ler as partidas compartidas. Comproba o cartafol e actualiza a vista.
+Finish the interrupted move or restore before playing. ||| Remata o traslado ou a restauración interrompidos antes de xogar.
+Turn off sharing to finish restoring the original saves. ||| Desactiva a opción de compartir para rematar de restaurar as partidas orixinais.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows non puido cambiar o cartafol de partidas de {0}. Pecha as lapelas do Explorador de ficheiros e as aplicacións que usen os cartafoles de partidas ou os seus subcartafoles e téntao de novo.
+Close the game and wait for save or folder operations to finish first. ||| Pecha o xogo e agarda a que rematen as operacións coas partidas ou cos cartafoles.
+The selected runner folder or its shared link changed. ||| O cartafol do runner seleccionado ou a súa ligazón compartida cambiou.
+A saved original already exists. ||| Xa existe unha copia do orixinal.
+Shared save backups ||| Copias de partidas compartidas
+Move back to the default folder ||| Volver ao cartafol predeterminado
+Move shared saves to this folder? ||| Mover as partidas compartidas a este cartafol?
+Private saves and backup history will stay where they are. ||| As partidas privadas e o historial de copias de seguranza quedarán onde están.
+Restore the shared backup from {0}? ||| Restaurar a copia compartida do {0}?
+This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| Substituirase o progreso compartido de todos os executores participantes. Primeiro verificarase unha copia de seguranza. As partidas privadas non cambiarán.
+Shared saves and the best independent save each get {0} backup slots. ||| Hai {0} espazos para as partidas compartidas e outros tantos para a mellor partida independente.
 Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Navega polo launcher cun mando de Xbox (XInput): cruceta ou stick esquerdo para moverte, A para seleccionar, B para volver, LB/RB para cambiar de páxina. Detense mentres hai un xogo en execución. Os mandos de PlayStation funcionan a través de Steam Input ou DS4Windows.
 New ||| Novo
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| Aínda non se atopou. Inicia CNF unha vez para que se cree o cartafol data\\TITLE_ID\\saves e logo preme en Actualizar.
