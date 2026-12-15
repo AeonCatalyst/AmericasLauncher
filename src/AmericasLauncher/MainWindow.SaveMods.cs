@@ -335,7 +335,9 @@ public partial class MainWindow
         var profile = family ?? _profiles.FirstOrDefault(IsVodkaOnly);
         var normal = Path.Combine(RunnerService.VodkaRootFor(profile), "data");
         if (profile == null) return normal;
-        var data = VodkaOption(profile, "LARP_DATA_DIR");
+        if (IsKovak(profile))
+            return VodkaOption(profile, "KOVAK_DATA_DIR") is { Length: > 0 } kovakData ? VodkaOptionPath(profile, kovakData) : normal;
+        var data = VodkaOption(profile, EnvPrefix(profile) + "DATA_DIR");
         if (data == null)
         {
             if (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;

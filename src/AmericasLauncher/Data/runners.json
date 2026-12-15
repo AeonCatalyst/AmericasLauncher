@@ -240,6 +240,36 @@
     "isNew": true
   },
   {
+    "id": "kovak",
+    "name": "Project-Kovak",
+    "gitUrl": "https://github.com/wagnur/Project-Kovak",
+    "dependencies": [
+      {
+        "name": "Git",
+        "wingetId": "Git.Git",
+        "check": "command:git"
+      },
+      {
+        "name": "Visual Studio Build Tools (C++)",
+        "wingetId": "Microsoft.VisualStudio.2022.BuildTools",
+        "check": "vsbuildtools",
+        "wingetOverride": "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+      },
+      {
+        "name": "Rust (rustup)",
+        "wingetId": "Rustlang.Rustup",
+        "check": "command:rustup"
+      }
+    ],
+    "buildCommands": [
+      "set \"RUSTFLAGS=-C target-cpu=x86-64-v3\"",
+      "cargo build --release --locked -p kovak --target x86_64-pc-windows-msvc"
+    ],
+    "exe": "target\\x86_64-pc-windows-msvc\\release\\kovak.exe",
+    "launchArgs": "run \"{gameExe}\" --execute",
+    "notes": "Project-Kovak (wagnur): Xbox Series compatibility runtime for NVIDIA RTX cards. Download the source and press Build, then Launch Game. Choose Series S or Series X with the switch. Game Settings holds the KOVAK_* options and the game's settings.ini. Needs a D3D12 card with x86-64-v3 CPU (AMD RDNA2+ is experimental)."
+  },
+  {
     "id": "vodka-rdna",
     "name": "Vodka-RDNA",
     "gitUrl": "https://github.com/VGLALALA/vodka-rdna",

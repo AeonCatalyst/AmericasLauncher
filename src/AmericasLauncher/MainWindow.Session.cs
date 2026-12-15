@@ -389,7 +389,7 @@ public partial class MainWindow
         if (key == "nvidia") return Path.Combine(VictoryHome(), "mods");
         if (SessionCnf(key) is { } cnf) return Path.Combine(CnfFolderFor(cnf), "mods");
         if (SessionProfile(key) is not { IsCustom: false } profile) return null;
-        return IsVodka(profile) ? Path.Combine(RunnerService.VodkaRootDirectory, "mods") : Path.Combine(VictoryBasedHome(), "mods");
+        return IsVodka(profile) ? RunnerService.VodkaModsFor(profile) : Path.Combine(VictoryBasedHome(), "mods");
     }
 
     private async void SessionBackup_Click(object sender, RoutedEventArgs e)

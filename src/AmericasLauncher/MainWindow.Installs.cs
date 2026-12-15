@@ -175,7 +175,7 @@ public partial class MainWindow
     {
         // Vodka-RDNA keeps its saves in its own folder (not the one the Vodka folder buttons change).
         var root = RunnerService.VodkaRootFor(profile);
-        if (profile.Id == "vodka-rdna") return [("Open saves and mods folder", () => Reveal(root))];
+        if (profile.Id is "vodka-rdna" or "kovak") return [("Open saves and mods folder", () => Reveal(root))];
         var more = new List<(string, Action)>
         {
             ("Open saves and mods folder", () => Reveal(RunnerService.VodkaRootDirectory)),

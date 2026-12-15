@@ -19,6 +19,7 @@ public partial class MainWindow
 
     private static readonly VodkaToggle[] VodkaToggles =
     {
+        // Project-Kovak always renders with hardware ray tracing (the launcher sends it), so no switch is shown for it.
         new("Hardware ray tracing", "LARP_RT", "hardware", "off", true),
         new("Ultrawide", "LARP_ULTRAWIDE", "1", "0", false),
         new("Weather fix", "LARP_WEATHER_FIX", "1", "", false),
@@ -43,13 +44,13 @@ public partial class MainWindow
             Margin = new Thickness(0, 12, 0, 4),
         };
 
-        foreach (var toggle in VodkaToggles)
+        foreach (var toggle in VodkaToggles.Where(t => !(IsKovak(profile) && t.Key == "LARP_RT")))
         {
             var current = toggle;
             var box = new CheckBox
             {
                 Content = current.Label,
-                IsChecked = IsVodkaToggleOn(current, env),
+                IsChecked = IsVodkaToggleOn(current, env, EnvPrefix(profile)),
                 Margin = new Thickness(0, 0, 12, 8),
                 Foreground = Themed("Text.Body"),
             };
@@ -76,16 +77,20 @@ public partial class MainWindow
         panel.Children.Add(skip);
     }
 
-    private static bool IsVodkaToggleOn(VodkaToggle toggle, IDictionary<string, string> env) =>
-        env.TryGetValue(toggle.Key, out var value) ? value == toggle.OnValue : toggle.DefaultOn;
+    /// <summary>The variable a toggle writes for this runner: LARP_X for Vodka, KOVAK_X for Project-Kovak.</summary>
+    private static string ToggleVar(VodkaToggle toggle, string prefix) => prefix + toggle.Key["LARP_".Length..];
+
+    private static bool IsVodkaToggleOn(VodkaToggle toggle, IDictionary<string, string> env, string prefix) =>
+        env.TryGetValue(ToggleVar(toggle, prefix), out var value) ? value == toggle.OnValue : toggle.DefaultOn;
 
     private void SetVodkaToggle(RunnerProfile profile, VodkaToggle toggle, bool on)
     {
         var options = _launchStore.Get(profile.Id);
         var env = new Dictionary<string, string>(options?.Env ?? new(), StringComparer.OrdinalIgnoreCase);
         var value = on ? toggle.OnValue : toggle.OffValue;
-        if (value == "") env.Remove(toggle.Key);
-        else env[toggle.Key] = value;
+        var key = ToggleVar(toggle, EnvPrefix(profile));
+        if (value == "") env.Remove(key);
+        else env[key] = value;
         SaveVodkaOptions(profile, env, options?.ExtraArgs ?? "");
     }
 

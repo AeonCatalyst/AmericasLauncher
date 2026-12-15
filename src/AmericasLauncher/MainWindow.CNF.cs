@@ -360,6 +360,8 @@ public partial class MainWindow
 
     private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka-rdna", sender, e);
 
+    private void CnfCardKovak_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("kovak", sender, e);
+
     /// <summary>Shows one Vodka family card (Vodka or Vodka-RDNA). Clicking the card that is already shown looks for updates.</summary>
     private void OpenVodkaFamily(string id, object sender, RoutedEventArgs e)
     {
@@ -487,6 +489,7 @@ public partial class MainWindow
         {
             case "vodka": CnfCardVodka_Click(sender, e); break;
             case "vodka-rdna": CnfCardVodkaRdna_Click(sender, e); break;
+            case "kovak": CnfCardKovak_Click(sender, e); break;
             case "community": CnfCardCommunity_Click(sender, e); break;
             case "original": CnfSelectRunner(CnfRunner.Original); break;
             case "amd": CnfSelectRunner(CnfRunner.Amd); break;
@@ -535,6 +538,24 @@ public partial class MainWindow
             {
                 CnfCardVodkaRdnaIcon.Text = rdnaUpdate ? "\uE895" : rdnaInstalled ? "\uE73E" : "\uE896";
                 CnfCardVodkaRdnaIcon.SetResourceReference(TextBlock.ForegroundProperty, rdnaInstalled ? "Text.Heading" : "Text.Muted");
+            }
+        }
+        if (CnfCardKovak != null)
+        {
+            CnfCardKovak.Tag = _vodkaOnCnf && _vodkaFamilyId == "kovak" ? "Selected" : null;
+            var kovak = RuntimeKovakProfile();
+            var kovakInstalled = kovak != null && _runners.IsInstalled(kovak);
+            var kovakUpdate = kovakInstalled && kovak?.HealthState == RunnerHealthState.UpdateAvailable;
+            if (CnfCardKovakTint != null)
+            {
+                if (kovakInstalled) CnfCardKovakTint.SetResourceReference(Border.BackgroundProperty, kovakUpdate ? "Status.Warning" : "Status.Success");
+                else CnfCardKovakTint.Background = System.Windows.Media.Brushes.Transparent;
+                DimPortrait(CnfCardKovakTint, kovakInstalled);
+            }
+            if (CnfCardKovakIcon != null)
+            {
+                CnfCardKovakIcon.Text = kovakUpdate ? "\uE895" : kovakInstalled ? "\uE73E" : "\uE896";
+                CnfCardKovakIcon.SetResourceReference(TextBlock.ForegroundProperty, kovakInstalled ? "Text.Heading" : "Text.Muted");
             }
         }
         var rows = new (CnfRunner Runner, Button Card, Border Tint, TextBlock Icon)[]

@@ -15,7 +15,10 @@ internal static class VodkaBuild
         var commands = runner.BuildCommands;
         var paired = runner.Id is "vodka" or "vodka-rdna" && commands.Count >= 2
             && commands[0] == $"set \"RUSTFLAGS={Target}\""
-            && commands[1] == "cargo build --release --locked -p larp";
+            && commands[1] == "cargo build --release --locked -p larp"
+            || runner.Id == "kovak" && commands.Count >= 2
+            && commands[0] == $"set \"RUSTFLAGS={Target}\""
+            && commands[1] == "cargo build --release --locked -p kovak --target x86_64-pc-windows-msvc";
         for (var i = paired ? 1 : 0; i < commands.Count; i++)
             yield return (commands[i], paired && i == 1);
     }

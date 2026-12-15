@@ -27,7 +27,15 @@ public sealed class RunnerService
     public static string VodkaRdnaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.vglalala.vodka-rdna");
 
     /// <summary>The root folder of a Vodka family runner: Vodka's chosen folder, or Vodka-RDNA's own.</summary>
-    public static string VodkaRootFor(RunnerProfile? p) => p?.Id == "vodka-rdna" ? VodkaRdnaRoot : VodkaRootDirectory;
+    public static string VodkaRootFor(RunnerProfile? p) => p?.Id switch
+    {
+        "vodka-rdna" => VodkaRdnaRoot,
+        "kovak" => KovakRoot,
+        _ => VodkaRootDirectory,
+    };
+
+    /// <summary>Project-Kovak keeps its data, cache and mods in its own folder (KOVAK_DATA_DIR, KOVAK_CACHE_DIR, KOVAK_MODS_DIR).</summary>
+    public static string KovakRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.kovak");
 
     /// <summary>The mods folder of a Vodka family runner (LARP_MODS_DIR).</summary>
     public static string VodkaModsFor(RunnerProfile? p) => Path.Combine(VodkaRootFor(p), "mods");
@@ -634,7 +642,7 @@ public sealed class RunnerService
     }
 
     /// <summary>Runners that use the Stable / Experimental source channels (Vodka and VIctory-Bogdy).</summary>
-    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "vodka-rdna" or "victory-bogdy";
+    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "vodka-rdna" or "victory-bogdy" or "kovak";
 
     /// <summary>
     /// True for the lines git prints when the server answered that the repository does not exist (or, for a deleted or
@@ -906,7 +914,7 @@ public sealed class RunnerService
         VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
-            if (p.Id is "vodka" or "vodka-rdna" && dependency.Check == "vsbuildtools")
+            if (p.Id is "vodka" or "vodka-rdna" or "kovak" && dependency.Check == "vsbuildtools")
             {
                 // An old C++ workload is installed, but it cannot compile libdeflate. Do not silently modify it.
                 if (!await _dependencies.IsInstalledAsync(dependency, ct)

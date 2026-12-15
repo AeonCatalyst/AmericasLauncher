@@ -46,7 +46,7 @@ public partial class MainWindow
         if (vodka == null || !IsVarIableIn(RunnerService.VodkaModsDirectory)) return;
         var toggle = VodkaToggles.First(t => t.Key == "LARP_WEATHER_FIX");
         var env = _launchStore.Get(vodka.Id)?.Env ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (IsVodkaToggleOn(toggle, env)) SetVodkaToggle(vodka, toggle, false);
+        if (IsVodkaToggleOn(toggle, env, EnvPrefix(vodka))) SetVodkaToggle(vodka, toggle, false);
     }
 
     /// <summary>True when VarIable is installed for Vodka, so the Weather fix checkbox must be locked.</summary>

@@ -29,6 +29,7 @@ public partial class MainWindow
         new("gimzzy", "Gimzzy", () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
         new("vodka", "Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", ""),
         new("vodka-rdna", "Vodka-RDNA", () => { var p = RuntimeRdnaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", ""),
+        new("kovak", "Project-Kovak", () => { var p = RuntimeKovakProfile(); return p == null ? null : VodkaOutputDir(p); }, "kovak.exe", ""),
         new("minixs", "MiniXS", () => MiniXsService.Dir, "MiniXS.exe", ""),
     ];
 
@@ -184,7 +185,7 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> InstallRuntimeComponentAsync(RuntimeRunner runner, string component, Action<string> show)
     {
-        var profile = runner.Id == "vodka-rdna" ? RuntimeRdnaProfile() : RuntimeVodkaProfile();
+        var profile = runner.Id switch { "vodka-rdna" => RuntimeRdnaProfile(), "kovak" => RuntimeKovakProfile(), _ => RuntimeVodkaProfile() };
         if (profile == null) { show("Vodka profile not found; its source supplies the runtime script."); return false; }
         if (runner.Id == "minixs")
         {
@@ -246,7 +247,8 @@ public partial class MainWindow
     /// </summary>
     private static bool TryRuntimeSet(string runnerId, Dictionary<string, RuntimeCheck.RuntimeSet> manifest, out RuntimeCheck.RuntimeSet set)
     {
-        if (runnerId is "vodka" or "vodka-rdna") return manifest.TryGetValue(runnerId, out set!);
+        // Project-Kovak needs the same runtime files as Vodka (its own source lists them the same way).
+        if (runnerId is "vodka" or "vodka-rdna" or "kovak") return manifest.TryGetValue(runnerId == "kovak" ? "vodka" : runnerId, out set!);
         if (runnerId == "minixs")
         {
             // MiniXS: the components of its own list (the same files as the MiniXS runtime dialog).
@@ -324,7 +326,11 @@ public partial class MainWindow
         _profiles.FirstOrDefault(p => p.Id == "vodka-rdna") ?? _launchProfiles.FirstOrDefault(p => p.Id == "vodka-rdna");
 
     /// <summary>True for the Vodka family runner ids (Vodka and Vodka-RDNA).</summary>
-    private static bool IsVodkaId(string? id) => id is "vodka" or "vodka-rdna";
+    private static bool IsVodkaId(string? id) => id is "vodka" or "vodka-rdna" or "kovak";
+
+    /// <summary>Project-Kovak: its own source supplies its runtime script and build output.</summary>
+    private RunnerProfile? RuntimeKovakProfile() =>
+        _profiles.FirstOrDefault(p => p.Id == "kovak") ?? _launchProfiles.FirstOrDefault(p => p.Id == "kovak");
 
     private static string RuntimeSummary(int ok, int total) => $"{ok} of {total}";
 

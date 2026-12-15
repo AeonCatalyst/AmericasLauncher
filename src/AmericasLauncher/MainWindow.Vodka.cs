@@ -48,13 +48,19 @@ public partial class MainWindow
     });
 
     /// <summary>Vodka and Vodka-RDNA: the same launcher code, one card each (Larp Based, under Vodka).</summary>
-    private static bool IsVodka(RunnerProfile? profile) => profile?.Id is "vodka" or "vodka-rdna";
+    private static bool IsVodka(RunnerProfile? profile) => profile?.Id is "vodka" or "vodka-rdna" or "kovak";
+
+    /// <summary>Project-Kovak: the same panel as Vodka, with its own KOVAK_* options and settings file.</summary>
+    private static bool IsKovak(RunnerProfile? profile) => profile?.Id == "kovak";
+
+    /// <summary>The environment prefix of a Vodka family runner's options: LARP_ for Vodka, KOVAK_ for Project-Kovak.</summary>
+    private static string EnvPrefix(RunnerProfile? profile) => IsKovak(profile) ? "KOVAK_" : "LARP_";
 
     /// <summary>Only the original Vodka: the runtime, mods and settings lookups that belong to Vodka's own source.</summary>
     private static bool IsVodkaOnly(RunnerProfile? profile) => profile?.Id == "vodka";
 
     /// <summary>The config key Vodka and Vodka-RDNA keep their console and resolution under.</summary>
-    private static string VodkaKey(RunnerProfile? profile) => profile?.Id == "vodka-rdna" ? "vodka-rdna" : "vodka";
+    private static string VodkaKey(RunnerProfile? profile) => IsKovak(profile) ? "kovak" : profile?.Id == "vodka-rdna" ? "vodka-rdna" : "vodka";
 
     /// <summary>
     /// The Install / Update source, Build and Runtime buttons. Vodka gets its own labels; other runners keep
