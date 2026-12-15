@@ -1042,7 +1042,7 @@ public sealed class RunnerService
         if (p.Id is "vodka" or "vodka-rdna")
         {
             // The runners.json build no longer copies the pack: install it here, checked against its hashes.
-            if (!VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), log))
+            if (!VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log))
                 return false;
         }
 
