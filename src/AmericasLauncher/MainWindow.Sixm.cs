@@ -29,8 +29,15 @@ public partial class MainWindow
     private static bool IsSixmZip(string name) => name.StartsWith("sixm-mod-", StringComparison.OrdinalIgnoreCase)
         && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
 
-    private List<string> SixmInstalledRunners() =>
-        ModRunnerNames.Where(n => ModsDirFor(n) is { } dir && IsSixmIn(dir)).ToList();
+    // Both the status and Delete need the mods folder, which can be separate from the runner's exe folder.
+    private List<(MenyooRunner Runner, string Dir)> SixmInstalledRunners()
+    {
+        var installed = new List<(MenyooRunner, string)>();
+        foreach (var runner in MenyooRunners())
+            if (ModRunnerNames.Contains(runner.Name) && ModsDirFor(runner.Name) is { } dir && IsSixmIn(dir))
+                installed.Add((runner, dir));
+        return installed;
+    }
 
     private void RefreshSixmState()
     {
@@ -38,7 +45,7 @@ public partial class MainWindow
         var installed = SixmInstalledRunners();
         SixmRunnersText.Text = installed.Count == 0
             ? "Not installed for any runner."
-            : "Installed for: " + string.Join(", ", installed);
+            : "Installed for: " + string.Join(", ", installed.Select(row => row.Runner.Name));
     }
 
     private void SixmGitHub_Click(object sender, RoutedEventArgs e) =>
@@ -173,11 +180,10 @@ public partial class MainWindow
     private void SixmDelete_Click(object sender, RoutedEventArgs e)
     {
         if (_sixmBusy) return;
-        var target = PickModRunner("Delete SixM", (_, dir) => IsSixmIn(dir),
+        var target = AskRunnerFromRows("Delete SixM", "Choose a runner", SixmInstalledRunners(),
             "SixM is not installed for any runner.");
         if (target is not { } picked) return;
 
-        var modsDir = ModsDirFor(picked.Runner.Name)!;
         if (LocBox.Show($"Delete SixM from {picked.Runner.Name}?", "Delete SixM",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
@@ -185,7 +191,7 @@ public partial class MainWindow
         {
             foreach (var file in SixmFiles)
             {
-                var path = Path.Combine(modsDir, file);
+                var path = Path.Combine(picked.Dir, file);
                 if (File.Exists(path)) File.Delete(path);
             }
             SixmStatusText.Text = $"Removed from {picked.Runner.Name}.";

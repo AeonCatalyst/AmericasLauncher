@@ -50,9 +50,12 @@ public partial class MainWindow
     }
 
     /// <summary>Asks which runner to use. Null when cancelled or when no runner qualifies (the user is told why).</summary>
-    private (MenyooRunner Runner, string Dir)? MenyooAskRunner(string title, Func<MenyooRunner, string, bool> usable, string noneText)
+    private (MenyooRunner Runner, string Dir)? MenyooAskRunner(string title, Func<MenyooRunner, string, bool> usable, string noneText) =>
+        AskRunnerFromRows(title, "Which runner is Menyoo for?", MenyooWhere(usable), noneText);
+
+    private (MenyooRunner Runner, string Dir)? AskRunnerFromRows(string title, string prompt,
+        List<(MenyooRunner Runner, string Dir)> rows, string noneText)
     {
-        var rows = MenyooWhere(usable);
         if (rows.Count == 0)
         {
             LocBox.Show(noneText, title, MessageBoxButton.OK, MessageBoxImage.Information);
@@ -77,7 +80,7 @@ public partial class MainWindow
             if (idx >= 0) chosen = rows[idx];
             win.Close();
         };
-        var body = new List<UIElement> { Txt("Which runner is Menyoo for?", 14, "Text.Heading") };
+        var body = new List<UIElement> { Txt(prompt, 14, "Text.Heading") };
         body.AddRange(radios);
         win.Content = DialogLayout(body, ok, cancel);
         win.ShowDialog();
