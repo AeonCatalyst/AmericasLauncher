@@ -229,7 +229,7 @@
           },
           {
             "name": "LARP_XESS_PATH",
-            "value": "{sourceDir}\\target\\release",
+            "value": "{sourceDir}\\target\\release\\xess",
             "desc": "Intel XeSS files from the Runtime download."
           }
         ]
@@ -322,7 +322,7 @@
           },
           {
             "name": "LARP_XESS_PATH",
-            "value": "{sourceDir}\\target\\release",
+            "value": "{sourceDir}\\target\\release\\xess",
             "desc": "Intel XeSS files from the Runtime download."
           }
         ]
