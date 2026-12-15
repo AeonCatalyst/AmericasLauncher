@@ -29,6 +29,7 @@ public partial class MainWindow
         bool enable = SharedSavesToggle.IsChecked == true;
         ShowSharedSwitch(!enable);
         if (_choosingSharedSaves || _switchingSaves) return;
+        string? warning = null;
         _choosingSharedSaves = true;
         try
         {
@@ -60,7 +61,7 @@ public partial class MainWindow
                 await SetSharedSavesEnabledAsync(false);
             }
         }
-        catch (Exception ex) { LocBox.Show(ex.Message, "Shared saves", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        catch (Exception ex) { warning = ex.Message; }
         finally
         {
             _choosingSharedSaves = false;
@@ -68,6 +69,7 @@ public partial class MainWindow
             UpdateAutoSaveButtons();
             if (SaveBackupView.IsVisible) await RefreshSaveBackupPageAsync();
         }
+        if (warning != null) LocBox.Show(warning, "Shared saves", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private async void SharedFolderView_Click(object sender, RoutedEventArgs e)

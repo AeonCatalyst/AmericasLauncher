@@ -22,6 +22,24 @@ static void Blocked(Action action, string message)
     throw new Exception("Allowed " + message);
 }
 
+// Like an Explorer tab, the watcher holds an open directory handle below saves.
+static FileSystemWatcher HoldSubfolder(string folder) =>
+    new(Path.Combine(folder, "user", "profile")) { EnableRaisingEvents = true };
+
+static void CheckRenameBlocked(Action action, Runner runner, string source)
+{
+    try { action(); }
+    catch (IOException ex)
+    {
+        Check(ex.InnerException is IOException or UnauthorizedAccessException
+            && ex.Message.Contains(runner.Name) && ex.Message.Contains(source)
+            && ex.Message.Contains("File Explorer") && ex.Message.Contains("try again"),
+            "blocked rename identifies the runner, folder and remedy for " + runner.Name);
+        return;
+    }
+    throw new Exception("Renamed an in-use folder for " + runner.Name);
+}
+
 static string Write(string saves, string container, string title, int version = 18)
 {
     var folder = Directory.CreateDirectory(Path.Combine(saves, "user", "profile", container, "v" + version));
@@ -89,7 +107,7 @@ try
     Check(!Directory.Exists(root), "rejected setup did not publish a shared folder");
 
     using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
-        Blocked(() => store.Enable([a, b], a), "second runner locked");
+        CheckRenameBlocked(() => store.Enable([a, b], a), b, b.Folder);
     Check(SaveScanner.ContentHash(a.Folder) == originalA && SaveScanner.ContentHash(b.Folder) == originalB
         && !Directory.Exists(a.Original) && !Directory.Exists(b.Original), "failed switch restored both originals");
     Check(store.Read() is { Enabled: false }, "interrupted setup kept the verified shared copy");
@@ -218,14 +236,23 @@ try
     Write(a.Folder, "SARC0001", "Private progress");
     var privateHash = SaveScanner.ContentHash(a.Folder);
     Blocked(() => store.Enable([a, b], a), "overwriting retained progress");
+    foreach (var runner in new[] { a, b })
+    {
+        using (HoldSubfolder(runner.Folder))
+            CheckRenameBlocked(() => store.Enable([a, b], null), runner, runner.Folder);
+        Check(store.Read() is { Enabled: false, Switching: false, Previous.Count: 2 }
+            && !Path.Exists(a.Original) && !Path.Exists(b.Original)
+            && SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
+            && SaveScanner.ContentHash(store.Folder) == sharedHash, "failed resume preserves private and shared progress");
+    }
     store.Enable([a, b], null);
     Check(SaveScanner.ContentHash(a.Folder) == sharedHash && !Directory.Exists(c.Original), "resume with a different selection");
 
-    // Simulate an exit after restoring the first runner and removing the second junction.
-    File.WriteAllText(index, JsonSerializer.Serialize(store.Read()! with { Switching = true }));
-    Directory.Delete(a.Folder);
-    Directory.Move(a.Original, a.Folder);
-    Directory.Delete(b.Folder);
+    using (HoldSubfolder(b.Original))
+        CheckRenameBlocked(store.Disable, b, b.Original);
+    Check(store.Read() is { Switching: true } && SaveScanner.ContentHash(a.Folder) == privateHash
+        && !Path.Exists(b.Folder) && SaveScanner.ContentHash(b.Original) == originalB
+        && SaveScanner.ContentHash(store.Folder) == sharedHash, "blocked turn-off keeps the remaining original for recovery");
     new SharedSaves(root).Disable();
     Check(SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
         && SaveScanner.ContentHash(store.Folder) == sharedHash, "reopen and finish interrupted restore");

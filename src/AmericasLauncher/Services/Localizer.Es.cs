@@ -1332,6 +1332,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| No se pudieron leer las partidas compartidas. Comprueba la carpeta y actualiza la vista.
 Finish the interrupted move or restore before playing. ||| Completa el traslado o la restauración interrumpidos antes de jugar.
 Turn off sharing to finish restoring the original saves. ||| Desactiva el uso compartido para terminar de restaurar las partidas originales.
+Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows no pudo cambiar el nombre de la carpeta de partidas de {0}. Cierra las pestañas del Explorador de archivos y las aplicaciones que estén usando las carpetas de partidas o sus subcarpetas y vuelve a intentarlo.
 Close the game and wait for save or folder operations to finish first. ||| Cierra el juego y espera a que terminen las operaciones con las partidas o carpetas.
 The selected runner folder or its shared link changed. ||| La carpeta del runner seleccionado o su enlace compartido ha cambiado.
 A saved original already exists. ||| Ya existe una copia del original.

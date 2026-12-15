@@ -257,7 +257,7 @@ internal sealed partial class SharedSaves(string root)
             try { Restore(state); }
             catch (Exception undo)
             {
-                throw new IOException("Sharing stopped partway. Choose Turn off to finish restoring the original saves. " + undo.Message, error);
+                throw new IOException("Turn off sharing to finish restoring the original saves.\n\n" + undo.Message, error);
             }
             throw;
         }
@@ -274,13 +274,38 @@ internal sealed partial class SharedSaves(string root)
         {
             SaveJunction.Create(link, Folder);
             if (!SaveJunction.PointsTo(link, Folder)) throw new IOException("Could not verify shared saves for " + runner.Name);
-            FolderTransfer.CheckPath(runner.Folder);
-            Directory.Move(runner.Folder, runner.Original);
+            RenamePrivateSaves(runner, restoring: false);
             Directory.Move(link, runner.Folder);
         }
         finally
         {
             if (Directory.Exists(link)) Directory.Delete(link); // Never recursive. The target belongs to the player.
+        }
+    }
+
+    private static void RenamePrivateSaves(Runner runner, bool restoring)
+    {
+        const uint accessDenied = 0x80070005, sharingViolation = 0x80070020, lockViolation = 0x80070021;
+        var source = restoring ? runner.Original : runner.Folder;
+        var target = restoring ? runner.Folder : runner.Original;
+
+        // Windows can report access denied when Explorer has a subfolder open.
+        // Give short-lived handles a chance to close without retrying the entire switch.
+        for (int attempt = 0; ; attempt++)
+        {
+            FolderTransfer.CheckPath(source);
+            try
+            {
+                Directory.Move(source, target);
+                return;
+            }
+            catch (Exception ex) when (unchecked((uint)ex.HResult) is accessDenied or sharingViolation or lockViolation)
+            {
+                if (attempt == 2)
+                    throw new IOException($"Windows could not rename the save folder for {runner.Name}. "
+                        + "Close File Explorer tabs and apps using the save folders or their subfolders, then try again.\n\n" + source, ex);
+                Thread.Sleep(125);
+            }
         }
     }
 
@@ -321,7 +346,7 @@ internal sealed partial class SharedSaves(string root)
             }
             CheckOriginal(runner);
             if (SaveJunction.PointsTo(runner.Folder, Folder)) Directory.Delete(runner.Folder);
-            Directory.Move(runner.Original, runner.Folder); // Will never replace another directory.
+            RenamePrivateSaves(runner, restoring: true);
         }
         Write(Index, state with { Runners = [], Switching = false, Previous = state.Runners });
     }

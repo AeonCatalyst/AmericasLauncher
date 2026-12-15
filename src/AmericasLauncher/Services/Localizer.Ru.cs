@@ -1332,6 +1332,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| Не удалось прочитать общие сохранения. Проверьте папку и обновите список.
 Finish the interrupted move or restore before playing. ||| Перед игрой завершите прерванный перенос или восстановление.
 Turn off sharing to finish restoring the original saves. ||| Отключите общий доступ, чтобы завершить восстановление исходных сохранений.
+Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows не удалось переименовать папку сохранений {0}. Закройте вкладки Проводника и приложения, использующие папки сохранений или их подпапки, и повторите попытку.
 Close the game and wait for save or folder operations to finish first. ||| Закройте игру и дождитесь завершения операций с сохранениями или папками.
 The selected runner folder or its shared link changed. ||| Папка выбранного раннера или её ссылка на общие сохранения изменилась.
 A saved original already exists. ||| Копия исходных сохранений уже существует.
