@@ -126,6 +126,7 @@ internal static class PersianMessageBox
         }
         content.Children.Add(bar);
         dialog.Content = content;
+        ThemeService.ApplyWindowTheme(dialog);
         dialog.ShowDialog();
         return result;
     }

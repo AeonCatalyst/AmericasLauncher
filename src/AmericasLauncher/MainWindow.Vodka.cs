@@ -144,8 +144,8 @@ public partial class MainWindow
         // Build is blue with the yellow dot once a new source is downloaded; otherwise the normal dock colour.
         if (pending)
         {
-            InstallButton.Background = Themed("Accent.Blue");
-            InstallButton.Foreground = Themed("Text.OnAccent");
+            InstallButton.SetResourceReference(Control.BackgroundProperty, "Accent.Blue");
+            InstallButton.SetResourceReference(Control.ForegroundProperty, "Text.OnAccent");
         }
         else
         {
@@ -234,6 +234,7 @@ public partial class MainWindow
             ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = Themed("Surface.Card"), Content = panel
         };
+        ThemeService.ApplyWindowTheme(win);
         select.Click += (_, _) =>
         {
             if (list.SelectedItem is ListBoxItem { Tag: string tag })
@@ -287,6 +288,8 @@ public partial class MainWindow
     /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
     private void ApplyVodkaConsoleThumb(bool seriesS)
     {
+        VodkaSeriesSButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.OnAccent" : "Text.Secondary");
+        VodkaSeriesXButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.Secondary" : "Text.OnAccent");
         double target = seriesS ? 0 : 101;
         if (Math.Abs(VodkaConsoleThumbOffset.X - target) < 0.5) return;
         var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
@@ -318,9 +321,9 @@ public partial class MainWindow
             RuntimeButton.ClearValue(Control.BorderBrushProperty);
             return;
         }
-        RuntimeButton.Background = Themed("Badge.AttentionSurface");
-        RuntimeButton.Foreground = Themed("Status.AttentionStrong");
-        RuntimeButton.BorderBrush = Themed("Accent.Gold");
+        RuntimeButton.SetResourceReference(Control.BackgroundProperty, "Badge.AttentionSurface");
+        RuntimeButton.SetResourceReference(Control.ForegroundProperty, "Status.AttentionStrong");
+        RuntimeButton.SetResourceReference(Control.BorderBrushProperty, "Accent.Gold");
     }
 
     private void Runtime_Click(object sender, RoutedEventArgs e)

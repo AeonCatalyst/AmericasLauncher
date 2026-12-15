@@ -205,26 +205,31 @@ public partial class MainWindow
             _ => ("", "Accent.Light", "Already have it?", "Use the copy on your PC instead of downloading it again.")
         };
 
-        var icon = new Border
+        var iconGlyph = ThemeBrushes.Bind(new TextBlock
         {
-            Width = 36, Height = 36, CornerRadius = new CornerRadius(10), Background = Themed("Surface.Elevated"),
+            Text = glyph, FontFamily = (FontFamily)FindResource("Font.Icon"), FontSize = 16,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+        }, TextBlock.ForegroundProperty, tint);
+        var icon = ThemeBrushes.Bind(new Border
+        {
+            Width = 36, Height = 36, CornerRadius = new CornerRadius(10),
             Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
-            {
-                Text = glyph, FontFamily = (FontFamily)FindResource("Font.Icon"), FontSize = 16, Foreground = Themed(tint),
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
-            }
-        };
+            Child = iconGlyph
+        }, Border.BackgroundProperty, "Surface.Elevated");
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-        text.Children.Add(Label(Localizer.T(caption), 12, "Text.Tertiary"));
-        if (spot.State == SpotState.NotInstalled) text.Children.Add(Label(Localizer.T(detail), 13, "Text.Primary"));
+        text.Children.Add(ThemeBrushes.Bind(Label(Localizer.T(caption), 12, "Text.Tertiary"), TextBlock.ForegroundProperty, "Text.Tertiary"));
+        if (spot.State == SpotState.NotInstalled) text.Children.Add(ThemeBrushes.Bind(Label(Localizer.T(detail), 13, "Text.Primary"), TextBlock.ForegroundProperty, "Text.Primary"));
         else text.Children.Add(new Controls.PathChip { Text = detail, Margin = new Thickness(0, 4, 0, 0) });
 
         var actions = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         Button Action(string label, string icon16, Action run, bool accent = false)
         {
             var b = new Button { Content = Localizer.T(label), Tag = icon16, Style = (Style)FindResource("DockButton") };
-            if (accent) { b.Background = Themed("Accent.Blue"); b.Foreground = Themed("Text.OnAccent"); }
+            if (accent)
+            {
+                b.SetResourceReference(Control.BackgroundProperty, "Accent.Blue");
+                b.SetResourceReference(Control.ForegroundProperty, "Text.OnAccent");
+            }
             b.Click += (_, _) => run();
             actions.Children.Add(b);
             return b;

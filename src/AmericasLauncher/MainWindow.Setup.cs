@@ -74,6 +74,7 @@ public partial class MainWindow
             Title = title, Owner = this, Width = width, Height = height, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = Themed("Surface.Dialog"), Foreground = Themed("Text.Heading"), ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize
         };
+        ThemeService.ApplyWindowTheme(win);
         win.Loaded += (_, _) => Localizer.Apply(win);   // the launcher language
         return win;
     }
@@ -132,13 +133,13 @@ public partial class MainWindow
         if (GameSetupDone)
         {
             SettingsNavLabel.ClearValue(TextBlock.ForegroundProperty);
-            GameSetupCard.BorderBrush = Themed("Border.Card");
+            GameSetupCard.SetResourceReference(Border.BorderBrushProperty, "Border.Card");
             GameSetupCard.BorderThickness = new Thickness(1);
         }
         else
         {
-            SettingsNavLabel.Foreground = Themed("Status.DangerStrong");
-            GameSetupCard.BorderBrush = Themed("Status.DangerStrong");
+            SettingsNavLabel.SetResourceReference(TextBlock.ForegroundProperty, "Status.DangerStrong");
+            GameSetupCard.SetResourceReference(Border.BorderBrushProperty, "Status.DangerStrong");
             GameSetupCard.BorderThickness = new Thickness(2);
         }
     }

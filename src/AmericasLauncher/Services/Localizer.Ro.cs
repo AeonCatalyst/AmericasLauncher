@@ -1916,5 +1916,9 @@ Opens the hosting guide. ||| Deschide ghidul de găzduire.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer pentru Larp: vă vedeți, conduceți, luptați și vorbiți împreună. Instalarea întreabă pentru ce runner este. Găzduiește un server explică cum rulezi unul.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Temă
+Dark ||| Întunecat
+Light ||| Luminos
+System ||| Sistem
 """;
 }

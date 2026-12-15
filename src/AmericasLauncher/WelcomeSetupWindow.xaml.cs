@@ -49,7 +49,7 @@ public partial class WelcomeSetupWindow : Window
 
         // A setup that ran in another window is seen when this one is back.
         Activated += (_, _) => UpdateState();
-        SourceInitialized += (_, _) => RoundCorners();
+        SourceInitialized += (_, _) => { RoundCorners(); ThemeService.ApplyWindowTheme(this); };
         Loaded += (_, _) =>
         {
             // A screen smaller than 1280x720 (at this Windows scale) gets the largest size that fits.
@@ -86,19 +86,31 @@ public partial class WelcomeSetupWindow : Window
         PageOffset.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, time) { EasingFunction = ease });
     }
 
+    private static readonly Brush RailTextBrush = FrozenBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+    private static readonly Brush RailMutedBrush = FrozenBrush(Color.FromRgb(0xC7, 0xC7, 0xCF));
+    private static readonly Brush RailBorderBrush = FrozenBrush(Color.FromRgb(0x52, 0x52, 0x5E));
+
+    private static SolidColorBrush FrozenBrush(Color c)
+    {
+        var b = new SolidColorBrush(c);
+        b.Freeze();
+        return b;
+    }
+
     /// <summary>The step list, the game paths and the footer, from what has been set up so far.</summary>
     private void UpdateState()
     {
+        // The left rail always sits over the dark skyline art, so its step indicators stay light regardless of theme.
         for (var i = 0; i < PageCount; i++)
         {
             var current = i == _page;
             var passed = i < _page;
             _dots[i].Background = current ? (Brush)FindResource("Welcome.Brand") : Brushes.Transparent;
-            _dots[i].BorderBrush = ThemeBrushes.Get(current ? "Text.OnAccent" : "Border.InputHover");
+            _dots[i].BorderBrush = current ? RailTextBrush : RailBorderBrush;
             _dotTexts[i].Text = passed ? "\uE73E" : (i + 1).ToString();
             _dotTexts[i].FontFamily = (FontFamily)FindResource(passed ? "Font.Icon" : "Font.Ui");
-            _dotTexts[i].Foreground = ThemeBrushes.Get("Text.Heading");
-            _stepTexts[i].Foreground = ThemeBrushes.Get(current ? "Text.Heading" : "Text.Secondary");
+            _dotTexts[i].Foreground = RailTextBrush;
+            _stepTexts[i].Foreground = current ? RailTextBrush : RailMutedBrush;
             _stepTexts[i].FontWeight = current ? FontWeights.SemiBold : FontWeights.Normal;
         }
 

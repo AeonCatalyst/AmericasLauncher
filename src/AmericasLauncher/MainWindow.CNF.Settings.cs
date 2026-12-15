@@ -148,8 +148,9 @@ public partial class MainWindow
         LabelCnfInput(picker, monitorLabel);
         if (TryFindResource("ModernComboBox") is Style pickerStyle) picker.Style = pickerStyle;
         pickerRow.Children.Add(picker);
-        var monitorNotice = new TextBlock { Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap,
+        var monitorNotice = new TextBlock { TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 4, 0, 0), Visibility = Visibility.Collapsed };
+        monitorNotice.SetResourceReference(TextBlock.ForegroundProperty, "Text.Heading");
         pickerRow.Children.Add(monitorNotice);
         var updating = false;
         var peakField = NitsField("Peak luminance (nits)", 200, 10000, () => hdr.PeakNits, n => Save(hdr with { PeakNits = n }));

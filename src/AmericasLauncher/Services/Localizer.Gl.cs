@@ -1683,5 +1683,9 @@ Opens the hosting guide. ||| Abre a guía de aloxamento.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multixogador para Larp: velos, conducir, loitar e falar xuntos. A instalación pregunta para que runner é. Aloxar servidor explica como executar un.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| Tema
+Dark ||| Escuro
+Light ||| Claro
+System ||| Sistema
 """;
 }

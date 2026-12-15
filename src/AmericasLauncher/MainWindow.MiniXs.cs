@@ -68,6 +68,8 @@ public partial class MainWindow
     /// <summary>Slides the Series S / Series X thumb to the console the switch shows (same travel as Larpcity's switch).</summary>
     private void ApplyMiniXsConsoleThumb(bool seriesS)
     {
+        MiniXsSeriesSButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.OnAccent" : "Text.Secondary");
+        MiniXsSeriesXButton.SetResourceReference(Control.ForegroundProperty, seriesS ? "Text.Secondary" : "Text.OnAccent");
         double target = seriesS ? 0 : 101;
         if (Math.Abs(MiniXsConsoleThumbOffset.X - target) < 0.5) return;
         var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
@@ -225,6 +227,7 @@ public partial class MainWindow
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Background = ThemeBrushes.Get("Surface.Card"),
         };
+        ThemeService.ApplyWindowTheme(window);
         install.Click += (_, _) =>
         {
             if (list.SelectedIndex < 0) return;
@@ -367,6 +370,7 @@ public partial class MainWindow
             Background = ThemeBrushes.Get("Surface.Card"),
             Content = panel,
         };
+        ThemeService.ApplyWindowTheme(window);
 
         async Task Refresh()
         {

@@ -243,7 +243,8 @@ public partial class MainWindow
             : hasUpdate ? ("New Update Available", "Status.Attention")
             : ("Installed", "Status.SuccessVivid");
         CnfStatePill.Text = pill;
-        CnfStatusDot.Fill = CnfStatusLineDot.Fill = ThemeBrushes.Get(dot);
+        CnfStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dot);
+        CnfStatusLineDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dot);
 
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         if (CnfGitHubButton != null) CnfGitHubButton.ToolTip = CnfIsCommunity ? CommunityPageFor(CnfActive) : CnfPage;
@@ -1261,7 +1262,10 @@ public partial class MainWindow
     private void ApplyCnfConsoleThumb(bool animate)
     {
         if (CnfConsoleThumbOffset is null) return;
-        double target = CnfSelectedIsX() ? 101 : 0;
+        var isX = CnfSelectedIsX();
+        CnfConsoleSButton.SetResourceReference(Control.ForegroundProperty, isX ? "Text.Secondary" : "Text.OnAccent");
+        CnfConsoleXButton.SetResourceReference(Control.ForegroundProperty, isX ? "Text.OnAccent" : "Text.Secondary");
+        double target = isX ? 101 : 0;
         if (!animate)
         {
             // A held animation would override a direct value, so clear it first.

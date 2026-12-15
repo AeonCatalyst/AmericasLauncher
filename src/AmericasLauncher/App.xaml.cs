@@ -44,6 +44,9 @@ public partial class App : Application
                 return;
             }
         }
+        // Apply saved colour theme before the main window is created so there is no dark-to-light flash.
+        Services.ThemeService.Apply(new Services.ConfigService().Load().Theme);
+        Exit += (_, _) => Services.ThemeService.Shutdown();
         base.OnStartup(e);
     }
 
