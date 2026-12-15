@@ -1151,6 +1151,9 @@
                                                 <Button x:Name="VodkaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
                                                         HorizontalAlignment="Left" Margin="0,0,0,0" Click="VodkaGameSettings_Click"
                                                         ToolTip="Resolution and the game's graphics settings."/>
+                                                <Button x:Name="VodkaPreSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Use Pre-Settings"
+                                                        HorizontalAlignment="Left" Margin="8,0,0,0" Click="VodkaPreSettings_Click"
+                                                        ToolTip="Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card."/>
                                                 <Border Tag="new:vodkasettings" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,8" VerticalAlignment="Center">
                                                     <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                                 </Border>
