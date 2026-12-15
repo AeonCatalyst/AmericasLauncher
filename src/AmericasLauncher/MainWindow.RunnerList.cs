@@ -413,10 +413,10 @@ public partial class MainWindow
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(page)) MiniXsApplyLaunchUi(installed, idle);
         else RuntimeButton.Visibility = Visibility.Collapsed;
-        if (running) SetStatus("Running...", ThemeBrushes.Get("Accent.Light"));
-        else if (busy) SetStatus("Working...", ThemeBrushes.Get("Accent.Light"));
-        else if (installed) SetStatus("Installed", ThemeBrushes.Get("Status.SuccessVivid"));
-        else SetStatus("Not installed", ThemeBrushes.Get("Text.StatusIdle"));
+        if (running) SetStatus("Running...", "Accent.Light");
+        else if (busy) SetStatus("Working...", "Accent.Light");
+        else if (installed) SetStatus("Installed", "Status.SuccessVivid");
+        else SetStatus("Not installed", "Text.StatusIdle");
     }
 
     private void ApplySourceUninstallButton()
@@ -548,7 +548,8 @@ public partial class MainWindow
             : installed ? ("Installed", "Status.SuccessVivid")
             : ("Not installed", "Text.StatusIdle");
         pill.Text = text;
-        dot.Fill = lineDot.Fill = ThemeBrushes.Get(key);
+        dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, key);
+        lineDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, key);
     }
 
     private bool _checkingChannel;
@@ -581,16 +582,16 @@ public partial class MainWindow
             if (status is not (UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable))
             {
                 if (RunnerInstalled(profile)) SyncCardInstallState(profile, installed: true);
-                SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
+                SetStatus("Could not check for updates", "Text.StatusIdle");
                 Log($"{profile.Name}: could not check for updates.");
                 return;
             }
             var newer = status == UpdateStatus.UpdateAvailable;
             profile.HealthState = newer || VodkaBuildPending(profile) ? RunnerHealthState.UpdateAvailable
                 : RunnerInstalled(profile) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
-            if (newer) SetStatus("New update available", ThemeBrushes.Get("Status.WarningVivid"));
-            else if (VodkaBuildPending(profile)) SetStatus("Source newer than build", ThemeBrushes.Get("Status.WarningVivid"));
-            else SetStatus("Up to date", ThemeBrushes.Get("Status.SuccessVivid"));
+            if (newer) SetStatus("New update available", "Status.WarningVivid");
+            else if (VodkaBuildPending(profile)) SetStatus("Source newer than build", "Status.WarningVivid");
+            else SetStatus("Up to date", "Status.SuccessVivid");
             Log(newer ? $"{profile.Name}: a newer version is available. Use Update Source to update."
                 : $"{profile.Name}: no update.");
             UpdateRunnerLegendAndButtons(profile);

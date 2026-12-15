@@ -105,11 +105,18 @@ public partial class MainWindow : Window
         DiscordRpcToggle.IsChecked = _config.DiscordRpcEnabled;
         DiscordRpcShowBuildToggle.IsChecked = _config.DiscordRpcShowBuild;
 
-        // Restore the saved launcher language.
+        // Restore the saved launcher language and colour theme.
         _languageInit = true;
         Localizer.SetLanguage(_config.Language);
         LanguageBox.SelectedValue = Localizer.Language;
         _languageInit = false;
+
+        _themeInit = true;
+        ThemeService.Apply(_config.Theme);
+        ThemeService.ApplyWindowTheme(this);
+        ThemeBox.SelectedValue = ThemeService.Mode;
+        _themeInit = false;
+        ThemeService.ThemeChanged += OnThemeChanged;
 
         // Interface size: a 4K TV at 300% Windows scaling has less room than the default window needs.
         UiScaleSlider.Value = Math.Clamp(_config.UiScale, 50, 100);
@@ -166,7 +173,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) => StartGameDetection();
         Closing += (_, _) => FlushLaunchOptionsSave();
         Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
-        Closed += (_, _) => StopPlayTracking();
+        Closed += (_, _) => { ThemeService.ThemeChanged -= OnThemeChanged; StopPlayTracking(); };
         StateChanged += (_, _) => UpdateWindowCaption();
         if (_config.StartMaximized)
         {
@@ -237,12 +244,12 @@ public partial class MainWindow : Window
 
     private int _refreshCounter;
 
-    private void SetStatus(string text, Brush color)
+    private void SetStatus(string text, string brushKey)
     {
         // The words stay neutral; the state's colour goes to the dot.
         StatusText.Text = text;
-        StatusText.Foreground = ThemeBrushes.Get("Text.Heading");
-        StatusDot.Fill = color;
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, "Text.Heading");
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brushKey);
         StatusDot.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -275,7 +282,7 @@ public partial class MainWindow : Window
     {
         if (GamePathProblem() is not { } msg) return true;
         UpdateMissingPathsBanner();
-        SetStatus(msg, ThemeBrushes.Get("Status.Danger"));
+        SetStatus(msg, "Status.Danger");
         var win = NewDialog("Settings", 500, 210);
         var open = new Button { Content = "Open Settings", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
@@ -355,7 +362,7 @@ public partial class MainWindow : Window
             status.Text = string.IsNullOrWhiteSpace(url)
                 ? "Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set."
                 : $"Saved: {url}";
-            status.Foreground = string.IsNullOrWhiteSpace(url) ? ThemeBrushes.Get("Status.WarningVivid") : ThemeBrushes.Get("Status.SuccessVivid");
+            status.SetResourceReference(TextBlock.ForegroundProperty, string.IsNullOrWhiteSpace(url) ? "Status.WarningVivid" : "Status.SuccessVivid");
         }
 
         UpdateRunnerLegendAndButtons(Selected);
@@ -1216,19 +1223,17 @@ public partial class MainWindow : Window
     /// <summary>Builds the controls of every F1 menu setting that has no control of its own above.</summary>
     private void BuildNvOtherSettings()
     {
-        var gray = ThemeBrushes.Get("Text.Muted");
         foreach (var group in NvOtherSettings.All.GroupBy(d => d.Group))
         {
-            NvOtherPanel.Children.Add(new System.Windows.Controls.TextBlock
+            NvOtherPanel.Children.Add(ThemeBrushes.Bind(new System.Windows.Controls.TextBlock
             {
                 Text = group.Key,
                 FontSize = 13,
                 FontWeight = FontWeights.Bold,
-                Foreground = ThemeBrushes.Get("Text.Primary"),
                 Margin = new Thickness(0, 8, 0, 8)
-            });
+            }, System.Windows.Controls.TextBlock.ForegroundProperty, "Text.Primary"));
             var wrap = new System.Windows.Controls.WrapPanel();
-            foreach (var def in group) wrap.Children.Add(BuildNvOtherRow(def, gray));
+            foreach (var def in group) wrap.Children.Add(BuildNvOtherRow(def));
             NvOtherPanel.Children.Add(wrap);
         }
     }
@@ -1237,7 +1242,7 @@ public partial class MainWindow : Window
         !def.IsText && def.Values.Length == 2 &&
         def.Values.Any(v => v.Label == "On") && def.Values.Any(v => v.Label == "Off");
 
-    private FrameworkElement BuildNvOtherRow(NvOtherSetting def, Brush labelBrush)
+    private FrameworkElement BuildNvOtherRow(NvOtherSetting def)
     {
         if (NvIsSwitch(def))
         {
@@ -1256,16 +1261,15 @@ public partial class MainWindow : Window
         }
 
         var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(0, 0, 24, 12), Width = 270 };
-        panel.Children.Add(new System.Windows.Controls.TextBlock
+        panel.Children.Add(ThemeBrushes.Bind(new System.Windows.Controls.TextBlock
         {
             Text = def.Label.ToUpperInvariant(),
             FontSize = 12,
             FontWeight = FontWeights.SemiBold,
-            Foreground = labelBrush,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 4),
             ToolTip = def.Hint
-        });
+        }, System.Windows.Controls.TextBlock.ForegroundProperty, "Text.Muted"));
 
         if (def.IsText)
         {
@@ -1580,7 +1584,7 @@ public partial class MainWindow : Window
             LaunchOptionsArgsBox.Text = "";
             _loadingLaunchOptions = false;
             UpdateEnvRowsEmptyText();
-            SetLaunchOptionsStatus("No runners are installed yet. Install one on the Launch page first.", ThemeBrushes.Get("Text.StatusIdle"));
+            SetLaunchOptionsStatus("No runners are installed yet. Install one on the Launch page first.", "Text.StatusIdle");
             return;
         }
 
@@ -1602,9 +1606,9 @@ public partial class MainWindow : Window
 
         UpdateEnvRowsEmptyText();
         if (_launchStore.LoadProblem is { } problem)
-            SetLaunchOptionsStatus(problem, ThemeBrushes.Get("Status.WarningVivid"));
+            SetLaunchOptionsStatus(problem, "Status.WarningVivid");
         else
-            SetLaunchOptionsStatus(DescribeLaunchOptions(options), ThemeBrushes.Get("Text.StatusIdle"));
+            SetLaunchOptionsStatus(DescribeLaunchOptions(options), "Text.StatusIdle");
     }
 
     /// <summary>The gear on a runner card: opens Settings with that runner's launch options (or Custom Runner settings).</summary>
@@ -1720,7 +1724,7 @@ public partial class MainWindow : Window
         var env = LaunchOptionsService.ParseEnv(text, out var errors);
         if (env.Count == 0)
         {
-            SetLaunchOptionsStatus("Nothing to paste: copy lines like NAME=value first.", ThemeBrushes.Get("Status.DangerMuted"));
+            SetLaunchOptionsStatus("Nothing to paste: copy lines like NAME=value first.", "Status.DangerMuted");
             return;
         }
 
@@ -1741,7 +1745,7 @@ public partial class MainWindow : Window
         UpdateEnvRowsEmptyText();
         FlushLaunchOptionsSave(force: true);
         if (errors.Count > 0)
-            SetLaunchOptionsStatus(LaunchOptionsStatusText.Text + $" Skipped {errors.Count} line(s). {errors[0]}", ThemeBrushes.Get("Status.WarningVivid"));
+            SetLaunchOptionsStatus(LaunchOptionsStatusText.Text + $" Skipped {errors.Count} line(s). {errors[0]}", "Status.WarningVivid");
     }
 
     /// <summary>Copies the variables as NAME=value lines (what Paste list reads), plus the extra arguments as a comment.</summary>
@@ -1751,7 +1755,7 @@ public partial class MainWindow : Window
         var args = LaunchOptionsArgsBox.Text.Trim();
         if (rows.Count == 0 && args == "")
         {
-            SetLaunchOptionsStatus("Nothing to copy yet.", ThemeBrushes.Get("Text.StatusIdle"));
+            SetLaunchOptionsStatus("Nothing to copy yet.", "Text.StatusIdle");
             return;
         }
 
@@ -1763,11 +1767,11 @@ public partial class MainWindow : Window
         try
         {
             Clipboard.SetText(sb.ToString());
-            SetLaunchOptionsStatus($"Copied {rows.Count} variable(s) to the clipboard.", ThemeBrushes.Get("Status.SuccessVivid"));
+            SetLaunchOptionsStatus($"Copied {rows.Count} variable(s) to the clipboard.", "Status.SuccessVivid");
         }
         catch (Exception ex)
         {
-            SetLaunchOptionsStatus("Could not copy: " + ex.Message, ThemeBrushes.Get("Status.DangerMuted"));
+            SetLaunchOptionsStatus("Could not copy: " + ex.Message, "Status.DangerMuted");
         }
     }
 
@@ -1824,17 +1828,17 @@ public partial class MainWindow : Window
         _launchStore.Set(profile.Id, options);
         if (_launchStore.Save() is { } saveError)
         {
-            SetLaunchOptionsStatus("Not saved: " + saveError, ThemeBrushes.Get("Status.DangerMuted"));
+            SetLaunchOptionsStatus("Not saved: " + saveError, "Status.DangerMuted");
             return;
         }
 
         var saved = "Saved. " + DescribeLaunchOptions(options);
         if (_launchStore.TakeNotice() is { } notice)
-            SetLaunchOptionsStatus($"{saved} {notice}", ThemeBrushes.Get("Status.WarningVivid"));
+            SetLaunchOptionsStatus($"{saved} {notice}", "Status.WarningVivid");
         else if (problems > 0)
-            SetLaunchOptionsStatus($"{saved} {problems} row(s) skipped. {firstProblem}", ThemeBrushes.Get("Status.WarningVivid"));
+            SetLaunchOptionsStatus($"{saved} {problems} row(s) skipped. {firstProblem}", "Status.WarningVivid");
         else
-            SetLaunchOptionsStatus(saved, ThemeBrushes.Get("Status.SuccessVivid"));
+            SetLaunchOptionsStatus(saved, "Status.SuccessVivid");
     }
 
     private static string DescribeLaunchOptions(RunnerLaunchOptions? options)
@@ -1845,10 +1849,10 @@ public partial class MainWindow : Window
         return text + ".";
     }
 
-    private void SetLaunchOptionsStatus(string text, Brush color)
+    private void SetLaunchOptionsStatus(string text, string brushKey)
     {
         LaunchOptionsStatusText.Text = text;
-        LaunchOptionsStatusText.Foreground = color;
+        LaunchOptionsStatusText.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
     }
 
     private sealed record RunnerStorageItem(RunnerProfile? Profile, string Name, string SizeText, bool CanDelete, string Location = "");
@@ -2148,7 +2152,7 @@ public partial class MainWindow : Window
         CheckLauncherUpdateButton.IsEnabled = false;
         OpenReleaseButton.Visibility = Visibility.Collapsed;
         LauncherUpdateStatusText.Text = "Checking for updates...";
-        LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Text.StatusNeutral");
+        LauncherUpdateStatusText.SetResourceReference(TextBlock.ForegroundProperty, "Text.StatusNeutral");
 
         try
         {
@@ -2157,9 +2161,9 @@ public partial class MainWindow : Window
             SetUpdateIndicator(res.IsUpdateAvailable);
             ShowOutdatedWarning(res.LatestVersion);
             LauncherUpdateStatusText.Text = res.Message;
-            LauncherUpdateStatusText.Foreground = res.IsUpdateAvailable
-                ? ThemeBrushes.Get("Status.WarningVivid")
-                : res.HasRelease ? ThemeBrushes.Get("Status.SuccessVivid") : ThemeBrushes.Get("Text.StatusNeutral");
+            LauncherUpdateStatusText.SetResourceReference(TextBlock.ForegroundProperty, res.IsUpdateAvailable
+                ? "Status.WarningVivid"
+                : res.HasRelease ? "Status.SuccessVivid" : "Text.StatusNeutral");
 
             _latestReleaseUrl = res.ReleaseUrl;
             _latestUpdate = res.IsUpdateAvailable ? res : null;
@@ -2174,7 +2178,7 @@ public partial class MainWindow : Window
         {
             RememberLauncherCheck(null);
             LauncherUpdateStatusText.Text = "Could not check for updates: " + ex.Message;
-            LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Status.Danger");
+            LauncherUpdateStatusText.SetResourceReference(TextBlock.ForegroundProperty, "Status.Danger");
         }
         finally
         {
@@ -2202,7 +2206,7 @@ public partial class MainWindow : Window
             {
                 LauncherUpdateService.LogProblem($"manual update to {update.LatestVersion} failed: " + ex);
                 LauncherUpdateStatusText.Text = "Update failed: " + ex.Message;
-                LauncherUpdateStatusText.Foreground = ThemeBrushes.Get("Status.Danger");
+                LauncherUpdateStatusText.SetResourceReference(TextBlock.ForegroundProperty, "Status.Danger");
                 CheckLauncherUpdateButton.IsEnabled = true;
                 OpenReleaseButton.IsEnabled = true;
                 EndLauncherUpdate();
@@ -2384,6 +2388,28 @@ public partial class MainWindow : Window
     }
 
     private bool _languageInit;
+    private bool _themeInit;
+
+    private void Theme_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_themeInit || !IsLoaded || ThemeBox.SelectedItem is not System.Windows.Controls.ComboBoxItem { Tag: string theme }) return;
+        var normalized = ThemeService.Normalize(theme);
+        if (_config.Theme != normalized)
+        {
+            _config.Theme = normalized;
+            _configService.Save(_config);
+        }
+        ThemeService.Apply(normalized);
+    }
+
+    private void OnThemeChanged()
+    {
+        RefreshReleaseNotesTheme();
+        UpdateCnfCards();
+        RefreshCnfLocationBar();
+        UpdateRunnerLegendAndButtons(Selected);
+        _ = RefreshSaveBackupPageIfShownAsync();
+    }
 
     private void UiScale_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -2633,7 +2659,7 @@ public partial class MainWindow : Window
         if (Selected is not { } profile)
         {
             VersionText.Text = "Emulator version: -";
-            SetStatus("", ThemeBrushes.Get("Text.StatusNone"));
+            SetStatus("", "Text.StatusNone");
             return;
         }
         if (profile.IsPageRunner)
@@ -2644,7 +2670,7 @@ public partial class MainWindow : Window
 
         // git takes a moment to answer: the card shown before must not leave its pill and version line on this one.
         VersionText.Text = "";
-        SetStatus("", ThemeBrushes.Get("Text.StatusNone"));
+        SetStatus("", "Text.StatusNone");
         if (profile.IsCustom) _ = LoadCustomReleasesAsync(profile);   // shows Install Release when the repository has releases
 
         try
@@ -2661,7 +2687,7 @@ public partial class MainWindow : Window
                 if (problem != null)
                 {
                     VersionText.Text = "Check the Custom Runner URL and source folder";
-                    SetStatus("Source unavailable", ThemeBrushes.Get("Status.WarningVivid"));
+                    SetStatus("Source unavailable", "Status.WarningVivid");
                     SyncCardInstallState(profile, installed: false);
                     Log("[!!] " + problem);
                     return;
@@ -2673,7 +2699,7 @@ public partial class MainWindow : Window
                 VersionText.Text = RunnerInstalled(profile)
                     ? "Emulator version: " + (BuiltVersion(profile) ?? "unknown")
                     : "Emulator version: not installed";
-                SetStatus("Git is unavailable", ThemeBrushes.Get("Text.StatusIdle"));
+                SetStatus("Git is unavailable", "Text.StatusIdle");
                 return;
             }
 
@@ -2684,12 +2710,12 @@ public partial class MainWindow : Window
                 if (source != "")
                 {
                     VersionText.Text = $"Source: {source} · not built yet";
-                    SetStatus("Downloaded, not built", ThemeBrushes.Get("Status.WarningVivid"));
+                    SetStatus("Downloaded, not built", "Status.WarningVivid");
                 }
                 else
                 {
                     VersionText.Text = "Emulator version: not installed";
-                    SetStatus("Not installed", ThemeBrushes.Get("Text.StatusIdle"));
+                    SetStatus("Not installed", "Text.StatusIdle");
                 }
                 SyncCardInstallState(profile, installed: false);
                 return;
@@ -2702,7 +2728,7 @@ public partial class MainWindow : Window
             VersionText.Text = needsBuild
                 ? $"Source: {version} · built: {built}"
                 : "Emulator version: " + (version == "" ? "unknown" : version);
-            SetStatus("Checking for updates...", ThemeBrushes.Get("Text.StatusIdle"));
+            SetStatus("Checking for updates...", "Text.StatusIdle");
 
             var status = await _runners.CheckForUpdateAsync(profile);
             if (ticket != _refreshCounter) return;
@@ -2713,20 +2739,20 @@ public partial class MainWindow : Window
             switch (status)
             {
                 case UpdateStatus.NotChecked when !needsBuild:
-                    SetStatus(Localizer.T("Installed"), ThemeBrushes.Get("Text.StatusIdle"));
+                    SetStatus(Localizer.T("Installed"), "Text.StatusIdle");
                     break;
                 case UpdateStatus.NotChecked:
                 case UpdateStatus.UpToDate when needsBuild:
-                    SetStatus("Source newer than build", ThemeBrushes.Get("Status.WarningVivid"));
+                    SetStatus("Source newer than build", "Status.WarningVivid");
                     break;
                 case UpdateStatus.UpToDate:
-                    SetStatus("Up to date", ThemeBrushes.Get("Status.SuccessVivid"));
+                    SetStatus("Up to date", "Status.SuccessVivid");
                     break;
                 case UpdateStatus.UpdateAvailable:
-                    SetStatus("New update available", ThemeBrushes.Get("Status.WarningVivid"));
+                    SetStatus("New update available", "Status.WarningVivid");
                     break;
                 default:
-                    SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
+                    SetStatus("Could not check for updates", "Text.StatusIdle");
                     break;
             }
         }
@@ -2734,7 +2760,7 @@ public partial class MainWindow : Window
         {
             if (ticket != _refreshCounter) return;
             SyncCardInstallState(profile, RunnerInstalled(profile));
-            SetStatus("Could not check for updates", ThemeBrushes.Get("Text.StatusIdle"));
+            SetStatus("Could not check for updates", "Text.StatusIdle");
         }
     }
 
@@ -2987,7 +3013,7 @@ public partial class MainWindow : Window
     {
         if (!GamePaths.GameExeExists(exe) || Path.GetDirectoryName(exe) is not { } parent)
         {
-            SetStatus(GamePaths.ChooseGameExe, ThemeBrushes.Get("Status.Danger"));
+            SetStatus(GamePaths.ChooseGameExe, "Status.Danger");
             return;
         }
         if (GamePaths.Is32BitProgram(exe))

@@ -1644,5 +1644,9 @@ Opens the hosting guide. ||| 打开托管指南。
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Larp 多人游戏：彼此可见，一起驾驶、战斗和语音聊天。安装时会询问用于哪个运行器。托管服务器说明如何运行服务器。
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| 主题
+Dark ||| 深色
+Light ||| 浅色
+System ||| 跟随系统
 """;
 }

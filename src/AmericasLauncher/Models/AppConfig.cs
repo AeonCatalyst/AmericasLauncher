@@ -108,6 +108,9 @@ public sealed class AppConfig
     /// <summary>Launcher language code, including "fa" for Persian, "ar" for Arabic and "uk" for Ukrainian and "ro" for Romanian.</summary>
     public string Language { get; set; } = "en";
 
+    /// <summary>Launcher colour theme: "dark", "light", or "system".</summary>
+    public string Theme { get; set; } = "dark";
+
     /// <summary>
     /// First-start welcome setup. null = not decided yet (set on the first start after this version). false = still to
     /// do (a fresh install that was closed before Finish). true = done or skipped.

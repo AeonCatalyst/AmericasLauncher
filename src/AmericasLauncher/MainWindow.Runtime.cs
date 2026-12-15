@@ -39,7 +39,7 @@ public partial class MainWindow
         var manifest = RuntimeCheck.Manifest();
         RuntimePanel.Children.Clear();
         if (_runtimeNotice != null)
-            RuntimePanel.Children.Add(new TextBlock { Text = _runtimeNotice, FontSize = 12, Foreground = ThemeBrushes.Get("Text.Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 14, 18, 0) });
+            RuntimePanel.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = _runtimeNotice, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 14, 18, 0) }, TextBlock.ForegroundProperty, "Text.Secondary"));
 
         var runners = RuntimeRunners();
         for (int i = 0; i < runners.Count; i++)
@@ -72,7 +72,7 @@ public partial class MainWindow
 
             RuntimePanel.Children.Add(RuntimeRow(runner, folder, exists, state, badge, result));
             if (i < runners.Count - 1)
-                RuntimePanel.Children.Add(new Border { Height = 1, Background = ThemeBrushes.Get("Surface.Elevated"), Margin = new Thickness(18, 0, 18, 0) });
+                RuntimePanel.Children.Add(ThemeBrushes.Bind(new Border { Height = 1, Margin = new Thickness(18, 0, 18, 0) }, Border.BackgroundProperty, "Surface.Elevated"));
         }
     }
 
@@ -91,33 +91,32 @@ public partial class MainWindow
         grid.Children.Add(dotHost);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = runner.Name, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Heading") });
+        text.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = runner.Name, FontSize = 14, FontWeight = FontWeights.SemiBold }, TextBlock.ForegroundProperty, "Text.Heading"));
         if (!exists || folder == null)
-            text.Children.Add(new TextBlock { Text = "Folder not found", FontSize = 12, Foreground = ThemeBrushes.Get("Status.Attention"), Margin = new Thickness(0, 4, 0, 0) });
+            text.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = "Folder not found", FontSize = 12, Margin = new Thickness(0, 4, 0, 0) }, TextBlock.ForegroundProperty, "Status.Attention"));
         else
-            text.Children.Add(new TextBlock { Text = folder, FontSize = 12, FontFamily = new FontFamily("Consolas"), Foreground = ThemeBrushes.Get("Text.Muted"), Margin = new Thickness(0, 4, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+            text.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = folder, FontSize = 12, FontFamily = new FontFamily("Consolas"), Margin = new Thickness(0, 4, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis }, TextBlock.ForegroundProperty, "Text.Muted"));
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
 
-        var pill = new Border
+        var pill = ThemeBrushes.Bind(new Border
         {
-            Background = ThemeBrushes.Get("Surface.Elevated"),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(8, 2, 8, 3),
             Margin = new Thickness(14, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = badge, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Secondary") },
-        };
+            Child = ThemeBrushes.Bind(new TextBlock { Text = badge, FontSize = 11, FontWeight = FontWeights.SemiBold }, TextBlock.ForegroundProperty, "Text.Secondary"),
+        }, Border.BackgroundProperty, "Surface.Elevated");
         Grid.SetColumn(pill, 2);
         grid.Children.Add(pill);
 
-        var chevron = new TextBlock { Text = "\u25B8", FontSize = 13, Foreground = ThemeBrushes.Get("Text.Muted"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var chevron = ThemeBrushes.Bind(new TextBlock { Text = "\u25B8", FontSize = 13, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }, TextBlock.ForegroundProperty, "Text.Muted");
         Grid.SetColumn(chevron, 3);
         grid.Children.Add(chevron);
         column.Children.Add(grid);
 
         var list = new StackPanel { Margin = new Thickness(42, 0, 18, 14), Visibility = Visibility.Collapsed };
-        var status = new TextBlock { FontSize = 12, Foreground = ThemeBrushes.Get("Text.Muted"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        var status = ThemeBrushes.Bind(new TextBlock { FontSize = 12, Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed }, TextBlock.ForegroundProperty, "Text.Muted");
         grid.MouseLeftButtonUp += (_, _) =>
         {
             bool open = list.Visibility != Visibility.Visible;
@@ -134,10 +133,10 @@ public partial class MainWindow
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 bool done = c.Ok == c.Total;
-                var mark = new TextBlock { Text = done ? "✓" : "✗", FontSize = 13, FontWeight = FontWeights.Bold, Foreground = ThemeBrushes.Get(done ? "Status.Success" : "Status.Attention") };
+                var mark = ThemeBrushes.Bind(new TextBlock { Text = done ? "✓" : "✗", FontSize = 13, FontWeight = FontWeights.Bold }, TextBlock.ForegroundProperty, done ? "Status.Success" : "Status.Attention");
                 line.Children.Add(mark);
                 var label = IsVodkaId(runner.Id) || !RuntimeLabels.TryGetValue(c.Name, out var l) ? c.Name : l;
-                var name = new TextBlock { Text = $"{label}  ({c.Ok}/{c.Total} files)", FontSize = 13, Foreground = ThemeBrushes.Get("Text.Body"), VerticalAlignment = VerticalAlignment.Center };
+                var name = ThemeBrushes.Bind(new TextBlock { Text = $"{label}  ({c.Ok}/{c.Total} files)", FontSize = 13, VerticalAlignment = VerticalAlignment.Center }, TextBlock.ForegroundProperty, "Text.Body");
                 Grid.SetColumn(name, 1);
                 line.Children.Add(name);
                 if (!done)
@@ -343,18 +342,16 @@ public partial class MainWindow
             host.Children.Add(new System.Windows.Shapes.Ellipse { Width = 10, Height = 10, Fill = ThemeBrushes.Get("Status.Success"), Clip = new RectangleGeometry(new Rect(5, 0, 5, 10)) });
             return;
         }
-        host.Children.Add(new System.Windows.Shapes.Ellipse
+        var dot = new System.Windows.Shapes.Ellipse { Width = 10, Height = 10, StrokeThickness = 1 };
+        dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, state switch
         {
-            Width = 10, Height = 10,
-            Fill = state switch
-            {
-                "black" => Brushes.Black,
-                "yellow" => ThemeBrushes.Get("Status.Attention"),
-                "green" => ThemeBrushes.Get("Status.Success"),
-                _ => ThemeBrushes.Get("Text.Muted"),
-            },
-            Stroke = state == "black" ? ThemeBrushes.Get("Text.Muted") : Brushes.Transparent,
-            StrokeThickness = 1,
+            "black" => "Surface.Inset",
+            "yellow" => "Status.Attention",
+            "green" => "Status.Success",
+            _ => "Text.Muted",
         });
+        if (state == "black") dot.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Text.Muted");
+        else dot.Stroke = Brushes.Transparent;
+        host.Children.Add(dot);
     }
 }

@@ -1912,5 +1912,9 @@ Opens the hosting guide. ||| راهنمای میزبانی را باز می‌ک
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| چندنفره برای Larp: یکدیگر را ببینید، رانندگی کنید، بجنگید و با هم حرف بزنید. نصب می‌پرسد برای کدام runner است. میزبانی سرور توضیح می‌دهد چطور سرور را اجرا کنید.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka - AMD Radeon
+Theme ||| پوسته
+Dark ||| تیره
+Light ||| روشن (حالت روز)
+System ||| هماهنگ با سیستم
 """;
 }

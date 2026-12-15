@@ -15,8 +15,6 @@ public partial class MainWindow
 {
     private const double SidebarExpandedWidth = 256;
     private const double SidebarCollapsedWidth = 68;
-    // (68 - 1 border - 20 inner padding - 36 icon button) / 2: centres rail icon buttons without layout snapping.
-    private const double SidebarRailButtonInset = 5.5;
     private int _sidebarAnimGeneration;
 
     private void SidebarToggle_Click(object sender, RoutedEventArgs e)
@@ -214,7 +212,8 @@ public partial class MainWindow
     {
         SetImmediateVisible(SidebarBrandLeft, !collapsed);
         SidebarToggleButton.BeginAnimation(MarginProperty, null);
-        SidebarToggleButton.Margin = collapsed ? new Thickness(0, 0, SidebarRailButtonInset, 0) : new Thickness(0);
+        SidebarToggleButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        SidebarToggleButton.Margin = new Thickness(0);
 
         if (collapsed)
         {
@@ -248,8 +247,12 @@ public partial class MainWindow
         foreach (var item in SidebarNavItems())
             SetNavItemState(item, collapsed, animate: false, TimeSpan.Zero, null, _sidebarAnimGeneration);
 
+        CoffeeButton.Tag = collapsed ? "Rail" : null;
         if (CoffeeButton.Content is StackPanel coffee && coffee.Children.Count > 1)
+        {
+            ((FrameworkElement)coffee.Children[0]).Margin = collapsed ? new Thickness(0) : new Thickness(2, 0, 12, 0);
             SetImmediateVisible(coffee.Children[1], !collapsed);
+        }
     }
 
     private void AnimateSidebarContents(bool collapsed, TimeSpan duration, IEasingFunction ease, int gen)
@@ -259,7 +262,8 @@ public partial class MainWindow
         var showDelay = TimeSpan.FromMilliseconds(40);
 
         FadeElement(SidebarBrandLeft, !collapsed, collapsed ? hideSpan : showSpan, ease, gen, collapsed ? null : showDelay);
-        AnimateMargin(SidebarToggleButton, collapsed ? new Thickness(0, 0, SidebarRailButtonInset, 0) : new Thickness(0), duration, ease, gen);
+        SidebarToggleButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        AnimateMargin(SidebarToggleButton, new Thickness(0), duration, ease, gen);
 
         if (collapsed)
         {
@@ -295,8 +299,12 @@ public partial class MainWindow
         foreach (var item in SidebarNavItems())
             SetNavItemState(item, collapsed, animate: true, duration, ease, gen);
 
+        CoffeeButton.Tag = collapsed ? "Rail" : null;
         if (CoffeeButton.Content is StackPanel coffee && coffee.Children.Count > 1)
+        {
+            ((FrameworkElement)coffee.Children[0]).Margin = collapsed ? new Thickness(0) : new Thickness(2, 0, 12, 0);
             FadeElement(coffee.Children[1], !collapsed, collapsed ? hideSpan : showSpan, ease, gen, collapsed ? null : showDelay);
+        }
     }
 
     private void AnimateLaunchGroupToggle(bool collapsed, TimeSpan hideSpan, TimeSpan showSpan, TimeSpan showDelay, IEasingFunction ease, int gen)
@@ -386,10 +394,15 @@ public partial class MainWindow
         SidebarToolbar.BeginAnimation(HeightProperty, null);
         SidebarToolbar.Height = collapsed ? 148 : 36;
 
-        SetMarginImmediate(GithubPageButton, collapsed ? new Thickness(SidebarRailButtonInset, 0, 0, 0) : new Thickness(0));
-        SetMarginImmediate(DiscussionsButton, collapsed ? new Thickness(SidebarRailButtonInset, 36, 0, 0) : new Thickness(36, 0, 0, 0));
-        SetMarginImmediate(DiscordButton, collapsed ? new Thickness(SidebarRailButtonInset, 76, 0, 0) : new Thickness(78, 2, 0, 0));
-        SetMarginImmediate(QuitButton, collapsed ? new Thickness(0, 112, SidebarRailButtonInset, 0) : new Thickness(0));
+        GithubPageButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        DiscussionsButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        DiscordButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        QuitButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+
+        SetMarginImmediate(GithubPageButton, new Thickness(0));
+        SetMarginImmediate(DiscussionsButton, collapsed ? new Thickness(0, 36, 0, 0) : new Thickness(36, 0, 0, 0));
+        SetMarginImmediate(DiscordButton, collapsed ? new Thickness(0, 76, 0, 0) : new Thickness(78, 2, 0, 0));
+        SetMarginImmediate(QuitButton, collapsed ? new Thickness(0, 112, 0, 0) : new Thickness(0));
 
         DiscordLabelHost.BeginAnimation(WidthProperty, null);
         DiscordLabelHost.Width = double.NaN;
@@ -411,10 +424,15 @@ public partial class MainWindow
         };
         SidebarToolbar.BeginAnimation(HeightProperty, hAnim);
 
-        AnimateMargin(GithubPageButton, collapsed ? new Thickness(SidebarRailButtonInset, 0, 0, 0) : new Thickness(0), duration, ease, gen);
-        AnimateMargin(DiscussionsButton, collapsed ? new Thickness(SidebarRailButtonInset, 36, 0, 0) : new Thickness(36, 0, 0, 0), duration, ease, gen);
-        AnimateMargin(DiscordButton, collapsed ? new Thickness(SidebarRailButtonInset, 76, 0, 0) : new Thickness(78, 2, 0, 0), duration, ease, gen);
-        AnimateMargin(QuitButton, collapsed ? new Thickness(0, 112, SidebarRailButtonInset, 0) : new Thickness(0), duration, ease, gen);
+        GithubPageButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        DiscussionsButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        DiscordButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        QuitButton.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+
+        AnimateMargin(GithubPageButton, new Thickness(0), duration, ease, gen);
+        AnimateMargin(DiscussionsButton, collapsed ? new Thickness(0, 36, 0, 0) : new Thickness(36, 0, 0, 0), duration, ease, gen);
+        AnimateMargin(DiscordButton, collapsed ? new Thickness(0, 76, 0, 0) : new Thickness(78, 2, 0, 0), duration, ease, gen);
+        AnimateMargin(QuitButton, collapsed ? new Thickness(0, 112, 0, 0) : new Thickness(0), duration, ease, gen);
 
         if (collapsed)
         {
@@ -534,6 +552,7 @@ public partial class MainWindow
         TextBlock? label = null;
         if (item.Content is Panel row and not Grid)
         {
+            item.Tag = collapsed ? "Rail" : null;
             // The first child is the icon and stays pinned; the rest is the label (and badge / update dot).
             for (int i = 1; i < row.Children.Count; i++)
             {

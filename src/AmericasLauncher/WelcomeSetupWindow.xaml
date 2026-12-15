@@ -65,6 +65,7 @@
             <Setter Property="MinWidth" Value="168"/>
             <Setter Property="Background" Value="{StaticResource Welcome.Brand}"/>
             <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.OnAccent}"/>
         </Style>
         <Style x:Key="Welcome.Quiet" TargetType="Button" BasedOn="{StaticResource Welcome.Button}">
             <Setter Property="Height" Value="48"/>
@@ -311,7 +312,7 @@
                                 <Border Style="{StaticResource Welcome.Card}" Margin="6" Padding="22" MinHeight="168">
                                     <StackPanel>
                                         <Border Width="44" Height="44" CornerRadius="12" HorizontalAlignment="Left" Background="{StaticResource Welcome.Brand}">
-                                            <TextBlock Text="&#xE80F;" Style="{StaticResource Welcome.Icon}"/>
+                                            <TextBlock Text="&#xE80F;" Style="{StaticResource Welcome.Icon}" Foreground="{DynamicResource Text.OnAccent}"/>
                                         </Border>
                                         <TextBlock Text="Home" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,16,0,0"/>
                                         <TextBlock Style="{StaticResource Welcome.Lead}" Margin="0,6,0,0" Text="Press Play to start the game with your runner. If you skipped the runner, press Start setup here first."/>
@@ -320,7 +321,7 @@
                                 <Border Style="{StaticResource Welcome.Card}" Margin="6" Padding="22">
                                     <StackPanel>
                                         <Border Width="44" Height="44" CornerRadius="12" HorizontalAlignment="Left" Background="{StaticResource Welcome.Brand}">
-                                            <TextBlock Text="&#xE768;" Style="{StaticResource Welcome.Icon}"/>
+                                            <TextBlock Text="&#xE768;" Style="{StaticResource Welcome.Icon}" Foreground="{DynamicResource Text.OnAccent}"/>
                                         </Border>
                                         <TextBlock Text="Launch" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,16,0,0"/>
                                         <TextBlock Style="{StaticResource Welcome.Lead}" Margin="0,6,0,0" Text="Install, update and start the other runners."/>
@@ -329,7 +330,7 @@
                                 <Border Style="{StaticResource Welcome.Card}" Margin="6" Padding="22" MinHeight="168">
                                     <StackPanel>
                                         <Border Width="44" Height="44" CornerRadius="12" HorizontalAlignment="Left" Background="{StaticResource Welcome.Brand}">
-                                            <TextBlock Text="&#xEA86;" Style="{StaticResource Welcome.Icon}"/>
+                                            <TextBlock Text="&#xEA86;" Style="{StaticResource Welcome.Icon}" Foreground="{DynamicResource Text.OnAccent}"/>
                                         </Border>
                                         <TextBlock Text="Mods" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,16,0,0"/>
                                         <TextBlock Style="{StaticResource Welcome.Lead}" Margin="0,6,0,0" Text="Add mods to your runners and open their mod folders."/>
@@ -338,7 +339,7 @@
                                 <Border Style="{StaticResource Welcome.Card}" Margin="6" Padding="22">
                                     <StackPanel>
                                         <Border Width="44" Height="44" CornerRadius="12" HorizontalAlignment="Left" Background="{StaticResource Welcome.Brand}">
-                                            <TextBlock Text="&#xE713;" Style="{StaticResource Welcome.Icon}"/>
+                                            <TextBlock Text="&#xE713;" Style="{StaticResource Welcome.Icon}" Foreground="{DynamicResource Text.OnAccent}"/>
                                         </Border>
                                         <TextBlock Text="Settings" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" Margin="0,16,0,0"/>
                                         <TextBlock Style="{StaticResource Welcome.Lead}" Margin="0,6,0,0" Text="Change the game folder, the exe, the language and more."/>

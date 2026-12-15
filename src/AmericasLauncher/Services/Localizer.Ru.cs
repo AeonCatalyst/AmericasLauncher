@@ -1653,5 +1653,9 @@ Opens the hosting guide. ||| Открывает руководство по хо
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Мультиплеер для Larp: видеть друг друга, ездить, сражаться и общаться вместе. Установка спрашивает, для какого раннера мод. Хостинг сервера объясняет, как его запустить.
 Vodka-RDNA ||| Vodka-RDNA
 Vodka - AMD Radeon ||| Vodka — AMD Radeon
+Theme ||| Тема
+Dark ||| Тёмная
+Light ||| Светлая
+System ||| Системная
 """;
 }

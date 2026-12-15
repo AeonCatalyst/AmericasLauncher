@@ -26,8 +26,8 @@ public partial class MainWindow
         AddKeyArt(LaunchBanner, LaunchBannerText, cover);
         AddKeyArt(CnfBanner, CnfBannerText, cover);
         AddKeyArt(NvidiaBanner, NvidiaBannerText, cover);
-        LaunchRail.Background = Solid(0x14, 0x12, 0x1A);
-        CnfRail.Background = Solid(0x14, 0x12, 0x1A);
+        LaunchRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
+        CnfRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
 
         AddPortrait(CnfCardVodkaIcon, CnfCardVodkaTint, "vodka");
         AddPortrait(CnfCardVodkaRdnaIcon, CnfCardVodkaRdnaTint, "vodka-rdna");
@@ -37,13 +37,6 @@ public partial class MainWindow
         AddPortrait(CnfCardGimzzyIcon, CnfCardGimzzyTint, "cnf-gimzzy");
         AddPortrait(CnfCardOriginalIcon, CnfCardOriginalTint, "cnf-original");
         UpdateCnfCards();   // the rows may have been coloured before they had portraits
-    }
-
-    private static SolidColorBrush Solid(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
     }
 
     /// <summary>The whole picture at the banner's right, at the banner's height, fading into a solid ground that carries
@@ -74,7 +67,7 @@ public partial class MainWindow
         var host = new Grid();
         host.Children.Add(art);
         host.Children.Add(content);
-        banner.Background = Solid(0x18, 0x15, 0x20);
+        banner.SetResourceReference(Border.BackgroundProperty, "Surface.CoverBanner");
         banner.Child = host;
 
         void Place()
@@ -120,7 +113,9 @@ public partial class MainWindow
         tint.Margin = new Thickness(2);
         tint.CornerRadius = new CornerRadius(7);
         tint.Opacity = 0.55;
-        badge.Children.Add(new Border { CornerRadius = new CornerRadius(9), Background = Solid(0x14, 0x12, 0x1A) });
+        var disc = new Border { CornerRadius = new CornerRadius(9) };
+        disc.SetResourceReference(Border.BackgroundProperty, "Surface.PortraitBadge");
+        badge.Children.Add(disc);
         badge.Children.Add(tint);
         badge.Children.Add(icon);
         tile.Children.Add(badge);
