@@ -1305,7 +1305,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| 無法讀取共用存檔。請檢查資料夾並重新整理。
 Finish the interrupted move or restore before playing. ||| 請先完成中斷的移動或還原作業，再開始遊戲。
 Turn off sharing to finish restoring the original saves. ||| 請關閉共用以完成原始存檔的還原。
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows 無法重新命名 {0} 的存檔資料夾。請關閉正在使用存檔資料夾或其子資料夾的檔案總管索引標籤和應用程式，然後再試一次。
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows 無法切換 {0} 的存檔資料夾。請關閉正在使用存檔資料夾或其子資料夾的檔案總管索引標籤和應用程式，然後再試一次。
 Close the game and wait for save or folder operations to finish first. ||| 請先關閉遊戲，並等候存檔或資料夾作業完成。
 The selected runner folder or its shared link changed. ||| 所選執行器的資料夾或其共用存檔連結已變更。
 A saved original already exists. ||| 原始存檔的複本已存在。

@@ -9,7 +9,9 @@ Sharing starts off. A group uses one save folder for one game. Each runner keeps
 3. Open **View saves** beside **Shared save folder** to see the last known runner, mission, progress, version, date and profile for each slot. **Unknown runner** means the launcher could not identify the writer. The same action on a shared backup shows the slots recorded when that backup was made.
 4. To return to private saves, turn off **Shared saves** and confirm. Shared progress stays in its own folder. Turn sharing back on to review the previous selection, change runners if needed and choose **Resume**. Progress made privately stays with each runner.
 
-If Windows cannot rename a save folder, close any File Explorer tabs or apps using the selected runners’ save folders or their subfolders. If sharing is off, turn it on again and choose **Resume** to use the copy already made. If the launcher asks you to finish restoring the originals, turn sharing off again.
+If Windows cannot switch save folders, close any File Explorer tabs or apps using the selected runners’ save folders or their subfolders. If the launcher asks you to finish restoring the originals, turn sharing off again. If the switch is already off, each runner can use its own saves. Choose **Resume** only when you want to share again.
+
+Turning off removes the launcher’s verified links, including read-only links. It leaves the shared folder, its contents and each private folder’s permissions alone.
 
 To finish an interrupted move or restore, use **Finish** on the same page. Reconnect a missing drive before refreshing. Keep both copies if asked to review changed files.
 

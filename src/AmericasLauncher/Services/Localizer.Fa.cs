@@ -1328,7 +1328,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| خواندن ذخیره‌های مشترک ممکن نیست. پوشه را بررسی و فهرست را تازه‌سازی کنید.
 Finish the interrupted move or restore before playing. ||| پیش از بازی، جابه‌جایی یا بازیابی نیمه‌تمام را تکمیل کنید.
 Turn off sharing to finish restoring the original saves. ||| برای تکمیل بازیابی ذخیره‌های اصلی، اشتراک‌گذاری را خاموش کنید.
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| ویندوز نتوانست نام پوشهٔ ذخیره‌های {0} را تغییر دهد. زبانه‌های File Explorer و برنامه‌هایی را که از پوشه‌های ذخیره یا زیرپوشه‌های آن‌ها استفاده می‌کنند ببندید و دوباره تلاش کنید.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| ویندوز نتوانست پوشهٔ ذخیره‌های {0} را عوض کند. زبانه‌های File Explorer و برنامه‌هایی را که از پوشه‌های ذخیره یا زیرپوشه‌های آن‌ها استفاده می‌کنند ببندید و دوباره تلاش کنید.
 Close the game and wait for save or folder operations to finish first. ||| ابتدا بازی را ببندید و منتظر بمانید تا عملیات مربوط به ذخیره‌ها یا پوشه‌ها تمام شود.
 The selected runner folder or its shared link changed. ||| پوشهٔ رانر انتخاب‌شده یا پیوند آن به ذخیره‌های مشترک تغییر کرده است.
 A saved original already exists. ||| نسخه‌ای از ذخیره‌های اصلی از قبل وجود دارد.

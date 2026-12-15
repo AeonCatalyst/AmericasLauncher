@@ -1580,7 +1580,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| Kan gedeelde opgeslagen spellen niet lezen. Controleer de map en vernieuw de weergave.
 Finish the interrupted move or restore before playing. ||| Voltooi de onderbroken verplaatsing of herstelbewerking voordat je speelt.
 Turn off sharing to finish restoring the original saves. ||| Schakel delen uit om het herstel van de oorspronkelijke opgeslagen spellen te voltooien.
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows kan de map met opgeslagen spellen van {0} niet hernoemen. Sluit de tabbladen in Verkenner en de apps die de opslagmappen of de bijbehorende submappen gebruiken en probeer het opnieuw.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows kan niet wisselen van opslagmap voor {0}. Sluit de tabbladen in Verkenner en de apps die de opslagmappen of de bijbehorende submappen gebruiken en probeer het opnieuw.
 Close the game and wait for save or folder operations to finish first. ||| Sluit het spel en wacht tot bewerkingen op opgeslagen spellen of mappen zijn voltooid.
 The selected runner folder or its shared link changed. ||| De geselecteerde runnermap of de gedeelde koppeling is gewijzigd.
 A saved original already exists. ||| Er bestaat al een kopie van het origineel.

@@ -1323,7 +1323,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| อ่านเซฟที่ใช้ร่วมกันไม่ได้ ตรวจสอบโฟลเดอร์แล้วรีเฟรช
 Finish the interrupted move or restore before playing. ||| ดำเนินการย้ายหรือคืนค่าที่ถูกขัดจังหวะให้เสร็จก่อนเล่น
 Turn off sharing to finish restoring the original saves. ||| ปิดการใช้เซฟร่วมกันเพื่อคืนค่าเซฟเดิมให้เสร็จ
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows เปลี่ยนชื่อโฟลเดอร์เซฟของ {0} ไม่ได้ ปิดแท็บ File Explorer และแอปที่ใช้โฟลเดอร์เซฟหรือโฟลเดอร์ย่อย แล้วลองอีกครั้ง
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows เปลี่ยนโฟลเดอร์เซฟของ {0} ไม่ได้ ปิดแท็บ File Explorer และแอปที่ใช้โฟลเดอร์เซฟหรือโฟลเดอร์ย่อย แล้วลองอีกครั้ง
 Close the game and wait for save or folder operations to finish first. ||| ปิดเกมและรอให้การดำเนินการกับเซฟหรือโฟลเดอร์เสร็จสิ้นก่อน
 The selected runner folder or its shared link changed. ||| โฟลเดอร์ของตัวรันที่เลือกหรือลิงก์ไปยังเซฟที่ใช้ร่วมกันเปลี่ยนไป
 A saved original already exists. ||| มีสำเนาของเซฟเดิมอยู่แล้ว

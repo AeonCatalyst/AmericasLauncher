@@ -1268,7 +1268,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| Nu s-au putut citi salvările partajate. Verifică dosarul și reîmprospătează lista.
 Finish the interrupted move or restore before playing. ||| Înainte de a juca, finalizează mutarea sau restaurarea întreruptă.
 Turn off sharing to finish restoring the original saves. ||| Dezactivează partajarea pentru a termina restaurarea salvărilor originale.
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows nu a putut redenumi folderul de salvări pentru {0}. Închide filele din Explorer și aplicațiile care folosesc folderele de salvări sau subfolderele acestora, apoi încearcă din nou.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows nu a putut schimba folderul de salvări pentru {0}. Închide filele din Explorer și aplicațiile care folosesc folderele de salvări sau subfolderele acestora, apoi încearcă din nou.
 Close the game and wait for save or folder operations to finish first. ||| Închide jocul și așteaptă finalizarea operațiilor cu salvări sau dosare.
 The selected runner folder or its shared link changed. ||| Dosarul runnerului selectat sau legătura sa către salvările partajate s-a schimbat.
 A saved original already exists. ||| Există deja o copie a salvărilor originale.

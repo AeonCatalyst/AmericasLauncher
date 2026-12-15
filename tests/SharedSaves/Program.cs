@@ -3,6 +3,8 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 using AmericasLauncher.Services;
+using Windows.Win32;
+using Windows.Win32.Storage.FileSystem;
 using Runner = AmericasLauncher.Services.SharedSaves.Runner;
 
 static void Check(bool condition, string message)
@@ -26,18 +28,22 @@ static void Blocked(Action action, string message)
 static FileSystemWatcher HoldSubfolder(string folder) =>
     new(Path.Combine(folder, "user", "profile")) { EnableRaisingEvents = true };
 
-static void CheckRenameBlocked(Action action, Runner runner, string source)
+static Microsoft.Win32.SafeHandles.SafeFileHandle HoldLink(string path, FILE_SHARE_MODE sharing) =>
+    PInvoke.CreateFile(path, (uint)FILE_ACCESS_RIGHTS.FILE_LIST_DIRECTORY, sharing, null, FILE_CREATION_DISPOSITION.OPEN_EXISTING,
+        FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT, null);
+
+static void CheckSwitchBlocked(Action action, Runner runner, string source)
 {
     try { action(); }
     catch (IOException ex)
     {
         Check(ex.InnerException is IOException or UnauthorizedAccessException
-            && ex.Message.Contains(runner.Name) && ex.Message.Contains(source)
+            && ex.Message.Contains(runner.Name) && ex.Message.EndsWith(source, StringComparison.Ordinal)
             && ex.Message.Contains("File Explorer") && ex.Message.Contains("try again"),
-            "blocked rename identifies the runner, folder and remedy for " + runner.Name);
+            "blocked switch identifies the runner, folder and remedy for " + runner.Name);
         return;
     }
-    throw new Exception("Renamed an in-use folder for " + runner.Name);
+    throw new Exception("Switched an in-use folder for " + runner.Name);
 }
 
 static string Write(string saves, string container, string title, int version = 18)
@@ -107,7 +113,7 @@ try
     Check(!Directory.Exists(root), "rejected setup did not publish a shared folder");
 
     using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
-        CheckRenameBlocked(() => store.Enable([a, b], a), b, b.Folder);
+        CheckSwitchBlocked(() => store.Enable([a, b], a), b, b.Folder);
     Check(SaveScanner.ContentHash(a.Folder) == originalA && SaveScanner.ContentHash(b.Folder) == originalB
         && !Directory.Exists(a.Original) && !Directory.Exists(b.Original), "failed switch restored both originals");
     Check(store.Read() is { Enabled: false }, "interrupted setup kept the verified shared copy");
@@ -214,6 +220,8 @@ try
 
     Directory.Delete(b.Folder);
     SaveJunction.Create(b.Folder, outside);
+    Blocked(() => SaveJunction.Remove(b.Folder, store.Folder), "removing a link to another target");
+    Blocked(() => SaveJunction.Remove(a.Original, store.Folder), "removing a private folder as a link");
     Blocked(store.Disable, "a link replaced by the user");
     Check(SaveJunction.PointsTo(a.Folder, store.Folder) && SaveJunction.PointsTo(b.Folder, outside), "foreign link left alone");
     Directory.Delete(b.Folder);
@@ -239,7 +247,7 @@ try
     foreach (var runner in new[] { a, b })
     {
         using (HoldSubfolder(runner.Folder))
-            CheckRenameBlocked(() => store.Enable([a, b], null), runner, runner.Folder);
+            CheckSwitchBlocked(() => store.Enable([a, b], null), runner, runner.Folder);
         Check(store.Read() is { Enabled: false, Switching: false, Previous.Count: 2 }
             && !Path.Exists(a.Original) && !Path.Exists(b.Original)
             && SaveScanner.ContentHash(a.Folder) == privateHash && SaveScanner.ContentHash(b.Folder) == originalB
@@ -248,8 +256,28 @@ try
     store.Enable([a, b], null);
     Check(SaveScanner.ContentHash(a.Folder) == sharedHash && !Directory.Exists(c.Original), "resume with a different selection");
 
+    // A handle on the junction itself blocks unlinking, before any private folder is renamed.
+    const FILE_SHARE_MODE sharedReadWrite = FILE_SHARE_MODE.FILE_SHARE_READ | FILE_SHARE_MODE.FILE_SHARE_WRITE;
+    using (var held = HoldLink(a.Folder, sharedReadWrite))
+    {
+        Check(!held.IsInvalid, "held the runner junction without following it");
+        CheckSwitchBlocked(store.Disable, a, a.Folder);
+        Check(store.Read() is { Switching: true } && SaveJunction.PointsTo(a.Folder, store.Folder)
+            && SaveScanner.ContentHash(a.Original) == privateHash && SaveScanner.ContentHash(store.Folder) == sharedHash,
+            "blocked link removal keeps the link, its target and the private original");
+    }
+    var sharedAttributes = File.GetAttributes(store.Folder);
+    File.SetAttributes(a.Folder, File.GetAttributes(a.Folder) | FileAttributes.ReadOnly);
+    Check(File.GetAttributes(a.Folder).HasFlag(FileAttributes.ReadOnly), "the junction itself is read-only");
+    using (var reader = HoldLink(a.Folder, sharedReadWrite | FILE_SHARE_MODE.FILE_SHARE_DELETE))
     using (HoldSubfolder(b.Original))
-        CheckRenameBlocked(store.Disable, b, b.Original);
+    {
+        Check(!reader.IsInvalid, "held the read-only link with delete sharing");
+        CheckSwitchBlocked(store.Disable, b, b.Original);
+        Check(SaveScanner.ContentHash(a.Folder) == privateHash, "a compatible reader does not hold the old folder name");
+    }
+    Check(new DirectoryInfo(a.Folder).LinkTarget == null && File.GetAttributes(store.Folder) == sharedAttributes,
+        "turn off removes a read-only junction without changing the shared folder attributes");
     Check(store.Read() is { Switching: true } && SaveScanner.ContentHash(a.Folder) == privateHash
         && !Path.Exists(b.Folder) && SaveScanner.ContentHash(b.Original) == originalB
         && SaveScanner.ContentHash(store.Folder) == sharedHash, "blocked turn-off keeps the remaining original for recovery");

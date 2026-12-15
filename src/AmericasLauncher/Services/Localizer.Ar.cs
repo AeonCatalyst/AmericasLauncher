@@ -1274,7 +1274,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| تعذّرت قراءة الحفظات المشتركة. تحقّق من المجلد وحدّث العرض.
 Finish the interrupted move or restore before playing. ||| أكمل عملية النقل أو الاستعادة المتوقفة قبل اللعب.
 Turn off sharing to finish restoring the original saves. ||| أوقف المشاركة لإكمال استعادة الحفظات الأصلية.
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| تعذّر على Windows تغيير اسم مجلد حفظات {0}. أغلق علامات تبويب مستكشف الملفات والتطبيقات التي تستخدم مجلدات الحفظات أو مجلداتها الفرعية، ثم حاول مرة أخرى.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| تعذّر على Windows تبديل مجلد الحفظات الخاص بـ {0}. أغلق علامات تبويب مستكشف الملفات والتطبيقات التي تستخدم مجلدات الحفظات أو مجلداتها الفرعية، ثم حاول مرة أخرى.
 Close the game and wait for save or folder operations to finish first. ||| أغلق اللعبة وانتظر انتهاء عمليات الحفظات أو المجلدات أولًا.
 The selected runner folder or its shared link changed. ||| تغيّر مجلد المشغّل المحدد أو رابط الحفظات المشتركة الخاص به.
 A saved original already exists. ||| توجد نسخة محفوظة من الأصل بالفعل.

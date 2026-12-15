@@ -274,7 +274,11 @@ internal sealed partial class SharedSaves(string root)
         {
             SaveJunction.Create(link, Folder);
             if (!SaveJunction.PointsTo(link, Folder)) throw new IOException("Could not verify shared saves for " + runner.Name);
-            RenamePrivateSaves(runner, restoring: false);
+            WithFolderRetry(runner, runner.Folder, () =>
+            {
+                FolderTransfer.CheckPath(runner.Folder);
+                Directory.Move(runner.Folder, runner.Original);
+            });
             Directory.Move(link, runner.Folder);
         }
         finally
@@ -283,27 +287,24 @@ internal sealed partial class SharedSaves(string root)
         }
     }
 
-    private static void RenamePrivateSaves(Runner runner, bool restoring)
+    private static void WithFolderRetry(Runner runner, string path, Action change)
     {
         const uint accessDenied = 0x80070005, sharingViolation = 0x80070020, lockViolation = 0x80070021;
-        var source = restoring ? runner.Original : runner.Folder;
-        var target = restoring ? runner.Folder : runner.Original;
 
         // Windows can report access denied when Explorer has a subfolder open.
         // Give short-lived handles a chance to close without retrying the entire switch.
         for (int attempt = 0; ; attempt++)
         {
-            FolderTransfer.CheckPath(source);
             try
             {
-                Directory.Move(source, target);
+                change();
                 return;
             }
             catch (Exception ex) when (unchecked((uint)ex.HResult) is accessDenied or sharingViolation or lockViolation)
             {
                 if (attempt == 2)
-                    throw new IOException($"Windows could not rename the save folder for {runner.Name}. "
-                        + "Close File Explorer tabs and apps using the save folders or their subfolders, then try again.\n\n" + source, ex);
+                    throw new IOException($"Windows could not switch save folders for {runner.Name}. "
+                        + "Close File Explorer tabs and apps using the save folders or their subfolders, then try again.\n\n" + path, ex);
                 Thread.Sleep(125);
             }
         }
@@ -344,9 +345,16 @@ internal sealed partial class SharedSaves(string root)
                 FolderTransfer.CheckPath(runner.Folder); // Not switched yet or already restored.
                 continue;
             }
-            CheckOriginal(runner);
-            if (SaveJunction.PointsTo(runner.Folder, Folder)) Directory.Delete(runner.Folder);
-            RenamePrivateSaves(runner, restoring: true);
+            WithFolderRetry(runner, runner.Folder, () =>
+            {
+                CheckOriginal(runner);
+                if (SaveJunction.PointsTo(runner.Folder, Folder)) SaveJunction.Remove(runner.Folder, Folder);
+            });
+            WithFolderRetry(runner, runner.Original, () =>
+            {
+                CheckOriginal(runner);
+                Directory.Move(runner.Original, runner.Folder);
+            });
         }
         Write(Index, state with { Runners = [], Switching = false, Previous = state.Runners });
     }

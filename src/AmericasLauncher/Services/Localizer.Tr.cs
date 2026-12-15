@@ -1322,7 +1322,7 @@ Restore each runner’s original saves? Shared progress will stay in this folder
 Could not read shared saves. Check the folder and refresh. ||| Paylaşılan kayıtlar okunamadı. Klasörü kontrol edip yenileyin.
 Finish the interrupted move or restore before playing. ||| Oynamadan önce yarıda kalan taşıma veya geri yükleme işlemini tamamlayın.
 Turn off sharing to finish restoring the original saves. ||| Özgün kayıtları geri yüklemeyi tamamlamak için paylaşımı kapatın.
-Windows could not rename the save folder for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows, {0} için kayıt klasörünü yeniden adlandıramadı. Kayıt klasörlerini veya alt klasörlerini kullanan Dosya Gezgini sekmelerini ve uygulamaları kapatıp tekrar deneyin.
+Windows could not switch save folders for {0}. Close File Explorer tabs and apps using the save folders or their subfolders, then try again. ||| Windows, {0} için kayıt klasörünü değiştiremedi. Kayıt klasörlerini veya alt klasörlerini kullanan Dosya Gezgini sekmelerini ve uygulamaları kapatıp tekrar deneyin.
 Close the game and wait for save or folder operations to finish first. ||| Önce oyunu kapatın ve kayıt ya da klasör işlemlerinin bitmesini bekleyin.
 The selected runner folder or its shared link changed. ||| Seçilen çalıştırıcının klasörü veya paylaşılan kayıtlara bağlantısı değişti.
 A saved original already exists. ||| Özgün kayıtların bir kopyası zaten var.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using Windows.Win32;
 using Windows.Win32.Storage.FileSystem;
@@ -14,6 +15,37 @@ internal static class SaveJunction
     internal static bool PointsTo(string folder, string target) =>
         new DirectoryInfo(folder).LinkTarget is { } link && Path.IsPathFullyQualified(link)
         && string.Equals(Path.TrimEndingDirectorySeparator(link), target, StringComparison.OrdinalIgnoreCase);
+
+    internal static void Remove(string folder, string target)
+    {
+        // Open the link itself and prevent replacement while checking its target.
+        // A read-only flag on the junction need not be cleared on either save folder.
+        using var handle = PInvoke.CreateFile(folder, (uint)(FILE_ACCESS_RIGHTS.DELETE | FILE_ACCESS_RIGHTS.FILE_READ_ATTRIBUTES),
+            FILE_SHARE_MODE.FILE_SHARE_READ, null, FILE_CREATION_DISPOSITION.OPEN_EXISTING,
+            FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT, null);
+        if (handle.IsInvalid) throw RemovalError();
+        const FileAttributes linkedFolder = FileAttributes.Directory | FileAttributes.ReparsePoint;
+        if ((File.GetAttributes(handle) & linkedFolder) != linkedFolder || !PointsTo(folder, target))
+            throw new IOException("The shared link changed. Check " + folder);
+
+        // Release the name on close so the private folder can be put back even
+        // when a reader still has the old link open with delete sharing.
+        var disposition = new FILE_DISPOSITION_INFO_EX
+        {
+            Flags = FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_DELETE
+                | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_POSIX_SEMANTICS
+                | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE
+        };
+        if (!PInvoke.SetFileInformationByHandle(handle, FILE_INFO_BY_HANDLE_CLASS.FileDispositionInfoEx,
+                MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref disposition, 1))))
+            throw RemovalError();
+
+        IOException RemovalError()
+        {
+            int error = Marshal.GetHRForLastWin32Error();
+            return new IOException(new Win32Exception(error & 0xffff).Message + " " + folder, error);
+        }
+    }
 
     internal static unsafe void Create(string folder, string target)
     {
