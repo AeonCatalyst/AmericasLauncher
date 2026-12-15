@@ -32,6 +32,22 @@ static Microsoft.Win32.SafeHandles.SafeFileHandle HoldLink(string path, FILE_SHA
     PInvoke.CreateFile(path, (uint)FILE_ACCESS_RIGHTS.FILE_LIST_DIRECTORY, sharing, null, FILE_CREATION_DISPOSITION.OPEN_EXISTING,
         FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT, null);
 
+static void CheckRemovalAttempts(params int[] results)
+{
+    const FILE_DISPOSITION_INFO_EX_FLAGS extended = FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_DELETE
+        | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE;
+    FILE_DISPOSITION_INFO_EX_FLAGS?[] order =
+        [extended | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_POSIX_SEMANTICS, extended, null];
+    var attempts = new List<FILE_DISPOSITION_INFO_EX_FLAGS?>();
+    int error = SaveJunction.RemoveWithFallback(flags =>
+    {
+        attempts.Add(flags);
+        return results[attempts.Count - 1];
+    });
+    Check(attempts.SequenceEqual(order.Take(results.Length)) && error == results[^1],
+        "junction removal attempts for Windows results " + string.Join(", ", results));
+}
+
 static void CheckSwitchBlocked(Action action, Runner runner, string source)
 {
     try { action(); }
@@ -57,6 +73,17 @@ static string Write(string saves, string container, string title, int version = 
     File.WriteAllText(data, title);
     return data;
 }
+
+CheckRemovalAttempts(0);
+foreach (int unsupported in new[] { 1, 50, 87 })
+{
+    CheckRemovalAttempts(unsupported, 0);
+    CheckRemovalAttempts(unsupported, unsupported, 0);
+}
+CheckRemovalAttempts(5);          // Access denied.
+CheckRemovalAttempts(32);         // Sharing violation.
+CheckRemovalAttempts(87, 33);     // Lock violation after dropping POSIX semantics.
+CheckRemovalAttempts(50, 1, 5);   // Basic removal of a read-only link can still fail.
 
 var temp = Directory.CreateTempSubdirectory("launcher-shared-saves-");
 try

@@ -23,28 +23,46 @@ internal static class SaveJunction
         using var handle = PInvoke.CreateFile(folder, (uint)(FILE_ACCESS_RIGHTS.DELETE | FILE_ACCESS_RIGHTS.FILE_READ_ATTRIBUTES),
             FILE_SHARE_MODE.FILE_SHARE_READ, null, FILE_CREATION_DISPOSITION.OPEN_EXISTING,
             FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT, null);
-        if (handle.IsInvalid) throw RemovalError();
+        if (handle.IsInvalid) throw RemovalError(Marshal.GetLastPInvokeError());
         const FileAttributes linkedFolder = FileAttributes.Directory | FileAttributes.ReparsePoint;
         if ((File.GetAttributes(handle) & linkedFolder) != linkedFolder || !PointsTo(folder, target))
             throw new IOException("The shared link changed. Check " + folder);
 
-        // Release the name on close so the private folder can be put back even
-        // when a reader still has the old link open with delete sharing.
-        var disposition = new FILE_DISPOSITION_INFO_EX
+        // Every attempt uses the same verified handle, never a new lookup by path.
+        int error = RemoveWithFallback(flags =>
         {
-            Flags = FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_DELETE
-                | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_POSIX_SEMANTICS
-                | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE
-        };
-        if (!PInvoke.SetFileInformationByHandle(handle, FILE_INFO_BY_HANDLE_CLASS.FileDispositionInfoEx,
-                MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref disposition, 1))))
-            throw RemovalError();
+            bool removed;
+            if (flags is { } value)
+            {
+                var info = new FILE_DISPOSITION_INFO_EX { Flags = value };
+                removed = PInvoke.SetFileInformationByHandle(handle, FILE_INFO_BY_HANDLE_CLASS.FileDispositionInfoEx,
+                    MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref info, 1)));
+            }
+            else
+            {
+                var info = new FILE_DISPOSITION_INFO { DeleteFile = true };
+                removed = PInvoke.SetFileInformationByHandle(handle, FILE_INFO_BY_HANDLE_CLASS.FileDispositionInfo,
+                    MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref info, 1)));
+            }
+            return removed ? 0 : Marshal.GetLastPInvokeError();
+        });
+        if (error != 0) throw RemovalError(error);
 
-        IOException RemovalError()
-        {
-            int error = Marshal.GetHRForLastWin32Error();
-            return new IOException(new Win32Exception(error & 0xffff).Message + " " + folder, error);
-        }
+        IOException RemovalError(int code) =>
+            new(new Win32Exception(code).Message + " " + folder, unchecked((int)0x80070000) | code);
+    }
+
+    // Prefer immediate name reuse even with a delete-sharing reader. Older volumes
+    // may reject POSIX semantics or the extended class itself (null selects basic).
+    internal static int RemoveWithFallback(Func<FILE_DISPOSITION_INFO_EX_FLAGS?, int> attempt)
+    {
+        static bool Unsupported(int error) => error is 1 or 50 or 87; // Invalid function, not supported, invalid parameter.
+        const FILE_DISPOSITION_INFO_EX_FLAGS flags = FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_DELETE
+            | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE;
+        int error = attempt(flags | FILE_DISPOSITION_INFO_EX_FLAGS.FILE_DISPOSITION_FLAG_POSIX_SEMANTICS);
+        if (Unsupported(error)) error = attempt(flags);
+        if (Unsupported(error)) error = attempt(null);
+        return error;
     }
 
     internal static unsafe void Create(string folder, string target)
