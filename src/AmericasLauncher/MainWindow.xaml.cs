@@ -2183,7 +2183,7 @@ public partial class MainWindow : Window
         }
         finally
         {
-            CheckLauncherUpdateButton.IsEnabled = true;
+            CheckLauncherUpdateButton.IsEnabled = !_launcherUpdating;
         }
     }
 
@@ -2237,6 +2237,8 @@ public partial class MainWindow : Window
     private void EndLauncherUpdate()
     {
         _launcherUpdating = false;
+        CheckLauncherUpdateButton.IsEnabled = true;
+        OpenReleaseButton.IsEnabled = true;
         if (!_updateLockedWindow) return;
         _updateLockedWindow = false;
         IsEnabled = true;
@@ -2320,6 +2322,8 @@ public partial class MainWindow : Window
                     }
                     if (_launcherUpdating) return;   // Update Now was clicked first
                     _launcherUpdating = true;
+                    CheckLauncherUpdateButton.IsEnabled = false;
+                    OpenReleaseButton.IsEnabled = false;
                     AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
                     AutoUpdateBanner.Visibility = Visibility.Visible;
                     try
