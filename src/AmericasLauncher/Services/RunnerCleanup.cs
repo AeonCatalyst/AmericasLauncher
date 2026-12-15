@@ -97,6 +97,36 @@ internal static class RunnerCleanup
         return retained;
     }
 
+    /// <summary>
+    /// True when a folder has no Git checkout and holds only player files that an uninstall kept (saves, data, mods,
+    /// settings, backups). Such a folder is a leftover, not someone's work, so a new checkout can be put beside them.
+    /// </summary>
+    internal static bool IsKeptLeftover(string path)
+    {
+        if (!Directory.Exists(path)) return false;
+        if (Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"))) return false;
+        return OnlyKept(new DirectoryInfo(path), false);
+    }
+
+    private static bool OnlyKept(DirectoryInfo folder, bool underKept)
+    {
+        foreach (var entry in folder.GetFileSystemInfos())
+        {
+            // Links are never followed or moved, so they are not checkout content either.
+            if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+            var kept = underKept || Keep(entry);
+            if (entry is DirectoryInfo child)
+            {
+                if (!OnlyKept(child, kept)) return false;
+            }
+            else if (!kept)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static bool Keep(FileSystemInfo entry)
     {
         var name = entry.Name.ToLowerInvariant();

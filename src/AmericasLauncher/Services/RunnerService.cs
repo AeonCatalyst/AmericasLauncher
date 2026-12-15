@@ -717,6 +717,12 @@ public sealed class RunnerService
         if (!File.Exists(dir) && (!Directory.Exists(dir) || Directory.Exists(Path.Combine(dir, ".git"))
             || !Directory.EnumerateFileSystemEntries(dir).Any()))
             return true;
+        if (RunnerCleanup.IsKeptLeftover(dir))
+        {
+            // Left by an uninstall that kept saves, data or mods. The checkout is put beside them; they are not touched.
+            log("[ok] Keeping the saves, data and mods in " + dir + ". The source is put beside them.");
+            return true;
+        }
         log("[!!] The source location is already in use and has no Git checkout. Your files are unchanged. " +
             "Move or rename it before trying again: " + dir);
         return false;
@@ -785,6 +791,8 @@ public sealed class RunnerService
             }
             ct.ThrowIfCancellationRequested();
             if (!CanUpdateSource(p, dir, log)) return false;
+            if (Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir).Any())
+                return MergeCheckout(staging, dir, log);   // kept leftovers: never deleted
             if (wasEmpty && Directory.Exists(dir)) Directory.Delete(dir);  // never recursive
             Directory.Move(staging, dir);
             return true;
@@ -795,6 +803,36 @@ public sealed class RunnerService
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             { log("[!] Could not remove the partial download: " + staging); }
         }
+    }
+
+    /// <summary>
+    /// Moves a fresh checkout into a folder that holds only kept player files. Nothing already there is replaced: a name
+    /// that clashes (other than an empty folder) stops the move and leaves everything as it was.
+    /// </summary>
+    private static bool MergeCheckout(string staging, string dir, Action<string> log)
+    {
+        var names = Directory.EnumerateFileSystemEntries(staging).Select(e => Path.GetFileName(e)).ToList();
+        var clash = names.Where(n =>
+        {
+            var target = Path.Combine(dir, n);
+            if (File.Exists(target)) return true;
+            return Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any();
+        }).ToList();
+        if (clash.Count > 0)
+        {
+            log("[!!] The source folder has files with the same names as the download: " + string.Join(", ", clash) +
+                ". Your files are unchanged. Move them before trying again.");
+            return false;
+        }
+        foreach (var name in names)
+        {
+            var from = Path.Combine(staging, name);
+            var to = Path.Combine(dir, name);
+            if (Directory.Exists(to)) Directory.Delete(to);   // an empty folder only, checked above
+            if (Directory.Exists(from)) Directory.Move(from, to);
+            else File.Move(from, to);
+        }
+        return true;
     }
 
     /// <summary>Short git revision of the downloaded source, or "" if there is none.</summary>
