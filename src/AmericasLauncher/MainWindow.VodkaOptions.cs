@@ -28,6 +28,8 @@ public partial class MainWindow
         new("Allow tearing", "LARP_NO_TEARING", "", "1", true),
         // Written as "0" when async compute is off; removed when it is on.
         new("Async compute", "LARP_ASYNC_COMPUTE", "", "0", true),
+        // Written as "1" when rain fix is on; removed when it is off (Vodka 0.7.4+).
+        new("Rain fix", "LARP_RAIN_FIX", "1", "", false),
     };
 
     private const string VodkaSkipIntroArg = "-skipToIIS";
@@ -44,7 +46,9 @@ public partial class MainWindow
             Margin = new Thickness(0, 12, 0, 4),
         };
 
-        foreach (var toggle in VodkaToggles.Where(t => !(IsKovak(profile) && t.Key == "LARP_RT")))
+        foreach (var toggle in VodkaToggles.Where(t =>
+                     !(IsKovak(profile) && t.Key == "LARP_RT") &&
+                     !(t.Key == "LARP_RAIN_FIX" && profile.Id != "vodka")))
         {
             var current = toggle;
             var box = new CheckBox
@@ -64,17 +68,31 @@ public partial class MainWindow
             box.Click += (_, _) => SetVodkaToggle(profile, current, box.IsChecked == true);
             grid.Children.Add(box);
         }
-        panel.Children.Add(grid);
-
+        // Skip intro sits in the free cell of the grid; Rain fix (LARP_RAIN_FIX, Vodka only) sits beside it when present.
         var skip = new CheckBox
         {
             Content = "Skip intro",
             IsChecked = VodkaArgs(options?.ExtraArgs ?? "").Contains(VodkaSkipIntroArg),
-            Margin = new Thickness(0, 2, 0, 14),
+            Margin = new Thickness(0, 0, 12, 8),
             Foreground = Themed("Text.Body"),
         };
         skip.Click += (_, _) => SetVodkaSkipIntro(profile, skip.IsChecked == true);
-        panel.Children.Add(skip);
+        grid.Children.Add(skip);
+
+        if (profile.Id == "vodka")
+        {
+            var rain = VodkaToggles.First(t => t.Key == "LARP_RAIN_FIX");
+            var rainBox = new CheckBox
+            {
+                Content = rain.Label,
+                IsChecked = IsVodkaToggleOn(rain, env, EnvPrefix(profile)),
+                Margin = new Thickness(0, 0, 12, 8),
+                Foreground = Themed("Text.Body"),
+            };
+            rainBox.Click += (_, _) => SetVodkaToggle(profile, rain, rainBox.IsChecked == true);
+            grid.Children.Add(rainBox);
+        }
+        panel.Children.Add(grid);
     }
 
     /// <summary>The variable a toggle writes for this runner: LARP_X for Vodka, KOVAK_X for Project-Kovak.</summary>

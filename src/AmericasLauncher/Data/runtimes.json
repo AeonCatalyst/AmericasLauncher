@@ -313,6 +313,11 @@
         "sha256": "DA77FB2EE39137145545511B68A179C85942B32615DDC615DCC4807A9C48801C"
       },
       {
+        "component": "DLSSLATEWARP",
+        "path": "dlss\\nvngx_latewarp.dll",
+        "sha256": "4CD075C1602458F731480DB39C8C84965FB15C36E77C5ECC3304A6C199A893D2"
+      },
+      {
         "component": "FSR",
         "path": "fsr\\amd_fidelityfx_framegeneration_dx12.dll",
         "sha256": "E6843252F58B0341A0D80F6A20BC0D840643EE95BC48C22CAC08745344577BB6"
@@ -441,6 +446,11 @@
         "component": "DLSSINT8",
         "path": "dlss-int8\\dlssg_sm86\\sr\\sr_kernels.dll",
         "sha256": "DA77FB2EE39137145545511B68A179C85942B32615DDC615DCC4807A9C48801C"
+      },
+      {
+        "component": "DLSSLATEWARP",
+        "path": "dlss\\nvngx_latewarp.dll",
+        "sha256": "4CD075C1602458F731480DB39C8C84965FB15C36E77C5ECC3304A6C199A893D2"
       },
       {
         "component": "FSR",

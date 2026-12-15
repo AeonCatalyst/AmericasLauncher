@@ -32,6 +32,7 @@ public partial class MainWindow
         new("MFG", "Universal MFG-Unlocker 1.7.3", @"mfg\MFGUnlocker.dll"),
         new("FSR", "AMD FidelityFX SDK 2.4.0", @"fsr\amd_fidelityfx_loader_dx12.dll"),
         new("XeSS", "Intel XeSS SDK 3.0.2", @"xess\libxess.dll"),
+        new("DLSSLATEWARP", "NVIDIA Reflex 2 Frame Warp 310.7 (optional)", @"dlss\nvngx_latewarp.dll"),
     ];
 
     /// <summary>Files changed on this PC block a source update: ask before they are replaced.</summary>

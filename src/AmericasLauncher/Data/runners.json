@@ -193,9 +193,7 @@
     ],
     "buildCommands": [
       "set \"RUSTFLAGS=-C target-cpu=x86-64-v3\"",
-      "cargo build --release --locked -p larp",
-      "if not exist \"target\\release\\shader-replace\" mkdir \"target\\release\\shader-replace\"",
-      "xcopy \"target\\shader-replace\" \"target\\release\\shader-replace\" /E /I /Y >NUL"
+      "cargo build --release --locked -p larp"
     ],
     "exe": "target\\release\\vodka.exe",
     "launchArgs": "run \"{gameExe}\" --execute",
@@ -293,9 +291,7 @@
     ],
     "buildCommands": [
       "set \"RUSTFLAGS=-C target-cpu=x86-64-v3\"",
-      "cargo build --release --locked -p larp",
-      "if not exist \"target\\release\\shader-replace\" mkdir \"target\\release\\shader-replace\"",
-      "xcopy \"target\\shader-replace\" \"target\\release\\shader-replace\" /E /I /Y >NUL"
+      "cargo build --release --locked -p larp"
     ],
     "exe": "target\\release\\vodka.exe",
     "launchArgs": "run \"{gameExe}\" --execute",
