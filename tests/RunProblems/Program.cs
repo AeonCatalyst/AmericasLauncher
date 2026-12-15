@@ -34,7 +34,10 @@ try
     Expect(Run(-2147483645), "0x80000003");
 
     Expect(Run(-2005270523), "driver reset");
+    Expect(Run(-2005270522), "driver reset");
+    Expect(Run(-2005270521), "driver reset");
     Expect(Run(1, "host GPU device removed 0x887A0005", "memory allocation of 4096 bytes failed"), "driver reset");
+    Expect(Run(1, "host GPU device reset 0x887A0007"), "driver reset");
     Expect(Run(1, "memory allocation of 4096 bytes failed"), "ran out of memory");
     Expect(Run(-1073741819), "access violation");
     Expect(Run(-1073741819, "fault in amdxc64.dll"), "AMD graphics driver");
