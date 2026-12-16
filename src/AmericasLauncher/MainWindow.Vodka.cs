@@ -79,7 +79,7 @@ public partial class MainWindow
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         BogdyPreloadButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaPreSettingsButton.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
-        VodkaConsolePanel.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
+        VodkaConsolePanel.Visibility = IsVodka(profile) || IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))
         {
@@ -93,6 +93,7 @@ public partial class MainWindow
 
         if (RunnerService.IsChannelRunner(profile))
         {
+            if (IsBogdy(profile)) ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
             RuntimeButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
