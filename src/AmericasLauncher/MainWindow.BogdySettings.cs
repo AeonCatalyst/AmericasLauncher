@@ -269,25 +269,9 @@ public partial class MainWindow
                 return;
             }
 
-            // Fallback: invoke victory-amd.exe preload directly like prepare.rs does
-            var exts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                { ".rpf", ".exe", ".dll", ".sgd5", ".dxbc", ".cso", ".bin" };
-            var inputs = Directory.EnumerateFiles(gameDir, "*", SearchOption.AllDirectories)
-                .Where(f =>
-                {
-                    try
-                    {
-                        var fi = new FileInfo(f);
-                        return exts.Contains(fi.Extension) && fi.Length <= 2L * 1024 * 1024 * 1024;
-                    }
-                    catch { return false; }
-                })
-                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                .Select(f => $"\"{f}\"");
-
-            var args = $"preload {string.Join(" ", inputs)} --shader-jobs 4 --pipeline-jobs 2 --performance-profile portable";
-            Log("=== Running victory-amd.exe preload ===");
-            var exitCode = await ProcessRunner.RunAsync(exe, args, Path.GetDirectoryName(exe)!, Log, CancellationToken.None, env);
+            // Fallback: victory-amd.exe uses 'prepare' (not 'preload') in newer builds
+            Log("=== Running victory-amd.exe prepare ===");
+            var exitCode = await ProcessRunner.RunAsync(exe, $"prepare \"{Path.Combine(gameDir, "game_scarlett_master.exe")}\"", Path.GetDirectoryName(exe)!, Log, CancellationToken.None, env);
             Log($"Preload Pipeline exited with code {exitCode}.");
         }
         catch (Exception ex)

@@ -544,6 +544,24 @@ public partial class MainWindow
                 CnfCardVodkaRdnaIcon.SetResourceReference(TextBlock.ForegroundProperty, rdnaInstalled ? "Text.Heading" : "Text.Muted");
             }
         }
+        if (CnfCardBogdy != null)
+        {
+            CnfCardBogdy.Tag = _vodkaOnCnf && _vodkaFamilyId == "victory-bogdy" ? "Selected" : null;
+            var bogdy = RuntimeBogdyProfile();
+            var bogdyInstalled = bogdy != null && _runners.IsInstalled(bogdy);
+            var bogdyUpdate = bogdyInstalled && bogdy?.HealthState == RunnerHealthState.UpdateAvailable;
+            if (CnfCardBogdyTint != null)
+            {
+                if (bogdyInstalled) CnfCardBogdyTint.SetResourceReference(Border.BackgroundProperty, bogdyUpdate ? "Status.Warning" : "Status.Success");
+                else CnfCardBogdyTint.Background = System.Windows.Media.Brushes.Transparent;
+                DimPortrait(CnfCardBogdyTint, bogdyInstalled);
+            }
+            if (CnfCardBogdyIcon != null)
+            {
+                CnfCardBogdyIcon.Text = bogdyUpdate ? "\uE895" : bogdyInstalled ? "\uE73E" : "\uE896";
+                CnfCardBogdyIcon.SetResourceReference(TextBlock.ForegroundProperty, bogdyInstalled ? "Text.Heading" : "Text.Muted");
+            }
+        }
         var rows = new (CnfRunner Runner, Button Card, Border Tint, TextBlock Icon)[]
         {
             (CnfRunner.Community, CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
