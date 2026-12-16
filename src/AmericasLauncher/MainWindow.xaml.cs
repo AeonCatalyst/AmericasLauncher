@@ -590,6 +590,14 @@ public partial class MainWindow : Window
     private void UpdateNvidiaState()
     {
         if (NvidiaStatusText == null) return;
+        UpdateNvidiaButtons();
+        SyncPageRunnerStates();   // its card and panel on the Launch page
+    }
+
+    /// <summary>Darner's status line, pill and buttons. Also used by the Launch card, which has no sync of its own.</summary>
+    private void UpdateNvidiaButtons()
+    {
+        if (NvidiaStatusText == null) return;
         var installed = NvidiaInstalled;
         if (!_nvidiaBusy)
             NvidiaStatusText.Text = installed
@@ -604,7 +612,6 @@ public partial class MainWindow : Window
             ? Visibility.Visible : Visibility.Collapsed;
         NvidiaUninstallButton.IsEnabled = !_nvidiaBusy && !_nvidiaRunning;
         SetPagePill(NvidiaPill, NvidiaPillDot, NvidiaLineDot, _nvidiaRunning, _nvidiaBusy, installed);
-        SyncPageRunnerStates();   // its card and panel on the Launch page
     }
 
     private void NvidiaLog(string msg) => _nvidiaLogQueue.Enqueue(msg);

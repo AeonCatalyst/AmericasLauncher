@@ -715,7 +715,6 @@ public partial class MainWindow
             UpdateOneClickState();
             if (IsNvidiaProfile(p))
             {
-                NvidiaNavButton.IsChecked = true;
                 NvidiaInstall_Click(this, new RoutedEventArgs());
             }
             else
@@ -833,7 +832,6 @@ public partial class MainWindow
         if (OneClickBusy(p)) return;
         if (IsNvidiaProfile(p))
         {
-            NvidiaNavButton.IsChecked = true;
             NvidiaFramegen_Click(this, new RoutedEventArgs());
             return;
         }

@@ -365,7 +365,9 @@ public partial class MainWindow
 
         UpdateSourceButton.Visibility = Visibility.Collapsed;
         RunnerGithubButton.Visibility = Visibility.Collapsed;
-        PageRunnerOpenButton.Visibility = darner || IsMiniXs(page) ? Visibility.Visible : Visibility.Collapsed;   // Darner and MiniXS have a page
+        PageRunnerOpenButton.Visibility = IsMiniXs(page) ? Visibility.Visible : Visibility.Collapsed;   // MiniXS has a page; Darner's buttons are on its card
+        DarnerActionDock.Visibility = darner ? Visibility.Visible : Visibility.Collapsed;
+        if (darner) UpdateNvidiaButtons();
         PageRunnerCheckButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         PageRunnerCheckButton.IsEnabled = idle;
         PageRunnerReleasesButton.Visibility = Visibility.Visible;
@@ -452,8 +454,7 @@ public partial class MainWindow
     /// </summary>
     private void PageRunnerInstall(RunnerProfile p)
     {
-        if (!RequireGamePaths()) return;   // Darner's page asks the same; checked here so the page does not open for nothing
-        if (IsNvidiaProfile(p)) NvidiaNavButton.IsChecked = true;
+        if (!RequireGamePaths()) return;
         // The menu opens under a button: wait until the page it is on is laid out.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
@@ -471,7 +472,7 @@ public partial class MainWindow
     /// </summary>
     private void OpenPageRunnerSettings(RunnerProfile p)
     {
-        if (IsNvidiaProfile(p)) { NvidiaNavButton.IsChecked = true; return; }
+        if (IsNvidiaProfile(p)) { NvidiaGameSettings_Click(this, new RoutedEventArgs()); return; }   // Darner has no page: its gear opens Game Settings
         if (IsFoxHound(p)) { FoxHoundSettings_Click(this, new RoutedEventArgs()); return; }
         // MiniXS has no settings of its own: the game it plays is the Game Executable in Settings.
         if (IsMiniXs(p)) { ShowGameSettings(); return; }
@@ -685,8 +686,7 @@ public partial class MainWindow
     /// <summary>Open page on Launch: Darner's own page.</summary>
     private void PageRunnerOpen_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } p) return;
-        if (IsNvidiaProfile(p)) NvidiaNavButton.IsChecked = true;
+        if (Selected is not { } p) return;   // Darner has no page of its own: its buttons are on its card
     }
 
     // ---- Favourites ----------------------------------------------------------------------------------------------

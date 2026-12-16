@@ -503,6 +503,7 @@ public partial class MainWindow
     /// </summary>
     private void UpdateCnfCards(bool activeHasUpdate = false)
     {
+        ApplyCnfFavorites();
         if (CnfCardVodka != null)
         {
             CnfCardVodka.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka" ? "Selected" : null;

@@ -561,7 +561,7 @@
                             </RadioButton>
                             <RadioButton x:Name="NvidiaNavButton" GroupName="Nav"
                                          Style="{StaticResource NavSubRadioStyle}"
-                                         Checked="Nav_Checked">
+                                         Checked="Nav_Checked" Visibility="Collapsed">
                                 <Grid>
                                     <TextBlock Text="Darner" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                     <TextBlock Text="DN" Tag="Monogram" Visibility="Collapsed" HorizontalAlignment="Center" TextAlignment="Center"
@@ -1313,6 +1313,29 @@
                                                             Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
                                                 </WrapPanel>
                                             </Border>
+<!-- Darner: its own actions, on its card (MainWindow.RunnerList.cs). Same buttons and handlers as before. -->
+<WrapPanel x:Name="DarnerActionDock" Margin="0,4,0,0" Visibility="Collapsed">
+                                                    <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Button x:Name="NvidiaInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾" ToolTip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
+                                                            <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding ElementName=NvidiaInstallButton}" Placement="Bottom"
+                                                                   StaysOpen="False" AllowsTransparency="True">
+                                                                <Border Style="{StaticResource MenuSurface}">
+                                                                    <StackPanel MinWidth="170">
+                                                                        <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource MenuItemButton}" Content="Install last"
+                                                                                ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
+                                                                        <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource MenuItemButton}" Content="Install old"
+                                                                                ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </Popup>
+                                                            <Button x:Name="NvidiaCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" ToolTip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click"/>
+                                                            <Button x:Name="NvidiaPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
+                                                            ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="NvidiaPreload_Click"/>
+                                                            <Button x:Name="NvidiaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="NvidiaGameSettings_Click"/>
+                                                        </StackPanel>
+                                                    </Border>
+</WrapPanel>
                                         </WrapPanel>
                                         <!-- MiniXS only: Runtime under Play (yellow while the Direct3D Agility SDK is missing), then the dock with Install and Check for updates -->
                                         <StackPanel x:Name="MiniXsCardRows" Visibility="Collapsed" Margin="0,4,0,0">
@@ -1936,22 +1959,6 @@
                                                 <WrapPanel Margin="0,4,0,0">
                                                     <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <Button x:Name="NvidiaInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾" ToolTip="Install last downloads the newest darner.exe. Install old lets you pick an earlier release. Both ask where to save it." Click="NvidiaInstall_Click"/>
-                                                            <Popup x:Name="NvidiaInstallMenu" PlacementTarget="{Binding ElementName=NvidiaInstallButton}" Placement="Bottom"
-                                                                   StaysOpen="False" AllowsTransparency="True">
-                                                                <Border Style="{StaticResource MenuSurface}">
-                                                                    <StackPanel MinWidth="170">
-                                                                        <Button x:Name="NvidiaInstallLastButton" Style="{StaticResource MenuItemButton}" Content="Install last"
-                                                                                ToolTip="Downloads the newest darner.exe." Click="NvidiaInstallLast_Click"/>
-                                                                        <Button x:Name="NvidiaInstallOldButton" Style="{StaticResource MenuItemButton}" Content="Install old"
-                                                                                ToolTip="Pick an earlier release of darner.exe, for when the newest one is broken." Click="NvidiaInstallOld_Click"/>
-                                                                    </StackPanel>
-                                                                </Border>
-                                                            </Popup>
-                                                            <Button x:Name="NvidiaCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" ToolTip="Checks whether the runner has a newer release." Click="NvidiaCheck_Click"/>
-                                                            <Button x:Name="NvidiaPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
-                                                            ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="NvidiaPreload_Click"/>
-                                                            <Button x:Name="NvidiaGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="NvidiaGameSettings_Click"/>
                                                             <Button x:Name="NvidiaUninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall" Visibility="Collapsed" ToolTip="Uninstall Darner from your device." Click="NvidiaUninstall_Click"/>
                                                         </StackPanel>
                                                     </Border>
