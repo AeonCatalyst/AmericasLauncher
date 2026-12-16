@@ -25,6 +25,8 @@ public partial class MainWindow
     private const string WorldSmithKeyCommunity = "Community";
     private const string WorldSmithKeyAmd = "AMD";
     private const string WorldSmithKeyVodka = "Vodka";
+    private const string WorldSmithKeyVodkaRdna = "Vodka-RDNA";
+    private const string WorldSmithKeyKovak = "Kovak";
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -36,20 +38,24 @@ public partial class MainWindow
         WorldSmithKeyCommunity => "Larpcity (Community)",
         WorldSmithKeyAmd => "Larp-AMD",
         WorldSmithKeyVodka => "Vodka",
+        WorldSmithKeyVodkaRdna => "Vodka-RDNA",
+        WorldSmithKeyKovak => "Project-Kovak",
         _ => "VIctory Based Runners"
     };
 
-    private static string WorldSmithModsFolder(string key) => key switch
+    private string WorldSmithModsFolder(string key) => key switch
     {
         WorldSmithKeyDarner => Path.Combine(VictoryHome(), "mods"),
         WorldSmithKeyCommunity => CnfCommunityModsPath,
         WorldSmithKeyAmd => CnfAmdModsPath,
-        WorldSmithKeyVodka => RunnerService.VodkaModsDirectory,
+        WorldSmithKeyVodka => RunnerService.VodkaModsFor(FindRunner("vodka")),
+        WorldSmithKeyVodkaRdna => RunnerService.VodkaModsFor(FindRunner("vodka-rdna")),
+        WorldSmithKeyKovak => RunnerService.VodkaModsFor(FindRunner("kovak")),
         _ => Path.Combine(VictoryBasedHome(), "mods")
     };
 
     private List<string> WorldSmithInstalledRunners() =>
-        new[] { WorldSmithKeyDarner, WorldSmithKeyVictory, WorldSmithKeyVodka, WorldSmithKeyCommunity, WorldSmithKeyAmd }
+        new[] { WorldSmithKeyDarner, WorldSmithKeyVictory, WorldSmithKeyVodka, WorldSmithKeyVodkaRdna, WorldSmithKeyKovak, WorldSmithKeyCommunity, WorldSmithKeyAmd }
             .Where(k => _config.WorldSmithInstalled.ContainsKey(k)).ToList();
 
     private void RefreshWorldSmithPanel()
@@ -181,15 +187,17 @@ public partial class MainWindow
         var darnerBox = RunnerBox("Darner", WorldSmithKeyDarner);
         var victoryBox = RunnerBox("VIctory Based Runners", WorldSmithKeyVictory);
         var vodkaBox = RunnerBox("Vodka", WorldSmithKeyVodka);
+        var vodkaRdnaBox = RunnerBox("Vodka-RDNA", WorldSmithKeyVodkaRdna);
+        var kovakBox = RunnerBox("Project-Kovak", WorldSmithKeyKovak);
         var communityBox = RunnerBox("Larpcity (Community)", WorldSmithKeyCommunity);
         var amdBox = RunnerBox("Larp-AMD", WorldSmithKeyAmd);
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("World Smith Trainer VI", 460, 410);
+        var win = NewDialog("World Smith Trainer VI", 460, 470);
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && vodkaBox.IsChecked != true && communityBox.IsChecked != true && amdBox.IsChecked != true)
+            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && vodkaBox.IsChecked != true && vodkaRdnaBox.IsChecked != true && kovakBox.IsChecked != true && communityBox.IsChecked != true && amdBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one runner.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -203,6 +211,8 @@ public partial class MainWindow
             darnerBox,
             victoryBox,
             vodkaBox,
+            vodkaRdnaBox,
+            kovakBox,
             communityBox,
             amdBox
         }, ok, cancel);
@@ -213,6 +223,8 @@ public partial class MainWindow
         if (darnerBox.IsChecked == true) chosen.Add(WorldSmithKeyDarner);
         if (victoryBox.IsChecked == true) chosen.Add(WorldSmithKeyVictory);
         if (vodkaBox.IsChecked == true) chosen.Add(WorldSmithKeyVodka);
+        if (vodkaRdnaBox.IsChecked == true) chosen.Add(WorldSmithKeyVodkaRdna);
+        if (kovakBox.IsChecked == true) chosen.Add(WorldSmithKeyKovak);
         if (communityBox.IsChecked == true) chosen.Add(WorldSmithKeyCommunity);
         if (amdBox.IsChecked == true) chosen.Add(WorldSmithKeyAmd);
         return chosen;
