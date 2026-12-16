@@ -1233,6 +1233,9 @@ public partial class MainWindow
         {
             _config.OneClickCnfConsole = isX ? "x" : "s";
             try { _configService.Save(_config); } catch { }
+            // Game Settings shows menu_style.ini's console: keep it in step with the switch now, not only at the next Play.
+            if (CnfActive == CnfRunner.Community && CnfTitleFolder() is { } title)
+                try { LarpCitySettings.SelectLaunchConsole(Path.Combine(title, "menu_style.ini"), seriesS: !isX); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
         ApplyCnfConsoleThumb(animate: true);
     }
