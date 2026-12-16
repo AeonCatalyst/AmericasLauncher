@@ -2716,6 +2716,7 @@
                                                             <Border Style="{StaticResource DockDivider}" Visibility="{Binding Visibility, ElementName=CnfPlatformBox}"/>
                                                             <Button x:Name="CnfInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾" Click="CnfInstall_Click"/>
                                                             <Button x:Name="CnfCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="CnfCheck_Click"/>
+                                                            <Button x:Name="CnfDockGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="CnfGameSettings_Click"/>
                                                         </WrapPanel>
                                                     </Border>
                                                     <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8" Visibility="{Binding Visibility, ElementName=CnfUninstallButton}">

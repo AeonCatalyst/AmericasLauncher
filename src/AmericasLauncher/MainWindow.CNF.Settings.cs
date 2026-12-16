@@ -339,7 +339,16 @@ public partial class MainWindow
             var assigned = packageVariable == null ? null : System.Text.RegularExpressions.Regex.Match(packageSettings,
                 $"""(?im)^[ \t]*\$env:LARP_{packageVariable}\s*=\s*['"](?<value>[^'"\r\n]+)['"][ \t]*(?:\#.*)?\r?$""");
             var forced = assigned is { Success: true } ? assigned.Groups["value"].Value : null;
-            var picker = AddChoice(tabs.For(setting.Key), setting, forced ?? stored, CnfWriter(file, "", setting.Key, stored));
+            var write = CnfWriter(file, "", setting.Key, stored);
+            Action<string> save = setting.Key != "console" ? write : value =>
+            {
+                write(value);
+                // The S/X switch on the page is the same choice: move it too (series-x.cmd keeps the F10 console, series-s.cmd sets S).
+                _config.OneClickCnfConsole = value == "series-s" ? "s" : "x";
+                try { _configService.Save(_config); } catch { }
+                ApplyCnfConsoleThumb(animate: false);
+            };
+            var picker = AddChoice(tabs.For(setting.Key), setting, forced ?? stored, save);
             if (forced != null)
             {
                 picker.IsEnabled = false;
