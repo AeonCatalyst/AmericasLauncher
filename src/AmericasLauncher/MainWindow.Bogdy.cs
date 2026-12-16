@@ -173,4 +173,26 @@ public partial class MainWindow
             Log("[!!] VIctory - Bogdy mod was not installed: " + ex.Message);
         }
     }
+
+    /// <summary>
+    /// Runtime rows of VIctory - Bogdy: its package's own CHECK_DEPS_AMD.ps1 fetches the missing pinned files (D3D12 from
+    /// NuGet, FSR and SDL3 from the game's release). XeSS comes with the package; a missing XeSS needs Install / Update.
+    /// </summary>
+    private static async Task<bool> RunBogdyRuntimeAsync(string[] keys, Action<string> log)
+    {
+        if (keys.Contains("XeSS") && !File.Exists(Path.Combine(BogdyPackage.Root, "xess", "libxess.dll")))
+            log("[!!] XeSS is part of the package: click Install / Update to get it again.");
+        var script = Path.Combine(BogdyPackage.Root, "scripts", "CHECK_DEPS_AMD.ps1");
+        if (!File.Exists(script))
+        {
+            log("[!!] scripts\\CHECK_DEPS_AMD.ps1 is not in the VIctory - Bogdy folder. Click Install / Update again.");
+            return false;
+        }
+        log("=== Runtime: checking the files, downloading the missing pinned ones ===");
+        var code = await ProcessRunner.RunAsync("pwsh.exe",
+            $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{script}\" -Root \"{BogdyPackage.Root}\"",
+            BogdyPackage.Root, log, CancellationToken.None);
+        log(code == 0 ? "Runtime: all files are in place." : $"Runtime: the check ended with code {code}. See the messages above.");
+        return code == 0;
+    }
 }

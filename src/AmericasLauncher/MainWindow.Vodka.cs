@@ -20,6 +20,9 @@ public partial class MainWindow
 {
     private sealed record VodkaRuntime(string Key, string Label, string Marker);
 
+    /// <summary>The runtime files VIctory - Bogdy uses (AMD and Intel; the NVIDIA rows are Vodka's).</summary>
+    private static readonly string[] BogdyRuntimeKeys = ["D3D12", "SDL3", "FSR", "XeSS"];
+
     // The -Components names of scripts/get-runtimes.ps1, with a file that shows the component is there.
     private static readonly VodkaRuntime[] VodkaRuntimes =
     [
@@ -559,7 +562,8 @@ public partial class MainWindow
                 status.Text = $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
                 status.Foreground = Themed("Status.Attention");
             }
-            foreach (var runtime in VodkaRuntimes)
+            // VIctory - Bogdy ships its own files: only the ones its package uses (NVIDIA rows are Vodka's).
+            foreach (var runtime in VodkaRuntimes.Where(r => !IsBogdy(profile) || BogdyRuntimeKeys.Contains(r.Key)))
             {
                 var installed = dir != null && File.Exists(Path.Combine(dir, MarkerOf(runtime)));
                 var grid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
@@ -670,6 +674,8 @@ public partial class MainWindow
 
     private async Task<bool> RunVodkaRuntimeDownloadAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination)
     {
+        if (IsBogdy(profile)) return await RunBogdyRuntimeAsync(keys, log);
+
         if (keys.Contains(DlssNeuralRendering.Key))
         {
             // Neural Rendering comes from its own pinned archive; the rest still goes through get-runtimes.ps1.
