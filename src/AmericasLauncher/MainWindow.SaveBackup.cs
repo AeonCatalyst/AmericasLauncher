@@ -68,6 +68,7 @@ public partial class MainWindow
             Runner("victory", "VIctory Based Runners", Path.Combine(VictoryBasedHome(), "data"), AutoSaveVictory),
             new("Vodka", FindSavesFolderIn(vodka), vodka ?? "Vodka's data folder (not set)", false, AutoSaveVodka, RunnerId: "vodka"),
             Runner("vodka-rdna", "Vodka-RDNA", FamilyDataFolder("vodka-rdna")),
+            Runner("victory-bogdy", "VIctory - Bogdy", Path.Combine(BogdyPackage.Root, "data")),
             Runner("revictory", "ReVIctory", Path.Combine(ReVIctoryLocalFolder, "data")),
             Runner("cnf:original", "Original CNF", Path.Combine(CnfOriginalFolder, "data"), AutoSaveCnf),
             Runner("cnf:community", "Larpcity (Community)", Path.Combine(CnfCommunityFolder, "data"), AutoSaveCommunity),
