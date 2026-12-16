@@ -286,7 +286,7 @@ public partial class MainWindow
                     Progress.Minimum = 0;
                     Progress.Maximum = 100;
                     Progress.Value = pct;
-                    SetStatus($"Pipeline: {pct}% ({done} / {total})", ThemeBrushes.Get("Status.Attention"));
+                    SetStatus($"Pipeline: {pct}% ({done} / {total})", "Status.Attention");
                 });
             }
         };
