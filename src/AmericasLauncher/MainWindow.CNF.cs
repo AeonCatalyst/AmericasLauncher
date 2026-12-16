@@ -1167,7 +1167,6 @@ public partial class MainWindow
         }
         _cnfRecoveryRequired = false;
         var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + ".zip");
-        var ownsDownload = false;
         var gimzzy = CnfActive == CnfRunner.Gimzzy;
         var dir = CnfFolderPath;
         _cnfBusy = true;
@@ -1175,16 +1174,15 @@ public partial class MainWindow
         UpdateCnfState();
         try
         {
-            using (var resp = await NvidiaHttp.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
-            {
-                resp.EnsureSuccessStatusCode();
-                await using var fs = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                ownsDownload = true;
-                await resp.Content.CopyToAsync(fs);
-            }
+            // Progress<T> brings the text back to the window's thread; the download itself runs outside it.
+            IProgress<string> shown = new Progress<string>(ShowCnfDownload);
+            var progress = new DownloadProgress(shown.Report);
+            await Task.Run(() => ReleaseDownload.DownloadAsync(NvidiaHttp, url, zipPath, progress.Report));
+            ShowCnfNote(Localizer.T("Checking the download..."));
             await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zipPath);
             // A linked runner folder is updated where it leads.
             var realDir = RunnerPackage.ResolveLinks(dir);
+            ShowCnfNote(Localizer.T("Unpacking..."));
             await Task.Run(() => RunnerPackage.Install(zipPath, realDir, "bin/larp.exe", CnfIsKeptFile,
                 gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
@@ -1204,11 +1202,25 @@ public partial class MainWindow
         finally
         {
             _cnfBusy = false;
-            try { if (ownsDownload) File.Delete(zipPath); }
+            try { File.Delete(zipPath); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             UpdateCnfState();
         }
         return installed;
+    }
+
+    /// <summary>The status line during an install. Only the text changes, so the rest of the page is not worked out again.</summary>
+    private void ShowCnfNote(string note)
+    {
+        _cnfNote = note;
+        CnfStatusText.Text = note;
+    }
+
+    /// <summary>The download's percentage, size and speed, after the (already translated) line that names the file.</summary>
+    private void ShowCnfDownload(string progress)
+    {
+        if (Localizer.RightToLeft) progress = DownloadProgress.KeepLeftToRight(progress);
+        ShowCnfNote(Localizer.T("Downloading larp.zip...") + " " + progress);
     }
 
     /// <summary>
