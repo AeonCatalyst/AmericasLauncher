@@ -1322,6 +1322,11 @@
                                                             Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
                                                     <Button x:Name="UninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall"
                                                             Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
+                                                    <!-- VIctory - Bogdy only: a mod zip, .dll or .asi (Services/BogdyMods.cs) -->
+                                                    <Button x:Name="BogdyAddModButton" Style="{StaticResource DockButton}" Tag="&#xE8B7;"
+                                                            Content="Add mod" Visibility="Collapsed" IsEnabled="False"
+                                                            ToolTip="Install a mod into VIctory - Bogdy. A zip keeps its own layout (mods\ or beside the game)."
+                                                            Click="BogdyAddMod_Click"/>
                                                     <!-- VIctory - Bogdy only: its F10 settings file (MainWindow.BogdySettings.cs) -->
                                                     <Button x:Name="BogdyGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
                                                             Content="Game Settings" Visibility="Collapsed"

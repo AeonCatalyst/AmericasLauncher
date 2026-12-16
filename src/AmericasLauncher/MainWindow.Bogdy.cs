@@ -129,6 +129,7 @@ public partial class MainWindow
         VodkaCheckButton.Visibility = Visibility.Visible;
         VodkaCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
         BogdyGameSettingsButton.IsEnabled = true;
+        BogdyAddModButton.IsEnabled = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         var installed = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.Root +
@@ -153,5 +154,24 @@ public partial class MainWindow
         var environment = new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
         var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, Log, ct, environment);
         Log($"{BogdyPackage.Play} exited with code {code}.");
+    }
+
+    private void BogdyAddMod_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Choose a VIctory - Bogdy mod",
+            Filter = "Mods (*.zip;*.dll;*.asi)|*.zip;*.dll;*.asi",
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            var written = BogdyMods.Install(dialog.FileName);
+            Log($"[ok] VIctory - Bogdy mod installed: {string.Join(", ", written)}");
+        }
+        catch (Exception ex)
+        {
+            Log("[!!] VIctory - Bogdy mod was not installed: " + ex.Message);
+        }
     }
 }
