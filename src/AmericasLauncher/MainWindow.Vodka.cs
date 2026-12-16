@@ -78,6 +78,7 @@ public partial class MainWindow
         DarnerActionDock.Visibility = profile != null && IsNvidiaProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         BogdyPreloadButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
+        VodkaPreSettingsButton.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaConsolePanel.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))
@@ -504,8 +505,10 @@ public partial class MainWindow
             status.Text = "Downloading...";
             try
             {
-                var ok = await DownloadVodkaRuntimesAsync(profile, keys, line =>
-                    win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)));
+                var dest = IsBogdy(profile) ? VodkaOutputDir(profile) : null;
+                var scriptProfile = IsBogdy(profile) ? (RuntimeVodkaProfile() ?? profile) : profile;
+                var ok = await DownloadVodkaRuntimesAsync(scriptProfile, keys, line =>
+                    win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)), dest);
                 status.Text = ok ? $"Done. The runtime files are next to {exeName}." : "Did not finish. Check the log.";
             }
             catch (Exception ex)

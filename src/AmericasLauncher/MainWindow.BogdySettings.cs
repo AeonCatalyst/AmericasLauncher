@@ -216,8 +216,18 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
+    private CancellationTokenSource? _bogdyPreloadCts;
+
     private async void BogdyPreload_Click(object sender, RoutedEventArgs e)
     {
+        if (_bogdyPreloadCts != null)
+        {
+            _bogdyPreloadCts.Cancel();
+            BogdyPreloadButton.IsEnabled = false;
+            Log("Stopping pipeline compilation...");
+            return;
+        }
+
         if (Selected is not { } profile || !IsBogdy(profile)) return;
         if (Progress.IsIndeterminate) return;
 
@@ -255,23 +265,33 @@ public partial class MainWindow
             ["VICTORY_DATA_DIR"] = Path.Combine(privateRoot, "data"),
         };
 
+        var cts = new CancellationTokenSource();
+        _bogdyPreloadCts = cts;
         LogBox.Document.Blocks.Clear();
         SetBusy(true);
+        BogdyPreloadButton.Content = "Stop Pipeline";
+        BogdyPreloadButton.IsEnabled = true;
         try
         {
             var prepareScript = Path.Combine(sourceDir, "scripts", "PREPARE_AMD.ps1");
             if (File.Exists(prepareScript))
             {
                 Log("=== Running scripts\\PREPARE_AMD.ps1 ===");
+                Log("\x1b[33mPipeline compilation has started. This may take a long time, please wait.\x1b[0m");
                 var code = await ProcessRunner.RunAsync(
-                    "pwsh", $"-NoProfile -File \"{prepareScript}\"", sourceDir, Log, CancellationToken.None, env);
+                    "pwsh", $"-NoProfile -File \"{prepareScript}\"", sourceDir, Log, cts.Token, env);
                 Log($"Preload Pipeline exited with code {code}.");
                 return;
             }
 
             Log("=== Running victory-amd.exe warm ===");
-            var exitCode = await ProcessRunner.RunAsync(exe, $"warm \"{gameDir}\"", Path.GetDirectoryName(exe)!, Log, CancellationToken.None, env);
+            Log("\x1b[33mPipeline compilation has started. This may take a long time, please wait.\x1b[0m");
+            var exitCode = await ProcessRunner.RunAsync(exe, $"warm \"{gameDir}\"", Path.GetDirectoryName(exe)!, Log, cts.Token, env);
             Log($"Preload Pipeline exited with code {exitCode}.");
+        }
+        catch (OperationCanceledException)
+        {
+            Log("Preload Pipeline stopped.");
         }
         catch (Exception ex)
         {
@@ -279,6 +299,9 @@ public partial class MainWindow
         }
         finally
         {
+            _bogdyPreloadCts = null;
+            cts.Dispose();
+            BogdyPreloadButton.Content = "Preload Pipeline";
             SetBusy(false);
         }
     }

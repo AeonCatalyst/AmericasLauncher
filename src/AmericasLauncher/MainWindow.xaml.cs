@@ -3207,6 +3207,16 @@ public partial class MainWindow : Window
 
         // Vodka cannot start without the Direct3D 12 runtime next to vodka.exe: get it first (#625, #647).
         if (IsVodka(profile) && !await EnsureVodkaD3D12Async(profile)) return;
+        if (IsBogdy(profile))
+        {
+            var dir = VodkaOutputDir(profile);
+            if (dir == null || !File.Exists(Path.Combine(dir, "D3D12", "D3D12Core.dll")))
+            {
+                LocBox.Show("Please click Runtime and install Direct3D 12 Agility SDK before launching VIctory - Bogdy.",
+                    "Runtime Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
 
         if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile))) return;
 

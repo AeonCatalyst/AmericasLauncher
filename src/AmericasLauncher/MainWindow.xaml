@@ -1233,21 +1233,12 @@
                                                     Click="Runtime_Click"/>
                                             <!-- Next to Runtime; shown exactly when Runtime is (Vodka family) -->
                                             <Button x:Name="VodkaPreSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Use Pre-Settings" Margin="0,0,10,8"
-                                                    Visibility="{Binding Visibility, ElementName=RuntimeButton}" Click="VodkaPreSettings_Click"
+                                                    Visibility="Collapsed" Click="VodkaPreSettings_Click"
                                                     ToolTip="Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card."/>
                                                                                         <!-- Secondary actions share one dock; what shows depends on the runner (MainWindow.RunnerList.cs) -->
                                             <Border x:Name="LaunchActionDock" Style="{StaticResource ActionDock}" Margin="0,0,10,8">
                                                 <!-- Wraps: in a narrow window (or a long language) the last buttons go to a second line instead of being cut off -->
                                                 <WrapPanel>
-                                                    <!-- VIctory - Bogdy only: its F10 menu rows (MainWindow.BogdySettings.cs) -->
-                                                    <Button x:Name="BogdyGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
-                                                            Content="Game Settings" Visibility="Collapsed"
-                                                            ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
-                                                            Click="BogdyGameSettings_Click"/>
-                                                    <Button x:Name="BogdyPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE895;"
-                                                            Content="Preload Pipeline" Visibility="Collapsed"
-                                                            ToolTip="Prepares shaders and pipelines ahead of time (victory-amd preload)."
-                                                            Click="BogdyPreload_Click"/>
                                                     <!-- Custom Runners whose GitHub repository publishes releases: install a ready-made build (MainWindow.CustomRelease.cs) -->
                                                     <Button x:Name="CustomReleaseButton" Style="{StaticResource DockButton}" Tag="&#xE896;"
                                                             Content="Install Release ▾" Visibility="Collapsed"
@@ -1320,6 +1311,15 @@
                                                             Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
                                                     <Button x:Name="UninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall"
                                                             Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
+                                                    <!-- VIctory - Bogdy only: Preload Pipeline then Game Settings -->
+                                                    <Button x:Name="BogdyPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE895;"
+                                                            Content="Preload Pipeline" Visibility="Collapsed"
+                                                            ToolTip="Prepares shaders and pipelines ahead of time (victory-amd warm)."
+                                                            Click="BogdyPreload_Click"/>
+                                                    <Button x:Name="BogdyGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
+                                                            Content="Game Settings" Visibility="Collapsed"
+                                                            ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
+                                                            Click="BogdyGameSettings_Click"/>
                                                 </WrapPanel>
                                             </Border>
 <!-- Darner: its own actions, on its card (MainWindow.RunnerList.cs). Same buttons and handlers as before. -->
