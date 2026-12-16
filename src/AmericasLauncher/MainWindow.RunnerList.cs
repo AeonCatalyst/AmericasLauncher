@@ -49,7 +49,7 @@ public partial class MainWindow
     /// <summary>The runners of the Launch list before favourites are applied: the built-in ones, the page runners, then the added Custom Runners.</summary>
     private IEnumerable<RunnerProfile> LaunchRunnerCandidates()
     {
-        foreach (var p in _profiles.Where(p => !p.IsCustom && !p.IsPageRunner && (!IsVodka(p) || _vodkaOnCnf)))
+        foreach (var p in _profiles.Where(p => !p.IsCustom && !p.IsPageRunner && ((!IsVodka(p) || _vodkaOnCnf) && (!IsBogdy(p) || (_vodkaOnCnf && _vodkaFamilyId == "victory-bogdy")))))
             yield return p;
         foreach (var p in PageRunners())
             yield return p;

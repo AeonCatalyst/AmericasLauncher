@@ -10,6 +10,9 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
+    /// <summary>VIctory - Bogdy: on the Larp Based page, not in the Launch list.</summary>
+    private static bool IsBogdy(RunnerProfile? profile) => profile?.Id == "victory-bogdy";
+
     /// <summary>The Vodka family card the panel shows: "vodka" or "vodka-rdna".</summary>
     private string _vodkaFamilyId = "vodka";
 
@@ -28,6 +31,11 @@ public partial class MainWindow
         if (profile != null) return VodkaDataHome(profile) ?? Path.Combine(RunnerService.VodkaRootFor(profile), "data");
         return Path.Combine(id == "kovak" ? RunnerService.KovakRoot : RunnerService.VodkaRdnaRoot, "data");
     }
+
+    /// <summary>The first-launch note is Vodka's and Vodka-RDNA's; VIctory - Bogdy has none.</summary>
+    private void UpdateVodkaNoticeVisibility() =>
+        VodkaFirstLaunchCard.Visibility = _vodkaFamilyId is "vodka" or "vodka-rdna" && FirstLaunchNoticeShown(_vodkaFamilyId)
+            ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Vodka-RDNA's warning in the first-launch note; Vodka's own text is kept (in Tag) and shown again for Vodka.</summary>
     private void ApplyVodkaFamilyTexts()

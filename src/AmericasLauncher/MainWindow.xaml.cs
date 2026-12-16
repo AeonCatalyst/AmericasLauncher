@@ -1565,7 +1565,7 @@ public partial class MainWindow : Window
         if (!_vodkaOnCnf && _profiles.FirstOrDefault(IsVodkaOnly) is { } vodka && RunnerInstalled(vodka))
             installed.Add(vodka);
         // Vodka-RDNA is listed here too, whether or not it is on Launch.
-        foreach (var family in new[] { "vodka-rdna" })
+        foreach (var family in new[] { "vodka-rdna", "victory-bogdy" })
             if (_profiles.FirstOrDefault(p => p.Id == family) is { } member && RunnerInstalled(member) && installed.All(p => p.Id != family))
                 installed.Add(member);
         var requested = _launchOptionsTarget;

@@ -19,6 +19,7 @@ public partial class MainWindow
         (CnfCardVodkaRdna, "vodka-rdna"),
         (CnfCardCommunity, "cnf:community"),
         (CnfCardAmd, "cnf:amd"),
+        (CnfCardBogdy, "victory-bogdy"),
         (CnfCardGimzzy, "cnf:gimzzy"),
         (CnfCardOriginal, "cnf:original"),
     ];

@@ -362,6 +362,8 @@ public partial class MainWindow
 
     private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka-rdna", sender, e);
 
+    private void CnfCardBogdy_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("victory-bogdy", sender, e);
+
     /// <summary>Shows one Vodka family card (Vodka or Vodka-RDNA). Clicking the card that is already shown looks for updates.</summary>
     private void OpenVodkaFamily(string id, object sender, RoutedEventArgs e)
     {
@@ -402,7 +404,7 @@ public partial class MainWindow
         _vodkaOnCnf = on;
         if (on)
         {
-            VodkaFirstLaunchCard.Visibility = FirstLaunchNoticeShown(_vodkaFamilyId) ? Visibility.Visible : Visibility.Collapsed;
+            UpdateVodkaNoticeVisibility();
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             ApplyVodkaFamilyTexts();
             LaunchView.Children.Remove(LaunchDetailPanel);
@@ -493,6 +495,7 @@ public partial class MainWindow
             case "original": CnfSelectRunner(CnfRunner.Original); break;
             case "amd": CnfSelectRunner(CnfRunner.Amd); break;
             case "gimzzy": CnfSelectRunner(CnfRunner.Gimzzy); break;
+            case "victory-bogdy": CnfCardBogdy_Click(sender, e); break;
         }
     }
 
@@ -507,6 +510,7 @@ public partial class MainWindow
         if (CnfCardVodka != null)
         {
             CnfCardVodka.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka" ? "Selected" : null;
+            if (CnfCardBogdy != null) CnfCardBogdy.Tag = _vodkaOnCnf && _vodkaFamilyId == "victory-bogdy" ? "Selected" : null;
             var vodkaProfile = _profiles.FirstOrDefault(IsVodkaOnly) ?? _launchProfiles.FirstOrDefault(IsVodkaOnly);
             var vodkaInstalled = vodkaProfile != null && _runners.IsInstalled(vodkaProfile);
             var vodkaUpdate = vodkaInstalled && vodkaProfile?.HealthState == RunnerHealthState.UpdateAvailable;

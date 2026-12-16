@@ -136,7 +136,7 @@
   },
   {
     "id": "victory-bogdy",
-    "name": "VIctory-bogdy",
+    "name": "VIctory - Bogdy",
     "gitUrl": "https://git.gtahub.st/ByBogdy/victory-bogdy.git",
     "branch": "engine/v1",
     "dependencies": [
