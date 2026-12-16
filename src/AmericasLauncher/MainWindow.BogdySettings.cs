@@ -255,7 +255,7 @@ public partial class MainWindow
             ["VICTORY_DATA_DIR"] = Path.Combine(privateRoot, "data"),
         };
 
-        LogBox.Clear();
+        LogBox.Document.Blocks.Clear();
         SetBusy(true);
         try
         {
