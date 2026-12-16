@@ -30,6 +30,8 @@ public partial class MainWindow
         new("Async compute", "LARP_ASYNC_COMPUTE", "", "0", true),
         // Written as "1" when rain fix is on; removed when it is off (Vodka 0.7.4+).
         new("Rain fix", "LARP_RAIN_FIX", "1", "", false),
+        // Written as LARP_DSTORAGE_WORKERS=6 when on; removed when off, so the game picks its own worker count.
+        new("Fix road loading", "LARP_DSTORAGE_WORKERS", "6", "", false),
     };
 
     private const string VodkaSkipIntroArg = "-skipToIIS";

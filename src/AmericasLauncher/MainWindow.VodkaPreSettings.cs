@@ -140,8 +140,8 @@ public partial class MainWindow
         var prefix = EnvPrefix(profile);
         foreach (var toggle in VodkaToggles)
         {
-            // Ultrawide and VSync are not part of the pre-settings.
-            if (toggle.Key is "LARP_ULTRAWIDE" or "LARP_VSYNC") continue;
+            // Ultrawide, VSync and Fix road loading are not part of the pre-settings.
+            if (toggle.Key is "LARP_ULTRAWIDE" or "LARP_VSYNC" or "LARP_DSTORAGE_WORKERS") continue;
             // The rain fix box is only shown for Vodka, so it is left alone for Vodka-RDNA.
             if (toggle.Key == "LARP_RAIN_FIX" && profile.Id != "vodka") continue;
             // VarIable Weather Everywhere is installed for Vodka: its weather would fight the weather fix, so that one stays as it is.
