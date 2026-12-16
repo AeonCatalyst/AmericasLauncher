@@ -2563,6 +2563,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
                                         <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
+                                        <Border x:Name="CnfCardBogdyTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
                                         <TextBlock x:Name="CnfCardBogdyIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
                                                    Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Grid>
@@ -3360,7 +3361,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Truekeys bazı görevlerde çalışmamaktadır ve görevi bitirmenize engel olabilmektedir. Mod yapımcıları bu sorunları çözmek için uğraşıyorlar." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Truekeys does not work in some missions and may prevent you from completing them. Mod makers are working on these issues." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailMenyoo" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3392,7 +3393,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Menyoo false positive olarak virüs uyarısı verebilmektedir. Eğer ki indiremezseniz başka bir mod deneyin. Mod yapımcıları bu sorunu çözmek için uğraşıyorlar." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailRadio" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3832,7 +3833,7 @@
 
                                 <!-- Launch options in one collapsible card -->
                                 <Border x:Name="LaunchOptionsCard"
-                                        Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
+                                        Style="{StaticResource FolderListCard}" Padding="20,16" Margin="0,0,0,12">
                                     <Expander x:Name="RunnerSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                         <Expander.Header>
                                             <DockPanel>

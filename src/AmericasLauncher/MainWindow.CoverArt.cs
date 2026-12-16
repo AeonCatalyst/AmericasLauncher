@@ -34,6 +34,7 @@ public partial class MainWindow
         AddPortrait(CnfCardCommunityIcon, CnfCardCommunityTint, "cnf-community");
         AddPortrait(CnfCardAmdIcon, CnfCardAmdTint, "cnf-amd");
         AddPortrait(CnfCardGimzzyIcon, CnfCardGimzzyTint, "cnf-gimzzy");
+        AddPortrait(CnfCardBogdyIcon, CnfCardBogdyTint, "foxhound");   // VIctory - Bogdy uses the FoxHound picture
         AddPortrait(CnfCardOriginalIcon, CnfCardOriginalTint, "cnf-original");
         UpdateCnfCards();   // the rows may have been coloured before they had portraits
     }

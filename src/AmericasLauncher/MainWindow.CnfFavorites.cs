@@ -40,7 +40,7 @@ public partial class MainWindow
                 glyph.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Icon");
                 var star = new Button
                 {
-                    Style = (Style)FindResource("CardIconButton"), Tag = id, Width = 24, Height = 24,
+                    Style = CnfStarStyle(card), Tag = id, Width = 24, Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
                     Margin = new Thickness(0, 4, 6, 0), Content = glyph,
                 };
@@ -57,9 +57,8 @@ public partial class MainWindow
             if (!_cnfStars.TryGetValue(id, out var star)) continue;
             var fav = IsCnfFavorite(id);
             if (star.Content is TextBlock glyph) glyph.Text = fav ? "\uE735" : "\uE734";
-            star.SetResourceReference(Control.ForegroundProperty, fav ? "Accent.Gold" : "Text.Muted");
+            star.DataContext = fav;   // the style makes a favourite star gold and always shown
             star.ToolTip = fav ? "Remove from favourites" : "Add to favourites";
-            star.Opacity = fav ? 1 : 0.6;
         }
         ReorderCnfCards(cards);
     }
@@ -76,6 +75,29 @@ public partial class MainWindow
             CnfCardRow.Children.Remove(order[i]);
             CnfCardRow.Children.Insert(i, order[i]);
         }
+    }
+
+    /// <summary>
+    /// The Launch list's star, for a Larp Based card: hidden until the card is hovered, selected or focused, and always
+    /// shown (gold) while the runner is a favourite. The card is the one the star sits in.
+    /// </summary>
+    private Style CnfStarStyle(Button card)
+    {
+        var style = new Style(typeof(Button), (Style)FindResource("CardStarButton"));
+        var hover = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("IsMouseOver") { Source = card }, Value = true };
+        hover.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
+        var focus = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("IsKeyboardFocusWithin") { Source = card }, Value = true };
+        focus.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
+        var selected = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("Tag") { Source = card }, Value = "Selected" };
+        selected.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
+        var favourite = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("."), Value = true };
+        favourite.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
+        favourite.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Control.ForegroundProperty, new System.Windows.DynamicResourceExtension("Accent.Gold")));
+        style.Triggers.Add(hover);
+        style.Triggers.Add(focus);
+        style.Triggers.Add(selected);
+        style.Triggers.Add(favourite);
+        return style;
     }
 
     private void CnfStar_Click(object sender, RoutedEventArgs e)
