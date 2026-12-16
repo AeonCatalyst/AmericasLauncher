@@ -39,8 +39,9 @@ public partial class MainWindow
                 {
                     Style = (Style)FindResource("CardIconButton"), Tag = id, Width = 24, Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(0, 4, 6, 0), FontSize = 14, AutomationProperties.Name = "Favourite",
+                    Margin = new Thickness(0, 4, 6, 0), FontSize = 14,
                 };
+                System.Windows.Automation.AutomationProperties.SetName(star, "Favourite");
                 star.SetResourceReference(Control.FontFamilyProperty, "Font.Icon");
                 star.Click += CnfStar_Click;
                 Grid.SetColumnSpan(star, Math.Max(1, grid.ColumnDefinitions.Count));
