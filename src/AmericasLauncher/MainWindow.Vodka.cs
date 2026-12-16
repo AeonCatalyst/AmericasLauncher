@@ -77,6 +77,7 @@ public partial class MainWindow
     {
         DarnerActionDock.Visibility = profile != null && IsNvidiaProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
+        VodkaGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         BogdyPreloadButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaPreSettingsButton.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaConsolePanel.Visibility = IsVodka(profile) || IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
