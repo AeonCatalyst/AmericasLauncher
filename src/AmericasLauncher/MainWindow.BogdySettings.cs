@@ -270,9 +270,20 @@ public partial class MainWindow
         BogdyPreloadButton.Content = "Stop Pipeline";
         BogdyPreloadButton.IsEnabled = true;
 
+        long translatedCount = 0;
         Action<string> warmLog = line =>
         {
             Log(line);
+            if (line.Contains("shader translated", StringComparison.OrdinalIgnoreCase))
+            {
+                var count = Interlocked.Increment(ref translatedCount);
+                if (count % 100 == 0)
+                {
+                    Dispatcher.BeginInvoke(() =>
+                        SetStatus($"Translating shaders: {count}", "Status.Attention"));
+                }
+                return;
+            }
             var m = Regex.Match(line, @"\b(\d+)\s*(?:of|/)\s*(\d+)\b");
             if (m.Success &&
                 long.TryParse(m.Groups[1].Value, out var done) &&
