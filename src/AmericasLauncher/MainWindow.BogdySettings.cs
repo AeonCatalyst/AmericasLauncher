@@ -164,10 +164,8 @@ public partial class MainWindow
         var path = BogdySettingsPath();
         if (!File.Exists(path))
         {
-            LocBox.Show(
-                "VIctory - Bogdy has not created its settings file yet. Start the game once, then open Game Settings again.",
-                "Game Settings", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, "");
         }
         var text = File.ReadAllText(path);
         var cards = DetectBogdyCards();
