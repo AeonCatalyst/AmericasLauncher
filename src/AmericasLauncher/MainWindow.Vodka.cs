@@ -67,7 +67,7 @@ public partial class MainWindow
     private static bool IsVodkaOnly(RunnerProfile? profile) => profile?.Id == "vodka";
 
     /// <summary>The config key Vodka and Vodka-RDNA keep their console and resolution under.</summary>
-    private static string VodkaKey(RunnerProfile? profile) => IsKovak(profile) ? "kovak" : profile?.Id == "vodka-rdna" ? "vodka-rdna" : "vodka";
+    private static string VodkaKey(RunnerProfile? profile) => IsKovak(profile) ? "kovak" : profile?.Id == "vodka-rdna" ? "vodka-rdna" : profile?.Id == "victory-bogdy" ? "victory-bogdy" : "vodka";
 
     /// <summary>
     /// The Install / Update source, Build and Runtime buttons. Vodka gets its own labels; other runners keep
@@ -82,6 +82,7 @@ public partial class MainWindow
         VodkaPreSettingsButton.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaConsolePanel.Visibility = IsVodka(profile) || IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         UpdateRuntimeButtonColor(profile);
+        if (IsBogdy(profile)) { ApplyBogdyButtons(profile!); return; }
         if (IsVodka(profile))
         {
             ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
@@ -343,6 +344,7 @@ public partial class MainWindow
         _config.ConsoleMode[VodkaKey(Selected)] = mode;
         _configService.Save(_config);
         ApplyVodkaConsoleThumb(mode == "s");
+        if (IsBogdy(Selected)) BogdyPackage.SaveConsole(BogdyPackage.PictureMode(mode == "s"));
         Log($"Vodka console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 

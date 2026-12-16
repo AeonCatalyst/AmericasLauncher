@@ -57,7 +57,7 @@ public sealed class RunnerService
     /// (<see cref="UsesRelease"/>), else the launcher's source folder.
     /// </summary>
     public static string RunDir(RunnerProfile p) =>
-        LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : UsesRelease(p) ? ReleaseDir(p) : SourceDir(p);
+        p.Id == "victory-bogdy" ? BogdyPackage.Root : LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : UsesRelease(p) ? ReleaseDir(p) : SourceDir(p);
 
     private static bool RefuseLinked(RunnerProfile p, Action<string> log)
     {
@@ -70,7 +70,7 @@ public sealed class RunnerService
     /// <summary>The runner's exe: the player's copy, else the installed release's when that is in use
     /// (<see cref="UsesRelease"/>), else the built one (<see cref="SourceExePath"/> returns the player's copy first).</summary>
     public static string ExePath(RunnerProfile p) =>
-        UsesRelease(p) ? Path.Combine(ReleaseDir(p), ReadRelease(p)!.Exe) : SourceExePath(p);
+        p.Id == "victory-bogdy" ? BogdyPackage.ExePath : UsesRelease(p) ? Path.Combine(ReleaseDir(p), ReadRelease(p)!.Exe) : SourceExePath(p);
 
     /// <summary>
     /// The exe built from source. A build that produced a different file name (larp.exe, a custom name) is remembered in a
@@ -642,7 +642,7 @@ public sealed class RunnerService
     }
 
     /// <summary>Runners that use the Stable / Experimental source channels (Vodka and VIctory-Bogdy).</summary>
-    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "vodka-rdna" or "victory-bogdy" or "kovak";
+    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "vodka-rdna" or "kovak";
 
     /// <summary>
     /// True for the lines git prints when the server answered that the repository does not exist (or, for a deleted or

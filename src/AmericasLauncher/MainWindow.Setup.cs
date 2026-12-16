@@ -720,7 +720,7 @@ public partial class MainWindow
             else
             {
                 if (!ShowLaunchRunner(p)) return;
-                if (_config.ReviewBeforeBuild || RunnerService.IsChannelRunner(p)) UpdateSource_Click(this, new RoutedEventArgs());
+                if ((_config.ReviewBeforeBuild || RunnerService.IsChannelRunner(p)) && !IsBogdy(p)) UpdateSource_Click(this, new RoutedEventArgs());
                 else Install_Click(this, new RoutedEventArgs());
             }
             return;

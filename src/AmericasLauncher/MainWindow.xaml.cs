@@ -523,7 +523,7 @@ public partial class MainWindow : Window
 
     /// <summary>The console a launch uses: Vodka's own choice (Series S by default), other runners keep none.</summary>
     private string ConsoleModeFor(RunnerProfile profile) =>
-        IsVodka(profile) ? CommandLineConsoleFor(profile) ?? (_config.ConsoleMode.GetValueOrDefault(VodkaKey(profile)) == "x" ? "x" : "s") : "off";
+        IsVodka(profile) || IsBogdy(profile) ? (IsVodka(profile) ? CommandLineConsoleFor(profile) : null) ?? (_config.ConsoleMode.GetValueOrDefault(VodkaKey(profile)) == "x" ? "x" : "s") : "off";
 
     /// <summary>Shows the current page after the title, e.g. "Americas Launcher - CNF".</summary>
     private RadioButton? _titleNav;
@@ -2835,7 +2835,7 @@ public partial class MainWindow : Window
     {
         if (_launchCts != null) return !_stopRequested;
         if (_runnerBusy || IsMissingCustomUrl(profile)) return false;
-        return !RunnerService.IsChannelRunner(profile) || (profile != null && _runners.IsInstalled(profile));
+        return (!RunnerService.IsChannelRunner(profile) && !IsBogdy(profile)) || (profile != null && _runners.IsInstalled(profile));
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -3092,6 +3092,7 @@ public partial class MainWindow : Window
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
+        if (IsBogdy(profile)) { await BogdyInstallAsync(); return; }   // a ready-made package, not a source build
         if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
         if (RunnerService.IsChannelRunner(profile) && !_config.ReviewBeforeBuild && !_vodkaBuildingAfterDownload)
         {
@@ -3207,15 +3208,10 @@ public partial class MainWindow : Window
 
         // Vodka cannot start without the Direct3D 12 runtime next to vodka.exe: get it first (#625, #647).
         if (IsVodka(profile) && !await EnsureVodkaD3D12Async(profile)) return;
-        if (IsBogdy(profile))
+        if (IsBogdy(profile) && !File.Exists(BogdyPackage.ExePath))
         {
-            var dir = VodkaOutputDir(profile);
-            if (dir == null || !File.Exists(Path.Combine(dir, "D3D12", "D3D12Core.dll")))
-            {
-                LocBox.Show("Please click Runtime and install Direct3D 12 Agility SDK before launching VIctory - Bogdy.",
-                    "Runtime Required", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            LocBox.Show("Install VIctory - Bogdy first (Install / Update).", "Not Installed", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
         }
 
         if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile))) return;
@@ -3230,21 +3226,11 @@ public partial class MainWindow : Window
 
         try
         {
-            if (string.Equals(profile.Id, "victory-bogdy", StringComparison.OrdinalIgnoreCase))
+            if (IsBogdy(profile))
             {
-                var sourceDir = RunnerService.RunDir(profile);
-                var playScript = Path.Combine(sourceDir, "scripts", "PLAY_AMD.ps1");
-                if (File.Exists(playScript))
-                {
-                    Log("=== Running scripts\\PLAY_AMD.ps1 ===");
-                    var code = await ProcessRunner.RunAsync(
-                        "pwsh.exe", BogdyBuild.PlayArguments(playScript, RunnerService.ExePath(profile), exe),
-                        sourceDir, Log, cts.Token);
-                    Log($"PLAY_AMD.ps1 exited with code {code}.");
-                    ShowRunProblem(new RunDiagnosis(exe).Finish(code), Log);
-                    EndLaunch(cts);
-                    return;
-                }
+                await BogdyLaunchAsync(profile);
+                EndLaunch(cts);
+                return;
             }
 
             var options = _launchStore.Get(profile.Id);

@@ -139,29 +139,7 @@
     "name": "VIctory - Bogdy",
     "gitUrl": "https://git.gtahub.st/ByBogdy/victory-bogdy.git",
     "branch": "main",
-    "dependencies": [
-      {
-        "name": "Git",
-        "wingetId": "Git.Git",
-        "check": "command:git"
-      },
-      {
-        "name": "Visual Studio Build Tools (C++)",
-        "wingetId": "Microsoft.VisualStudio.2022.BuildTools",
-        "check": "vsbuildtools",
-        "wingetOverride": "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
-      },
-      {
-        "name": "Rust (rustup)",
-        "wingetId": "Rustlang.Rustup",
-        "check": "command:cargo"
-      },
-      {
-        "name": "PowerShell 7",
-        "wingetId": "Microsoft.PowerShell",
-        "check": "command:pwsh"
-      }
-    ],
+    "dependencies": [],
     "buildCommands": [
       "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/BUILD_AMD.ps1 -CpuTarget generic"
     ],

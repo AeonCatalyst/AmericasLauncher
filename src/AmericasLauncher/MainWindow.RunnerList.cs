@@ -317,7 +317,7 @@ public partial class MainWindow
             if (_launchCts == null) LaunchButton.Content = "▶  Launch Game";
             // Vodka and VIctory-Bogdy: ApplyActionButtons already set their Install / Build / Runtime buttons.
             // The generic lines below would overwrite them, so they stop here.
-            if (RunnerService.IsChannelRunner(Selected))
+            if (RunnerService.IsChannelRunner(Selected) || IsBogdy(Selected))
             {
                 PageRunnerOpenButton.Visibility = Visibility.Collapsed;
                 PageRunnerCheckButton.Visibility = Visibility.Collapsed;
@@ -560,6 +560,7 @@ public partial class MainWindow
     /// <summary>A failed check must not clear a pending update or restore the old card's buttons.</summary>
     private async void VodkaCheck_Click(object sender, RoutedEventArgs e)
     {
+        if (Selected is { } bogdy && IsBogdy(bogdy)) { await BogdyCheckAsync(); return; }
         if (Selected is not { } profile || !RunnerService.IsChannelRunner(profile)
             || _checkingChannel || Progress.IsIndeterminate || _launchCts != null) return;
         _checkingChannel = true;
@@ -743,7 +744,7 @@ public partial class MainWindow
             if (!PageRunnerBusy(p)) PageRunnerCheck_Click(this, new RoutedEventArgs());
             return;
         }
-        var button = RunnerService.IsChannelRunner(p) ? VodkaCheckButton : PageRunnerCheckButton;
+        var button = RunnerService.IsChannelRunner(p) || IsBogdy(p) ? VodkaCheckButton : PageRunnerCheckButton;
         if (button is { IsEnabled: true, Visibility: Visibility.Visible })
             button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
     }
