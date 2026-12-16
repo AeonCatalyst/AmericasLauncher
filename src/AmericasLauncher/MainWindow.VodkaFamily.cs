@@ -36,7 +36,7 @@ public partial class MainWindow
     /// <summary>The first-launch note is Vodka's and Vodka-RDNA's; VIctory - Bogdy has none.</summary>
     private void UpdateVodkaNoticeVisibility() =>
         VodkaFirstLaunchCard.Visibility = _vodkaFamilyId is "vodka" or "vodka-rdna" && FirstLaunchNoticeShown(_vodkaFamilyId)
-            ? Visibility.Visible : Visibility.Collapsed;
+            ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
 
     /// <summary>Vodka-RDNA's warning in the first-launch note; Vodka's own text is kept (in Tag) and shown again for Vodka.</summary>
     private void ApplyVodkaFamilyTexts()
