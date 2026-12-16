@@ -2185,5 +2185,106 @@ Dark ||| داكن
 Light ||| فاتح
 System ||| النظام
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| متوقف افتراضيًا. فعّله لمشاركة مجلد حفظ واحد بين المشغّلات للعبة نفسها. يحتفظ كل مشغّل بإعداداته.
+Installed: release {0} ({1}). Update to a newer release or pick another one. ||| المثبّت: الإصدار {0} ({1}). حدّث إلى إصدار أحدث أو اختر إصدارًا آخر.
+Continue ||| متابعة
+Which runner is Modmee Character Editor for? ||| لأي مشغّل تريد تثبيت Modmee Character Editor؟
+May not work for all runners. Known to work on Vodka, Larpcity, and Original Larp. ||| قد لا يعمل مع كل المشغّلات. من المعروف أنه يعمل مع Vodka وLarpcity وLarp الأصلي.
+Fetching latest release... ||| جارٍ جلب أحدث إصدار...
+No zip asset found in latest release. ||| لا يوجد ملف zip في أحدث إصدار.
+Fetching releases... ||| جارٍ جلب الإصدارات...
+No releases found. ||| لم يتم العثور على إصدارات.
+Installing... ||| جارٍ التثبيت...
+Ultimate Edition and Vice City Pack added in your game. ||| تمت إضافة Ultimate Edition وVice City Pack إلى لعبتك.
+Adds the Ultimate Edition and Vice City Pack store ids to Vodka's launch options (LARP_OWNED). ||| يضيف معرّفات المتجر الخاصة بـ Ultimate Edition وVice City Pack إلى خيارات تشغيل Vodka (LARP_OWNED).
+Turned off while VarIable Weather Everywhere is installed for Vodka (Mods page). ||| متوقف ما دام VarIable Weather Everywhere مثبّتًا لـ Vodka (صفحة المودات).
+Skip intro ||| تخطّي المقدمة
+Series S ||| Series S
+Series X ||| Series X
+The game picture will show here after the Quick Play setup. ||| ستظهر صورة اللعبة هنا بعد إعداد اللعب السريع.
+Runner default ||| افتراضي المشغّل
+F10 streaming budget (MB) ||| ميزانية البث في F10 (ميغابايت)
+ready ||| جاهز
+Downloading... ||| جارٍ التنزيل...
+Pick a release. Its commit is downloaded and built. Pre-releases are included. ||| اختر إصدارًا. يُنزَّل الكومِت الخاص به ويُبنى. القائمة تشمل الإصدارات التجريبية.
+Install Source ▾ ||| تثبيت الكود المصدري ▾
+Update Source ▾ ||| تحديث الكود المصدري ▾
+Gimzzy - Based from Larp ||| Gimzzy - مبني على Larp
+Resolution the game starts with ||| الدقة التي تبدأ بها اللعبة
+Truekeys-Only for ||| Truekeys - فقط لـ
+Update Release ▾ ||| تحديث الإصدار ▾
+(pre-release) ||| (إصدار تجريبي)
+New release available ||| يتوفر إصدار جديد
+Move folder… ||| نقل المجلد…
+Move… ||| نقل…
+Open saves folder ||| فتح مجلد الحفظ
+Use the launcher's own folder ||| استخدام مجلد اللانشر الافتراضي
+Open saves and mods folder ||| فتح مجلد الحفظ والمودات
+Use another saves folder… ||| استخدام مجلد حفظ آخر…
+Move saves, cache and mods… ||| نقل ملفات الحفظ والكاش والمودات…
+Reset saves folder ||| إعادة ضبط مجلد الحفظ
+Using your copy ||| يستخدم نسختك
+Your copy is no longer there ||| نسختك لم تعد موجودة
+Installed in ||| مثبّت في
+Source downloaded, not built ||| تم تنزيل الكود المصدري، ولم يُبنَ بعد
+Already have it? ||| موجود لديك مسبقًا؟
+Use the copy on your PC instead of downloading it again. ||| استخدم النسخة الموجودة على جهازك بدلًا من تنزيلها مجددًا.
+Find it for me ||| ابحث عنه
+Open ||| فتح
+Manage ||| إدارة
+Use a different copy… ||| استخدام نسخة أخرى…
+Search this PC… ||| البحث في هذا الجهاز…
+Stop using this copy ||| التوقف عن استخدام هذه النسخة
+Searching your drives… ||| جارٍ البحث في أقراصك…
+In use ||| قيد الاستخدام
+Use this ||| استخدام هذه
+Searching ||| جارٍ البحث
+Best ||| الأفضل
+Take this folder off the list. Nothing is deleted. ||| إزالة هذا المجلد من القائمة. لا يُحذف أي شيء.
+Choose a saves folder, a runner's data folder, or the runner folder ||| اختر مجلد حفظ، أو مجلد بيانات أحد المشغّلات، أو مجلد المشغّل
+Open release page ||| فتح صفحة الإصدار
+Available ||| متاح
+All ||| الكل
+Security ||| أمان
+Improved ||| تحسين
+Changed ||| تغيير
+Refactored ||| إعادة هيكلة
+Fixed ||| إصلاح
+Removed ||| إزالة
+This page is outside the launcher and opens in your web browser: ||| هذه الصفحة خارج اللانشر وتُفتح في متصفحك:
+Open it? ||| هل تريد فتحها؟
+Open in browser ||| فتح في المتصفح
+Unverified download ||| تنزيل لم يتم التحقق منه
+That .exe is a 32-bit program, not the game. In Settings, select game_scarlett_master.exe inside the Game Folder. ||| ملف .exe هذا برنامج 32-bit وليس اللعبة. من الإعدادات، اختر game_scarlett_master.exe داخل مجلد اللعبة.
+Game Exe is the launcher or a runner, not the game. In Settings, select the game's own .exe (usually game_scarlett_master.exe). ||| ملف تشغيل اللعبة المحدد هو اللانشر أو أحد المشغّلات، وليس اللعبة. من الإعدادات، اختر ملف .exe الخاص باللعبة نفسها (عادةً game_scarlett_master.exe).
+The runner does not recognise this game file ||| المشغّل لا يتعرّف على ملف اللعبة هذا
+In Settings, set Game Exe to game_scarlett_master.exe from your own game dump. A patched or modded exe, a different game version, or the launcher's own exe will not work. If it is the right file, update the runner's source and build it again. ||| من الإعدادات، اجعل ملف تشغيل اللعبة game_scarlett_master.exe من نسخة اللعبة التي استخرجتها بنفسك. لن يعمل ملف exe معدّل أو مُرقَّع، ولا إصدار مختلف من اللعبة، ولا ملف exe الخاص باللانشر. إذا كان الملف صحيحًا، فحدّث الكود المصدري للمشغّل وابنِه من جديد.
+The game ran on the wrong graphics card or out of video memory ||| عملت اللعبة على كرت الشاشة الخطأ أو نفدت ذاكرة الفيديو
+Replacement shaders are missing ||| الشيدرات البديلة مفقودة
+The runner's files are incomplete. Install it again, or build it again, and keep the shader-replace folder next to its exe. ||| ملفات المشغّل غير مكتملة. ثبّته أو ابنِه من جديد، وأبقِ مجلد shader-replace بجانب ملف exe الخاص به.
+This graphics card or driver is not supported ||| كرت الشاشة هذا أو تعريفه غير مدعوم
+The Direct3D runtime is too old ||| إصدار ملفات تشغيل Direct3D قديم جدًا
+The graphics driver reset (device removed) ||| أُعيد تشغيل تعريف كرت الشاشة (device removed)
+NVIDIA: raise the driver's shader heap (Vodka: Runtime, then NVIDIA profile; LarpCity: Game Settings, Shader Heap). Use Series S on cards with 12 GB or less, update the graphics driver, and remove overclocks and undervolts. ||| NVIDIA: ارفع كومة الشيدرات في التعريف (Vodka: ملفات التشغيل، ثم ملف تعريف NVIDIA؛ LarpCity: إعدادات اللعبة، ثم كومة الشيدرات). استخدم Series S مع الكروت ذات 12 غيغابايت أو أقل، وحدّث تعريف كرت الشاشة، وألغِ كسر السرعة وخفض الجهد.
+The AMD graphics driver crashed ||| تعطّل تعريف كرت الشاشة من AMD
+Update the AMD driver and the runner, then delete the runner's shader cache (Settings, Storage) and start again. ||| حدّث تعريف AMD والمشغّل، ثم احذف كاش الشيدرات الخاص بالمشغّل (الإعدادات، ثم التخزين) وشغّل اللعبة من جديد.
+The game crashed (access violation) ||| تعطّلت اللعبة (access violation)
+Update the runner, turn off mods, remove CPU and graphics overclocks, and try Series S. If it keeps happening, send the runner's crashes.log to the runner's project. ||| حدّث المشغّل، وأوقف المودات، وألغِ كسر سرعة المعالج وكرت الشاشة، وجرّب Series S. إذا استمرت المشكلة، فأرسل ملف crashes.log الخاص بالمشغّل إلى مشروع المشغّل.
+This processor is missing an instruction the runner uses ||| هذا المعالج لا يدعم تعليمة يستخدمها المشغّل
+The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target-cpu=native setting and build it again. ||| يجب أن يدعم المعالج AVX2. إذا بنيت المشغّل بنفسك، فأزل أي إعداد target-cpu=native من RUSTFLAGS وابنِه من جديد.
+Installed {0} to {1}. ||| تم تثبيت {0} في {1}.
+Removed from {0}. ||| تمت الإزالة من {0}.
+No {0} in {1}. ||| لا يوجد {0} في {1}.
+Delete SixM from {0}? ||| حذف SixM من {0}؟
+Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| حذف VarIable Weather Everywhere من {0}؟ ستُحذف أيضًا إعداداته في VarIableWeather.ini.
+New Setup: {0} ||| إعداد جديد: {0}
+Runner: {0}. Check Update, then Play Series S or Series X. ||| المشغّل: {0}. اضغط «البحث عن تحديث»، ثم «العب Series S» أو «العب Series X».
+Install latest release ({0}) ||| تثبيت أحدث إصدار ({0})
+Reinstall latest release ({0}) ||| إعادة تثبيت أحدث إصدار ({0})
+Release {0} is installed, but Launch Game starts the build from source. Install a release to use it again. ||| الإصدار {0} مثبّت، لكن «تشغيل اللعبة» يشغّل النسخة المبنية من الكود المصدري. ثبّت إصدارًا لاستخدامه من جديد.
+Choose a {0} release to download: ||| اختر إصدار {0} الذي تريد تنزيله:
+{n0} of {n1} ||| {n0} من {n1}
+{n0} of {n1} components ||| {n0} من {n1} مكوّنات
+Use Pre-Settings ||| استخدام الإعدادات الجاهزة
+Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card. ||| يضبط ملفات التشغيل وUltimate Edition وخيارات التشغيل وإعدادات اللعبة لكرت AMD أو NVIDIA.
 """;
 }
