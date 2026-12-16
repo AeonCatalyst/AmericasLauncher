@@ -27,6 +27,7 @@ public partial class MainWindow
     private const string WorldSmithKeyVodka = "Vodka";
     private const string WorldSmithKeyVodkaRdna = "Vodka-RDNA";
     private const string WorldSmithKeyKovak = "Kovak";
+    private const string WorldSmithKeyBogdy = "VIctory - Bogdy";
 
     private string? _wsLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _wsLatestUrl;
@@ -40,6 +41,7 @@ public partial class MainWindow
         WorldSmithKeyVodka => "Vodka",
         WorldSmithKeyVodkaRdna => "Vodka-RDNA",
         WorldSmithKeyKovak => "Project-Kovak",
+        WorldSmithKeyBogdy => "VIctory - Bogdy",
         _ => "VIctory Based Runners"
     };
 
@@ -51,11 +53,12 @@ public partial class MainWindow
         WorldSmithKeyVodka => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "vodka")),
         WorldSmithKeyVodkaRdna => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "vodka-rdna")),
         WorldSmithKeyKovak => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "kovak")),
+        WorldSmithKeyBogdy => Path.Combine(BogdyPackage.Root, "mods"),
         _ => Path.Combine(VictoryBasedHome(), "mods")
     };
 
     private List<string> WorldSmithInstalledRunners() =>
-        new[] { WorldSmithKeyDarner, WorldSmithKeyVictory, WorldSmithKeyVodka, WorldSmithKeyVodkaRdna, WorldSmithKeyKovak, WorldSmithKeyCommunity, WorldSmithKeyAmd }
+        new[] { WorldSmithKeyDarner, WorldSmithKeyVictory, WorldSmithKeyBogdy, WorldSmithKeyVodka, WorldSmithKeyVodkaRdna, WorldSmithKeyKovak, WorldSmithKeyCommunity, WorldSmithKeyAmd }
             .Where(k => _config.WorldSmithInstalled.ContainsKey(k)).ToList();
 
     private void RefreshWorldSmithPanel()
@@ -185,7 +188,7 @@ public partial class MainWindow
             Foreground = ThemeBrushes.Get("Text.Primary")
         };
         var darnerBox = RunnerBox("Darner", WorldSmithKeyDarner);
-        var victoryBox = RunnerBox("VIctory Based Runners", WorldSmithKeyVictory);
+        var bogdyBox = RunnerBox("VIctory - Bogdy", WorldSmithKeyBogdy);
         var vodkaBox = RunnerBox("Vodka", WorldSmithKeyVodka);
         var vodkaRdnaBox = RunnerBox("Vodka-RDNA", WorldSmithKeyVodkaRdna);
         var kovakBox = RunnerBox("Project-Kovak", WorldSmithKeyKovak);
@@ -197,7 +200,7 @@ public partial class MainWindow
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && vodkaBox.IsChecked != true && vodkaRdnaBox.IsChecked != true && kovakBox.IsChecked != true && communityBox.IsChecked != true && amdBox.IsChecked != true)
+            if (darnerBox.IsChecked != true && bogdyBox.IsChecked != true && vodkaBox.IsChecked != true && vodkaRdnaBox.IsChecked != true && kovakBox.IsChecked != true && communityBox.IsChecked != true && amdBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one runner.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -209,7 +212,7 @@ public partial class MainWindow
         {
             Txt("Install worldsmith.dll into:", 14, "Text.Heading"),
             darnerBox,
-            victoryBox,
+            bogdyBox,
             vodkaBox,
             vodkaRdnaBox,
             kovakBox,
@@ -221,7 +224,7 @@ public partial class MainWindow
 
         var chosen = new List<string>();
         if (darnerBox.IsChecked == true) chosen.Add(WorldSmithKeyDarner);
-        if (victoryBox.IsChecked == true) chosen.Add(WorldSmithKeyVictory);
+        if (bogdyBox.IsChecked == true) chosen.Add(WorldSmithKeyBogdy);
         if (vodkaBox.IsChecked == true) chosen.Add(WorldSmithKeyVodka);
         if (vodkaRdnaBox.IsChecked == true) chosen.Add(WorldSmithKeyVodkaRdna);
         if (kovakBox.IsChecked == true) chosen.Add(WorldSmithKeyKovak);

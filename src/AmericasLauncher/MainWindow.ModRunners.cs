@@ -15,12 +15,15 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    internal static readonly string[] ModRunnerNames = ["Vodka", "Larpcity (Community)", "Larp-AMD", "Gimzzy", "MiniXS"];
+    internal static readonly string[] ModRunnerNames = ["Vodka", "Vodka-RDNA", "Project-Kovak", "VIctory - Bogdy", "Larpcity (Community)", "Larp-AMD", "Gimzzy", "MiniXS"];
 
     /// <summary>The mods folder of a runner: Vodka's root\mods (LARP_MODS_DIR), beside bin for the CNF runners, and MiniXS's mods folder.</summary>
     private string? ModsDirFor(string runnerName) => runnerName switch
     {
         "Vodka" => RunnerService.VodkaModsDirectory,
+        "Vodka-RDNA" => Path.Combine(RunnerService.VodkaRdnaRoot, "mods"),
+        "Project-Kovak" => Path.Combine(RunnerService.KovakRoot, "mods"),
+        "VIctory - Bogdy" => Path.Combine(BogdyPackage.Root, "mods"),
         "Larpcity (Community)" => CnfCommunityModsPath,
         "Larp-AMD" => CnfAmdModsPath,
         "Gimzzy" => CnfGimzzyModsPath,
