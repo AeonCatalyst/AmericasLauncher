@@ -379,6 +379,22 @@ public partial class MainWindow
         if (File.Exists(exe)) return Path.GetDirectoryName(exe);
         var source = RunnerService.SourceDir(profile);
         if (!Directory.Exists(source)) return null;
+        if (IsBogdy(profile))
+        {
+            var artifactsDir = Path.Combine(source, "build", "artifacts");
+            if (Directory.Exists(artifactsDir))
+            {
+                var found = Directory.EnumerateFiles(artifactsDir, "victory-amd.exe", SearchOption.AllDirectories)
+                    .OrderByDescending(File.GetLastWriteTimeUtc)
+                    .FirstOrDefault();
+                if (found != null) return Path.GetDirectoryName(found);
+            }
+            foreach (var cpu in new[] { "generic", "znver2" })
+            {
+                var cargoExe = Path.Combine(source, "build", $"cargo-{cpu}", "release", "victory-amd.exe");
+                if (File.Exists(cargoExe)) return Path.GetDirectoryName(cargoExe);
+            }
+        }
         var dir = Path.Combine(source, "target", "release");
         Directory.CreateDirectory(dir);
         return dir;
