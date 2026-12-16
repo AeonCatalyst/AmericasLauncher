@@ -1228,7 +1228,7 @@
                                             </Grid>
                                             <!-- MiniXS status line: shown in the card's legend text (MainWindow.MiniXs.cs) -->
                                             <TextBlock x:Name="MiniXsStatusText" Visibility="Collapsed"/>
-                                            <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Runtime" Margin="0,0,10,8"
+                                            <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
                                                     Click="Runtime_Click"/>
                                             <!-- Next to Runtime; shown exactly when Runtime is (Vodka family) -->
@@ -3342,6 +3342,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Keyboard and mouse controls for Vodka, through the release's own installer. Install downloads the newest release and checks it." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Truekeys bazı görevlerde çalışmamaktadır ve görevi bitirmenize engel olabilmektedir. Mod yapımcıları bu sorunları çözmek için uğraşıyorlar." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailMenyoo" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3373,6 +3374,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Menyoo false positive olarak virüs uyarısı verebilmektedir. Eğer ki indiremezseniz başka bir mod deneyin. Mod yapımcıları bu sorunu çözmek için uğraşıyorlar." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailRadio" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3812,7 +3814,7 @@
 
                                 <!-- Launch options in one collapsible card -->
                                 <Border x:Name="LaunchOptionsCard"
-                                        Style="{StaticResource SettingsGroupRow}" BorderThickness="0">
+                                        Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
                                     <Expander x:Name="RunnerSettingsExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
                                         <Expander.Header>
                                             <DockPanel>
