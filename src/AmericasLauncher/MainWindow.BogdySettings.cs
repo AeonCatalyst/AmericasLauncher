@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
