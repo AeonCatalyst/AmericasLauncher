@@ -269,7 +269,9 @@ public partial class MainWindow
                 return;
             }
 
-            Log("This build of VIctory - Bogdy does not include scripts\\PREPARE_AMD.ps1. Pipelines are compiled automatically when you launch the game.");
+            Log("=== Running victory-amd.exe warm ===");
+            var exitCode = await ProcessRunner.RunAsync(exe, $"warm \"{gameDir}\"", Path.GetDirectoryName(exe)!, Log, CancellationToken.None, env);
+            Log($"Preload Pipeline exited with code {exitCode}.");
         }
         catch (Exception ex)
         {
