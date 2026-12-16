@@ -1317,7 +1317,7 @@
                                                             ToolTip="Prepares shaders and pipelines ahead of time (victory-amd warm)."
                                                             Click="BogdyPreload_Click"/>
                                                     <Button x:Name="BogdyGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
-                                                            Content="Game Settings" Visibility="Collapsed"
+                                                            Content="Game Settings" Visibility="Collapsed" IsEnabled="False"
                                                             ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
                                                             Click="BogdyGameSettings_Click"/>
                                                 </WrapPanel>
