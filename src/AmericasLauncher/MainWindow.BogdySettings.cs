@@ -269,10 +269,7 @@ public partial class MainWindow
                 return;
             }
 
-            // Fallback: victory-amd.exe uses 'prepare' (not 'preload') in newer builds
-            Log("=== Running victory-amd.exe prepare ===");
-            var exitCode = await ProcessRunner.RunAsync(exe, $"prepare \"{Path.Combine(gameDir, "game_scarlett_master.exe")}\"", Path.GetDirectoryName(exe)!, Log, CancellationToken.None, env);
-            Log($"Preload Pipeline exited with code {exitCode}.");
+            Log("This build of VIctory - Bogdy does not include scripts\\PREPARE_AMD.ps1. Pipelines are compiled automatically when you launch the game.");
         }
         catch (Exception ex)
         {
