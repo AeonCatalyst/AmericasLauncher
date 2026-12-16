@@ -4,6 +4,7 @@ using AmericasLauncher.Services;
 var repositories = new Dictionary<string, string>
 {
     ["vodka"] = "https://github.com/skuza-oss/vodka",
+    ["vodka-rdna"] = "https://github.com/VGLALALA/vodka-rdna",
     ["sandbar"] = "https://github.com/SandBar-developer/VIctory-SandBar.git",
     ["victory-bogdy"] = "https://github.com/ByBogdy/victory-bogdy.git",
 };
@@ -37,6 +38,14 @@ try
           == Dir("games", "vodka-src"), "picking target\\release means the checkout");
     Check(InstallFinder.Find("vodka", Dir("games"), repositories) != null, "picking the parent folder");
     Check(InstallFinder.Find("nvidia", Dir("games", "vodka-src"), repositories) == null, "another runner's folder");
+    // Vodka-RDNA: a checkout is identified as vodka-rdna (not vodka), and picking a prebuilt release binds to vodka-rdna.
+    Put("rdna-src", "target", "release", "vodka.exe");
+    File.WriteAllText(Put("rdna-src", ".git", "config"), "url = https://github.com/VGLALALA/vodka-rdna.git");
+    var rdnaId = InstallFinder.Identify(Dir("rdna-src"), repositories);
+    Check(rdnaId is [{ RunnerId: "vodka-rdna" }], "a Vodka-RDNA checkout is identified as vodka-rdna");
+    var rdnaPick = InstallFinder.Find("vodka-rdna", Dir("games", "Vodka release"), repositories);
+    Check(rdnaPick?.RunnerId == "vodka-rdna" && rdnaPick.Folder == Dir("games", "Vodka release"),
+        "picking a prebuilt vodka.exe folder for vodka-rdna binds to vodka-rdna");
 
     // victory.exe: the checkout's origin tells which runner; without one the player chooses.
     Put("sb", "target", "release", "victory.exe");
