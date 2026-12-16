@@ -448,6 +448,23 @@ public partial class MainWindow
         // Never created here: the folder appears only when the runner makes it (or on install).
         ModsVicPathBox.Text = _vicModsFolder;
         ModsVicOpenButton.IsEnabled = Directory.Exists(_vicModsFolder);
+        RefreshBogdyModsPage();
+    }
+
+    /// <summary>VIctory - Bogdy's row: its mods folder, Add mod enabled once the package is installed.</summary>
+    private void RefreshBogdyModsPage()
+    {
+        if (ModsBogdyPathBox == null) return;
+        var folder = Path.Combine(BogdyPackage.Root, "mods");
+        ModsBogdyPathBox.Text = folder;
+        ModsBogdyOpenButton.IsEnabled = Directory.Exists(folder);
+        ModsBogdyAddButton.IsEnabled = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
+    }
+
+    private void ModsBogdyOpen_Click(object sender, RoutedEventArgs e)
+    {
+        var folder = Path.Combine(BogdyPackage.Root, "mods");
+        if (Directory.Exists(folder)) OpenFolder(folder);
     }
 
     private void ModsVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictoryModsPage();

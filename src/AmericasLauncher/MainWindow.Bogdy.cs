@@ -129,7 +129,6 @@ public partial class MainWindow
         VodkaCheckButton.Visibility = Visibility.Visible;
         VodkaCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
         BogdyGameSettingsButton.IsEnabled = true;
-        BogdyAddModButton.IsEnabled = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         var installed = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.Root +
