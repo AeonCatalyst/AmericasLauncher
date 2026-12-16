@@ -1244,6 +1244,10 @@
                                                             Content="Game Settings" Visibility="Collapsed"
                                                             ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
                                                             Click="BogdyGameSettings_Click"/>
+                                                    <Button x:Name="BogdyPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE895;"
+                                                            Content="Preload Pipeline" Visibility="Collapsed"
+                                                            ToolTip="Prepares shaders and pipelines ahead of time (victory-amd preload)."
+                                                            Click="BogdyPreload_Click"/>
                                                     <!-- Custom Runners whose GitHub repository publishes releases: install a ready-made build (MainWindow.CustomRelease.cs) -->
                                                     <Button x:Name="CustomReleaseButton" Style="{StaticResource DockButton}" Tag="&#xE896;"
                                                             Content="Install Release ▾" Visibility="Collapsed"

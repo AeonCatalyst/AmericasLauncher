@@ -215,4 +215,88 @@ public partial class MainWindow
         win.Loaded += (_, _) => { ready = true; close.Focus(); };
         win.ShowDialog();
     }
+
+    private async void BogdyPreload_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } profile || !IsBogdy(profile)) return;
+        if (Progress.IsIndeterminate) return;
+
+        var gameDir = (_config.GameFolder ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(gameDir) || !Directory.Exists(gameDir))
+        {
+            LocBox.Show("Select your Game Folder in Settings first.", "Preload Pipeline", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!File.Exists(Path.Combine(gameDir, "game_scarlett_master.exe")))
+        {
+            LocBox.Show("game_scarlett_master.exe was not found in the selected Game Folder.", "Preload Pipeline", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var exe = RunnerService.ExePath(profile);
+        if (!File.Exists(exe))
+        {
+            LocBox.Show("VIctory - Bogdy is not built yet. Build it first.", "Preload Pipeline", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var sourceDir = RunnerService.SourceDir(profile);
+        var privateRoot = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "VIctoryBogdy");
+        var homeDir = Path.Combine(privateRoot, "amd-preload-v1");
+        Directory.CreateDirectory(homeDir);
+
+        var env = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["VICTORY_HOME"] = homeDir,
+            ["VICTORY_GAME_DIR"] = gameDir,
+            ["VICTORY_CACHE_DIR"] = Path.Combine(privateRoot, "cache"),
+            ["VICTORY_DATA_DIR"] = Path.Combine(privateRoot, "data"),
+        };
+
+        LogBox.Clear();
+        SetBusy(true);
+        try
+        {
+            var prepareScript = Path.Combine(sourceDir, "scripts", "PREPARE_AMD.ps1");
+            if (File.Exists(prepareScript))
+            {
+                Log("=== Running scripts\\PREPARE_AMD.ps1 ===");
+                var code = await ProcessRunner.RunAsync(
+                    "pwsh", $"-NoProfile -File \"{prepareScript}\"", sourceDir, Log, CancellationToken.None, env);
+                Log($"Preload Pipeline exited with code {code}.");
+                return;
+            }
+
+            // Fallback: invoke victory-amd.exe preload directly like prepare.rs does
+            var exts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                { ".rpf", ".exe", ".dll", ".sgd5", ".dxbc", ".cso", ".bin" };
+            var inputs = Directory.EnumerateFiles(gameDir, "*", SearchOption.AllDirectories)
+                .Where(f =>
+                {
+                    try
+                    {
+                        var fi = new FileInfo(f);
+                        return exts.Contains(fi.Extension) && fi.Length <= 2L * 1024 * 1024 * 1024;
+                    }
+                    catch { return false; }
+                })
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .Select(f => $"\"{f}\"");
+
+            var args = $"preload {string.Join(" ", inputs)} --shader-jobs 4 --pipeline-jobs 2 --performance-profile portable";
+            Log("=== Running victory-amd.exe preload ===");
+            var exitCode = await ProcessRunner.RunAsync(exe, args, Path.GetDirectoryName(exe)!, Log, CancellationToken.None, env);
+            Log($"Preload Pipeline exited with code {exitCode}.");
+        }
+        catch (Exception ex)
+        {
+            Log("Preload Pipeline error: " + ex.Message);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
 }

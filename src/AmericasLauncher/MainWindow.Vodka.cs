@@ -77,6 +77,7 @@ public partial class MainWindow
     {
         DarnerActionDock.Visibility = profile != null && IsNvidiaProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
+        BogdyPreloadButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaConsolePanel.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))
@@ -91,7 +92,7 @@ public partial class MainWindow
 
         if (RunnerService.IsChannelRunner(profile))
         {
-            RuntimeButton.Visibility = Visibility.Collapsed;
+            RuntimeButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
             ApplyVodkaSourceButtons(profile!);
@@ -345,7 +346,7 @@ public partial class MainWindow
     /// <summary>Gold while no runtime file is downloaded yet, the normal grey once at least one is.</summary>
     private void UpdateRuntimeButtonColor(RunnerProfile? profile)
     {
-        var dir = profile != null && IsVodka(profile) ? VodkaOutputDir(profile) : null;
+        var dir = profile != null && (IsVodka(profile) || IsBogdy(profile)) ? VodkaOutputDir(profile) : null;
         var anyInstalled = dir != null && VodkaRuntimes.Any(r => File.Exists(Path.Combine(dir, MarkerOf(r))));
         if (anyInstalled)
         {
@@ -362,7 +363,7 @@ public partial class MainWindow
     private void Runtime_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is { } mini && IsMiniXs(mini)) { ShowMiniXsRuntimeDialog(); return; }
-        if (Selected is not { } profile || !IsVodka(profile)) return;
+        if (Selected is not { } profile || (!IsVodka(profile) && !IsBogdy(profile))) return;
         ShowVodkaRuntimeDialog(profile);
     }
 
