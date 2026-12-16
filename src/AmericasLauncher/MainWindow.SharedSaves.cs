@@ -76,7 +76,7 @@ public partial class MainWindow
 
     private void SaveFoldersPanel_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (SaveFoldersPanel.IsVisible) RefreshSharedSaveFolder();
+        if (SaveFoldersPanel.IsVisible || SharedSavesToggle.IsVisible) RefreshSharedSaveFolder();
     }
 
     private void SharedSavesRefresh_Click(object sender, RoutedEventArgs e) => RefreshSharedSaveFolder();
@@ -228,6 +228,6 @@ public partial class MainWindow
         catch (Exception ex) { Log("Could not record the shared save's runner. " + ex.Message); }
         // A slot can change without changing the folder's aggregate size or newest timestamp.
         _saveBackupSeen.TryRemove(_sharedSaves.DataFolder(_sharedSaves.ReadAvailable()), out _);
-        if (SaveFoldersPanel.IsVisible) RefreshSharedSaveFolder();
+        if (SaveFoldersPanel.IsVisible || SharedSavesToggle.IsVisible) RefreshSharedSaveFolder();
     }
 }

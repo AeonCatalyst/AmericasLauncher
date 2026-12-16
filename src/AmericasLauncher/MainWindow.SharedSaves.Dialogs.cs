@@ -35,7 +35,7 @@ public partial class MainWindow
         {
             RefreshSharedSaveFolder();
             await Task.Yield(); // Let the input event finish before opening a modal dialog.
-            if (!SaveFoldersPanel.IsVisible) return;
+            if (!SharedSavesToggle.IsVisible) return;
             if (SaveRestoreBlockedByGameOrBusy())
             {
                 LocBox.Show("Close the game and wait for save or folder operations to finish first.", "Shared saves",
@@ -46,7 +46,7 @@ public partial class MainWindow
             if (enable)
             {
                 var status = await GetSharedSavesAsync();
-                if (!SaveFoldersPanel.IsVisible || status.Enabled || status.NeedsRecovery) return;
+                if (!SharedSavesToggle.IsVisible || status.Enabled || status.NeedsRecovery) return;
                 if (ChooseSharedRunners(status) is not { } choice) return;
                 await SetSharedSavesEnabledAsync(true, choice.Runners, choice.Start);
             }
