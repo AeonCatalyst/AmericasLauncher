@@ -547,7 +547,9 @@ public partial class MainWindow
             var dir = VodkaOutputDir(profile);
             // The files are fetched by the source's own get-runtimes.ps1. Without the source the buttons are grey and
             // the reason is shown, instead of a click that seems to do nothing.
-            var hasSource = File.Exists(Path.Combine(RunnerService.RunDir(profile), "scripts", "get-runtimes.ps1"));
+            var hasSource = IsBogdy(profile)
+                ? dir != null
+                : File.Exists(Path.Combine(RunnerService.RunDir(profile), "scripts", "get-runtimes.ps1"));
             downloadAll.IsEnabled = !busy && hasSource;
             if (!hasSource)
             {
