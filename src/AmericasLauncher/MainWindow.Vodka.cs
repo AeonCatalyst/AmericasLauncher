@@ -559,7 +559,7 @@ public partial class MainWindow
             downloadAll.IsEnabled = !busy && hasSource;
             if (!hasSource)
             {
-                status.Text = $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
+                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first." : $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
                 status.Foreground = Themed("Status.Attention");
             }
             foreach (var runtime in VodkaRuntimes)
@@ -684,7 +684,7 @@ public partial class MainWindow
             var vodka = _profiles.FirstOrDefault(p => p.Id == "vodka");
             if (vodka == null || !File.Exists(Path.Combine(RunnerService.SourceDir(vodka), "scripts", "get-runtimes.ps1")))
             {
-                log("[!!] DLSS, Streamline and MFG are downloaded by the get-runtimes.ps1 of Vodka's source. Pick 'Install Stable' in Vodka's 'Install Source' menu first, then install these again.");
+                log("[!!] VIctory - Bogdy: DLSS, Streamline and MFG need their download script, which is not in the VIctory - Bogdy package yet.");
                 return false;
             }
             return await RunVodkaRuntimeDownloadAsync(vodka, nvidia, log, BogdyPackage.Root) && ok;
@@ -696,7 +696,7 @@ public partial class MainWindow
             var nrDir = destination ?? VodkaOutputDir(profile);
             if (nrDir == null)
             {
-                log("[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+                log(IsBogdy(profile) ? "[!!] VIctory - Bogdy is not installed. Click Install / Update first." : "[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
                 return false;
             }
             log($"=== Runtime: {DlssNeuralRendering.Key} into {nrDir} ===");
@@ -714,7 +714,7 @@ public partial class MainWindow
         // Only Vodka itself has no destination, and it needs its source anyway.
         if (destination == null && !File.Exists(script))
         {
-            log("[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+            log(IsBogdy(profile) ? "[!!] VIctory - Bogdy is not installed. Click Install / Update first." : "[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
             return false;
         }
         var folder = Path.Combine(Path.GetTempPath(), "AmericasLauncher-runtime-script-" + Guid.NewGuid().ToString("N"));
@@ -755,7 +755,7 @@ public partial class MainWindow
         var dir = destination ?? VodkaOutputDir(profile);
         if (dir == null)
         {
-            log("[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+            log(IsBogdy(profile) ? "[!!] VIctory - Bogdy is not installed. Click Install / Update first." : "[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
             return false;
         }
 
