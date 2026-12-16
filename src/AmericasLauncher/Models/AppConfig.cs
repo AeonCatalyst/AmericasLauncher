@@ -95,8 +95,10 @@ public sealed class AppConfig
     public bool DiscordRpcEnabled { get; set; } = true;
     /// <summary>Show the active build name ("Build: ...") in Discord Rich Presence while a game is running.</summary>
     public bool DiscordRpcShowBuild { get; set; } = true;
-    /// <summary>Shows the "Before you launch" tips before the game starts. Turned off from the dialog or in Settings.</summary>
-    public bool ShowPreLaunchTips { get; set; } = true;
+    /// <summary>Keys of the first-launch notices the player closed with its X (MainWindow.FirstLaunchNotice.cs).</summary>
+    public List<string> DismissedFirstLaunchNotices { get; set; } = new();
+    /// <summary>How many times each runner was started, by its play key. The first-launch notices hide after three starts.</summary>
+    public Dictionary<string, int> GameStarts { get; set; } = new();
     public bool SteamShowGameName { get; set; }
     public string SteamGameName { get; set; } = "Grand Theft Auto 6";
     /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>

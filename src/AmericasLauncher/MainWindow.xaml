@@ -1381,8 +1381,10 @@
                         <Border x:Name="VodkaFirstLaunchCard" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource SubPageCard}" Padding="16,14" Margin="0,12,0,12">
                             <StackPanel>
 <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource CardIconButton}" Content="&#xE8BB;" FontFamily="{DynamicResource Font.Icon}" FontSize="12" Padding="6,2" VerticalAlignment="Top" ToolTip="Hide this notice" AutomationProperties.Name="Hide this notice" Click="VodkaNoticeClose_Click"/>
+                                
                                 <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.Attention}" Margin="0,1,12,0" VerticalAlignment="Top"/>
-                                <TextBlock x:Name="CnfFirstLaunchText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19"
+                                <TextBlock x:Name="CnfFirstLaunchText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
                                 Text="First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once."/>
                                 </DockPanel>
 <DockPanel Margin="0,10,0,0">
@@ -1397,8 +1399,10 @@
                                         <Border x:Name="MiniXsNotesCard" Grid.Row="2" Visibility="Collapsed" Style="{StaticResource SubPageCard}" Padding="16,14" Margin="0,12,0,12">
                                             <StackPanel>
                                                 <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource CardIconButton}" Content="&#xE8BB;" FontFamily="{DynamicResource Font.Icon}" FontSize="12" Padding="6,2" VerticalAlignment="Top" ToolTip="Hide this notice" AutomationProperties.Name="Hide this notice" Click="MiniXsNoticeClose_Click"/>
+                                                    
                                                     <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.Attention}" Margin="0,1,12,0" VerticalAlignment="Top"/>
-                                                    <TextBlock FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19"
+                                                    <TextBlock FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
                                                                Text="First launch only: CNF compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once."/>
                                                 </DockPanel>
                                                 <DockPanel Margin="0,10,0,0">
@@ -2740,13 +2744,15 @@
                                 <Border x:Name="CnfLocationBar" Style="{StaticResource SubPageCard}" Padding="14,10,8,10" Margin="0,12,0,0" Visibility="Collapsed"/>
 
                                 <!-- Notices: amber marks attention, the text stays readable -->
-                                <Border Style="{StaticResource SubPageCard}" Padding="16,14" Margin="0,12,0,12">
+                                <Border x:Name="CnfFirstLaunchCard" Style="{StaticResource SubPageCard}" Padding="16,14" Margin="0,12,0,12">
                                     <StackPanel>
                                         <TextBlock x:Name="CnfOriginalWarningText" Visibility="Collapsed" FontSize="{StaticResource Type.Body}" FontWeight="Bold" Foreground="{DynamicResource Status.Attention}" TextWrapping="Wrap" Margin="0,0,0,12"
                                                    Text="If Windows Security flags Original CNF, keep the file blocked. Check the download source and ask the runner’s maintainers to review the alert before running it."/>
                                         <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource CardIconButton}" Content="&#xE8BB;" FontFamily="{DynamicResource Font.Icon}" FontSize="12" Padding="6,2" VerticalAlignment="Top" ToolTip="Hide this notice" AutomationProperties.Name="Hide this notice" Click="CnfNoticeClose_Click"/>
+                                            
                                             <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.Attention}" Margin="0,1,12,0" VerticalAlignment="Top"/>
-                                            <TextBlock FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19"
+                                            <TextBlock FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
                                                        Text="First launch only: CNF compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once."/>
                                         </DockPanel>
                                         <DockPanel Margin="0,10,0,0">
@@ -4475,13 +4481,6 @@
                                                       ToolTip="Splits Install / Update into Update Source (downloads the runner with git, builds and runs nothing) and Build (builds the downloaded source without updating it), so a runner's new code can be checked before it is built."
                                                       Checked="ReviewBeforeBuild_Changed"
                                                       Unchecked="ReviewBeforeBuild_Changed" BorderThickness="0"/>
-                                        <ToggleButton x:Name="ShowPreLaunchTipsToggle"
-                                                      Style="{StaticResource SettingsSwitchRow}" Tag="&#xE82F;"
-                                                      Content="Show Pre-launch Tips: ON"
-                                                      IsChecked="True"
-                                                      ToolTip="Shows the tips before a game starts. Turn this off to skip that dialog; it can be turned back on here at any time."
-                                                      Checked="ShowPreLaunchTips_Changed"
-                                                      Unchecked="ShowPreLaunchTips_Changed"/>
                                         <ToggleButton x:Name="ControllerNavToggle"
                                                       Style="{StaticResource SettingsSwitchRow}" Tag="&#xE7FC;"
                                                       Content="Controller Navigation: ON"

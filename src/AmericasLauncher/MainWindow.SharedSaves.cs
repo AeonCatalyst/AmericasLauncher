@@ -200,6 +200,9 @@ public partial class MainWindow
                 session.Dispose();
                 throw new IOException("A game is already running with this runner.");
             }
+            // Counts a start for the first-launch notices (hidden after three starts, MainWindow.FirstLaunchNotice.cs).
+            _config.GameStarts[key] = _config.GameStarts.GetValueOrDefault(key) + 1;
+            _configService.Save(_config);
             return true;
         }
         catch (Exception ex)

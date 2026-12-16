@@ -258,6 +258,7 @@ public partial class MainWindow
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
+        CnfFirstLaunchCard.Visibility = FirstLaunchNoticeShown(PlayKey(CnfActive)) ? Visibility.Visible : Visibility.Collapsed;
         ApplyCnfConsoleThumb(animate: false);
         CnfStopButton.IsEnabled = runsHere;
         UpdateCnfCards(hasUpdate);
@@ -401,7 +402,7 @@ public partial class MainWindow
         _vodkaOnCnf = on;
         if (on)
         {
-            VodkaFirstLaunchCard.Visibility = Visibility.Visible;
+            VodkaFirstLaunchCard.Visibility = FirstLaunchNoticeShown(_vodkaFamilyId) ? Visibility.Visible : Visibility.Collapsed;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             ApplyVodkaFamilyTexts();
             LaunchView.Children.Remove(LaunchDetailPanel);
