@@ -562,8 +562,7 @@ public partial class MainWindow
                 status.Text = $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
                 status.Foreground = Themed("Status.Attention");
             }
-            // VIctory - Bogdy ships its own files: only the ones its package uses (NVIDIA rows are Vodka's).
-            foreach (var runtime in VodkaRuntimes.Where(r => !IsBogdy(profile) || BogdyRuntimeKeys.Contains(r.Key)))
+            foreach (var runtime in VodkaRuntimes)
             {
                 var installed = dir != null && File.Exists(Path.Combine(dir, MarkerOf(runtime)));
                 var grid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
@@ -674,7 +673,22 @@ public partial class MainWindow
 
     private async Task<bool> RunVodkaRuntimeDownloadAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination)
     {
-        if (IsBogdy(profile)) return await RunBogdyRuntimeAsync(keys, log);
+        if (IsBogdy(profile))
+        {
+            // AMD and Intel files: the package's own script. NVIDIA files (DLSS, Streamline, MFG): the same downloads Vodka
+            // uses, from its get-runtimes.ps1, placed into the VIctory - Bogdy folder.
+            var own = keys.Where(k => BogdyRuntimeKeys.Contains(k)).ToArray();
+            var nvidia = keys.Except(own).ToArray();
+            var ok = own.Length == 0 || await RunBogdyRuntimeAsync(own, log);
+            if (nvidia.Length == 0) return ok;
+            var vodka = _profiles.FirstOrDefault(p => p.Id == "vodka");
+            if (vodka == null || !File.Exists(Path.Combine(RunnerService.SourceDir(vodka), "scripts", "get-runtimes.ps1")))
+            {
+                log("[!!] DLSS, Streamline and MFG are downloaded by the get-runtimes.ps1 of Vodka's source. Pick 'Install Stable' in Vodka's 'Install Source' menu first, then install these again.");
+                return false;
+            }
+            return await RunVodkaRuntimeDownloadAsync(vodka, nvidia, log, BogdyPackage.Root) && ok;
+        }
 
         if (keys.Contains(DlssNeuralRendering.Key))
         {
