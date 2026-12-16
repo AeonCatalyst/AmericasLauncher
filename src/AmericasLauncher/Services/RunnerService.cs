@@ -591,7 +591,7 @@ public sealed class RunnerService
                 return false;
             }
             tag = latest;
-            log($"=== Downloading Vodka release {tag} (Stable) ===");
+            log($"=== Downloading {p.Name} release {tag} (Stable) ===");
         }
         else if (channel == VodkaSource.Version)
         {
@@ -601,11 +601,11 @@ public sealed class RunnerService
                 return false;
             }
             tag = version;
-            log($"=== Downloading Vodka {tag} (selected version) ===");
+            log($"=== Downloading {p.Name} {tag} (selected version) ===");
         }
         else
         {
-            log("=== Downloading Vodka main (Experimental) ===");
+            log($"=== Downloading {p.Name} main (Experimental) ===");
         }
 
         var before = HasSource(p) ? await GetHeadAsync(dir, ct, full: true) : "";
