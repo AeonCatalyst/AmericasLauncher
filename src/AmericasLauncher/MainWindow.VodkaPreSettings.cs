@@ -132,7 +132,7 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The Vodka toggles on (weather fix, ray tracing, tearing allowed, async compute, rain fix) plus Ultimate Edition and Skip intro.</summary>
+    /// <summary>The Vodka toggles on (weather fix, ray tracing, tearing allowed, async compute, rain fix, fix road loading) plus Ultimate Edition and Skip intro.</summary>
     private void ApplyPreSettingsLaunchOptions(RunnerProfile profile)
     {
         var options = _launchStore.Get(profile.Id);
@@ -140,8 +140,8 @@ public partial class MainWindow
         var prefix = EnvPrefix(profile);
         foreach (var toggle in VodkaToggles)
         {
-            // Ultrawide, VSync and Fix road loading are not part of the pre-settings.
-            if (toggle.Key is "LARP_ULTRAWIDE" or "LARP_VSYNC" or "LARP_DSTORAGE_WORKERS") continue;
+            // Ultrawide and VSync are not part of the pre-settings. Fix road loading is on for AMD and NVIDIA alike.
+            if (toggle.Key is "LARP_ULTRAWIDE" or "LARP_VSYNC") continue;
             // The rain fix box is only shown for Vodka, so it is left alone for Vodka-RDNA.
             if (toggle.Key == "LARP_RAIN_FIX" && profile.Id != "vodka") continue;
             // VarIable Weather Everywhere is installed for Vodka: its weather would fight the weather fix, so that one stays as it is.
