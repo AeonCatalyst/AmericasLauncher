@@ -127,7 +127,12 @@ public sealed class AppConfig
     /// On (default): "Update Source" only downloads and "Build" only builds, so new runner code can be checked in between.
     /// Off: one "Install / Update" button downloads and builds a runner.
     /// </summary>
-    public bool ReviewBeforeBuild { get; set; } = true;
+    public bool ReviewBeforeBuild { get; set; } = false;
+    /// <summary>
+    /// Set once Review Before Build has been switched off for everyone (the new default). After that, the player's own
+    /// choice is kept, so turning it back on stays on.
+    /// </summary>
+    public bool ReviewDefaultOff { get; set; }
     public string? PendingUpdateNotes { get; set; }
     public string? PendingUpdateVersion { get; set; }
     public string CustomRunnersDir { get; set; } = "";

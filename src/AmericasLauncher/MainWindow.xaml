@@ -1180,10 +1180,10 @@
                                             <Button x:Name="LaunchButton"
                                                     Style="{StaticResource PatriotRedButton}"
                                                     Content="▶  Launch Game"
-                                                    Padding="28,11"
-                                                    MinWidth="176"
-                                                    Margin="0,0,12,8"
-                                                    FontSize="{StaticResource Type.Subtitle}"
+                                                    Padding="20,10"
+                                                    MinWidth="150"
+                                                    Margin="0,0,10,8"
+                                                    FontSize="{StaticResource Type.BodyStrong}"
                                                     Click="Launch_Click">
                                                 <!-- Content stays a string set from code (the Localizer translates it whole); the template shows the glyph as an icon -->
                                                 <Button.ContentTemplate>
@@ -3737,9 +3737,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel x:Name="SettingsRail">
-                        <RadioButton x:Name="SettingsUpdatesRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE895;" Content="Launcher updates" IsChecked="True" Checked="SettingsRail_Checked"/>
-                        <RadioButton x:Name="SettingsGameRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE7FC;" Content="Game" Checked="SettingsRail_Checked"/>
-                        <RadioButton x:Name="SettingsRunnersRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE756;" Content="Runners" Checked="SettingsRail_Checked"/>
+                        <RadioButton x:Name="SettingsUpdatesRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE895;" Content="Launcher settings" IsChecked="True" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsStorageRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xEDA2;" Content="Storage &amp; Cache" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsSteamRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE768;" Content="Steam" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsGeneralRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE713;" Content="General" Checked="SettingsRail_Checked"/>
@@ -3748,8 +3746,8 @@
                     <Grid Margin="0,0,0,16" MaxWidth="980" HorizontalAlignment="Stretch">
                         <StackPanel>
                             <StackPanel x:Name="SettingsUpdatesPanel">
-                                <TextBlock Text="Launcher updates" Style="{StaticResource PanelTitle}"/>
-                                <TextBlock Text="The version you have, and when the launcher looks for a new one." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
+                                <TextBlock Text="Launcher settings" Style="{StaticResource PanelTitle}"/>
+                                <TextBlock Text="The version you have, when the launcher looks for a new one, where the game is, and the launch options of each runner." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
                                     <StackPanel>
                                         <Border Padding="20,14">
@@ -3774,10 +3772,6 @@
                                         </ToggleButton>
                                     </StackPanel>
                                 </Border>
-                                </StackPanel>
-                            <StackPanel x:Name="SettingsGamePanel" Visibility="Collapsed">
-                                <TextBlock Text="Game" Style="{StaticResource PanelTitle}"/>
-                                <TextBlock Text="Where your copy of the game is. Every runner reads it from here." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <!-- The game: where it is, path first and the picker beside it -->
                                 <Border x:Name="GameSetupCard" Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
                                     <StackPanel>
@@ -3814,136 +3808,6 @@
                                         <TextBlock x:Name="GamePathHint" Visibility="Collapsed" TextWrapping="Wrap"
                                                    Margin="16,0,16,12" Foreground="{DynamicResource Status.DangerStrong}"/>
                                     </StackPanel>
-                                </Border>
-
-                                <!-- The collapsible sections, one grouped list -->
-                                </StackPanel>
-                            <StackPanel x:Name="SettingsRunnersPanel" Visibility="Collapsed">
-                                <TextBlock Text="Runners" Style="{StaticResource PanelTitle}"/>
-                                <TextBlock Text="Your own runners, their addresses and their launch options." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
-                                <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
-                                <StackPanel>
-                                <!-- Custom Runners 1-3: GitHub URL without .git (collapsed until clicked) -->
-                                <Border x:Name="CustomRunnerCard"
-                                        Style="{StaticResource SettingsGroupRow}">
-                                    <Expander x:Name="CustomRunnersExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
-                                        <Expander.Header>
-                                            <DockPanel>
-                                                <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xE710;" Style="{StaticResource SettingsIconGlyph}"/></Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="Custom Runners" Style="{StaticResource SettingsRowTitle}"/>
-                                                    <TextBlock Text="Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory" Style="{StaticResource SettingsRowNote}"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Expander.Header>
-                                        <StackPanel>
-                                        <StackPanel x:Name="CustomRunnerBlock1">
-                                            <TextBlock Text="1. Custom Runner 1" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,0"/>
-                                            <Grid Margin="0,8,0,0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox x:Name="CustomRunnerUrlBox" FlowDirection="LeftToRight"
-                                                         Grid.Column="0"
-                                                         Style="{StaticResource ModernTextBox}"/>
-                                                <Button Grid.Column="1"
-                                                        Content="Apply"
-                                                        Tag="custom"
-                                                        Style="{StaticResource SecondaryButton}"
-                                                        Margin="8,0,0,0"
-                                                        Padding="16,8"
-                                                        Click="CustomRunnerUrlSave_Click"/>
-                                            </Grid>
-                                            <TextBlock x:Name="CustomRunnerUrlStatusText"
-                                                       FontSize="{StaticResource Type.Small}"
-                                                       Foreground="{DynamicResource Text.Muted}"
-                                                       Margin="0,8,0,0"/>
-                                        </StackPanel>
-                                        <StackPanel x:Name="CustomRunnerBlock2" Margin="0,16,0,0">
-                                            <TextBlock Text="2. Custom Runner 2" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,0"/>
-                                            <Grid Margin="0,8,0,0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox x:Name="CustomRunner2UrlBox" FlowDirection="LeftToRight"
-                                                         Grid.Column="0"
-                                                         Style="{StaticResource ModernTextBox}"/>
-                                                <Button Grid.Column="1"
-                                                        Content="Apply"
-                                                        Tag="custom2"
-                                                        Style="{StaticResource SecondaryButton}"
-                                                        Margin="8,0,0,0"
-                                                        Padding="16,8"
-                                                        Click="CustomRunnerUrlSave_Click"/>
-                                            </Grid>
-                                            <TextBlock x:Name="CustomRunner2UrlStatusText"
-                                                       FontSize="{StaticResource Type.Small}"
-                                                       Foreground="{DynamicResource Text.Muted}"
-                                                       Margin="0,8,0,0"/>
-                                        </StackPanel>
-                                        <StackPanel x:Name="CustomRunnerBlock3" Margin="0,16,0,0">
-                                            <TextBlock Text="3. Custom Runner 3" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,0"/>
-                                            <Grid Margin="0,8,0,0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox x:Name="CustomRunner3UrlBox" FlowDirection="LeftToRight"
-                                                         Grid.Column="0"
-                                                         Style="{StaticResource ModernTextBox}"/>
-                                                <Button Grid.Column="1"
-                                                        Content="Apply"
-                                                        Tag="custom3"
-                                                        Style="{StaticResource SecondaryButton}"
-                                                        Margin="8,0,0,0"
-                                                        Padding="16,8"
-                                                        Click="CustomRunnerUrlSave_Click"/>
-                                            </Grid>
-                                            <TextBlock x:Name="CustomRunner3UrlStatusText"
-                                                       FontSize="{StaticResource Type.Small}"
-                                                       Foreground="{DynamicResource Text.Muted}"
-                                                       Margin="0,8,0,0"/>
-                                        </StackPanel>
-                                        </StackPanel>
-                                    </Expander>
-                                </Border>
-
-                                <!-- Runners: the GitHub addresses of the runners, after Custom Runners -->
-                                <Border Style="{StaticResource SettingsGroupRow}">
-                                    <Expander x:Name="RunnersExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False"
-                                              Expanded="RunnersExpander_Expanded">
-                                        <Expander.Header>
-                                            <DockPanel>
-                                                <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xE774;" Style="{StaticResource SettingsIconGlyph}"/></Border>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="Runners" Style="{StaticResource SettingsRowTitle}"/>
-                                                    <TextBlock Text="The GitHub addresses of the runners are here. Click a runner to open its page in your browser." Style="{StaticResource SettingsRowNote}"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Expander.Header>
-                                        <ItemsControl x:Name="RunnersDirectoryList" Margin="0,12,0,0">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Tag="{Binding}" Click="OpenRunnerGithub_Click"
-                                                            HorizontalContentAlignment="Stretch" Background="{DynamicResource Surface.Tile}" BorderThickness="0" Padding="16,12" Margin="0,0,0,8" Cursor="Hand">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <StackPanel Grid.Column="0">
-                                                                <TextBlock Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}"/>
-                                                                <TextBlock Text="{Binding Description}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                                            </StackPanel>
-                                                            <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.LinkSoft}" VerticalAlignment="Center"/>
-                                                        </Grid>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Expander>
                                 </Border>
 
                                 <!-- Launch options in one collapsible card -->
@@ -4076,6 +3940,136 @@
                                         </StackPanel>
                                     </Expander>
                                 </Border>
+
+                                </StackPanel>
+                            <StackPanel x:Name="SettingsRunnersPanel" Visibility="Collapsed">
+                                <TextBlock Text="Runners" Style="{StaticResource PanelTitle}"/>
+                                <TextBlock Text="Your own runners, their addresses and their launch options." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
+                                <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
+                                <StackPanel>
+                                <!-- Custom Runners 1-3: GitHub URL without .git (collapsed until clicked) -->
+                                <Border x:Name="CustomRunnerCard"
+                                        Style="{StaticResource SettingsGroupRow}">
+                                    <Expander x:Name="CustomRunnersExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False">
+                                        <Expander.Header>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xE710;" Style="{StaticResource SettingsIconGlyph}"/></Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Custom Runners" Style="{StaticResource SettingsRowTitle}"/>
+                                                    <TextBlock Text="Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory" Style="{StaticResource SettingsRowNote}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Expander.Header>
+                                        <StackPanel>
+                                        <StackPanel x:Name="CustomRunnerBlock1">
+                                            <TextBlock Text="1. Custom Runner 1" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,0"/>
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="CustomRunnerUrlBox" FlowDirection="LeftToRight"
+                                                         Grid.Column="0"
+                                                         Style="{StaticResource ModernTextBox}"/>
+                                                <Button Grid.Column="1"
+                                                        Content="Apply"
+                                                        Tag="custom"
+                                                        Style="{StaticResource SecondaryButton}"
+                                                        Margin="8,0,0,0"
+                                                        Padding="16,8"
+                                                        Click="CustomRunnerUrlSave_Click"/>
+                                            </Grid>
+                                            <TextBlock x:Name="CustomRunnerUrlStatusText"
+                                                       FontSize="{StaticResource Type.Small}"
+                                                       Foreground="{DynamicResource Text.Muted}"
+                                                       Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel x:Name="CustomRunnerBlock2" Margin="0,16,0,0">
+                                            <TextBlock Text="2. Custom Runner 2" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,0"/>
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="CustomRunner2UrlBox" FlowDirection="LeftToRight"
+                                                         Grid.Column="0"
+                                                         Style="{StaticResource ModernTextBox}"/>
+                                                <Button Grid.Column="1"
+                                                        Content="Apply"
+                                                        Tag="custom2"
+                                                        Style="{StaticResource SecondaryButton}"
+                                                        Margin="8,0,0,0"
+                                                        Padding="16,8"
+                                                        Click="CustomRunnerUrlSave_Click"/>
+                                            </Grid>
+                                            <TextBlock x:Name="CustomRunner2UrlStatusText"
+                                                       FontSize="{StaticResource Type.Small}"
+                                                       Foreground="{DynamicResource Text.Muted}"
+                                                       Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel x:Name="CustomRunnerBlock3" Margin="0,16,0,0">
+                                            <TextBlock Text="3. Custom Runner 3" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" Margin="0,0,0,0"/>
+                                            <Grid Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="CustomRunner3UrlBox" FlowDirection="LeftToRight"
+                                                         Grid.Column="0"
+                                                         Style="{StaticResource ModernTextBox}"/>
+                                                <Button Grid.Column="1"
+                                                        Content="Apply"
+                                                        Tag="custom3"
+                                                        Style="{StaticResource SecondaryButton}"
+                                                        Margin="8,0,0,0"
+                                                        Padding="16,8"
+                                                        Click="CustomRunnerUrlSave_Click"/>
+                                            </Grid>
+                                            <TextBlock x:Name="CustomRunner3UrlStatusText"
+                                                       FontSize="{StaticResource Type.Small}"
+                                                       Foreground="{DynamicResource Text.Muted}"
+                                                       Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                </Border>
+
+                                <!-- Runners: the GitHub addresses of the runners, after Custom Runners -->
+                                <Border Style="{StaticResource SettingsGroupRow}">
+                                    <Expander x:Name="RunnersExpander" Style="{StaticResource CardExpanderStyle}" IsExpanded="False"
+                                              Expanded="RunnersExpander_Expanded">
+                                        <Expander.Header>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xE774;" Style="{StaticResource SettingsIconGlyph}"/></Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Runners" Style="{StaticResource SettingsRowTitle}"/>
+                                                    <TextBlock Text="The GitHub addresses of the runners are here. Click a runner to open its page in your browser." Style="{StaticResource SettingsRowNote}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Expander.Header>
+                                        <ItemsControl x:Name="RunnersDirectoryList" Margin="0,12,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Tag="{Binding}" Click="OpenRunnerGithub_Click"
+                                                            HorizontalContentAlignment="Stretch" Background="{DynamicResource Surface.Tile}" BorderThickness="0" Padding="16,12" Margin="0,0,0,8" Cursor="Hand">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel Grid.Column="0">
+                                                                <TextBlock Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}"/>
+                                                                <TextBlock Text="{Binding Description}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" Text="Open GitHub ↗" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.LinkSoft}" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
+                                </Border>
+
 
                                 <!-- Storage: Runners & Pipeline Cache (collapsed until clicked) -->
                             </StackPanel>
@@ -4484,7 +4478,12 @@
                                             </Grid>
                                         </Border>
                                     <ToggleButton x:Name="StartMaximizedToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE922;"
-                                                      Content="Start maximized" Checked="StartMaximized_Changed" Unchecked="StartMaximized_Changed"/>
+                                                      Checked="StartMaximized_Changed" Unchecked="StartMaximized_Changed">
+                                            <StackPanel>
+                                                <TextBlock Text="Start maximized"/>
+                                                <TextBlock Text="When on, the launcher opens filling the screen every time it starts. Turn it off to open it in a normal window." Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </ToggleButton>
                                         <ToggleButton x:Name="ReviewBeforeBuildToggle"
                                                       Style="{StaticResource SettingsSwitchRow}" Tag="&#xE90F;"
                                                       Content="Review Before Build: OFF"

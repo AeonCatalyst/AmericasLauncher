@@ -129,6 +129,12 @@ public partial class MainWindow : Window
         DiscordRpcShowBuildToggle.Content = _config.DiscordRpcShowBuild ? "Show Runners Name: ON" : "Show Runners Name: OFF";
         DiscordRpcService.SetShowBuild(_config.DiscordRpcShowBuild);
         DiscordRpcService.SetEnabled(_config.DiscordRpcEnabled);
+        if (!_config.ReviewDefaultOff)
+        {
+            _config.ReviewBeforeBuild = false;   // Review Before Build now starts off for everyone
+            _config.ReviewDefaultOff = true;
+            _configService.Save(_config);
+        }
         ReviewBeforeBuildToggle.IsChecked = _config.ReviewBeforeBuild;
         ApplyReviewBeforeBuild();
         SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;

@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private (RadioButton Rail, FrameworkElement Panel)[] SettingsCategories() =>
     [
-        (SettingsUpdatesRail, SettingsUpdatesPanel), (SettingsGameRail, SettingsGamePanel), (SettingsRunnersRail, SettingsRunnersPanel),
+        (SettingsUpdatesRail, SettingsUpdatesPanel),
         (SettingsStorageRail, SettingsStoragePanel), (SettingsSteamRail, SettingsSteamPanel), (SettingsGeneralRail, SettingsGeneralPanel),
     ];
 
