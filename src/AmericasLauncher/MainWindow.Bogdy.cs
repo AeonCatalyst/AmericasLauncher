@@ -83,8 +83,8 @@ public partial class MainWindow
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.Root +
             ". Your saves, settings, data and mods are kept.";
         InstallButton.ClearValue(OpacityProperty);
-        InstallButton.ClearValue(Control.BackgroundProperty);
-        InstallButton.ClearValue(Control.ForegroundProperty);
+        InstallButton.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
+        InstallButton.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
     }
 
     /// <summary>Starts the game with the package's own PLAY.cmd, under the console the launcher shows.</summary>
