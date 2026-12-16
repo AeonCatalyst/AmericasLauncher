@@ -75,6 +75,7 @@ public partial class MainWindow
     /// </summary>
     private void ApplyActionButtons(RunnerProfile? profile)
     {
+        DarnerActionDock.Visibility = IsNvidiaProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
         VodkaConsolePanel.Visibility = IsVodka(profile) ? Visibility.Visible : Visibility.Collapsed;
         UpdateRuntimeButtonColor(profile);
         if (IsVodka(profile))

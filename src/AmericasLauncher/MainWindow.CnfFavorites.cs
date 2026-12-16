@@ -35,11 +35,13 @@ public partial class MainWindow
             foreach (var (card, id) in cards)
             {
                 if (card.Content is not Grid grid) continue;
+                var glyph = new TextBlock { FontSize = 14 };
+                glyph.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Icon");
                 var star = new Button
                 {
                     Style = (Style)FindResource("CardIconButton"), Tag = id, Width = 24, Height = 24,
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(0, 4, 6, 0), FontSize = 14,
+                    Margin = new Thickness(0, 4, 6, 0), Content = glyph,
                 };
                 System.Windows.Automation.AutomationProperties.SetName(star, "Favourite");
                 star.SetResourceReference(Control.FontFamilyProperty, "Font.Icon");
@@ -53,7 +55,7 @@ public partial class MainWindow
         {
             if (!_cnfStars.TryGetValue(id, out var star)) continue;
             var fav = IsCnfFavorite(id);
-            star.Content = fav ? "" : "";
+            if (star.Content is TextBlock glyph) glyph.Text = fav ? "\uE735" : "\uE734";
             star.SetResourceReference(Control.ForegroundProperty, fav ? "Accent.Gold" : "Text.Muted");
             star.ToolTip = fav ? "Remove from favourites" : "Add to favourites";
             star.Opacity = fav ? 1 : 0.6;

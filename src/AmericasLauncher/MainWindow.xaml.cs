@@ -1995,10 +1995,13 @@ public partial class MainWindow : Window
                 RunnerService.LinkedExe(profile) == null && path.Equals(getPath(profile), StringComparison.OrdinalIgnoreCase)
                 && !IsPlayerRunnerPath(path);
             var removed = false;
+            // Vodka and Vodka-RDNA: the whole source folder goes. Their saves and data are not inside it.
+            var complete = RunnerService.IsChannelRunner(profile);
             if (Directory.Exists(dir) && StillOwned(dir, RunnerService.SourceDir))
                 removed |= await RemoveStorageFolderAsync(dir,
-                    $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.",
-                    offerKeep: true, stillOwned: () => StillOwned(dir, RunnerService.SourceDir));
+                    complete ? $"Delete {profile.Name}'s whole source folder: the source, the builds and anything left in it?"
+                        : $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.",
+                    offerKeep: !complete, stillOwned: () => StillOwned(dir, RunnerService.SourceDir));
             // A Custom Runner's release from GitHub (releases\<id>) is its own folder.
             if (Directory.Exists(release) && StillOwned(release, RunnerService.ReleaseDir))
                 removed |= await RemoveStorageFolderAsync(release,
