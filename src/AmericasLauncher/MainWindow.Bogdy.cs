@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
-using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
@@ -13,7 +13,57 @@ public partial class MainWindow
     private bool _bogdyBusy;
 
     /// <summary>Install / Update: downloads the newest v-release and unpacks it into the VIctoryBogdy folder.</summary>
-    private async Task BogdyInstallAsync()
+    private async void BogdyInstallLast_Click(object sender, RoutedEventArgs e)
+    {
+        BogdyInstallMenu.IsOpen = false;
+        await BogdyInstallAsync(null);
+    }
+
+    private async void BogdyInstallSelect_Click(object sender, RoutedEventArgs e)
+    {
+        BogdyInstallMenu.IsOpen = false;
+        if (_bogdyBusy || _launchCts != null) return;
+        IReadOnlyList<BogdyPackage.Release> releases;
+        try { releases = await BogdyPackage.ListAsync(); }
+        catch (Exception ex)
+        {
+            Log("VIctory - Bogdy: could not read the releases: " + ex.Message);
+            return;
+        }
+        if (releases.Count == 0)
+        {
+            LocBox.Show("No release with a zip was found on the release page.", "VIctory - Bogdy", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var installed = BogdyPackage.InstalledTag;
+        var win = NewDialog("Select Version - VIctory - Bogdy", 560, 560);
+        var list = new StackPanel();
+        foreach (var release in releases)
+        {
+            var label = release.Tag + (string.Equals(release.Tag, installed, StringComparison.OrdinalIgnoreCase) ? "  (installed)" : "");
+            var button = new Button
+            {
+                Content = label,
+                Style = (Style)FindResource("SecondaryButton"),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(14, 8, 14, 8),
+                Margin = new Thickness(0, 0, 0, 6),
+            };
+            button.Click += async (_, _) =>
+            {
+                win.Close();
+                await BogdyInstallAsync(release);
+            };
+            list.Children.Add(button);
+        }
+        var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        win.Content = DialogLayout(new UIElement[] { Txt("Choose a VIctory - Bogdy release to install:", 14, "Text.Heading"), scroll }, close);
+        win.ShowDialog();
+    }
+
+    /// <summary>Installs the chosen release, or the newest one when none is chosen.</summary>
+    private async Task BogdyInstallAsync(BogdyPackage.Release? chosen)
     {
         if (_bogdyBusy || _launchCts != null) return;
         if (!RequireGamePaths()) return;
@@ -21,7 +71,7 @@ public partial class MainWindow
         SetBusy(true);
         try
         {
-            var release = (await BogdyPackage.ListAsync()).FirstOrDefault();
+            var release = chosen ?? (await BogdyPackage.ListAsync()).FirstOrDefault();
             if (release == null)
             {
                 Log("[!!] VIctory - Bogdy: no release with a zip was found on the release page.");
@@ -78,6 +128,7 @@ public partial class MainWindow
         VodkaBuildDot.Visibility = Visibility.Collapsed;
         VodkaCheckButton.Visibility = Visibility.Visible;
         VodkaCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
+        BogdyGameSettingsButton.IsEnabled = true;
         var installed = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.Root +
@@ -87,8 +138,8 @@ public partial class MainWindow
         InstallButton.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
     }
 
-    /// <summary>Starts the game with the package's own PLAY.cmd, under the console the launcher shows.</summary>
-    private async Task BogdyLaunchAsync(RunnerProfile profile)
+    /// <summary>Starts the game with the package's own PLAY.cmd. Its output goes to the launcher's log, with no console window.</summary>
+    private async Task BogdyLaunchAsync(RunnerProfile profile, CancellationToken ct)
     {
         var play = Path.Combine(BogdyPackage.Root, BogdyPackage.Play);
         if (!File.Exists(play))
@@ -99,15 +150,8 @@ public partial class MainWindow
         var mode = BogdyPackage.PictureMode(ConsoleModeFor(profile) != "x");
         BogdyPackage.SaveConsole(mode);
         Log($"=== Running {BogdyPackage.Play} ({mode}) ===");
-        // A .cmd file runs through cmd.exe; the game's own console window opens, as with a double-click.
-        var start = new ProcessStartInfo("cmd.exe", $"/d /c \"\"{play}\"\"")
-        {
-            WorkingDirectory = BogdyPackage.Root,
-            UseShellExecute = false,
-        };
-        start.Environment["VICTORY_PICTURE_MODE"] = mode;
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("cmd.exe did not start.");
-        await process.WaitForExitAsync();
-        Log($"{BogdyPackage.Play} exited with code {process.ExitCode}.");
+        var environment = new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
+        var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, Log, ct, environment);
+        Log($"{BogdyPackage.Play} exited with code {code}.");
     }
 }

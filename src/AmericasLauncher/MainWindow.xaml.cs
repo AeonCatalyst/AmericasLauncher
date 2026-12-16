@@ -3092,7 +3092,12 @@ public partial class MainWindow : Window
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile) return;
-        if (IsBogdy(profile)) { await BogdyInstallAsync(); return; }   // a ready-made package, not a source build
+        if (IsBogdy(profile))   // a ready-made package: Install last or Select Version
+        {
+            BogdyInstallMenu.PlacementTarget = InstallButton;
+            BogdyInstallMenu.IsOpen = true;
+            return;
+        }
         if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
         if (RunnerService.IsChannelRunner(profile) && !_config.ReviewBeforeBuild && !_vodkaBuildingAfterDownload)
         {
@@ -3228,7 +3233,7 @@ public partial class MainWindow : Window
         {
             if (IsBogdy(profile))
             {
-                await BogdyLaunchAsync(profile);
+                await BogdyLaunchAsync(profile, cts.Token);
                 EndLaunch(cts);
                 return;
             }

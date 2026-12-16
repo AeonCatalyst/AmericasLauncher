@@ -654,7 +654,7 @@ public sealed class RunnerService
         || line.Contains("could not read Username", StringComparison.OrdinalIgnoreCase)
         || line.Contains("does not appear to be a git repository", StringComparison.OrdinalIgnoreCase);
 
-    public static bool HasSource(RunnerProfile p) => Directory.Exists(Path.Combine(SourceDir(p), ".git"));
+    public static bool HasSource(RunnerProfile p) => p.Id != "victory-bogdy" && Directory.Exists(Path.Combine(SourceDir(p), ".git"));
 
     // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.

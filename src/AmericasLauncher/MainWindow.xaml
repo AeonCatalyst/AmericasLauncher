@@ -1257,6 +1257,17 @@
                                                             </StackPanel>
                                                         </Border>
                                                     </Popup>
+                                                    <!-- VIctory - Bogdy only: Install / Update opens Install last or Select Version -->
+                                                    <Popup x:Name="BogdyInstallMenu" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                        <Border Style="{StaticResource MenuSurface}">
+                                                            <StackPanel MinWidth="220">
+                                                                <Button Style="{StaticResource MenuItemButton}" Content="Install last" Click="BogdyInstallLast_Click"
+                                                                        ToolTip="The newest release whose tag starts with v."/>
+                                                                <Button Style="{StaticResource MenuItemButton}" Content="Select Version" Click="BogdyInstallSelect_Click"
+                                                                        ToolTip="Pick any release whose tag starts with v, from the list."/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Popup>
                                                     <!-- Shown only with "Review Before Build" on (Settings) -->
                                                     <Button x:Name="UpdateSourceButton" Style="{StaticResource DockButton}" Tag="&#xE72C;"
                                                             Content="↻  Update Source" Visibility="Collapsed"
@@ -1311,13 +1322,9 @@
                                                             Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
                                                     <Button x:Name="UninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall"
                                                             Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
-                                                    <!-- VIctory - Bogdy only: Preload Pipeline then Game Settings -->
-                                                    <Button x:Name="BogdyPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE895;"
-                                                            Content="Preload Pipeline" Visibility="Collapsed"
-                                                            ToolTip="Prepares shaders and pipelines ahead of time (victory-amd warm)."
-                                                            Click="BogdyPreload_Click"/>
+                                                    <!-- VIctory - Bogdy only: its F10 settings file (MainWindow.BogdySettings.cs) -->
                                                     <Button x:Name="BogdyGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
-                                                            Content="Game Settings" Visibility="Collapsed" IsEnabled="False"
+                                                            Content="Game Settings" Visibility="Collapsed"
                                                             ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
                                                             Click="BogdyGameSettings_Click"/>
                                                 </WrapPanel>

@@ -115,6 +115,11 @@ public partial class MainWindow
                 linked || !MiniXsService.IsInstalled ? [] : [("Move folder…", MoveMiniXsFolder)]);
         }
 
+        // VIctory - Bogdy is a package in its own folder: nothing is built from source.
+        if (IsBogdy(p))
+            return new Spot(p.Id, p.Name, BogdyPackage.Root,
+                File.Exists(BogdyPackage.ExePath) ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
+
         // Runners built from source. The player's own copy is only run: never built, updated or deleted.
         var link = RunnerService.LinkedExe(p);
         var spot = new Spot(p.Id, p.Name,
