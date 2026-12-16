@@ -48,9 +48,9 @@ public partial class MainWindow
         WorldSmithKeyDarner => Path.Combine(VictoryHome(), "mods"),
         WorldSmithKeyCommunity => CnfCommunityModsPath,
         WorldSmithKeyAmd => CnfAmdModsPath,
-        WorldSmithKeyVodka => RunnerService.VodkaModsFor(_runners.FirstOrDefault(r => r.Id == "vodka")),
-        WorldSmithKeyVodkaRdna => RunnerService.VodkaModsFor(_runners.FirstOrDefault(r => r.Id == "vodka-rdna")),
-        WorldSmithKeyKovak => RunnerService.VodkaModsFor(_runners.FirstOrDefault(r => r.Id == "kovak")),
+        WorldSmithKeyVodka => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "vodka")),
+        WorldSmithKeyVodkaRdna => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "vodka-rdna")),
+        WorldSmithKeyKovak => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "kovak")),
         _ => Path.Combine(VictoryBasedHome(), "mods")
     };
 
