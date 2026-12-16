@@ -550,7 +550,7 @@
                                          Checked="Nav_Checked">
                                 <Grid>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                        <TextBlock Text="Other Launcher" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Other Runners" VerticalAlignment="Center"/>
                                         <Border Tag="new:launch" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                         </Border>
