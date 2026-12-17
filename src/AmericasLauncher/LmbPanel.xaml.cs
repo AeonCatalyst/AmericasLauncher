@@ -265,4 +265,9 @@ public partial class LmbPanel : UserControl
     }
 
     private void LogExport_Click(object sender, RoutedEventArgs e) => ExportRequested?.Invoke();
+
+    /// <summary>Raised when Game Settings is pressed; the window owns the settings dialog.</summary>
+    public event Action? GameSettingsRequested;
+
+    private void GameSettings_Click(object sender, RoutedEventArgs e) => GameSettingsRequested?.Invoke();
 }

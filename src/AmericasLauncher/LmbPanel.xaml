@@ -82,7 +82,8 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal">
                                         <Button x:Name="GameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
-                                                IsEnabled="False" HorizontalAlignment="Left" ToolTip="Not available yet."/>
+                                                HorizontalAlignment="Left" ToolTip="The game's graphics options (resolution, frame rate, upscaler and more)."
+                                                Click="GameSettings_Click"/>
                                     </StackPanel>
                                 </Grid>
 

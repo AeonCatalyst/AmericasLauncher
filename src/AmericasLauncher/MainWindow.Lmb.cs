@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using AmericasLauncher.Services;
@@ -80,6 +82,7 @@ public partial class MainWindow
         if (CnfLmbHost == null || CnfDetailScroll == null) return;
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion);
         panel.StateChanged += RefreshLmbCard;
+        panel.GameSettingsRequested += ShowLmbGameSettings;
         panel.ExportRequested += () => ExportLog_Click(new System.Windows.Controls.Button { Tag = panel.Output }, new RoutedEventArgs());
         _lmbPanel = panel;
         CnfDetailScroll.Visibility = Visibility.Collapsed;
@@ -103,5 +106,90 @@ public partial class MainWindow
         list.MouseDoubleClick += (_, _) => win.DialogResult = true;
         win.Content = DialogLayout(new UIElement[] { Txt("Choose a release to install.", 13, "Text.BodyMuted"), list }, ok, cancel);
         return win.ShowDialog() == true && list.SelectedIndex >= 0 ? releases[list.SelectedIndex] : null;
+    }
+
+    /// <summary>The game's settings.ini: one row per key, with its own values and the description from the file.</summary>
+    private void ShowLmbGameSettings()
+    {
+        var path = LmbSettingsFile.Path;
+        if (!File.Exists(path))
+        {
+            LocBox.Show("The game's settings file is not there yet. Run Configure and start the game once.",
+                "Game settings", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        List<LmbSetting> settings;
+        try { settings = LmbSettingsFile.Read(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LocBox.Show("The settings file could not be read: " + ex.Message, "Game settings", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        var win = NewDialog("Game settings", 680, 620);
+        win.ResizeMode = ResizeMode.CanResize;
+        var rows = new System.Windows.Controls.StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+        var editors = new List<(LmbSetting Setting, Func<string> Read)>();
+        var section = (string?)null;
+        foreach (var s in settings)
+        {
+            if (s.Section != section)
+            {
+                section = s.Section;
+                rows.Children.Add(Txt(section, 14, "Text.Heading"));
+            }
+            var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 6, 0, 10) };
+            grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(210) });
+            var text = new System.Windows.Controls.StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            text.Children.Add(Txt(s.Key, 13, "Text.Heading"));
+            if (!string.IsNullOrWhiteSpace(s.Description))
+            {
+                var d = Txt(s.Description, 11.5, "Text.BodyMuted");
+                d.TextWrapping = TextWrapping.Wrap;
+                text.Children.Add(d);
+            }
+            grid.Children.Add(text);
+
+            Func<string> read;
+            if (s.Values.Length > 0)
+            {
+                var items = s.Values.ToList();
+                if (!items.Contains(s.Value)) items.Insert(0, s.Value);
+                var combo = new System.Windows.Controls.ComboBox { ItemsSource = items, SelectedItem = s.Value, VerticalAlignment = VerticalAlignment.Center };
+                read = () => combo.SelectedItem as string ?? s.Value;
+                System.Windows.Controls.Grid.SetColumn(combo, 1);
+                grid.Children.Add(combo);
+            }
+            else
+            {
+                var box = new System.Windows.Controls.TextBox { Text = s.Value, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(6, 4, 6, 4) };
+                read = () => box.Text.Trim();
+                System.Windows.Controls.Grid.SetColumn(box, 1);
+                grid.Children.Add(box);
+            }
+            rows.Children.Add(grid);
+            editors.Add((s, read));
+        }
+
+        var status = Txt("", 12, "Text.BodyMuted");
+        var save = new System.Windows.Controls.Button { Content = "Save", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
+        var close = new System.Windows.Controls.Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        save.Click += (_, _) =>
+        {
+            var changes = editors.Select(e => (e.Setting, e.Read())).Where(c => c.Item2 != c.Setting.Value).ToList();
+            try
+            {
+                LmbSettingsFile.Write(path, changes);
+                status.Text = changes.Count == 0 ? "Nothing changed." : $"Saved {changes.Count} setting(s). They apply the next time the game starts.";
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                status.Text = "Could not save: " + ex.Message;
+            }
+        };
+        var scroll = new System.Windows.Controls.ScrollViewer { Content = rows, Height = 480, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
+        win.Content = DialogLayout(new UIElement[] { scroll, status }, save, close);
+        win.ShowDialog();
     }
 }
