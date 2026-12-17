@@ -25,7 +25,7 @@ public partial class MainWindow
     /// For each runner the radio is removed from that has VISE: VISE is removed when nothing else in the runner's plugins
     /// or mods folder belongs to someone other than VISE or the radio. Otherwise it is kept, and the mods that keep it are listed.
     /// </summary>
-    private List<ViseRemoval> ViseRemovalPlan(List<(KeroseneTarget T, string Folder)> rows)
+    private List<ViseRemoval> ViseRemovalPlan(List<(KeroseneTarget T, string Folder)> rows, bool forceVise = false)
     {
         var plan = new List<ViseRemoval>();
         foreach (var r in rows)
@@ -33,7 +33,7 @@ public partial class MainWindow
             var exeDir = RadioExeDir(r.T);
             if (exeDir == null || !File.Exists(Path.Combine(exeDir, "vise_core.dll"))) continue;
             var others = ViseOtherMods(exeDir);
-            plan.Add(new ViseRemoval(r.T, r.Folder, exeDir, others.Count == 0, others));
+            plan.Add(new ViseRemoval(r.T, r.Folder, exeDir, forceVise || others.Count == 0, others));
         }
         return plan;
     }

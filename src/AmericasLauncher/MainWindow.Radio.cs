@@ -173,21 +173,31 @@ public partial class MainWindow
         if (_radioBusy) return;
         var installed = RadioInstalledRows();
         if (installed.Count == 0) return;
-        var plan = ViseRemovalPlan(installed.Select(r => (r.T, r.T.Folder()!)).ToList());
-        var viseGone = plan.Where(p => p.Remove).Select(p => p.T.Name).ToList();
+        var rows = installed.Select(r => (r.T, r.T.Folder()!)).ToList();
+        var plan = ViseRemovalPlan(rows);
         var viseKept = plan.Where(p => !p.Remove).ToList();
         var text = "Remove Vise Mod + Custom Radio from: " + string.Join(", ", installed.Select(r => r.T.Name)) +
             "? Your music and settings are kept.";
-        if (viseGone.Count > 0) text += " VISE is removed too from: " + string.Join(", ", viseGone) + ".";
-        foreach (var k in viseKept)
-            text += $" VISE stays in {k.T.Name}, because other mods use it: " + string.Join(", ", k.Others) + ".";
+        if (plan.Any(p => p.Remove)) text += " VISE is removed too from: " + string.Join(", ", plan.Where(p => p.Remove).Select(p => p.T.Name)) + ".";
         text += " Close the game first.";
         if (LocBox.Show(text, "Vise Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
-        _ = RadioUninstallAsync(installed.Select(r => (r.T, r.T.Folder()!)).ToList());
+
+        // Other mods still use VISE: ask in English, and Yes removes every VISE file in those runners.
+        bool forceVise = false;
+        if (viseKept.Count > 0)
+        {
+            var others = string.Join(Environment.NewLine, viseKept.Select(k => $"{k.T.Name}: " + string.Join(", ", k.Others)));
+            forceVise = LocBox.Show(
+                "Other mods in these runners still use VISE:" + Environment.NewLine + others + Environment.NewLine + Environment.NewLine +
+                "Do you want to keep VISE or delete all VISE files?" + Environment.NewLine +
+                "Yes = delete all VISE files (the other mods above may stop working). No = keep VISE.",
+                "Vise Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        }
+        _ = RadioUninstallAsync(rows, forceVise);
     }
 
-    private async Task RadioUninstallAsync(List<(KeroseneTarget T, string Folder)> rows)
+    private async Task RadioUninstallAsync(List<(KeroseneTarget T, string Folder)> rows, bool forceVise = false)
     {
         _radioBusy = true;
         RefreshRadioPanel();
@@ -205,7 +215,7 @@ public partial class MainWindow
             return;
         }
         var calls = rows.Select(r => (Script: Path.Combine(pkg!, RadioInstaller), Args: new[] { "/uninstall", r.Folder })).ToList();
-        var viseRemove = ViseRemovalPlan(rows).Where(p => p.Remove).ToList();
+        var viseRemove = ViseRemovalPlan(rows, forceVise).Where(p => p.Remove).ToList();
         if (viseRemove.Count > 0)
         {
             try
