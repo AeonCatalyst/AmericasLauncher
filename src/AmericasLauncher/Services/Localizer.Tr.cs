@@ -1225,7 +1225,7 @@ Choose data folder ||| Veri klasörünü seç
 Larp-AMD save folder ||| Larp-AMD kayıt klasörü
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp-Community klasöründe otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için bulur. Klasör buradan değiştirilemez.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| CNF-Larp-AMD klasöründe otomatik bulunur: data\<TITLE_ID>\saves. Başlık kimliği her bilgisayarda farklıdır, bu yüzden başlatıcı onu sizin için bulur. Klasör buradan değiştirilemez.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install, github.com/iceboerg00/larp-amd üzerinden zip sürümünü indirir, ardından aşağıdaki logda configure.cmd çalıştırır. Play, series-s.cmd veya series-x.cmd çalıştırır.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install, git.gtahub.st/github/iceboerg00--larp-amd üzerinden zip sürümünü indirir, ardından aşağıdaki logda configure.cmd çalıştırır. Play, series-s.cmd veya series-x.cmd çalıştırır.
 Original CNF ||| Orijinal CNF
 original CNF build ||| orijinal CNF derlemesi
 Community CNF-Larp ||| Topluluk CNF-Larp

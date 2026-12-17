@@ -613,7 +613,7 @@ public partial class MainWindow
         CnfHeaderDescription.Text = Localizer.T(runner switch
         {
             CnfRunner.Community => "Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp/releases, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
-            CnfRunner.Amd => "Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
+            CnfRunner.Amd => "Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Gimzzy => "Gimzzy - Based from Larp",
             _ => "Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
         });

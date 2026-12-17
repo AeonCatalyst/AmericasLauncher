@@ -192,7 +192,8 @@ public static class InstallFinder
     {
         var build = ReadText(Path.Combine(folder, "BUILD.txt"));
         if (build.StartsWith("LarpCity", StringComparison.OrdinalIgnoreCase)) return CnfCommunity;
-        if (build.Contains("iceboerg00/larp-amd", StringComparison.OrdinalIgnoreCase)) return CnfAmd;
+        if (build.Contains("iceboerg00/larp-amd", StringComparison.OrdinalIgnoreCase)
+            || build.Contains("iceboerg00--larp-amd", StringComparison.OrdinalIgnoreCase)) return CnfAmd;
         // The launcher keeps the original CNF-Larp in a folder of that name.
         return Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)).Equals("CNF-Larp", StringComparison.OrdinalIgnoreCase)
             ? CnfOriginal

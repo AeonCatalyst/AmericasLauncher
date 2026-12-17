@@ -1235,7 +1235,7 @@ Choose data folder ||| Elegir carpeta de datos
 Larp-AMD save folder ||| Carpeta de guardados de Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente en la carpeta CNF-Larp-Community: data\<TITLE_ID>\saves. El ID del título es diferente en cada equipo, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Se encuentra automáticamente en la carpeta CNF-Larp-AMD: data\<TITLE_ID>\saves. El ID del título es diferente en cada equipo, así que el launcher lo busca por ti. La carpeta no se puede cambiar aquí.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install descarga la versión zip de github.com/iceboerg00/larp-amd, luego ejecuta configure.cmd en el registro de abajo. Play ejecuta series-s.cmd o series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install descarga la versión zip de git.gtahub.st/github/iceboerg00--larp-amd, luego ejecuta configure.cmd en el registro de abajo. Play ejecuta series-s.cmd o series-x.cmd.
 Original CNF ||| CNF original
 original CNF build ||| compilación original de CNF
 Community CNF-Larp ||| CNF-Larp de la comunidad

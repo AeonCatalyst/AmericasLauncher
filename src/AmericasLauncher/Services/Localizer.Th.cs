@@ -1016,7 +1016,7 @@ Highest texture quality of weapons. Takes effect at once. ||| คุณภาพ
 Imposter quality ||| คุณภาพ Imposter
 Input: {0} ||| อินพุต: {0}
 Install downloads the nvidia-FULL or amd-FULL release from github.com/larpcity/larp, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน nvidia-FULL หรือ amd-FULL จาก github.com/larpcity/larp แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน zip จาก github.com/iceboerg00/larp-amd แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| Install ดาวน์โหลดเวอร์ชัน zip จาก git.gtahub.st/github/iceboerg00--larp-amd แล้วรัน configure.cmd ในล็อกด้านล่าง Play รัน series-s.cmd หรือ series-x.cmd
 Installed for: {0} ||| ติดตั้งสำหรับ: {0}
 Installed: {0} (up to date). ||| ติดตั้งแล้ว: {0} (เป็นเวอร์ชันล่าสุด)
 Installed: {0}. Update available: {1}. ||| ติดตั้งแล้ว: {0} มีอัปเดตใหม่: {1}

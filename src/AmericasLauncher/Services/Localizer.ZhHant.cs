@@ -1180,7 +1180,7 @@ Choose data folder ||| 選擇資料夾
 Larp-AMD save folder ||| Larp-AMD 存檔資料夾
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動位於 CNF-Larp-Community 資料夾中：data\<TITLE_ID>\saves。每臺電腦的標題 ID 都不同，因此啟動器會為您查詢。此處無法更改該資料夾。
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自動位於 CNF-Larp-AMD 資料夾中：data\<TITLE_ID>\saves。每臺電腦的標題 ID 都不同，因此啟動器會為您查詢。此處無法更改該資料夾。
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安裝會從 github.com/iceboerg00/larp-amd 下載 zip 版本，然後在下方記錄中執行 configure.cmd。Play 執行 series-s.cmd 或 series-x.cmd。
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| 安裝會從 git.gtahub.st/github/iceboerg00--larp-amd 下載 zip 版本，然後在下方記錄中執行 configure.cmd。Play 執行 series-s.cmd 或 series-x.cmd。
 Original CNF ||| 原版 CNF
 original CNF build ||| 原版 CNF 建置
 Community CNF-Larp ||| 社群 CNF-Larp

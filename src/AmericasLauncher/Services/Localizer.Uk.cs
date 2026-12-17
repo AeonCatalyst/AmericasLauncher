@@ -1159,7 +1159,7 @@ Choose data folder ||| Вибрати папку даних
 Larp-AMD save folder ||| Папка збережень Larp-AMD
 Found automatically in the CNF-Larp-Community folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично в папці CNF-Larp-Community: data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
 Found automatically in the CNF-Larp-AMD folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично в папці CNF-Larp-AMD: data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
-Install downloads the zip release from github.com/iceboerg00/larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує zip-реліз з github.com/iceboerg00/larp-amd, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
+Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Встановити» завантажує zip-реліз з git.gtahub.st/github/iceboerg00--larp-amd, потім запускає configure.cmd у журналі нижче. «Грати» запускає series-s.cmd або series-x.cmd.
 Original CNF ||| Original CNF
 original CNF build ||| оригінальна збірка CNF
 Community CNF-Larp ||| Community CNF-Larp
