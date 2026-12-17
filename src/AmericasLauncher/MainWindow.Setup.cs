@@ -789,11 +789,21 @@ public partial class MainWindow
     // runner list while its Larp Based card is shown. Never act on a fallback card.
     private bool ShowLaunchRunner(RunnerProfile profile)
     {
-        if (IsVodka(profile))
+        if (IsVodka(profile) || IsBogdy(profile))
         {
             if (_cnfBusy || _cnfRunning || _vodkaMoving) return false;
-            CnfNavButton.IsChecked = true;
+            CnfNavButton.IsChecked = true;   // opens on the Vodka card
             SetVodkaOnCnf(true);
+            if (!SameId(Selected?.Id, profile.Id))
+            {
+                // Vodka-RDNA, Project-Kovak or VIctory - Bogdy: that card takes over the panel, as clicking it does.
+                _vodkaFamilyId = profile.Id;
+                RebuildLaunchList(profile.Id);
+                ApplyVodkaFamilyTexts();
+                UpdateRunnerLegendAndButtons(Selected);
+                UpdateCnfCards();
+                _ = RefreshVersionAsync();
+            }
         }
         else
         {

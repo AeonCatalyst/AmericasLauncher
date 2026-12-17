@@ -1228,6 +1228,10 @@
                                             </Grid>
                                             <!-- MiniXS status line: shown in the card's legend text (MainWindow.MiniXs.cs) -->
                                             <TextBlock x:Name="MiniXsStatusText" Visibility="Collapsed"/>
+                                            <!-- Desktop / Start menu shortcut that starts this runner from the command line (MainWindow.Shortcuts.cs) -->
+                                            <Button x:Name="LaunchShortcutButton" Style="{StaticResource DockButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
+                                                    ToolTip="Create a Desktop or Start menu shortcut that starts the game with this runner."
+                                                    Click="LaunchShortcut_Click"/>
                                             <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
                                                     Click="Runtime_Click"/>
@@ -2762,6 +2766,11 @@
                                                             </Style>
                                                         </Button.Style>
                                                     </Button>
+                                                    <!-- Desktop / Start menu shortcut that starts this CNF version from the command line (MainWindow.Shortcuts.cs) -->
+                                                    <Button x:Name="CnfShortcutButton" Style="{StaticResource DockButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
+                                                            VerticalAlignment="Center"
+                                                            ToolTip="Create a Desktop or Start menu shortcut that starts the game with this CNF version and console."
+                                                            Click="CnfShortcut_Click"/>
                                                 </WrapPanel>
                                                 <!-- Getting and updating the version: one dock -->
                                                 <WrapPanel>
