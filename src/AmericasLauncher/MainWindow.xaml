@@ -2652,6 +2652,8 @@
                     </ScrollViewer>
 
                     <!-- Selected version: built like the Launch detail panel (banner, location, notices, then a log that fills the rest) -->
+                    <!-- Larp More Better panel: shown in the detail area while the LMB card is open -->
+                    <ContentControl x:Name="CnfLmbHost" Grid.Column="2" Visibility="Collapsed" Focusable="False"/>
                     <!-- Vodka's panel: the Launch detail itself is moved in here while Vodka is open on this page -->
                     <ContentControl x:Name="CnfVodkaHost" Grid.Column="2" Visibility="Collapsed" Focusable="False"/>
                     <Grid x:Name="CnfDetailScroll" Grid.Column="2" SizeChanged="CnfDetail_SizeChanged">

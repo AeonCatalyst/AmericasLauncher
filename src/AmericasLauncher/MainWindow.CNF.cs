@@ -367,6 +367,7 @@ public partial class MainWindow
     /// <summary>Shows one Vodka family card (Vodka or Vodka-RDNA). Clicking the card that is already shown looks for updates.</summary>
     private void OpenVodkaFamily(string id, object sender, RoutedEventArgs e)
     {
+        if (!HideLmbPanel()) return;
         _cnfAfterCheck = null;
         if (_cnfChecking) { _cnfAfterCheck = () => OpenVodkaFamily(id, sender, e); return; }
         if (_vodkaOnCnf && _vodkaFamilyId == id) { ClickCheckForUpdates(); return; }
@@ -673,6 +674,7 @@ public partial class MainWindow
     /// <summary>A click on a version selects it. Clicking the shown one again keeps it: one version is always selected.</summary>
     private void CnfSelectRunner(CnfRunner runner)
     {
+        if (!HideLmbPanel()) return;
         // Every click on a card checks that runner for updates, also when it is the one already shown.
         // The second click of a double-click is not another request.
         var now = Environment.TickCount64;

@@ -12,12 +12,13 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// CNF page: Larp More Better (LMB). The card opens a panel with Series S/X, Runtime, Game settings (not yet),
-/// Launch Game, Install (last or a chosen version) and Check for updates.
+/// CNF page: Larp More Better (LMB). Its card shows the LMB panel in the detail area (like Vodka and Larpcity):
+/// Series S/X slider, Runtime, Game settings (not yet), Launch Game, Install (last or a chosen version), Check for updates.
 /// </summary>
 public partial class MainWindow
 {
     private bool _lmbBusy;
+    private bool _lmbShown;
 
     private static string LmbSeriesFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "lmb-series.txt");
@@ -38,11 +39,47 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private void CnfCardLmb_Click(object sender, RoutedEventArgs e) => ShowLmbDialog();
+    private void CnfCardLmb_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lmbBusy) { LmbBusyNotice(); return; }
+        if (_cnfChecking || CnfHoldsPage)
+        {
+            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (_vodkaOnCnf) SetVodkaOnCnf(false);
+        ShowLmbPanel();
+    }
 
     private void RefreshLmbCard()
     {
         if (CnfCardLmbTint != null) DimPortrait(CnfCardLmbTint, LmbService.IsInstalled);
+        if (CnfCardLmb != null) CnfCardLmb.Tag = _lmbShown ? "Selected" : null;
+    }
+
+    private static void LmbBusyNotice() =>
+        LocBox.Show("Wait until LMB has finished.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
+
+    /// <summary>Called when another CNF card is opened: gives the detail area back to the normal CNF panel.</summary>
+    private bool HideLmbPanel()
+    {
+        if (!_lmbShown) return true;
+        if (_lmbBusy) { LmbBusyNotice(); return false; }
+        _lmbShown = false;
+        if (CnfLmbHost != null) { CnfLmbHost.Content = null; CnfLmbHost.Visibility = Visibility.Collapsed; }
+        if (CnfDetailScroll != null) CnfDetailScroll.Visibility = Visibility.Visible;
+        RefreshLmbCard();
+        return true;
+    }
+
+    private void ShowLmbPanel()
+    {
+        if (CnfLmbHost == null || CnfDetailScroll == null) return;
+        CnfDetailScroll.Visibility = Visibility.Collapsed;
+        CnfLmbHost.Content = BuildLmbPanel();
+        CnfLmbHost.Visibility = Visibility.Visible;
+        _lmbShown = true;
+        RefreshLmbCard();
     }
 
     private Button LmbButton(string text, bool enabled = true) => new()
@@ -51,12 +88,9 @@ public partial class MainWindow
         Padding = new Thickness(14, 7, 14, 7), Margin = new Thickness(0, 0, 8, 8)
     };
 
-    private void ShowLmbDialog()
+    private UIElement BuildLmbPanel()
     {
-        var win = NewDialog("Larp More Better", 560, 470);
-        win.SizeToContent = SizeToContent.Height;
-        win.ResizeMode = ResizeMode.NoResize;
-
+        var title = Txt("Larp More Better", 20, "Text.Heading");
         var versionText = Txt("", 13, "Text.Heading");
         var status = Txt("", 12, "Text.Secondary");
         void ShowVersion() => versionText.Text = "Installed: " + (LmbService.InstalledVersion() is { } v ? "v" + v : "no");
@@ -64,29 +98,26 @@ public partial class MainWindow
 
         // Series S (left) / Series X (right); the slider decides which launch script Launch Game starts.
         var series = new Slider { Minimum = 0, Maximum = 1, TickFrequency = 1, IsSnapToTickEnabled = true,
-            Value = LmbSeriesX() ? 1 : 0, Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 2) };
-        var labels = new Grid { Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 12) };
+            Value = LmbSeriesX() ? 1 : 0, Width = 240, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 2) };
+        var labels = new Grid { Width = 240, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 14) };
         labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var sLabel = Txt("Series S", 12, "Text.Secondary");
         var xLabel = Txt("Series X", 12, "Text.Secondary");
-        sLabel.HorizontalAlignment = HorizontalAlignment.Left; sLabel.Margin = new Thickness(0);
-        xLabel.HorizontalAlignment = HorizontalAlignment.Right; xLabel.Margin = new Thickness(0); xLabel.TextAlignment = TextAlignment.Right;
+        sLabel.Margin = new Thickness(0); xLabel.Margin = new Thickness(0);
+        xLabel.HorizontalAlignment = HorizontalAlignment.Right; xLabel.TextAlignment = TextAlignment.Right;
         Grid.SetColumn(xLabel, 1);
         labels.Children.Add(sLabel);
         labels.Children.Add(xLabel);
         series.ValueChanged += (_, _) => LmbSaveSeries(series.Value >= 0.5);
 
+        var launch = LmbButton("Launch Game");
         var runtime = LmbButton("Runtime");
         var settings = LmbButton("Game settings", enabled: false);
         settings.ToolTip = "Not available yet";
-        var launch = LmbButton("Launch Game");
         var install = LmbButton("Install ▾");
         var check = LmbButton("Check for updates");
-        var close = LmbButton("Close");
-        close.IsCancel = true;
-        close.IsDefault = true;
-        var busyButtons = new[] { runtime, launch, install, check };
+        var busyButtons = new[] { launch, runtime, install, check };
 
         var installMenu = new ContextMenu();
         var installLast = new MenuItem { Header = "Install Last" };
@@ -145,18 +176,6 @@ public partial class MainWindow
             });
         }
 
-        runtime.Click += (_, _) => _ = Run(async () =>
-        {
-            var script = Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
-            if (!File.Exists(script)) throw new FileNotFoundException("get-runtimes.ps1 is missing from the launcher folder.", script);
-            if (!Directory.Exists(LmbService.BinDir)) throw new InvalidOperationException("Install Larp More Better first.");
-            status.Text = "Downloading runtime files...";
-            var code = await ProcessRunner.RunAsync("powershell.exe",
-                $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Destination \"{LmbService.BinDir}\"",
-                LmbService.Root, Log);
-            status.Text = code == 0 ? "Runtime files are ready." : $"Runtime download failed (exit code {code}).";
-        });
-
         launch.Click += (_, _) => _ = Run(async () =>
         {
             var script = series.Value >= 0.5 ? LmbService.SeriesXScript : LmbService.SeriesSScript;
@@ -168,6 +187,18 @@ public partial class MainWindow
             Process.Start(new ProcessStartInfo(script) { WorkingDirectory = LmbService.Root, UseShellExecute = true });
             status.Text = "Launched.";
             await Task.CompletedTask;
+        });
+
+        runtime.Click += (_, _) => _ = Run(async () =>
+        {
+            var script = Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
+            if (!File.Exists(script)) throw new FileNotFoundException("get-runtimes.ps1 is missing from the launcher folder.", script);
+            if (!Directory.Exists(LmbService.BinDir)) throw new InvalidOperationException("Install Larp More Better first.");
+            status.Text = "Downloading runtime files...";
+            var code = await ProcessRunner.RunAsync("powershell.exe",
+                $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Destination \"{LmbService.BinDir}\"",
+                LmbService.Root, Log);
+            status.Text = code == 0 ? "Runtime files are ready." : $"Runtime download failed (exit code {code}).";
         });
 
         installLast.Click += (_, _) => _ = Run(async () =>
@@ -203,21 +234,16 @@ public partial class MainWindow
             else status.Text = $"Latest is v{latest.Version}.";
         });
 
-        var body = new UIElement[]
-        {
-            Txt("Larp More Better: launch with Series S or Series X, get the runtime files, install or update.", 13, "Text.BodyMuted"),
-            versionText,
-            Txt("Series", 12, "Text.Secondary"),
-            series,
-            labels,
-            new WrapPanel { Children = { runtime, settings, launch, install, check } },
-            status,
-        };
-        win.Content = DialogLayout(body, close);
-        win.Loaded += (_, _) => close.Focus();
-        RefreshLmbCard();
-        win.ShowDialog();
-        RefreshLmbCard();
+        var stack = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+        stack.Children.Add(title);
+        stack.Children.Add(Txt("Launch with Series S or Series X, get the runtime files, install or update.", 13, "Text.BodyMuted"));
+        stack.Children.Add(versionText);
+        stack.Children.Add(Txt("Console", 12, "Text.Secondary"));
+        stack.Children.Add(series);
+        stack.Children.Add(labels);
+        stack.Children.Add(new WrapPanel { Children = { launch, runtime, settings, install, check } });
+        stack.Children.Add(status);
+        return new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>
