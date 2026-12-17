@@ -68,7 +68,9 @@ public partial class MainWindow
             Runner("victory", "VIctory Based Runners", Path.Combine(VictoryBasedHome(), "data"), AutoSaveVictory),
             new("Vodka", FindSavesFolderIn(vodka), vodka ?? "Vodka's data folder (not set)", false, AutoSaveVodka, RunnerId: "vodka"),
             Runner("vodka-rdna", "Vodka-RDNA", FamilyDataFolder("vodka-rdna")),
-            Runner("victory-bogdy", "VIctory - Bogdy", Path.Combine(BogdyPackage.Root, "data")),
+            // Bogdy is started with its own profile, so its data folder is the one that profile passes to the game.
+            Runner("victory-bogdy", "VIctory - Bogdy", RuntimeBogdyProfile() is { } bogdy ? VodkaDataHome(bogdy) ?? Path.Combine(BogdyPackage.Root, "data") : Path.Combine(BogdyPackage.Root, "data")),
+            Runner("lmb", "Larp More Better", Path.Combine(LmbService.Root, "data")),
             Runner("revictory", "ReVIctory", Path.Combine(ReVIctoryLocalFolder, "data")),
             Runner("cnf:original", "Original CNF", Path.Combine(CnfOriginalFolder, "data"), AutoSaveCnf),
             Runner("cnf:community", "Larpcity (Community)", Path.Combine(CnfCommunityFolder, "data"), AutoSaveCommunity),
