@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using System.Windows;
 using AmericasLauncher.Services;
 
@@ -26,10 +27,37 @@ public partial class MainWindow
         ShowLmbPanel();
     }
 
+    private bool _lmbLatestRequested;
+
+    /// <summary>The card: green when installed, yellow when a newer release exists, dimmed when not installed.</summary>
     private void RefreshLmbCard()
     {
-        if (CnfCardLmbTint != null) DimPortrait(CnfCardLmbTint, LmbService.IsInstalled);
+        if (CnfCardLmbTint != null)
+        {
+            var installed = LmbService.IsInstalled;
+            var installedVersion = LmbService.InstalledVersion();
+            var update = installed && installedVersion != null && LmbService.LatestVersion != null && LmbService.LatestVersion != installedVersion;
+            if (installed) CnfCardLmbTint.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, update ? "Status.Warning" : "Status.Success");
+            else CnfCardLmbTint.Background = System.Windows.Media.Brushes.Transparent;
+            DimPortrait(CnfCardLmbTint, installed);
+        }
         if (CnfCardLmb != null) CnfCardLmb.Tag = _lmbPanel != null ? "Selected" : null;
+        if (!_lmbLatestRequested && LmbService.LatestVersion == null)
+        {
+            _lmbLatestRequested = true;
+            _ = LoadLmbLatestAsync();
+        }
+    }
+
+    /// <summary>One release lookup at startup, so the card shows an update without opening LMB.</summary>
+    private async Task LoadLmbLatestAsync()
+    {
+        try { await LmbService.ListAsync(ApiHttp); }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            return;
+        }
+        RefreshLmbCard();
     }
 
     private static void LmbBusyNotice() =>
@@ -52,6 +80,7 @@ public partial class MainWindow
         if (CnfLmbHost == null || CnfDetailScroll == null) return;
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion);
         panel.StateChanged += RefreshLmbCard;
+        panel.ExportRequested += () => ExportLog_Click(new System.Windows.Controls.Button { Tag = panel.Output }, new RoutedEventArgs());
         _lmbPanel = panel;
         CnfDetailScroll.Visibility = Visibility.Collapsed;
         CnfLmbHost.Content = panel;

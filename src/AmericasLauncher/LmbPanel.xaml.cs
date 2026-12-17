@@ -40,6 +40,7 @@ public partial class LmbPanel : UserControl
         ThumbOffset.X = _xSeries ? 100 : 0;
 
         ShowState();
+        _ = RefreshLatestAsync();
         Say(LmbService.IsInstalled
             ? "Ready. Launch Game starts the selected console."
             : "Not installed yet. Press Install to download Larp More Better.");
@@ -66,14 +67,41 @@ public partial class LmbPanel : UserControl
 
     private void Say(string line) => Dispatcher.BeginInvoke(new Action(() => LogBox.AppendLines(new[] { line })));
 
+    /// <summary>Raised when the Export (copy or save the log) button is pressed; the window owns that dialog.</summary>
+    public event Action? ExportRequested;
+
+    /// <summary>The log box, for the export dialog.</summary>
+    public AnsiLogBox Output => LogBox;
+
     private void ShowState()
     {
-        var v = LmbService.InstalledVersion();
-        StatusText.Text = v == null ? "Not installed" : $"Installed: v{v}";
-        VersionText.Text = v == null ? "Version: -" : $"Version: v{v}";
+        var installed = LmbService.InstalledVersion();
+        var latest = LmbService.LatestVersion;
+        string text, key;
+        if (installed == null) { text = "Not installed"; key = "Text.Heading"; }
+        else if (latest == null) { text = $"Installed: v{installed}"; key = "Text.Heading"; }
+        else if (latest == installed) { text = $"Up to date (v{installed})"; key = "Status.Success"; }
+        else { text = $"Update available: v{latest}"; key = "Status.Warning"; }
+        StatusText.Text = text;
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, key);
+        StatusDot.Visibility = installed == null ? Visibility.Collapsed : Visibility.Visible;
+        StatusDot.SetResourceReference(Shape.FillProperty, key);
+
+        VersionText.Text = installed == null ? "Version: -" : $"Version: v{installed}";
         PathText.Text = LmbService.Root;
         PathText.ToolTip = LmbService.Root;
         StateChanged?.Invoke();
+    }
+
+    /// <summary>Looks up the newest release once so the status line and the card can show an update.</summary>
+    public async Task RefreshLatestAsync()
+    {
+        try { await LmbService.ListAsync(_http); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            return;
+        }
+        ShowState();
     }
 
     private void SetBusy(bool busy)
@@ -112,10 +140,10 @@ public partial class LmbPanel : UserControl
             LocBox.Show("Set your Game Folder in the launcher settings first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        Process.Start(new ProcessStartInfo(LmbService.ConfigureScript, $"-GameDir \"{game}\"")
-        {
-            WorkingDirectory = LmbService.Root, UseShellExecute = true
-        });
+        Say("Configuring with the Game Folder...");
+        var code = await LmbProcess.RunAsync(LmbService.ConfigureScript, $"-GameDir \"{game}\"", LmbService.Root, Say,
+            "Configure is done. You can start the game now with Launch Game.");
+        Say(code == 0 ? "Configure finished." : $"Configure ended with exit code {code}.");
     }
 
     private void SeriesS_Click(object sender, RoutedEventArgs e) => SetSeries(false);
@@ -129,17 +157,17 @@ public partial class LmbPanel : UserControl
         LmbSaveSeries(x);
     }
 
-    private void Launch_Click(object sender, RoutedEventArgs e) => _ = Run(() =>
+    private void Launch_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>
     {
         var script = _xSeries ? LmbService.SeriesXScript : LmbService.SeriesSScript;
         if (!File.Exists(script))
         {
             LocBox.Show("Install Larp More Better first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
-            return Task.CompletedTask;
+            return;
         }
         Say("Launching " + (_xSeries ? "Series X" : "Series S") + "...");
-        Process.Start(new ProcessStartInfo(script) { WorkingDirectory = LmbService.Root, UseShellExecute = true });
-        return Task.CompletedTask;
+        var code = await LmbProcess.RunAsync(script, "", LmbService.Root, Say, "The game has closed.");
+        Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     });
 
     private void Runtime_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>
@@ -216,4 +244,24 @@ public partial class LmbPanel : UserControl
     }
 
     private void Github_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(LmbService.PageUrl);
+
+    private void LogInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter) return;
+        e.Handled = true;
+        SendLogInput();
+    }
+
+    private void LogInputSend_Click(object sender, RoutedEventArgs e) => SendLogInput();
+
+    private void SendLogInput()
+    {
+        var text = LogInputBox.Text;
+        LogInputBox.Clear();
+        if (string.IsNullOrWhiteSpace(text)) return;
+        Say("> " + text);
+        if (!LmbProcess.SendLine(text)) Say("(Nothing is running that can receive this.)");
+    }
+
+    private void LogExport_Click(object sender, RoutedEventArgs e) => ExportRequested?.Invoke();
 }

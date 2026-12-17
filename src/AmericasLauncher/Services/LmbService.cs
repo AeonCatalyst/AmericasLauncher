@@ -34,6 +34,9 @@ public static class LmbService
     /// <summary>True when the files of a release are in place (the launcher and the game exe in bin).</summary>
     public static bool IsInstalled => File.Exists(SeriesSScript) && File.Exists(Path.Combine(BinDir, "larp.exe"));
 
+    /// <summary>The newest release seen by the last <see cref="ListAsync"/>, or null before any check.</summary>
+    public static string? LatestVersion { get; private set; }
+
     public static string? InstalledVersion()
     {
         try { return File.Exists(VersionFile) ? File.ReadAllText(VersionFile).Trim() : null; }
@@ -66,7 +69,9 @@ public static class LmbService
                 break;
             }
         }
-        return list.OrderByDescending(r => Version.Parse(r.Version)).ToList();
+        list = list.OrderByDescending(r => Version.Parse(r.Version)).ToList();
+        LatestVersion = list.Count > 0 ? list[0].Version : null;
+        return list;
     }
 
     /// <summary>

@@ -508,7 +508,7 @@ public partial class MainWindow
     private void UpdateCnfCards(bool activeHasUpdate = false)
     {
         ApplyCnfFavorites();
-        if (CnfCardLmb != null) CnfCardLmb.Tag = _lmbPanel != null ? "Selected" : null;   // only while the LMB panel is shown
+        RefreshLmbCard();
         if (CnfCardVodka != null)
         {
             CnfCardVodka.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka" ? "Selected" : null;
