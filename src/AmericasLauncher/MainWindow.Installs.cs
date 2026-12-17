@@ -317,9 +317,29 @@ public partial class MainWindow
         if (found != null) _ = Adopt(found);
         // Darner and ReVIctory download their exe into the chosen folder: an empty folder is a valid choice there.
         else if (runnerId is "nvidia" or "revictory" or "foxhound") _ = Adopt(new FoundInstall(runnerId, folder, ""));
+        else if (InstallFinder.IsCustom(runnerId) && InstallFinder.Programs(folder) is { Count: > 0 } programs)
+        {
+            if (ChooseProgram(name, programs) is { } exe) _ = Adopt(new FoundInstall(runnerId, InstallFinder.RootOf(exe), exe));
+        }
         else
             LocBox.Show(string.Format(Localizer.T("{0} is not in that folder. Pick the folder that holds its .exe."), name),
                 name, MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    /// <summary>
+    /// A custom runner's .exe can have a name the launcher does not expect: the player confirms the only one, or picks
+    /// one of several. Null when cancelled.
+    /// </summary>
+    private string? ChooseProgram(string name, IReadOnlyList<string> programs)
+    {
+        if (programs is [var only])
+            return LocBox.Show(string.Format(Localizer.T("Use this folder for {0}?"), name) + "\n\n" + only, name,
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes ? only : null;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = name, Filter = "*.exe|*.exe", InitialDirectory = Path.GetDirectoryName(programs[0])
+        };
+        return dialog.ShowDialog(this) == true ? dialog.FileName : null;
     }
 
     /// <summary>Makes the launcher run the install. Nothing on disk is changed (CNF-Larp asks before a rename).</summary>
