@@ -7,13 +7,16 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using AmericasLauncher.Controls;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
 /// <summary>
-/// CNF page: Larp More Better (LMB). Its card shows the LMB panel in the detail area (like Vodka and Larpcity):
-/// Series S/X slider, Runtime, Game settings (not yet), Launch Game, Install (last or a chosen version), Check for updates.
+/// CNF page: Larp More Better (LMB). Its card opens a panel in the detail area built like Vodka's: key art banner,
+/// status pill, Series S/X switch, Launch Game, Runtime, Game settings (not yet), Install and Check for updates,
+/// the install folder, and a log at the bottom.
 /// </summary>
 public partial class MainWindow
 {
@@ -82,41 +85,45 @@ public partial class MainWindow
         RefreshLmbCard();
     }
 
-    private Button LmbButton(string text, bool enabled = true) => new()
+    /// <summary>A dock button like Vodka's: the icon goes in Tag, the same style as the other panels.</summary>
+    private Button LmbDockButton(string icon, string text, string? tooltip = null, bool enabled = true) => new()
     {
-        Content = text, Style = (Style)FindResource("SecondaryButton"), IsEnabled = enabled,
-        Padding = new Thickness(14, 7, 14, 7), Margin = new Thickness(0, 0, 8, 8)
+        Style = (Style)FindResource("DockButton"), Tag = icon, Content = text, IsEnabled = enabled,
+        Margin = new Thickness(0, 0, 10, 8), ToolTip = tooltip
     };
 
     private UIElement BuildLmbPanel()
     {
-        var title = Txt("Larp More Better", 20, "Text.Heading");
-        var versionText = Txt("", 13, "Text.Heading");
-        var status = Txt("", 12, "Text.Secondary");
-        void ShowVersion() => versionText.Text = "Installed: " + (LmbService.InstalledVersion() is { } v ? "v" + v : "no");
-        ShowVersion();
+        // ---- state -------------------------------------------------------------------------------------------
+        var seriesX = LmbSeriesX();
+        var pill = Txt("", 12, "Text.Heading");
+        pill.Margin = new Thickness(0);
+        void ShowState()
+        {
+            var v = LmbService.InstalledVersion();
+            pill.Text = v == null ? "Not installed" : $"Installed: v{v}";
+            RefreshLmbCard();
+        }
+        ShowState();
 
-        // Series S (left) / Series X (right); the slider decides which launch script Launch Game starts.
-        var series = new Slider { Minimum = 0, Maximum = 1, TickFrequency = 1, IsSnapToTickEnabled = true,
-            Value = LmbSeriesX() ? 1 : 0, Width = 240, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 2) };
-        var labels = new Grid { Width = 240, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 14) };
-        labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var sLabel = Txt("Series S", 12, "Text.Secondary");
-        var xLabel = Txt("Series X", 12, "Text.Secondary");
-        sLabel.Margin = new Thickness(0); xLabel.Margin = new Thickness(0);
-        xLabel.HorizontalAlignment = HorizontalAlignment.Right; xLabel.TextAlignment = TextAlignment.Right;
-        Grid.SetColumn(xLabel, 1);
-        labels.Children.Add(sLabel);
-        labels.Children.Add(xLabel);
-        series.ValueChanged += (_, _) => LmbSaveSeries(series.Value >= 0.5);
+        var log = new AnsiLogBox
+        {
+            FlowDirection = FlowDirection.LeftToRight, Background = Brushes.Transparent,
+            Foreground = Themed("Text.BodyMuted"), BorderThickness = new Thickness(0), IsReadOnly = true,
+            MinHeight = 160, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        };
+        void Say(string line) => Dispatcher.BeginInvoke(new Action(() => log.AppendLines(new[] { line })));
 
-        var launch = LmbButton("Launch Game");
-        var runtime = LmbButton("Runtime");
-        var settings = LmbButton("Game settings", enabled: false);
-        settings.ToolTip = "Not available yet";
-        var install = LmbButton("Install ▾");
-        var check = LmbButton("Check for updates");
+        // ---- actions -----------------------------------------------------------------------------------------
+        var launch = new Button
+        {
+            Style = (Style)FindResource("PatriotBlueButton"), Content = "▶  Launch Game", Padding = new Thickness(20, 10, 20, 10),
+            MinWidth = 150, Margin = new Thickness(0, 0, 10, 8)
+        };
+        var runtime = LmbDockButton("\uE70F", "Runtime");
+        var settings = LmbDockButton("\uE713", "Game Settings", "Not available yet", enabled: false);
+        var install = LmbDockButton("\uE896", "Install ▾");
+        var check = LmbDockButton("\uE895", "Check for updates");
         var busyButtons = new[] { launch, runtime, install, check };
 
         var installMenu = new ContextMenu();
@@ -142,18 +149,17 @@ public partial class MainWindow
             try { await work(); }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                Say("Failed: " + ex.Message);
                 LocBox.Show(ex.Message, "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Error);
-                status.Text = "Failed.";
             }
             finally
             {
                 SetBusy(false);
-                ShowVersion();
-                RefreshLmbCard();
+                ShowState();
             }
         }
 
-        void Log(string line) => Dispatcher.BeginInvoke(new Action(() => status.Text = line));
+        void Log(string line) => Say(line);
 
         bool GameFolderReady()
         {
@@ -166,9 +172,9 @@ public partial class MainWindow
         // Installs one release, then opens the LMB configure script with the Game Folder.
         async Task InstallReleaseAsync(LmbService.Release release)
         {
-            status.Text = $"Installing v{release.Version}...";
+            Say($"Installing v{release.Version}...");
             await LmbService.InstallAsync(ApiHttp, release, Log);
-            status.Text = $"Installed v{release.Version}. Configure opens now.";
+            Say($"Installed v{release.Version}. Configure opens now.");
             if (!GameFolderReady()) return;
             Process.Start(new ProcessStartInfo(LmbService.ConfigureScript, $"-GameDir \"{_config.GameFolder}\"")
             {
@@ -176,16 +182,58 @@ public partial class MainWindow
             });
         }
 
+        // ---- Series S / Series X switch (the same look as Vodka's) ---------------------------------------------
+        var thumb = new Border
+        {
+            CornerRadius = new CornerRadius(18), Width = 96, Height = 36, Margin = new Thickness(3, 0, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left, Background = Themed("Accent.Red"), IsHitTestVisible = false,
+            RenderTransform = new TranslateTransform(seriesX ? 100 : 0, 0)
+        };
+        var seriesS = new Button { Content = "Series S", FontWeight = FontWeights.SemiBold, Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0), Foreground = Themed("Text.OnAccent"), Cursor = System.Windows.Input.Cursors.Hand };
+        var seriesXBtn = new Button { Content = "Series X", FontWeight = FontWeights.SemiBold, Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0), Foreground = Themed("Text.OnAccent"), Cursor = System.Windows.Input.Cursors.Hand };
+        void SetSeries(bool x)
+        {
+            seriesX = x;
+            ((TranslateTransform)thumb.RenderTransform).X = x ? 100 : 0;
+            LmbSaveSeries(x);
+        }
+        seriesS.Click += (_, _) => SetSeries(false);
+        seriesXBtn.Click += (_, _) => SetSeries(true);
+        var switchGrid = new Grid { Width = 200, Height = 44, HorizontalAlignment = HorizontalAlignment.Left };
+        switchGrid.Children.Add(new Border
+        {
+            CornerRadius = new CornerRadius(22), Background = Themed("Surface.Input"),
+            BorderBrush = Themed("Border.Input"), BorderThickness = new Thickness(1)
+        });
+        switchGrid.Children.Add(thumb);
+        var labels = new Grid();
+        labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        labels.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(seriesXBtn, 1);
+        labels.Children.Add(seriesS);
+        labels.Children.Add(seriesXBtn);
+        switchGrid.Children.Add(labels);
+
+        var consoleRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var consoleBox = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+        consoleBox.Children.Add(Txt("Console", 12, "Text.BodyMuted"));
+        consoleBox.Children.Add(switchGrid);
+        consoleRow.Children.Add(consoleBox);
+        consoleRow.Children.Add(settings);
+
+        // ---- click handlers ----------------------------------------------------------------------------------
         launch.Click += (_, _) => _ = Run(async () =>
         {
-            var script = series.Value >= 0.5 ? LmbService.SeriesXScript : LmbService.SeriesSScript;
+            var script = seriesX ? LmbService.SeriesXScript : LmbService.SeriesSScript;
             if (!File.Exists(script))
             {
                 LocBox.Show("Install Larp More Better first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
+            Say("Launching " + (seriesX ? "Series X" : "Series S") + "...");
             Process.Start(new ProcessStartInfo(script) { WorkingDirectory = LmbService.Root, UseShellExecute = true });
-            status.Text = "Launched.";
             await Task.CompletedTask;
         });
 
@@ -194,11 +242,11 @@ public partial class MainWindow
             var script = Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
             if (!File.Exists(script)) throw new FileNotFoundException("get-runtimes.ps1 is missing from the launcher folder.", script);
             if (!Directory.Exists(LmbService.BinDir)) throw new InvalidOperationException("Install Larp More Better first.");
-            status.Text = "Downloading runtime files...";
+            Say("Downloading runtime files...");
             var code = await ProcessRunner.RunAsync("powershell.exe",
                 $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Destination \"{LmbService.BinDir}\"",
                 LmbService.Root, Log);
-            status.Text = code == 0 ? "Runtime files are ready." : $"Runtime download failed (exit code {code}).";
+            Say(code == 0 ? "Runtime files are ready." : $"Runtime download failed (exit code {code}).");
         });
 
         installLast.Click += (_, _) => _ = Run(async () =>
@@ -223,7 +271,7 @@ public partial class MainWindow
             var installed = LmbService.InstalledVersion();
             if (installed == latest.Version)
             {
-                status.Text = $"Up to date (v{installed}).";
+                Say($"Up to date (v{installed}).");
                 return;
             }
             var question = installed == null
@@ -231,19 +279,90 @@ public partial class MainWindow
                 : $"A newer version is available: v{latest.Version} (installed: v{installed}). Install it now?";
             if (LocBox.Show(question, "Larp More Better", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                 await InstallReleaseAsync(latest);
-            else status.Text = $"Latest is v{latest.Version}.";
+            else Say($"Latest is v{latest.Version}.");
         });
 
-        var stack = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
-        stack.Children.Add(title);
-        stack.Children.Add(Txt("Launch with Series S or Series X, get the runtime files, install or update.", 13, "Text.BodyMuted"));
-        stack.Children.Add(versionText);
-        stack.Children.Add(Txt("Console", 12, "Text.Secondary"));
-        stack.Children.Add(series);
-        stack.Children.Add(labels);
-        stack.Children.Add(new WrapPanel { Children = { launch, runtime, settings, install, check } });
-        stack.Children.Add(status);
-        return new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        // ---- banner: key art, state, name, console and actions -----------------------------------------------
+        var actions = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+        actions.Children.Add(consoleRow);
+        actions.Children.Add(new WrapPanel { Margin = new Thickness(0, 12, 0, 0), Children = { launch, runtime } });
+        actions.Children.Add(new WrapPanel { Children = { check, install } });
+
+        var nameBlock = new StackPanel { Margin = new Thickness(0, 0, 0, 14), VerticalAlignment = VerticalAlignment.Bottom };
+        nameBlock.Children.Add(new TextBlock
+        {
+            Text = "Larp More Better", FontFamily = (FontFamily)FindResource("Font.Display"), FontSize = 30,
+            FontWeight = FontWeights.Bold, Foreground = Themed("Text.Heading"), TextWrapping = TextWrapping.Wrap
+        });
+        nameBlock.Children.Add(Txt("Launch with Series S or Series X, get the runtime files, install or update.", 13, "Text.BodyMuted"));
+
+        var bannerContent = new Grid { Margin = new Thickness(20, 12, 16, 12) };
+        bannerContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        bannerContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        bannerContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        bannerContent.Children.Add(new Border
+        {
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 44, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6, 12, 6),
+            Background = Themed("Surface.Glass"), Child = pill
+        });
+        Grid.SetRow(nameBlock, 1);
+        bannerContent.Children.Add(nameBlock);
+        Grid.SetRow(actions, 2);
+        bannerContent.Children.Add(actions);
+
+        var banner = new Border
+        {
+            CornerRadius = new CornerRadius(16), MinHeight = (double)FindResource("Banner.Height"),
+            Background = Themed("Surface.Card"), Child = bannerContent
+        };
+        if (_keyArtCover != null) AddKeyArt(banner, nameBlock, _keyArtCover);
+
+        // ---- install folder and log --------------------------------------------------------------------------
+        var openFolder = LmbDockButton("\uE8B7", "Open");
+        openFolder.Margin = new Thickness(0);
+        openFolder.Click += (_, _) =>
+        {
+            try
+            {
+                Directory.CreateDirectory(LmbService.Root);
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{LmbService.Root}\"") { UseShellExecute = true });
+            }
+            catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception) { Say("Could not open the folder: " + ex.Message); }
+        };
+        var folderPath = new StackPanel();
+        folderPath.Children.Add(Txt("Installed in", 12, "Text.BodyMuted"));
+        var pathText = Txt(LmbService.Root, 13, "Text.Heading");
+        pathText.FlowDirection = FlowDirection.LeftToRight;
+        pathText.Margin = new Thickness(0);
+        folderPath.Children.Add(pathText);
+        var folderRow = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(openFolder, Dock.Right);
+        folderRow.Children.Add(openFolder);
+        folderRow.Children.Add(folderPath);
+        var folderBar = new Border
+        {
+            CornerRadius = new CornerRadius(16), Background = Themed("Surface.Card"), Padding = new Thickness(16, 12, 16, 12),
+            Margin = new Thickness(0, 12, 0, 0), Child = folderRow
+        };
+
+        var logCard = new Border
+        {
+            CornerRadius = new CornerRadius(16), Background = Themed("Surface.Card"), Padding = new Thickness(12),
+            Margin = new Thickness(0, 12, 0, 0), Child = log
+        };
+        Grid.SetRow(logCard, 2);
+
+        var panel = new Grid { Margin = new Thickness(20, 16, 20, 16) };
+        panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        Grid.SetRow(banner, 0);
+        Grid.SetRow(folderBar, 1);
+        panel.Children.Add(banner);
+        panel.Children.Add(folderBar);
+        panel.Children.Add(logCard);
+        return panel;
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>

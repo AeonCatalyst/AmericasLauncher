@@ -15,11 +15,13 @@ public partial class MainWindow
 {
     private const double ArtFeather = 0.26;   // the share of the picture that fades in from the banner's solid colour
     private bool _keyArtApplied;
+    private ImageSource? _keyArtCover;   // the same key art, reused by the LMB panel
 
     private void ApplyKeyArt(ImageSource cover)
     {
         if (_keyArtApplied) return;
         _keyArtApplied = true;
+        _keyArtCover = cover;
 
         foreach (var view in new FrameworkElement[] { LaunchView, CnfView, NvidiaView })
             view.Resources["Surface.BannerContent"] = Brushes.Transparent;
