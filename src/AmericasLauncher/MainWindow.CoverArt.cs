@@ -44,7 +44,7 @@ public partial class MainWindow
 
     /// <summary>The whole picture at the banner's right, at the banner's height, fading into a solid ground that carries
     /// the text. A banner too narrow for both shows the picture only as a faint background.</summary>
-    private static void AddKeyArt(Border banner, FrameworkElement text, ImageSource cover)
+    internal static void AddKeyArt(Border banner, FrameworkElement text, ImageSource cover)
     {
         var art = new Border
         {
