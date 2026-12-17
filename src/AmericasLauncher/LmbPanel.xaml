@@ -26,6 +26,7 @@
                                 <RowDefinition Height="Auto" MinHeight="36"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <!-- State -->
@@ -38,7 +39,7 @@
                                 </DockPanel>
                             </Border>
 
-                            <!-- Name and description -->
+                            <!-- Name and description, just above the console -->
                             <DockPanel Grid.Row="1" LastChildFill="False">
                                 <StackPanel x:Name="BannerText" DockPanel.Dock="Bottom" HorizontalAlignment="Left" MaxWidth="680">
                                     <TextBlock Text="Larp More Better" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}"
@@ -49,8 +50,8 @@
                                 </StackPanel>
                             </DockPanel>
 
-                            <!-- Console, actions and the version line -->
-                            <StackPanel Grid.Row="2" VerticalAlignment="Bottom">
+                            <!-- Console and Launch Game -->
+                            <StackPanel Grid.Row="2">
                                 <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -90,17 +91,20 @@
                                             Padding="20,10" MinWidth="150" Margin="0,0,10,8" FontSize="{StaticResource Type.BodyStrong}" Click="Launch_Click"/>
                                     <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime"
                                             Margin="0,0,10,8" ToolTip="Download the runtime files next to the game exe." Click="Runtime_Click"/>
-                                    <Border Style="{StaticResource ActionDock}" Margin="0,0,10,8">
-                                        <WrapPanel>
-                                            <Button x:Name="CheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
-                                                    ToolTip="Checks whether a newer release is available." Click="Check_Click"/>
-                                            <Button x:Name="InstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾"
-                                                    Click="Install_Click"/>
-                                        </WrapPanel>
-                                    </Border>
                                 </WrapPanel>
+                            </StackPanel>
 
-                                <WrapPanel Margin="0,2,0,0">
+                            <!-- At the bottom: updates and install, then the version line -->
+                            <StackPanel Grid.Row="3" Margin="0,4,0,0">
+                                <Border Style="{StaticResource ActionDock}" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                    <WrapPanel>
+                                        <Button x:Name="CheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
+                                                ToolTip="Checks whether a newer release is available." Click="Check_Click"/>
+                                        <Button x:Name="InstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾"
+                                                Click="Install_Click"/>
+                                    </WrapPanel>
+                                </Border>
+                                <WrapPanel>
                                     <TextBlock x:Name="VersionText" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.BodyMuted}"
                                                Text="Version: -" VerticalAlignment="Center" Margin="0,0,18,0" TextTrimming="CharacterEllipsis"/>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="-8,0,0,0">
@@ -149,5 +153,17 @@
                                  VerticalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas"
                                  FontSize="{StaticResource Type.Small}" Padding="16,12,12,8"/>
         </Border>
+
+        <!-- Install menu: the themed popup, as Vodka's Install menu -->
+        <Popup x:Name="InstallMenu" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+            <Border Style="{StaticResource MenuSurface}">
+                <StackPanel MinWidth="220">
+                    <Button x:Name="InstallLastButton" Style="{StaticResource MenuItemButton}" Content="Install last"
+                            Click="InstallLast_Click" ToolTip="The newest release."/>
+                    <Button x:Name="InstallPickButton" Style="{StaticResource MenuItemButton}" Content="Select Version"
+                            Click="InstallPick_Click" ToolTip="Pick a release from the list."/>
+                </StackPanel>
+            </Border>
+        </Popup>
     </Grid>
 </UserControl>

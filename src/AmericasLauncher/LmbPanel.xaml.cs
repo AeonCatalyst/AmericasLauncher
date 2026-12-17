@@ -18,9 +18,6 @@ public partial class LmbPanel : UserControl
     private readonly Func<string> _gameFolder;
     private readonly HttpClient _http;
     private readonly Func<List<LmbService.Release>, LmbService.Release?> _pickVersion;
-    private readonly ContextMenu _installMenu = new();
-    private readonly MenuItem _menuLast = new() { Header = "Install Last" };
-    private readonly MenuItem _menuPick = new() { Header = "Select version" };
     private bool _busy;
     private bool _xSeries;
 
@@ -41,22 +38,6 @@ public partial class LmbPanel : UserControl
 
         _xSeries = LmbSeriesX();
         ThumbOffset.X = _xSeries ? 100 : 0;
-
-        _installMenu.Items.Add(_menuLast);
-        _installMenu.Items.Add(_menuPick);
-        _menuLast.Click += (_, _) => _ = Run(async () =>
-        {
-            var releases = await LmbService.ListAsync(_http);
-            if (releases.Count == 0) throw new InvalidOperationException("No release was found.");
-            await Install(releases[0]);
-        });
-        _menuPick.Click += (_, _) => _ = Run(async () =>
-        {
-            var releases = await LmbService.ListAsync(_http);
-            if (releases.Count == 0) throw new InvalidOperationException("No release was found.");
-            var picked = _pickVersion(releases);
-            if (picked != null) await Install(picked);
-        });
 
         ShowState();
         Say(LmbService.IsInstalled
@@ -99,7 +80,7 @@ public partial class LmbPanel : UserControl
     {
         _busy = busy;
         LaunchButton.IsEnabled = RuntimeButton.IsEnabled = CheckButton.IsEnabled = InstallButton.IsEnabled = !busy;
-        _menuLast.IsEnabled = _menuPick.IsEnabled = !busy;
+        InstallLastButton.IsEnabled = InstallPickButton.IsEnabled = !busy;
     }
 
     private async Task Run(Func<Task> work)
@@ -175,8 +156,31 @@ public partial class LmbPanel : UserControl
 
     private void Install_Click(object sender, RoutedEventArgs e)
     {
-        _installMenu.PlacementTarget = InstallButton;
-        _installMenu.IsOpen = true;
+        InstallMenu.PlacementTarget = InstallButton;
+        InstallMenu.IsOpen = true;
+    }
+
+    private void InstallLast_Click(object sender, RoutedEventArgs e)
+    {
+        InstallMenu.IsOpen = false;
+        _ = Run(async () =>
+        {
+            var releases = await LmbService.ListAsync(_http);
+            if (releases.Count == 0) throw new InvalidOperationException("No release was found.");
+            await Install(releases[0]);
+        });
+    }
+
+    private void InstallPick_Click(object sender, RoutedEventArgs e)
+    {
+        InstallMenu.IsOpen = false;
+        _ = Run(async () =>
+        {
+            var releases = await LmbService.ListAsync(_http);
+            if (releases.Count == 0) throw new InvalidOperationException("No release was found.");
+            var picked = _pickVersion(releases);
+            if (picked != null) await Install(picked);
+        });
     }
 
     private void Check_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>

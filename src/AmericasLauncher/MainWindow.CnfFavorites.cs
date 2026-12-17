@@ -22,6 +22,7 @@ public partial class MainWindow
         (CnfCardBogdy, "victory-bogdy"),
         (CnfCardGimzzy, "cnf:gimzzy"),
         (CnfCardOriginal, "cnf:original"),
+        (CnfCardLmb, "cnf:lmb"),
     ];
 
     private bool IsCnfFavorite(string id) => _config.FavoriteRunnerIds.Contains(id, StringComparer.OrdinalIgnoreCase);
@@ -41,8 +42,8 @@ public partial class MainWindow
                 var star = new Button
                 {
                     Style = CnfStarStyle(card), Tag = id, Width = 24, Height = 24,
-                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-                    Margin = new Thickness(0, 4, 6, 0), Content = glyph,
+                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 6, 0), Content = glyph,
                 };
                 System.Windows.Automation.AutomationProperties.SetName(star, "Favourite");
                 star.SetResourceReference(Control.FontFamilyProperty, "Font.Icon");

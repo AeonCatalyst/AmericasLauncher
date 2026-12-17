@@ -101,8 +101,12 @@ public static class LmbService
             var extract = Path.Combine(work, "files");
             ZipFile.ExtractToDirectory(zip, extract);
             Directory.CreateDirectory(Root);
+            // The zip wraps everything in one folder (larp-more-better-vX-universal\): copy what is inside it, not the wrapper.
+            var source = extract;
+            while (Directory.GetFiles(source).Length == 0 && Directory.GetDirectories(source).Length == 1)
+                source = Directory.GetDirectories(source)[0];
             log("Copying files...");
-            CopyTree(extract, Root);
+            CopyTree(source, Root);
             File.WriteAllText(VersionFile, release.Version);
         }
         finally
