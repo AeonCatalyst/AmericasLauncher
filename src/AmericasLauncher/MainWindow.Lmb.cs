@@ -98,10 +98,13 @@ public partial class MainWindow
         var seriesX = LmbSeriesX();
         var pill = Txt("", 12, "Text.Heading");
         pill.Margin = new Thickness(0);
+        var versionLine = Txt("", 12, "Text.BodyMuted");
+        versionLine.Margin = new Thickness(0, 0, 18, 0);
         void ShowState()
         {
             var v = LmbService.InstalledVersion();
             pill.Text = v == null ? "Not installed" : $"Installed: v{v}";
+            versionLine.Text = v == null ? "Version: -" : $"Version: v{v}";
             RefreshLmbCard();
         }
         ShowState();
@@ -110,7 +113,7 @@ public partial class MainWindow
         {
             FlowDirection = FlowDirection.LeftToRight, Background = Brushes.Transparent,
             Foreground = Themed("Text.BodyMuted"), BorderThickness = new Thickness(0), IsReadOnly = true,
-            MinHeight = 160, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            MinHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         };
         void Say(string line) => Dispatcher.BeginInvoke(new Action(() => log.AppendLines(new[] { line })));
 
@@ -286,9 +289,25 @@ public partial class MainWindow
         var actions = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
         actions.Children.Add(consoleRow);
         actions.Children.Add(new WrapPanel { Margin = new Thickness(0, 12, 0, 0), Children = { launch, runtime } });
-        actions.Children.Add(new WrapPanel { Children = { check, install } });
+        actions.Children.Add(new Border
+        {
+            Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(6, 6, 6, 0), Background = Themed("Surface.Glass"),
+            Child = new WrapPanel { Children = { check, install } }
+        });
+        var github = new Button
+        {
+            Style = (Style)FindResource("LinkAction"), Content = "GitHub", Height = 28, Padding = new Thickness(8, 0, 8, 0),
+            FontSize = 12, ToolTip = "Open the Larp More Better GitHub page in your browser."
+        };
+        github.Click += (_, _) => ExternalLink.Open(LmbService.PageUrl);
+        actions.Children.Add(new WrapPanel { Margin = new Thickness(0, 8, 0, 0), Children = { versionLine, github } });
 
-        var nameBlock = new StackPanel { Margin = new Thickness(0, 0, 0, 14), VerticalAlignment = VerticalAlignment.Bottom };
+        var nameBlock = new StackPanel
+        {
+            Margin = new Thickness(0, 0, 0, 14), VerticalAlignment = VerticalAlignment.Bottom,
+            HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 680
+        };
         nameBlock.Children.Add(new TextBlock
         {
             Text = "Larp More Better", FontFamily = (FontFamily)FindResource("Font.Display"), FontSize = 30,
@@ -302,7 +321,7 @@ public partial class MainWindow
         bannerContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         bannerContent.Children.Add(new Border
         {
-            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 0, 44, 0), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 6, 12, 6),
             Background = Themed("Surface.Glass"), Child = pill
         });
@@ -318,9 +337,10 @@ public partial class MainWindow
         };
         if (_keyArtCover != null) AddKeyArt(banner, nameBlock, _keyArtCover);
 
-        // ---- install folder and log --------------------------------------------------------------------------
+        // ---- install folder (the same bar as Vodka's: icon, "Installed in", the path, Open) ------------------
         var openFolder = LmbDockButton("\uE8B7", "Open");
         openFolder.Margin = new Thickness(0);
+        openFolder.VerticalAlignment = VerticalAlignment.Center;
         openFolder.Click += (_, _) =>
         {
             try
@@ -330,28 +350,54 @@ public partial class MainWindow
             }
             catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception) { Say("Could not open the folder: " + ex.Message); }
         };
-        var folderPath = new StackPanel();
-        folderPath.Children.Add(Txt("Installed in", 12, "Text.BodyMuted"));
-        var pathText = Txt(LmbService.Root, 13, "Text.Heading");
-        pathText.FlowDirection = FlowDirection.LeftToRight;
-        pathText.Margin = new Thickness(0);
-        folderPath.Children.Add(pathText);
-        var folderRow = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(openFolder, Dock.Right);
-        folderRow.Children.Add(openFolder);
-        folderRow.Children.Add(folderPath);
+        var iconBox = new Border
+        {
+            Width = 40, Height = 40, CornerRadius = new CornerRadius(10), Background = Themed("Surface.Input"),
+            Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock
+            {
+                Text = "\uE8B7", FontFamily = (FontFamily)FindResource("Font.Icon"), FontSize = 16,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Foreground = Themed("Text.Muted")
+            }
+        };
+        var pathChip = new Border
+        {
+            Background = Themed("Surface.Input"), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 4, 8, 4),
+            HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 640, Margin = new Thickness(0, 4, 0, 0),
+            Child = new TextBlock
+            {
+                Text = LmbService.Root, FontSize = 12, Foreground = Themed("Text.BodyMuted"), TextTrimming = TextTrimming.CharacterEllipsis,
+                FlowDirection = FlowDirection.LeftToRight, ToolTip = LmbService.Root
+            }
+        };
+        var folderInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        folderInfo.Children.Add(Txt("Installed in", 12, "Text.BodyMuted"));
+        folderInfo.Children.Add(pathChip);
+        var folderGrid = new Grid();
+        folderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        folderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        folderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(folderInfo, 1);
+        Grid.SetColumn(openFolder, 2);
+        folderGrid.Children.Add(iconBox);
+        folderGrid.Children.Add(folderInfo);
+        folderGrid.Children.Add(openFolder);
         var folderBar = new Border
         {
-            CornerRadius = new CornerRadius(16), Background = Themed("Surface.Card"), Padding = new Thickness(16, 12, 16, 12),
-            Margin = new Thickness(0, 12, 0, 0), Child = folderRow
+            Style = (Style)FindResource("SubPageCard"), Padding = new Thickness(14, 10, 8, 10),
+            Margin = new Thickness(0, 12, 0, 0), Child = folderGrid
         };
 
+        // ---- log (the same card as Vodka's log) -------------------------------------------------------------
         var logCard = new Border
         {
-            CornerRadius = new CornerRadius(16), Background = Themed("Surface.Card"), Padding = new Thickness(12),
+            Style = (Style)FindResource("SubPageCard"), Padding = new Thickness(14, 10, 14, 10),
             Margin = new Thickness(0, 12, 0, 0), Child = log
         };
         Grid.SetRow(logCard, 2);
+        if (LmbService.IsInstalled) Say("Ready. Launch Game starts the selected console.");
+        else Say("Not installed yet. Press Install to download Larp More Better.");
 
         var panel = new Grid { Margin = new Thickness(20, 16, 20, 16) };
         panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
