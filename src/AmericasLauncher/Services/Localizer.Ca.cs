@@ -1671,13 +1671,13 @@ Uninstall this CNF runner from your device. ||| Desinstal·la aquest runner CNF 
 Delete FoxHound's installed files? ||| Voleu suprimir els fitxers instal·lats de FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| El llançador no ha baixat aquesta còpia, per això no la suprimeix.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Un temps més variat
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quan s'executa aquest mod, la configuració Weather fix pròpia de Vodka es desactiva.
 Weather Settings ||| Configuració del temps
 Opens VarIableWeather.ini in the mods folder. ||| Obre VarIableWeather.ini a la carpeta de mods.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| El temps arriba en períodes: temps bo del joc, i després temps inestable amb núvols, pluja, trons i tempestes. La instal·lació pregunta per a quin runner és. Weather Settings edita VarIableWeather.ini (durada dels períodes, variància, huracans).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Prem F8 al joc per obrir el menú de SixM. Tria un servidor per unir-te i jugar junts.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Prem F8 al joc per obrir el menú de FasterMP. Tria un servidor per unir-te i jugar junts.
 Host server ||| Allotja un servidor
 Opens the hosting guide. ||| Obre la guia d'allotjament.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijugador per a Larp: veuràs els altres, conduiràs, lluitaràs i parlaràs junts. La instal·lació pregunta per a quin runner és. Allotjar un servidor explica com n'executes un.

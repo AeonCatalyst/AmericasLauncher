@@ -3,6 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:AmericasLauncher.Controls"
              Background="Transparent">
+    <UserControl.Resources>
+        <!-- Copied from MainWindow.xaml: a UserControl cannot see the window's resources. -->
+        <Style x:Key="LogExportAction" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="FontFamily" Value="{DynamicResource Font.Icon}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Content" Value="&#xE8A5;"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}, TargetNullValue=''}"/>
+        </Style>
+    </UserControl.Resources>
     <!-- The Larp Based detail panel for Larp More Better: laid out like Vodka's (banner, Console switch, actions,
          install folder, log). The actions are in LmbPanel.xaml.cs. -->
     <Grid>

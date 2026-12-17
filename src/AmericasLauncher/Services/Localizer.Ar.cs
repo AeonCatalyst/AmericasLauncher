@@ -2168,13 +2168,13 @@ Edit your character in the game. Install asks which runner it is for. ||| عدّ
 Latest release: {0} ||| أحدث إصدار: {0}
 Could not read latest version. ||| تعذّرت قراءة أحدث إصدار.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| طقس أكثر تنوعًا
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| عند تشغيل هذا المود، يتم إيقاف إعداد Weather fix الخاص بـ Vodka.
 Weather Settings ||| إعدادات الطقس
 Opens VarIableWeather.ini in the mods folder. ||| يفتح VarIableWeather.ini في مجلد المودات.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| يأتي الطقس على شكل فترات: طقس صافٍ من اللعبة، ثم طقس متقلب من غيوم ومطر ورعد وعواصف. يسأل التثبيت لأي مشغّل هو. إعدادات الطقس تعدّل VarIableWeather.ini (مدة الفترات، والتقلب، والأعاصير).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| اضغط F8 في اللعبة لفتح قائمة SixM. اختر خادمًا للانضمام واللعب معًا.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| اضغط F8 في اللعبة لفتح قائمة FasterMP. اختر خادمًا للانضمام واللعب معًا.
 Host server ||| استضافة خادم
 Opens the hosting guide. ||| يفتح دليل الاستضافة.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| تعدد لاعبين للعبة Larp: شاهدوا بعضكم، وقودوا، وقاتلوا وتحدثوا معًا. يسأل التثبيت لأي مشغّل هو. استضافة خادم تشرح كيفية تشغيل الخادم.
@@ -2274,7 +2274,7 @@ The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target
 Installed {0} to {1}. ||| تم تثبيت {0} في {1}.
 Removed from {0}. ||| تمت الإزالة من {0}.
 No {0} in {1}. ||| لا يوجد {0} في {1}.
-Delete SixM from {0}? ||| حذف SixM من {0}؟
+Delete FasterMP from {0}? ||| حذف FasterMP من {0}؟
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| حذف VarIable Weather Everywhere من {0}؟ ستُحذف أيضًا إعداداته في VarIableWeather.ini.
 New Setup: {0} ||| إعداد جديد: {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| المشغّل: {0}. اضغط «البحث عن تحديث»، ثم «العب Series S» أو «العب Series X».

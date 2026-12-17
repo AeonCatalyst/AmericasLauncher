@@ -3310,7 +3310,7 @@
                                             </Border>
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="SixM" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="FasterMP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
@@ -3603,7 +3603,7 @@
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="SixmInstallMenu_Click"/>
                                                     <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock Text="SixM" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="FasterMP" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Multiplayer" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
                                                     </StackPanel>
                                                 </DockPanel>
@@ -3615,7 +3615,7 @@
                                                         </StackPanel>
                                                     </Border>
                                                 </Popup>
-                                                <TextBlock Text="Press F8 in the game to open the SixM menu. Choose a server to join and play together." FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                                                <TextBlock Text="Press F8 in the game to open the FasterMP menu. Choose a server to join and play together." FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,14,0,0"/>
                                                 <Border Background="{DynamicResource Surface.Inset}" CornerRadius="12" Padding="16,14" Margin="0,18,0,0">
                                                     <StackPanel>
                                                         <TextBlock x:Name="SixmRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>

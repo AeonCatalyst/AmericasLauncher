@@ -1904,13 +1904,13 @@ Uninstall this CNF runner from your device. ||| Dezinstalează acest runner CNF 
 Delete FoxHound's installed files? ||| Ștergi fișierele instalate ale FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| Lansatorul nu a descărcat această copie, așa că nu o șterge.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Vreme mai variată
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Când rulează acest mod, setarea proprie Weather fix a Vodka este dezactivată.
 Weather Settings ||| Setări vreme
 Opens VarIableWeather.ini in the mods folder. ||| Deschide VarIableWeather.ini din folderul de moduri.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Vremea vine în perioade: întâi vremea jocului, apoi vreme instabilă, cu nori, ploaie, tunete și furtuni. Instalarea întreabă pentru ce runner este. Setări vreme editează VarIableWeather.ini (durata perioadelor, variație, uragane).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Apasă F8 în joc ca să deschizi meniul SixM. Alege un server și jucați împreună.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Apasă F8 în joc ca să deschizi meniul FasterMP. Alege un server și jucați împreună.
 Host server ||| Găzduiește un server
 Opens the hosting guide. ||| Deschide ghidul de găzduire.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer pentru Larp: vă vedeți, conduceți, luptați și vorbiți împreună. Instalarea întreabă pentru ce runner este. Găzduiește un server explică cum rulezi unul.

@@ -1675,13 +1675,13 @@ Uninstall this CNF runner from your device. ||| Disinstalla questo runner CNF da
 Delete FoxHound's installed files? ||| Eliminare i file installati di FoxHound?
 The launcher did not download this copy, so it does not delete it. ||| Il launcher non ha scaricato questa copia, quindi non la elimina.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Meteo più variato
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quando questa mod è in esecuzione, l'impostazione Weather fix di Vodka viene disattivata.
 Weather Settings ||| Impostazioni meteo
 Opens VarIableWeather.ini in the mods folder. ||| Apre VarIableWeather.ini nella cartella dei mod.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| Il meteo arriva a periodi: prima il meteo del gioco, poi un meteo instabile di nuvole, pioggia, tuoni e tempeste. L'installazione chiede per quale runner è. Impostazioni meteo modifica VarIableWeather.ini (durata dei periodi, variabilità, uragani).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Premi F8 nel gioco per aprire il menu di SixM. Scegli un server per giocare insieme.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Premi F8 nel gioco per aprire il menu di FasterMP. Scegli un server per giocare insieme.
 Host server ||| Ospita un server
 Opens the hosting guide. ||| Apre la guida all'hosting.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multiplayer per Larp: vedersi, guidare, combattere e parlare insieme. L'installazione chiede per quale runner è. Ospita un server spiega come avviarne uno.

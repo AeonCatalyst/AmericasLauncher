@@ -1936,7 +1936,7 @@ Installed {0} to {1}. ||| {0} installé dans {1}.
 Removed from {0}. ||| Retiré de {0}.
 Keeps your best save in {0} backup slots. ||| Garde votre meilleure sauvegarde dans {0} emplacements.
 No {0} in {1}. ||| Pas de {0} dans {1}.
-Delete SixM from {0}? ||| Supprimer SixM de {0} ?
+Delete FasterMP from {0}? ||| Supprimer FasterMP de {0} ?
 Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| Supprimer VarIable Weather Everywhere de {0} ? Ses réglages VarIableWeather.ini sont supprimés aussi.
 New Setup: {0} ||| Nouvelle configuration : {0}
 Runner: {0}. Check Update, then Play Series S or Series X. ||| Runner : {0}. Vérifier les mises à jour, puis Jouer en Series S ou Series X.
@@ -1989,13 +1989,13 @@ Uninstall this CNF runner from your device. ||| Désinstaller ce runner CNF de v
 Delete FoxHound's installed files? ||| Supprimer les fichiers installés de FoxHound ?
 The launcher did not download this copy, so it does not delete it. ||| Le lanceur n'a pas téléchargé cette copie, il ne la supprime donc pas.
 VarIable Weather Everywhere ||| VarIable Weather Everywhere
-SixM ||| SixM
+FasterMP ||| FasterMP
 More varied weather ||| Une météo plus variée
 When this mod runs, Vodka's own Weather fix setting is turned off. ||| Quand ce mod tourne, l'option Weather fix propre à Vodka est désactivée.
 Weather Settings ||| Paramètres météo
 Opens VarIableWeather.ini in the mods folder. ||| Ouvre VarIableWeather.ini dans le dossier des mods.
 Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes). ||| La météo vient par périodes : d'abord la météo du jeu, puis une météo instable faite de nuages, pluie, tonnerre et orages. L'installation demande pour quel runner elle est. Paramètres météo modifie VarIableWeather.ini (durée des périodes, variance, ouragans).
-Press F8 in the game to open the SixM menu. Choose a server to join and play together. ||| Appuyez sur F8 dans le jeu pour ouvrir le menu SixM. Choisissez un serveur pour jouer ensemble.
+Press F8 in the game to open the FasterMP menu. Choose a server to join and play together. ||| Appuyez sur F8 dans le jeu pour ouvrir le menu FasterMP. Choisissez un serveur pour jouer ensemble.
 Host server ||| Héberger un serveur
 Opens the hosting guide. ||| Ouvre le guide d'hébergement.
 Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server. ||| Multijoueur pour Larp : se voir, conduire, combattre et discuter ensemble. L'installation demande pour quel runner elle est. Héberger un serveur explique comment en lancer un.

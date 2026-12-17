@@ -9,7 +9,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Shared by the mods that install a file into a runner's mods folder (VarIable Weather, SixM): which runners
+/// Shared by the mods that install a file into a runner's mods folder (VarIable Weather, FasterMP): which runners
 /// they are offered for, where each runner's mods folder is, and the GitHub release helpers.
 /// Modmee and the others keep their own runner lists; these five are the runners the new mods support.
 /// </summary>
