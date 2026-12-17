@@ -86,7 +86,7 @@ public partial class LmbPanel : UserControl
         StatusText.Text = text;
         StatusText.SetResourceReference(TextBlock.ForegroundProperty, key);
         StatusDot.Visibility = installed == null ? Visibility.Collapsed : Visibility.Visible;
-        StatusDot.SetResourceReference(Shape.FillProperty, key);
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, key);
 
         VersionText.Text = installed == null ? "Version: -" : $"Version: v{installed}";
         PathText.Text = LmbService.Root;
