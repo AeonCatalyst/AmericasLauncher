@@ -414,6 +414,37 @@ public partial class MainWindow
         else LocBox.Show("The save folder is gone. Start Vodka once, then press Refresh.", "Open save folder", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+    private string? _lmbSavesFolder;
+
+    /// <summary>LMB keeps its data in %LOCALAPPDATA%\larp-more-better\data\7952987A\saves (the title folder is found as for the others).</summary>
+    private static string LmbDataHome() => Path.Combine(LmbService.Root, "data");
+
+    private void RefreshLmbSavePage()
+    {
+        if (SaveLmbPathBox == null) return;
+        var data = LmbDataHome();
+        _lmbSavesFolder = FindSavesFolderIn(data);
+        SaveLmbOpenButton.IsEnabled = _lmbSavesFolder != null;
+        if (_lmbSavesFolder == null)
+        {
+            SaveLmbPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");
+            SaveLmbInfoText.Text = "Not found yet. Run Configure and start the game once so its data\\TITLE_ID\\saves folder is created, then press Refresh.";
+            SaveLmbInfoText.Visibility = Visibility.Visible;
+            return;
+        }
+        SaveLmbPathBox.Text = _lmbSavesFolder;
+        SaveLmbInfoText.Visibility = Visibility.Collapsed;
+    }
+
+    private void SaveLmbRefresh_Click(object sender, RoutedEventArgs e) => RefreshLmbSavePage();
+
+    private void SaveLmbOpen_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshLmbSavePage();
+        if (_lmbSavesFolder != null && Directory.Exists(_lmbSavesFolder)) OpenFolder(_lmbSavesFolder);
+        else LocBox.Show("The save folder is gone. Start the game once, then press Refresh.", "Open save folder", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void RefreshVictorySavePage()
     {
         if (SaveVicPathBox == null) return;

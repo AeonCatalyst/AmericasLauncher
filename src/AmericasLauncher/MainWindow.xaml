@@ -3113,6 +3113,21 @@
                                                     <StackPanel>
                                                         <DockPanel>
                                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                <Button Style="{StaticResource FolderRowButton}" x:Name="SaveLmbOpenButton" Tag="&#xE838;" ToolTip="Open save folder" Click="SaveLmbOpen_Click"/>
+                                                                <Button Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SaveLmbRefresh_Click"/>
+                                                            </StackPanel>
+                                                            <Ellipse Style="{StaticResource FolderDot}" Tag="{Binding IsEnabled, ElementName=SaveLmbOpenButton}"/>
+                                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource FolderRowInfo}" ToolTip="Found automatically: %LOCALAPPDATA%\larp-more-better\data\&lt;TITLE_ID&gt;\saves. The folder cannot be changed here."/>
+                                                            <TextBlock Text="Larp More Better Save folder" Style="{StaticResource FolderRowTitle}" TextWrapping="Wrap"/>
+                                                        </DockPanel>
+                                                        <controls:PathChip x:Name="SaveLmbPathBox" Margin="20,6,0,0"/>
+                                                        <TextBlock x:Name="SaveLmbInfoText" Style="{StaticResource FolderRowNote}" Foreground="{DynamicResource Status.Attention}" Margin="20,6,0,0" Visibility="Collapsed"/>
+                                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource FolderListRow}">
+                                                    <StackPanel>
+                                                        <DockPanel>
+                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                                 <Button Style="{StaticResource FolderRowButton}" x:Name="CnfSaveOpenButton" Tag="&#xE838;" ToolTip="Open save folder" Click="CnfSaveOpen_Click"/>
                                                                 <Button Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="CnfSaveRefresh_Click"/>
                                                             </StackPanel>

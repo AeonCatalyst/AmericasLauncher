@@ -109,6 +109,7 @@ public partial class MainWindow
             ? "" : path;
         _configService.Save(_config);
         RefreshVodkaSavePage();
+        RefreshLmbSavePage();
         RefreshModsPage();
         UpdateAutoSaveButtons();
         RefreshLocationBars();
