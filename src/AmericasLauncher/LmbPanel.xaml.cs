@@ -171,17 +171,10 @@ public partial class LmbPanel : UserControl
         Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     });
 
-    private void Runtime_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>
-    {
-        var script = Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
-        if (!File.Exists(script)) throw new FileNotFoundException("get-runtimes.ps1 is missing from the launcher folder.", script);
-        if (!Directory.Exists(LmbService.BinDir)) throw new InvalidOperationException("Install Larp More Better first.");
-        Say("Downloading runtime files...");
-        var code = await ProcessRunner.RunAsync("powershell.exe",
-            $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Destination \"{LmbService.BinDir}\"",
-            LmbService.Root, Say);
-        Say(code == 0 ? "Runtime files are ready." : $"Runtime download failed (exit code {code}).");
-    });
+    /// <summary>Raised when Runtime is pressed; the window shows the runtime files dialog.</summary>
+    public event Action? RuntimeRequested;
+
+    private void Runtime_Click(object sender, RoutedEventArgs e) => RuntimeRequested?.Invoke();
 
     private void Install_Click(object sender, RoutedEventArgs e)
     {

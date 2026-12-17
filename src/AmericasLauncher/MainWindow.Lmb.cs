@@ -83,6 +83,7 @@ public partial class MainWindow
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion);
         panel.StateChanged += RefreshLmbCard;
         panel.GameSettingsRequested += ShowLmbGameSettings;
+        panel.RuntimeRequested += ShowLmbRuntimeDialog;
         panel.ExportRequested += () => ExportLog_Click(new System.Windows.Controls.Button { Tag = panel.Output }, new RoutedEventArgs());
         _lmbPanel = panel;
         CnfDetailScroll.Visibility = Visibility.Collapsed;
@@ -190,6 +191,102 @@ public partial class MainWindow
         };
         var scroll = new System.Windows.Controls.ScrollViewer { Content = rows, Height = 480, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
         win.Content = DialogLayout(new UIElement[] { scroll, status }, save, close);
+        win.ShowDialog();
+    }
+
+    /// <summary>
+    /// The runtime files for LMB, like Vodka's dialog: one row per file with Install or Reinstall, and "Download all" on top.
+    /// The files come from LMB's own get-runtimes.ps1 and go into its bin folder, next to larp.exe.
+    /// </summary>
+    private void ShowLmbRuntimeDialog()
+    {
+        if (!LmbService.IsInstalled || !Directory.Exists(LmbService.BinDir))
+        {
+            LocBox.Show("Install Larp More Better first.", "Runtime - Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var script = Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
+        var win = NewDialog("Runtime - Larp More Better", 580, 600);
+        var rows = new System.Windows.Controls.StackPanel();
+        var status = Txt("", 12, "Text.BodyMuted");
+        var busy = false;
+        var downloadAll = new System.Windows.Controls.Button
+        {
+            Content = "Download all", Style = (Style)FindResource("PatriotBlueButton"),
+            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Left
+        };
+        var close = new System.Windows.Controls.Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+
+        async System.Threading.Tasks.Task RunAsync(string[] keys)
+        {
+            busy = true;
+            Refresh();
+            status.Text = "Downloading...";
+            try
+            {
+                // -Command gives the script a real array for -Components (-File would pass one string)
+                string Q(string v) => "'" + v.Replace("'", "''") + "'";
+                var components = string.Join(",", keys.Select(Q));
+                var command = $"& {Q(script)} -Destination {Q(LmbService.BinDir)} -Components {components}";
+                var code = await ProcessRunner.RunAsync("powershell.exe",
+                    $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"",
+                    LmbService.Root, line => win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)));
+                status.Text = code == 0 ? $"Done. The runtime files are in {LmbService.BinDir}." : $"Did not finish (exit code {code}). Check the log.";
+            }
+            catch (Exception ex)
+            {
+                status.Text = ex.Message;
+            }
+            finally
+            {
+                busy = false;
+                Refresh();
+            }
+        }
+
+        void Refresh()
+        {
+            downloadAll.IsEnabled = !busy;
+            rows.Children.Clear();
+            foreach (var runtime in VodkaRuntimes)
+            {
+                if (runtime.Key == DlssNeuralRendering.Key) continue;
+                var installed = File.Exists(Path.Combine(LmbService.BinDir, MarkerOf(runtime)));
+                var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 8) };
+                grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });
+                grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });
+                var label = Txt(runtime.Label, 12.5, "Text.Body");
+                label.VerticalAlignment = VerticalAlignment.Center;
+                grid.Children.Add(label);
+                var state = Txt(installed ? "Installed" : "Missing", 12, installed ? "Status.Success" : "Status.Attention");
+                state.FontWeight = FontWeights.SemiBold;
+                state.VerticalAlignment = VerticalAlignment.Center;
+                state.Margin = new Thickness(10, 0, 10, 0);
+                System.Windows.Controls.Grid.SetColumn(state, 1);
+                grid.Children.Add(state);
+                var install = new System.Windows.Controls.Button
+                {
+                    Content = installed ? "Reinstall" : "Install", Style = (Style)FindResource("SecondaryButton"),
+                    Padding = new Thickness(12, 4, 12, 4), IsEnabled = !busy
+                };
+                var key = runtime.Key;
+                install.Click += async (_, _) => await RunAsync(new[] { key });
+                System.Windows.Controls.Grid.SetColumn(install, 2);
+                grid.Children.Add(install);
+                rows.Children.Add(grid);
+            }
+        }
+
+        downloadAll.Click += async (_, _) => await RunAsync(VodkaRuntimes.Select(r => r.Key).Where(k => k != DlssNeuralRendering.Key).ToArray());
+        Refresh();
+        win.Content = DialogLayout(new UIElement[]
+        {
+            Txt("Download the runtime files for Larp More Better. \"Download all\" puts every file in its bin folder, next to larp.exe.", 13, "Text.Heading"),
+            downloadAll,
+            new System.Windows.Controls.ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto },
+            status
+        }, close);
         win.ShowDialog();
     }
 }
