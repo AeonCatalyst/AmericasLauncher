@@ -2571,6 +2571,24 @@
                                     </StackPanel>
                                 </Grid>
                             </Button>
+                            <Button x:Name="CnfCardLmb" Style="{StaticResource CnfVariantCard}" Click="CnfCardLmb_Click" AutomationProperties.Name="Larp More Better">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
+                                        <Border x:Name="CnfCardLmbTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
+                                        <TextBlock x:Name="CnfCardLmbIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
+                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="LMB" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="Larp More Better" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
                             <Button x:Name="CnfCardBogdy" Style="{StaticResource CnfVariantCard}" Click="CnfCardBogdy_Click" AutomationProperties.Name="VIctory - Bogdy">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
