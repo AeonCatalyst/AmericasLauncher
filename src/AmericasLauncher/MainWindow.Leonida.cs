@@ -20,7 +20,7 @@ public partial class MainWindow
 {
     /// <summary>The runners the card offers, by their names in MenyooRunners().</summary>
     private static readonly string[] LeonidaRunnerNames =
-        ["Vodka", "Vodka-RDNA", "Project-Kovak", "VIctory - Bogdy", "Larpcity (Community)", "Larp-AMD"];
+        ["Vodka", "Vodka-RDNA", "VIctory - Bogdy", "Larpcity (Community)", "Larp-AMD"];
 
     private bool _lxBusy;
 
@@ -101,18 +101,27 @@ public partial class MainWindow
             var release = await LeonidaService.LatestAsync(http);
             var work = Path.Combine(Path.GetTempPath(), "AmericasLauncher", "leonida");
             var package = await LeonidaService.DownloadAndExtractAsync(http, release, work, Log);
+            var failures = new List<string>();
             foreach (var runner in list)
             {
                 var exe = ExeOf(runner);
                 var dir = runner.ExeDir();
                 if (exe == null || dir == null || !File.Exists(exe)) continue;
-                Log($"Leonida Exchange: installing {release.Tag} for {runner.Name}...");
-                await LeonidaService.InstallAsync(package, runner.Name, dir, exe, release.Tag, Log);
+                LeonidaStatusText.Text = $"Installing {release.Tag} for {runner.Name}...";
+                var (ok, detail) = await LeonidaService.InstallAsync(package, runner.Name, dir, exe, release.Tag, Log);
+                if (!ok) failures.Add($"{runner.Name}:{Environment.NewLine}{detail}");
+            }
+            if (failures.Count > 0)
+            {
+                LocBox.Show(string.Join(Environment.NewLine + Environment.NewLine, failures),
+                    "Leonida Exchange: install stopped", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         catch (Exception ex)
         {
             Log("ERROR: Leonida Exchange: " + ex.Message);
+            LocBox.Show("Leonida Exchange could not be installed:" + Environment.NewLine + ex.Message,
+                "Leonida Exchange", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {

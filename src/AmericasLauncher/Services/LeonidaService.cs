@@ -128,7 +128,7 @@ public static class LeonidaService
     /// Runs the release's Install.ps1 for one runner exe, then records what it wrote. The installer itself refuses
     /// (and rolls back) when the game is open or the runner is not a supported VISE runner.
     /// </summary>
-    public static async Task<bool> InstallAsync(string packageDir, string runner, string runnerDir, string exePath, string tag, Action<string> log)
+    public static async Task<(bool Ok, string Detail)> InstallAsync(string packageDir, string runner, string runnerDir, string exePath, string tag, Action<string> log)
     {
         var candidates = FixedFiles.Concat(LibFiles(packageDir)).ToList();
         var existing = LoadManifest(runner);
@@ -137,12 +137,19 @@ public static class LeonidaService
         var backupsBefore = Directory.Exists(backupsRoot) ? Directory.GetDirectories(backupsRoot).ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
 
         var script = Path.Combine(packageDir, "Install.ps1");
+        var output = new List<string>();
         int code = await ProcessRunner.RunAsync("powershell.exe",
-            $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Runner \"{exePath}\"", packageDir, log);
+            $"-NoProfile -ExecutionPolicy Bypass -File \"{script}\" -Runner \"{exePath}\"", packageDir, line =>
+            {
+                lock (output) output.Add(line);
+                log(line);
+            });
         if (code != 0)
         {
             log($"ERROR: Leonida Exchange install for {runner} failed (exit {code}).");
-            return false;
+            string last;
+            lock (output) last = string.Join(Environment.NewLine, output.Where(l => l.Trim().Length > 0).TakeLast(12));
+            return (false, string.IsNullOrWhiteSpace(last) ? $"The installer stopped with exit code {code}." : last);
         }
 
         var backupDir = Directory.Exists(backupsRoot)
@@ -165,7 +172,7 @@ public static class LeonidaService
         }
         SaveManifest(manifest);
         log($"Leonida Exchange {tag} installed for {runner}.");
-        return true;
+        return (true, "");
     }
 
     private static IEnumerable<string> LibFiles(string packageDir)
