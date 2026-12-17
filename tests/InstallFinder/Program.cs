@@ -62,6 +62,30 @@ try
     Check(InstallFinder.Find("victory-bogdy", Dir("built"), repositories) != null, "a source runner can");
     Check(InstallFinder.Find("custom", Dir("loose"), repositories) != null, "a custom slot takes what was picked");
 
+    // A custom runner whose program is named like its repository (#1033), as its release and as a checkout.
+    var tequila = new Dictionary<string, string>(repositories) { ["custom2"] = "https://github.com/recompdev/tequila.git/" };
+    foreach (var name in new[] { "tequila.exe", "tequila-launcher.exe", "SDL3.dll" }) Put("own", "Tequila", name);
+    var own = InstallFinder.Find("custom2", Dir("own", "Tequila"), tequila);
+    Check(own?.Folder == Dir("own", "Tequila") && own.Exe == Dir("own", "Tequila", "tequila.exe"), "tequila.exe, not its launcher");
+    Check(InstallFinder.Find("custom2", Dir("own"), tequila)?.Exe == own!.Exe, "the parent of a custom runner's folder");
+    Check(InstallFinder.Find("custom", Dir("own", "Tequila"), tequila) == null, "another custom slot does not take it by itself");
+    Check(InstallFinder.Identify(Dir("own", "Tequila"), tequila) is [{ RunnerId: "custom2" }], "dropping the folder finds it");
+    Put("own-src", "target", "release", "tequila.exe");
+    Check(InstallFinder.Find("custom2", Dir("own-src"), tequila) is { } checkout && checkout.Folder == Dir("own-src")
+          && checkout.Exe == Dir("own-src", "target", "release", "tequila.exe"), "a custom runner built from source");
+    foreach (var url in new[] { "", "https://github.com/someone/vodka", "https://example.com/a/b?c", "/" })
+        Check(InstallFinder.Identify(Dir("games", "Vodka release"), new Dictionary<string, string> { ["custom"] = url })
+            is [{ RunnerId: "vodka" }], "a custom address does not take another runner's name: " + url);
+
+    // Any other name is the player's choice.
+    string[] Programs(params string[] parts) => InstallFinder.Programs(Dir(parts)).Select(f => Path.GetFileName(f)!).Order().ToArray();
+    Check(Programs("own", "Tequila") is ["tequila.exe"], "the only program, without the launcher");
+    foreach (var name in new[] { "mine.exe", "setup.exe", "unins000.exe", "game_scarlett_master.exe", "readme.txt" }) Put("other", name);
+    Check(InstallFinder.Find("custom", Dir("other"), tequila) == null && Programs("other") is ["mine.exe"], "an unexpected name is offered, not taken");
+    Put("other", "second.exe");
+    Check(Programs("other") is ["mine.exe", "second.exe"], "several programs");
+    Check(Programs("missing").Length == 0 && Programs("cnf-empty").Length == 0, "nothing to offer");
+
     // CNF variants come from what the build says, never from a folder that merely mentions amd.
     foreach (var (folder, build) in new[]
              {

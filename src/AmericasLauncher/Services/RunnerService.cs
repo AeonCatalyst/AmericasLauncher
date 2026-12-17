@@ -311,7 +311,7 @@ public sealed class RunnerService
     {
         var exes = Directory.GetFiles(root, "*.exe", SearchOption.AllDirectories)
             .Select(f => new FileInfo(f))
-            .Where(f => !IsHelperExe(f.Name))
+            .Where(f => !InstallFinder.IsHelperExe(f.Name))
             .OrderBy(f => Path.GetRelativePath(root, f.FullName).Count(c => c == Path.DirectorySeparatorChar))   // shallowest first
             .ToList();
         if (exes.Count == 0) return null;
@@ -319,13 +319,6 @@ public sealed class RunnerService
         var pick = exes.FirstOrDefault(f => wanted.Any(w => w.Length > 4 && string.Equals(f.Name, w, StringComparison.OrdinalIgnoreCase)))
                    ?? exes.OrderByDescending(f => f.Length).First();
         return Path.GetRelativePath(root, pick.FullName);
-    }
-
-    private static bool IsHelperExe(string name)
-    {
-        var n = name.ToLowerInvariant();
-        return n.StartsWith("unins") || n.StartsWith("vc_redist") || n.Contains("setup") || n.Contains("installer")
-               || n.Contains("crashpad") || n.Contains("crash_handler") || n.Contains("updater");
     }
 
     /// <summary>
