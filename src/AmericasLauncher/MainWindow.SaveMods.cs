@@ -119,6 +119,7 @@ public partial class MainWindow
     {
         if (ModsPathBox == null) return;
         RefreshWorldSmithPanel();
+        RefreshLeonidaPanel();
         RefreshMenyooPanel();
         RefreshKerosenePanel();
         RefreshAchievementsPanel();
