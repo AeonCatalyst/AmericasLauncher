@@ -3260,93 +3260,80 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <!-- Two mods side by side: each one is 280 wide (272 plus its 8 px gap) -->
+                                    <!-- Groups: Trainers, Multiplayer, Game Extension and Fix. Two mods side by side in each group (280 each: 272 plus its 8 px gap) -->
+                                    <StackPanel>
+                                    <TextBlock Text="Trainers" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,0,0,6"/>
                                     <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickWorldSmith" GroupName="ModPicks" Style="{StaticResource ModPickCard}" IsChecked="True" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.WorldSmith}"><TextBlock Text="&#xE90F;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE90F;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="World Smith Trainer VI" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=WorldSmithRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    <RadioButton x:Name="ModPickTrueKeys" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
-                                        <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.TrueKeys}"><TextBlock Text="&#xE765;" Style="{StaticResource ModTileGlyph}"/></Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Truekeys for Vodka" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Text, ElementName=TrueKeysStatusText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                        </DockPanel>
-                                    </RadioButton>
                                     <RadioButton x:Name="ModPickMenyoo" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Menyoo}"><TextBlock Text="&#xE700;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE700;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Menyoo DX12" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=MenyooRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    <RadioButton x:Name="ModPickRadio" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
-                                        <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Radio}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}"/></Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Vise Mod + Custom Radio" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Text, ElementName=RadioRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                        </DockPanel>
-                                    </RadioButton>
                                     <RadioButton x:Name="ModPickModmee" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Modmee}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Modmee Character Editor" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=ModmeeRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    <RadioButton x:Name="ModPickAchievements" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
-                                        <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Achievements}"><TextBlock Text="&#xE734;" Style="{StaticResource ModTileGlyph}"/></Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="SumoNoir Achievements" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Text, ElementName=AchievementsRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                        </DockPanel>
-                                    </RadioButton>
                                     <RadioButton x:Name="ModPickKerosene" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Kerosene}"><TextBlock Text="&#xE945;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE945;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Kerosene" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=KeroseneRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    <RadioButton x:Name="ModPickVarIable" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                    <RadioButton x:Name="ModPickViceX" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Right" Tag="new:varweather" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
-                                            </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.VarIable}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE8D7;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="VarIable Weather Everywhere" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding Text, ElementName=VarIableRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="ViceX" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=ViceXRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
+                                    </WrapPanel>
+                                    <TextBlock Text="Multiplayer" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickSixm" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
                                             <Border DockPanel.Dock="Right" Tag="new:sixm" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                             </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="FasterMP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
+                                    </WrapPanel>
+                                    <TextBlock Text="Game Extension and Fix" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    <WrapPanel ItemWidth="280">
+                                    <RadioButton x:Name="ModPickRadio" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Radio}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Custom Radio with Vise Mod" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Text, ElementName=RadioRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
                                     <RadioButton x:Name="ModPickLeonida" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
@@ -3370,16 +3357,38 @@
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    <RadioButton x:Name="ModPickViceX" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                    <RadioButton x:Name="ModPickVarIable" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.ViceX}"><TextBlock Text="&#xE8D7;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Right" Tag="new:varweather" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                            </Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.VarIable}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="ViceX" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding Text, ElementName=ViceXRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="VarIable Weather Everywhere" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=VarIableRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
+                                    <RadioButton x:Name="ModPickTrueKeys" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.TrueKeys}"><TextBlock Text="&#xE765;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Truekeys for Vodka" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Text, ElementName=TrueKeysStatusText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModPickAchievements" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Achievements}"><TextBlock Text="&#xE734;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="SumoNoir Achievements" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Text, ElementName=AchievementsRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
                                     </WrapPanel>
+                                    </StackPanel>
                                 </ScrollViewer>
                                 <Border Grid.Column="2" Style="{StaticResource FolderListCard}">
                                     <DockPanel>
@@ -3400,7 +3409,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="WorldSmithInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="WorldSmithInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.WorldSmith}"><TextBlock Text="&#xE90F;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE90F;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="World Smith Trainer VI" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Trainer" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3431,7 +3440,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Installs worldsmith.dll into the runners you choose: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Community CNF-Larp and Larp-AMD. Original CNF is not included. Note: For Vodka and Vodka-RDNA, the mod only loads when started from AmericasLauncher." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="World Smith Trainer VI adds a trainer menu with options you switch on from inside the game. Installs worldsmith.dll" TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3468,7 +3477,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="This About section explains what Leonida Exchange is and what its buttons do. It is a trading mod for the game; Install adds it to the runner you choose, Update moves installed copies to the newest release, and Delete removes it again. GitHub opens the project page with its source, release notes and bug reports, so you can read what the mod changes before you install it." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Leonida Exchange is a trading mod for the game. Install adds it to the runner you choose, Update moves installed copies to the newest release, and Delete removes it again. GitHub opens the project page with its source, release notes and bug reports." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Installs Leonida Exchange 1.1.0 (VISE 0.6.0) into the runner you choose: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community) or Larp-AMD. Needs game build 1.0.2.1. The author's compatibility list does not include VIctory - Bogdy, so it is not tested there. Close the game before you install or delete." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Delete removes only the files the launcher installed and restores the files it replaced. Your saves and LeonidaExchange.history are kept." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
@@ -3533,7 +3542,7 @@
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="MenyooInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="MenyooInstall_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Menyoo}"><TextBlock Text="&#xE700;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE700;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Menyoo DX12" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Trainer and co-op menu" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3557,7 +3566,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Spawn vehicles and characters, change player and world options, and play together online in co-op sessions. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3568,7 +3577,7 @@
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="RadioInstallMenu_Click"/>
                                                     <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Radio}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock Text="Vise Mod + Custom Radio" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="Custom Radio with Vise Mod" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Radio" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
                                                     </StackPanel>
                                                 </DockPanel>
@@ -3606,7 +3615,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ModmeeInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ModmeeInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Modmee}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Modmee Character Editor" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Character editor" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3638,7 +3647,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Edit your character in the game. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Character editor: change your character's looks in the game, such as body, face and outfit. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailVarIable" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3683,7 +3692,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="SixmInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="SixmInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="FasterMP" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Multiplayer" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3758,7 +3767,7 @@
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ViceXInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ViceXInstall_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.ViceX}"><TextBlock Text="&#xE8D7;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE8D7;" Style="{StaticResource ModTileGlyph}"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="ViceX" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Mods for VIctory and the larp runners" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3777,14 +3786,14 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Copies the ViceX mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity or Darner. Only release tags vX.Y.Z are used." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"/>
+                                                <TextBlock Text="ViceX is a mod pack from the DracoZs/ViceX project. Install copies its mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity or Darner. Check for updates compares your copy with the newest vX.Y.Z release, and the trash button removes only the files the launcher copied. Key: F4." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailKerosene" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="KeroseneInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="KeroseneInstall_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Kerosene}"><TextBlock Text="&#xE945;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE945;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Kerosene" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Gameplay" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3807,7 +3816,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Gameplay mod for VIctory, darner and the larp runners. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Gameplay mod for VIctory, darner and the larp runners: it changes how the game plays. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         </Grid>

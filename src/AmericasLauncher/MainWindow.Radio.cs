@@ -116,7 +116,7 @@ public partial class MainWindow
         {
             _radioLatestTag = null;
             _radioLatestUrl = null;
-            LocBox.Show("Could not read the Vise Mod + Custom Radio release page: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Could not read the Custom Radio with Vise Mod release page: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
     }
@@ -163,7 +163,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            LocBox.Show("Could not open the music folder: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Could not open the music folder: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -176,11 +176,11 @@ public partial class MainWindow
         var rows = installed.Select(r => (r.T, r.T.Folder()!)).ToList();
         var plan = ViseRemovalPlan(rows);
         var viseKept = plan.Where(p => !p.Remove).ToList();
-        var text = "Remove Vise Mod + Custom Radio from: " + string.Join(", ", installed.Select(r => r.T.Name)) +
+        var text = "Remove Custom Radio with Vise Mod from: " + string.Join(", ", installed.Select(r => r.T.Name)) +
             "? Your music and settings are kept.";
         if (plan.Any(p => p.Remove)) text += " VISE is removed too from: " + string.Join(", ", plan.Where(p => p.Remove).Select(p => p.T.Name)) + ".";
         text += " Close the game first.";
-        if (LocBox.Show(text, "Vise Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (LocBox.Show(text, "Custom Radio with Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
         // Other mods still use VISE: ask in English, and Yes removes every VISE file in those runners.
@@ -192,7 +192,7 @@ public partial class MainWindow
                 "Other mods in these runners still use VISE:" + Environment.NewLine + others + Environment.NewLine + Environment.NewLine +
                 "Do you want to keep VISE or delete all VISE files?" + Environment.NewLine +
                 "Yes = delete all VISE files (the other mods above may stop working). No = keep VISE.",
-                "Vise Mod + Custom Radio", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+                "Custom Radio with Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
         _ = RadioUninstallAsync(rows, forceVise);
     }
@@ -211,7 +211,7 @@ public partial class MainWindow
         {
             _radioBusy = false;
             RefreshRadioPanel();
-            LocBox.Show("Could not get the Vise Mod + Custom Radio installer to remove it: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Could not get the Custom Radio with Vise Mod installer to remove it: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         var calls = rows.Select(r => (Script: Path.Combine(pkg!, RadioInstaller), Args: new[] { "/uninstall", r.Folder })).ToList();
@@ -226,13 +226,13 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 Log($"[Radio] VISE was not removed: {ex.Message}");
-                LocBox.Show("VISE was not removed, because its installer could not be downloaded: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
+                LocBox.Show("VISE was not removed, because its installer could not be downloaded: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         _radioBusy = false;
         foreach (var r in rows) _config.RadioInstalled.Remove(r.T.Name);
         _configService.Save(_config);
-        RadioRunCalls(calls, pkg!, "Remove Vise Mod + Custom Radio", "Running the Vise Mod + Custom Radio uninstaller...");
+        RadioRunCalls(calls, pkg!, "Remove Custom Radio with Vise Mod", "Running the Custom Radio with Vise Mod uninstaller...");
     }
 
     /// <summary>Asks which runner(s) to install into. Installed runners start checked. Null when cancelled.</summary>
@@ -256,19 +256,19 @@ public partial class MainWindow
         if (rows.Count == 0)
         {
             LocBox.Show("No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button).",
-                "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Information);
+                "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
             return null;
         }
 
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("Vise Mod + Custom Radio", 480, 200 + rows.Count * 36);
+        var win = NewDialog("Custom Radio with Vise Mod", 480, 200 + rows.Count * 36);
         var picked = false;
         ok.Click += (_, _) =>
         {
             if (rows.All(r => r.Box.IsChecked != true))
             {
-                LocBox.Show(win, "Choose at least one runner.", "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Information);
+                LocBox.Show(win, "Choose at least one runner.", "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             picked = true;
@@ -317,7 +317,7 @@ public partial class MainWindow
         try { releases = await RadioFetchReleasesAsync(); }
         catch (Exception ex)
         {
-            LocBox.Show("Could not read the Vise Mod + Custom Radio releases: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Could not read the Custom Radio with Vise Mod releases: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         finally
@@ -327,7 +327,7 @@ public partial class MainWindow
         }
         if (releases.Count == 0)
         {
-            LocBox.Show("No Vise Mod + Custom Radio release with " + RadioZip + " was found.", "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No Custom Radio with Vise Mod release with " + RadioZip + " was found.", "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -339,7 +339,7 @@ public partial class MainWindow
     /// <summary>Lists the releases, one button each. Returns the picked release, or nulls when closed.</summary>
     private (string? Tag, string? Url) RadioPickRelease(List<(string Tag, string Url)> releases)
     {
-        var win = NewDialog("Install an older Vise Mod + Custom Radio", 520, 560);
+        var win = NewDialog("Install an older Custom Radio with Vise Mod", 520, 560);
         string? pickedTag = null, pickedUrl = null;
         var stack = new StackPanel();
         foreach (var (tag, url) in releases)
@@ -364,7 +364,7 @@ public partial class MainWindow
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt("Choose a Vise Mod + Custom Radio version to download:", 14, "Text.Heading"),
+            Txt("Choose a Custom Radio with Vise Mod version to download:", 14, "Text.Heading"),
             new ScrollViewer { Content = stack, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
         }, close);
         win.ShowDialog();
@@ -391,7 +391,7 @@ public partial class MainWindow
         {
             _radioBusy = false;
             RefreshRadioPanel();
-            LocBox.Show("Could not download Vise Mod + Custom Radio: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Could not download Custom Radio with Vise Mod: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
@@ -406,8 +406,8 @@ public partial class MainWindow
         }
         _configService.Save(_config);
         _radioBusy = false;
-        RadioRun(pkg, cmds, $"Install Vise Mod + Custom Radio {tag} for {string.Join(", ", chosen.Select(c => c.T.Name))}",
-            "Running the Vise Mod + Custom Radio installer...");
+        RadioRun(pkg, cmds, $"Install Custom Radio with Vise Mod {tag} for {string.Join(", ", chosen.Select(c => c.T.Name))}",
+            "Running the Custom Radio with Vise Mod installer...");
     }
 
     /// <summary>Downloads the release zip into the launcher's own folder, unpacks it, and returns the folder with the installer.</summary>
@@ -474,7 +474,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             RadioFinished(null);
-            LocBox.Show("Could not start the Vise Mod + Custom Radio installer: " + ex.Message, "Vise Mod + Custom Radio", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Could not start the Custom Radio with Vise Mod installer: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         ShowRadioLog(proc, log, title);
@@ -494,7 +494,7 @@ public partial class MainWindow
             Background = Brushes.Transparent,
             Foreground = ThemeBrushes.Get("Text.Body")
         };
-        var win = NewDialog("Vise Mod + Custom Radio log", 840, 480);
+        var win = NewDialog("Custom Radio with Vise Mod log", 840, 480);
         win.Content = new Border { Padding = new Thickness(16), Child = box };
 
         string header = $"Americas Launcher: {title}\r\n\r\n";
@@ -522,7 +522,7 @@ public partial class MainWindow
             Refresh();
             var code = "unknown";
             try { code = proc.ExitCode.ToString(); } catch (InvalidOperationException) { }
-            box.AppendText($"\r\n[Launcher] The Vise Mod + Custom Radio window was closed (exit code {code}).\r\n");
+            box.AppendText($"\r\n[Launcher] The Custom Radio with Vise Mod window was closed (exit code {code}).\r\n");
             box.ScrollToEnd();
             RadioFinished(proc);
             win.Close();
