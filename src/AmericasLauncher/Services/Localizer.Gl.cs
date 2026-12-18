@@ -1534,7 +1534,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| Os cambios gárdanse de inmediato. O xogo lee a maioría deles mentres funciona.
 Choose a SumoNoir Achievements version to download: ||| Escolle unha versión de SumoNoir Achievements para descargar:
-Choose a Vise Mod + Custom Radio version to download: ||| Escolle unha versión de Vise Mod + Custom Radio para descargar:
+Choose a Custom Radio with Vise Mod version to download: ||| Escolle unha versión de Custom Radio with Vise Mod para descargar:
 Choose the folder that has {0} ||| Escolle o cartafol que contén {0}
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Escolle o cartafol pai dos datos, da caché ou dos mods de Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Pecha Steam primeiro e logo téntao de novo. Steam reescribe o seu ficheiro de atallo mentres funciona, así que o cambio perderíase.
@@ -1546,8 +1546,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start rematou. Conserváronse as túas exportacións de gardados, datos, mods e cartafoles personalizados.
 Could not download Kerosene:  ||| Non se puido descargar Kerosene: 
 Could not download Menyoo DX12:  ||| Non se puido descargar Menyoo DX12: 
-Could not download Vise Mod + Custom Radio:  ||| Non se puido descargar Vise Mod + Custom Radio: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Non se puido obter o instalador de Vise Mod + Custom Radio para eliminalo: 
+Could not download Custom Radio with Vise Mod:  ||| Non se puido descargar Custom Radio with Vise Mod: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| Non se puido obter o instalador de Custom Radio with Vise Mod para eliminalo: 
 Could not install SumoNoir Achievements:  ||| Non se puido instalar SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| Non se puido mover o cartafol de MiniXS: 
 Could not move the Vodka folder:  ||| Non se puido mover o cartafol de Vodka: 
@@ -1555,17 +1555,17 @@ Could not open the music folder:  ||| Non se puido abrir o cartafol de música:
 Could not open truekeys.ini:  ||| Non se puido abrir truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| Non se puido ler a páxina de versións de SumoNoir Achievements: 
 Could not read the SumoNoir Achievements releases:  ||| Non se puideron ler as versións de SumoNoir Achievements: 
-Could not read the Vise Mod + Custom Radio release page:  ||| Non se puido ler a páxina de versións de Vise Mod + Custom Radio: 
-Could not read the Vise Mod + Custom Radio releases:  ||| Non se puideron ler as versións de Vise Mod + Custom Radio: 
+Could not read the Custom Radio with Vise Mod release page:  ||| Non se puido ler a páxina de versións de Custom Radio with Vise Mod: 
+Could not read the Custom Radio with Vise Mod releases:  ||| Non se puideron ler as versións de Custom Radio with Vise Mod: 
 Could not start the Kerosene script:  ||| Non se puido iniciar o script de Kerosene: 
 Could not start the Menyoo installer:  ||| Non se puido iniciar o instalador de Menyoo: 
-Could not start the Vise Mod + Custom Radio installer:  ||| Non se puido iniciar o instalador de Vise Mod + Custom Radio: 
+Could not start the Custom Radio with Vise Mod installer:  ||| Non se puido iniciar o instalador de Custom Radio with Vise Mod: 
 Delete Achievements.dll from:  ||| Eliminar Achievements.dll de: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Descarga os ficheiros de runtime que usa Vodka. «Descargar todo» pon cada ficheiro xunto a vodka.exe.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Activar os mods para Darner? Darner cargará todas as DLL do seu cartafol de mods na próxima vez que se inicie.
 Install Achievements.dll into: ||| Instalar Achievements.dll en:
 Install an older SumoNoir Achievements ||| Instalar un SumoNoir Achievements anterior
-Install an older Vise Mod + Custom Radio ||| Instalar un Vise Mod + Custom Radio anterior
+Install an older Custom Radio with Vise Mod ||| Instalar un Custom Radio with Vise Mod anterior
 Install into the plugins folder of: ||| Instalar no cartafol de plugins de:
 Installs on this PC ||| Instalado neste PC
 Kerosene is not installed for any runner. ||| Kerosene non está instalado en ningún runner.
@@ -1573,7 +1573,7 @@ Larp build (not recognised) ||| Compilación larp (non recoñecida)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Mover o cartafol de Vodka
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Non se atopou ningunha versión de SumoNoir Achievements con Achievements.dll.
-No Vise Mod + Custom Radio release with  ||| Non se atopou ningunha versión de Vise Mod + Custom Radio con 
+No Custom Radio with Vise Mod release with  ||| Non se atopou ningunha versión de Custom Radio with Vise Mod con 
 No default builds or caches to remove. Custom folders are kept. ||| Non hai compilacións predeterminadas nin cachés que eliminar. Os cartafoles personalizados consérvanse.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Non se atopou ningún runner larp ou de Vodka co seu exe do xogo. Primeiro define o cartafol do runner (debaixo do seu botón Xogar).
 No releases with a Windows zip or exe were found. ||| Non se atoparon versións cun zip ou exe de Windows.

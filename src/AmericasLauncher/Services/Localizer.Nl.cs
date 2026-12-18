@@ -1421,7 +1421,7 @@ zh-Hant ||| zh-Hant
 CNF-Larp was copied to  ||| CNF-Larp is gekopieerd naar 
 Changes are saved at once. The game reads most of them while it runs. ||| Wijzigingen worden meteen opgeslagen. Het spel leest de meeste ervan terwijl het draait.
 Choose a SumoNoir Achievements version to download: ||| Kies een SumoNoir Achievements-versie om te downloaden:
-Choose a Vise Mod + Custom Radio version to download: ||| Kies een Vise Mod + Custom Radio-versie om te downloaden:
+Choose a Custom Radio with Vise Mod version to download: ||| Kies een Custom Radio with Vise Mod-versie om te downloaden:
 Choose the folder that has {0} ||| Kies de map die {0} bevat
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Kies de bovenliggende map van de data-, cache- of modsmap van Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Sluit eerst Steam en probeer het opnieuw. Steam herschrijft zijn snelkoppelingsbestand terwijl het draait, dus de wijziging zou verloren gaan.
@@ -1440,8 +1440,8 @@ Could not delete everything:  ||| Niet alles kon worden verwijderd:
 Could not delete victory.exe:  ||| victory.exe kon niet worden verwijderd: 
 Could not download Kerosene:  ||| Kerosene kon niet worden gedownload: 
 Could not download Menyoo DX12:  ||| Menyoo DX12 kon niet worden gedownload: 
-Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio kon niet worden gedownload: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Het installatieprogramma van Vise Mod + Custom Radio kon niet worden opgehaald om het te verwijderen: 
+Could not download Custom Radio with Vise Mod:  ||| Custom Radio with Vise Mod kon niet worden gedownload: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| Het installatieprogramma van Custom Radio with Vise Mod kon niet worden opgehaald om het te verwijderen: 
 Could not install SumoNoir Achievements:  ||| SumoNoir Achievements kon niet worden geïnstalleerd: 
 Could not install World Smith Trainer VI:  ||| World Smith Trainer VI kon niet worden geïnstalleerd: 
 Could not load the other releases from the release page:  ||| De andere releases konden niet van de releasepagina worden geladen: 
@@ -1458,15 +1458,15 @@ Could not open the music folder:  ||| De muziekmap kon niet worden geopend:
 Could not open truekeys.ini:  ||| truekeys.ini kon niet worden geopend: 
 Could not read the SumoNoir Achievements release page:  ||| De releasepagina van SumoNoir Achievements kon niet worden gelezen: 
 Could not read the SumoNoir Achievements releases:  ||| De releases van SumoNoir Achievements konden niet worden gelezen: 
-Could not read the Vise Mod + Custom Radio release page:  ||| De releasepagina van Vise Mod + Custom Radio kon niet worden gelezen: 
-Could not read the Vise Mod + Custom Radio releases:  ||| De releases van Vise Mod + Custom Radio konden niet worden gelezen: 
+Could not read the Custom Radio with Vise Mod release page:  ||| De releasepagina van Custom Radio with Vise Mod kon niet worden gelezen: 
+Could not read the Custom Radio with Vise Mod releases:  ||| De releases van Custom Radio with Vise Mod konden niet worden gelezen: 
 Could not read the World Smith Trainer VI release page:  ||| De releasepagina van World Smith Trainer VI kon niet worden gelezen: 
 Could not read the World Smith Trainer VI releases:  ||| De releases van World Smith Trainer VI konden niet worden gelezen: 
 Could not rename the folder to CNF-Larp:  ||| De map kon niet worden hernoemd naar CNF-Larp: 
 Could not start darner.exe:  ||| darner.exe kon niet worden gestart: 
 Could not start the Kerosene script:  ||| Het Kerosene-script kon niet worden gestart: 
 Could not start the Menyoo installer:  ||| Het Menyoo-installatieprogramma kon niet worden gestart: 
-Could not start the Vise Mod + Custom Radio installer:  ||| Het installatieprogramma van Vise Mod + Custom Radio kon niet worden gestart: 
+Could not start the Custom Radio with Vise Mod installer:  ||| Het installatieprogramma van Custom Radio with Vise Mod kon niet worden gestart: 
 Delete Achievements.dll from:  ||| Achievements.dll verwijderen uit: 
 Delete everything in the mods folder of  ||| Alles verwijderen in de modsmap van 
 Delete worldsmith.dll from:  ||| worldsmith.dll verwijderen uit: 
@@ -1474,7 +1474,7 @@ Download the runtime files that Vodka uses. "Download all" puts every file next 
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Mods voor Darner inschakelen? Darner laadt bij de volgende start elke DLL in zijn modsmap.
 Install Achievements.dll into: ||| Achievements.dll installeren in:
 Install an older SumoNoir Achievements ||| Een oudere SumoNoir Achievements installeren
-Install an older Vise Mod + Custom Radio ||| Een oudere Vise Mod + Custom Radio installeren
+Install an older Custom Radio with Vise Mod ||| Een oudere Custom Radio with Vise Mod installeren
 Install into the plugins folder of: ||| Installeren in de pluginsmap van:
 Installs on this PC ||| Geïnstalleerd op deze pc
 Kerosene is not installed for any runner. ||| Kerosene is voor geen enkele runner geïnstalleerd.
@@ -1482,7 +1482,7 @@ Larp build (not recognised) ||| Larp-build (niet herkend)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Vodka-map verplaatsen
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Er is geen SumoNoir Achievements-release met een Achievements.dll gevonden.
-No Vise Mod + Custom Radio release with  ||| Geen Vise Mod + Custom Radio-release met 
+No Custom Radio with Vise Mod release with  ||| Geen Custom Radio with Vise Mod-release met 
 No default builds or caches to remove. Custom folders are kept. ||| Geen standaardbuilds of caches om te verwijderen. Aangepaste mappen blijven bewaard.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Geen larp- of Vodka-runner met zijn spel-exe gevonden. Stel eerst de map van de runner in (onder de knop Play).
 No releases with a Windows zip or exe were found. ||| Er zijn geen releases met een Windows-zip of exe gevonden.

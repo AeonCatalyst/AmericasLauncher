@@ -1803,23 +1803,23 @@ Remove Menyoo DX12 from {0}? ||| Вилучити Menyoo DX12 з {0}?
 Running the Menyoo uninstaller... ||| Запуск деінсталятора Menyoo...
 Preparing the Menyoo package... ||| Підготовка пакета Menyoo...
 Opening the Co-Op firewall rule... ||| Відкриття правила брандмауера для кооперативу...
-# Vise Mod + Custom Radio: dialogs and status text
-Could not read the Vise Mod + Custom Radio release page: {0} ||| Не вдалося прочитати сторінку релізу Vise Mod + Custom Radio: {0}
+# Custom Radio with Vise Mod: dialogs and status text
+Could not read the Custom Radio with Vise Mod release page: {0} ||| Не вдалося прочитати сторінку релізу Custom Radio with Vise Mod: {0}
 Could not open the music folder: {0} ||| Не вдалося відкрити папку з музикою: {0}
-Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Вилучити Vise Mod + Custom Radio з: {0}? Ваша музика й налаштування залишаться. VISE залишиться встановленим. Спочатку закрийте гру.
-Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| Не вдалося отримати інсталятор Vise Mod + Custom Radio, щоб вилучити його: {0}
-Remove Vise Mod + Custom Radio ||| Вилучити Vise Mod + Custom Radio
-Running the Vise Mod + Custom Radio uninstaller... ||| Запуск деінсталятора Vise Mod + Custom Radio...
+Remove Custom Radio with Vise Mod from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Вилучити Custom Radio with Vise Mod з: {0}? Ваша музика й налаштування залишаться. VISE залишиться встановленим. Спочатку закрийте гру.
+Could not get the Custom Radio with Vise Mod installer to remove it: {0} ||| Не вдалося отримати інсталятор Custom Radio with Vise Mod, щоб вилучити його: {0}
+Remove Custom Radio with Vise Mod ||| Вилучити Custom Radio with Vise Mod
+Running the Custom Radio with Vise Mod uninstaller... ||| Запуск деінсталятора Custom Radio with Vise Mod...
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Не знайдено ранера larp або Vodka з exe-файлом гри. Спочатку вкажіть папку ранера (під його кнопкою «Грати»).
 Install into the plugins folder of: ||| Встановити в папку plugins:
-Could not read the Vise Mod + Custom Radio releases: {0} ||| Не вдалося прочитати релізи Vise Mod + Custom Radio: {0}
-No Vise Mod + Custom Radio release with {0} was found. ||| Не знайдено релізу Vise Mod + Custom Radio з {0}.
-Install an older Vise Mod + Custom Radio ||| Встановити старішу версію Vise Mod + Custom Radio
-Choose a Vise Mod + Custom Radio version to download: ||| Виберіть версію Vise Mod + Custom Radio для завантаження:
-Could not download Vise Mod + Custom Radio: {0} ||| Не вдалося завантажити Vise Mod + Custom Radio: {0}
-Running the Vise Mod + Custom Radio installer... ||| Запуск інсталятора Vise Mod + Custom Radio...
-Could not start the Vise Mod + Custom Radio installer: {0} ||| Не вдалося запустити інсталятор Vise Mod + Custom Radio: {0}
-Vise Mod + Custom Radio log ||| Журнал Vise Mod + Custom Radio
+Could not read the Custom Radio with Vise Mod releases: {0} ||| Не вдалося прочитати релізи Custom Radio with Vise Mod: {0}
+No Custom Radio with Vise Mod release with {0} was found. ||| Не знайдено релізу Custom Radio with Vise Mod з {0}.
+Install an older Custom Radio with Vise Mod ||| Встановити старішу версію Custom Radio with Vise Mod
+Choose a Custom Radio with Vise Mod version to download: ||| Виберіть версію Custom Radio with Vise Mod для завантаження:
+Could not download Custom Radio with Vise Mod: {0} ||| Не вдалося завантажити Custom Radio with Vise Mod: {0}
+Running the Custom Radio with Vise Mod installer... ||| Запуск інсталятора Custom Radio with Vise Mod...
+Could not start the Custom Radio with Vise Mod installer: {0} ||| Не вдалося запустити інсталятор Custom Radio with Vise Mod: {0}
+Custom Radio with Vise Mod log ||| Журнал Custom Radio with Vise Mod
 # MiniXS: dialogs and status text
 Not installed. Click Install. ||| Не встановлено. Натисніть «Встановити».
 Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| Встановлено: {0}. Спочатку завантажте Direct3D Agility SDK у «Runtime-файли»; доти «Грати» буде вимкнено.
@@ -1889,7 +1889,7 @@ Keyboard and mouse controls for Vodka, through the release's own installer. Inst
 Remove truekeys from Vodka ||| Вилучити truekeys з Vodka
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| Меню трейнера й онлайн-кооперативу для ранерів DirectX 12. «Встановити» запитує, для якого ранера.
 Allow Co-Op ||| Дозволити кооператив
-Vise Mod + Custom Radio ||| Vise Mod + власне радіо
+Custom Radio with Vise Mod ||| Vise Mod + власне радіо
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| Додає вашу власну станцію до колеса радіо: локальна музика, YouTube, Plex або Spotify. «Встановити» запускає інсталятор автора для кожного вибраного ранера (VISE теж встановлюється, якщо його немає). «Видалити» зберігає вашу музику, налаштування й VISE.
 Music folder ||| Папка з музикою
 Downloads the newest release and runs its installer. ||| Завантажує найновіший реліз і запускає його інсталятор.
@@ -1998,8 +1998,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start завершено. Експорти збережень, дані, моди та користувацькі папки збережено.
 Could not download Kerosene:  ||| Не вдалося завантажити Kerosene: 
 Could not download Menyoo DX12:  ||| Не вдалося завантажити Menyoo DX12: 
-Could not download Vise Mod + Custom Radio:  ||| Не вдалося завантажити Vise Mod + Custom Radio: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Не вдалося отримати інсталятор Vise Mod + Custom Radio для видалення: 
+Could not download Custom Radio with Vise Mod:  ||| Не вдалося завантажити Custom Radio with Vise Mod: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| Не вдалося отримати інсталятор Custom Radio with Vise Mod для видалення: 
 Could not install SumoNoir Achievements:  ||| Не вдалося встановити SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| Не вдалося перемістити папку MiniXS: 
 Could not move the Vodka folder:  ||| Не вдалося перемістити папку Vodka: 
@@ -2007,11 +2007,11 @@ Could not open the music folder:  ||| Не вдалося відкрити па�
 Could not open truekeys.ini:  ||| Не вдалося відкрити truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| Не вдалося прочитати сторінку релізів SumoNoir Achievements: 
 Could not read the SumoNoir Achievements releases:  ||| Не вдалося прочитати релізи SumoNoir Achievements: 
-Could not read the Vise Mod + Custom Radio release page:  ||| Не вдалося прочитати сторінку релізів Vise Mod + Custom Radio: 
-Could not read the Vise Mod + Custom Radio releases:  ||| Не вдалося прочитати релізи Vise Mod + Custom Radio: 
+Could not read the Custom Radio with Vise Mod release page:  ||| Не вдалося прочитати сторінку релізів Custom Radio with Vise Mod: 
+Could not read the Custom Radio with Vise Mod releases:  ||| Не вдалося прочитати релізи Custom Radio with Vise Mod: 
 Could not start the Kerosene script:  ||| Не вдалося запустити скрипт Kerosene: 
 Could not start the Menyoo installer:  ||| Не вдалося запустити інсталятор Menyoo: 
-Could not start the Vise Mod + Custom Radio installer:  ||| Не вдалося запустити інсталятор Vise Mod + Custom Radio: 
+Could not start the Custom Radio with Vise Mod installer:  ||| Не вдалося запустити інсталятор Custom Radio with Vise Mod: 
 Delete Achievements.dll from:  ||| Видалити Achievements.dll з: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| Завантажте файли середовища виконання, які використовує Vodka. "Download all" розміщує кожен файл поруч із vodka.exe.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Увімкнути моди для Darner? Darner завантажить кожну DLL зі своєї папки модів під час наступного запуску.
@@ -2019,7 +2019,7 @@ Installs on this PC ||| Встановлюється на цей ПК
 Larp build (not recognised) ||| Збірка larp (не розпізнано)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Перемістити папку Vodka
-No Vise Mod + Custom Radio release with  ||| Не знайдено жодного релізу Vise Mod + Custom Radio з 
+No Custom Radio with Vise Mod release with  ||| Не знайдено жодного релізу Custom Radio with Vise Mod з 
 No default builds or caches to remove. Custom folders are kept. ||| Немає стандартних збірок чи кешів для видалення. Користувацькі папки зберігаються.
 No releases with a Windows zip or exe were found. ||| Не знайдено жодного релізу з zip або exe для Windows.
 No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| У цій папці раннера не знайдено. Перетягніть папку, де лежить .exe раннера.

@@ -1421,7 +1421,7 @@ zh-Hant ||| zh-Hant
 CNF-Larp was copied to  ||| CNF-Larp wurde kopiert nach 
 Changes are saved at once. The game reads most of them while it runs. ||| Änderungen werden sofort gespeichert. Das Spiel liest die meisten davon, während es läuft.
 Choose a SumoNoir Achievements version to download: ||| Wähle eine SumoNoir-Achievements-Version zum Herunterladen:
-Choose a Vise Mod + Custom Radio version to download: ||| Wähle eine Vise Mod + Custom Radio-Version zum Herunterladen:
+Choose a Custom Radio with Vise Mod version to download: ||| Wähle eine Custom Radio with Vise Mod-Version zum Herunterladen:
 Choose the folder that has {0} ||| Wähle den Ordner, der {0} enthält
 Choose the parent folder of Vodka's data, cache or mods folder. ||| Wähle den übergeordneten Ordner des Daten-, Cache- oder Mods-Ordners von Vodka.
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| Schließe zuerst Steam und versuche es erneut. Steam schreibt seine Verknüpfungsdatei während der Laufzeit neu, daher ginge die Änderung verloren.
@@ -1440,8 +1440,8 @@ Could not delete everything:  ||| Alles konnte nicht gelöscht werden:
 Could not delete victory.exe:  ||| victory.exe konnte nicht gelöscht werden: 
 Could not download Kerosene:  ||| Kerosene konnte nicht heruntergeladen werden: 
 Could not download Menyoo DX12:  ||| Menyoo DX12 konnte nicht heruntergeladen werden: 
-Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio konnte nicht heruntergeladen werden: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| Das Installationsprogramm von Vise Mod + Custom Radio konnte zum Entfernen nicht abgerufen werden: 
+Could not download Custom Radio with Vise Mod:  ||| Custom Radio with Vise Mod konnte nicht heruntergeladen werden: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| Das Installationsprogramm von Custom Radio with Vise Mod konnte zum Entfernen nicht abgerufen werden: 
 Could not install SumoNoir Achievements:  ||| SumoNoir Achievements konnte nicht installiert werden: 
 Could not install World Smith Trainer VI:  ||| World Smith Trainer VI konnte nicht installiert werden: 
 Could not load the other releases from the release page:  ||| Die anderen Releases konnten nicht von der Release-Seite geladen werden: 
@@ -1458,15 +1458,15 @@ Could not open the music folder:  ||| Der Musikordner konnte nicht geöffnet wer
 Could not open truekeys.ini:  ||| truekeys.ini konnte nicht geöffnet werden: 
 Could not read the SumoNoir Achievements release page:  ||| Die Release-Seite von SumoNoir Achievements konnte nicht gelesen werden: 
 Could not read the SumoNoir Achievements releases:  ||| Die Releases von SumoNoir Achievements konnten nicht gelesen werden: 
-Could not read the Vise Mod + Custom Radio release page:  ||| Die Release-Seite von Vise Mod + Custom Radio konnte nicht gelesen werden: 
-Could not read the Vise Mod + Custom Radio releases:  ||| Die Releases von Vise Mod + Custom Radio konnten nicht gelesen werden: 
+Could not read the Custom Radio with Vise Mod release page:  ||| Die Release-Seite von Custom Radio with Vise Mod konnte nicht gelesen werden: 
+Could not read the Custom Radio with Vise Mod releases:  ||| Die Releases von Custom Radio with Vise Mod konnten nicht gelesen werden: 
 Could not read the World Smith Trainer VI release page:  ||| Die Release-Seite von World Smith Trainer VI konnte nicht gelesen werden: 
 Could not read the World Smith Trainer VI releases:  ||| Die Releases von World Smith Trainer VI konnten nicht gelesen werden: 
 Could not rename the folder to CNF-Larp:  ||| Der Ordner konnte nicht in CNF-Larp umbenannt werden: 
 Could not start darner.exe:  ||| darner.exe konnte nicht gestartet werden: 
 Could not start the Kerosene script:  ||| Das Kerosene-Skript konnte nicht gestartet werden: 
 Could not start the Menyoo installer:  ||| Das Menyoo-Installationsprogramm konnte nicht gestartet werden: 
-Could not start the Vise Mod + Custom Radio installer:  ||| Das Installationsprogramm von Vise Mod + Custom Radio konnte nicht gestartet werden: 
+Could not start the Custom Radio with Vise Mod installer:  ||| Das Installationsprogramm von Custom Radio with Vise Mod konnte nicht gestartet werden: 
 Delete Achievements.dll from:  ||| Achievements.dll löschen aus: 
 Delete everything in the mods folder of  ||| Alles im Mods-Ordner von löschen 
 Delete worldsmith.dll from:  ||| worldsmith.dll löschen aus: 
@@ -1474,7 +1474,7 @@ Download the runtime files that Vodka uses. "Download all" puts every file next 
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| Mods für Darner aktivieren? Darner lädt beim nächsten Start jede DLL in seinem Mods-Ordner.
 Install Achievements.dll into: ||| Achievements.dll installieren in:
 Install an older SumoNoir Achievements ||| Eine ältere SumoNoir Achievements installieren
-Install an older Vise Mod + Custom Radio ||| Eine ältere Vise Mod + Custom Radio installieren
+Install an older Custom Radio with Vise Mod ||| Eine ältere Custom Radio with Vise Mod installieren
 Install into the plugins folder of: ||| In den Plugins-Ordner installieren von:
 Installs on this PC ||| Auf diesem PC installiert
 Kerosene is not installed for any runner. ||| Kerosene ist für keinen Runner installiert.
@@ -1482,7 +1482,7 @@ Larp build (not recognised) ||| Larp-Build (nicht erkannt)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| Vodka-Ordner verschieben
 No SumoNoir Achievements release with an Achievements.dll was found. ||| Es wurde kein SumoNoir-Achievements-Release mit einer Achievements.dll gefunden.
-No Vise Mod + Custom Radio release with  ||| Kein Vise Mod + Custom Radio-Release mit 
+No Custom Radio with Vise Mod release with  ||| Kein Custom Radio with Vise Mod-Release mit 
 No default builds or caches to remove. Custom folders are kept. ||| Keine Standard-Builds oder Caches zum Entfernen vorhanden. Benutzerdefinierte Ordner bleiben erhalten.
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| Kein Larp- oder Vodka-Runner mit seiner Spiel-EXE gefunden. Lege zuerst den Ordner des Runners fest (unter dessen Play-Schaltfläche).
 No releases with a Windows zip or exe were found. ||| Keine Releases mit einer Windows-ZIP- oder EXE-Datei gefunden.

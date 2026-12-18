@@ -1572,23 +1572,23 @@ Remove Menyoo DX12 from {0}? ||| Menyoo DX12 از {0} حذف شود؟
 Running the Menyoo uninstaller... ||| در حال اجرای حذف‌کنندهٔ Menyoo...
 Preparing the Menyoo package... ||| در حال آماده‌سازی بستهٔ Menyoo...
 Opening the Co-Op firewall rule... ||| در حال باز کردن قانون فایروال برای بازی گروهی...
-# Vise Mod + Custom Radio: dialogs and status text
-Could not read the Vise Mod + Custom Radio release page: {0} ||| خواندن صفحهٔ نسخهٔ Vise Mod + Custom Radio ممکن نشد: {0}
+# Custom Radio with Vise Mod: dialogs and status text
+Could not read the Custom Radio with Vise Mod release page: {0} ||| خواندن صفحهٔ نسخهٔ Custom Radio with Vise Mod ممکن نشد: {0}
 Could not open the music folder: {0} ||| باز کردن پوشهٔ موسیقی ممکن نشد: {0}
-Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Vise Mod + Custom Radio از اینها حذف شود: {0}؟ موسیقی و تنظیمات شما نگه داشته می‌شوند. VISE نصب‌شده می‌ماند. ابتدا بازی را ببندید.
-Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| دریافت نصب‌کنندهٔ Vise Mod + Custom Radio برای حذف آن ممکن نشد: {0}
-Remove Vise Mod + Custom Radio ||| حذف Vise Mod + Custom Radio
-Running the Vise Mod + Custom Radio uninstaller... ||| در حال اجرای حذف‌کنندهٔ Vise Mod + Custom Radio...
+Remove Custom Radio with Vise Mod from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| Custom Radio with Vise Mod از اینها حذف شود: {0}؟ موسیقی و تنظیمات شما نگه داشته می‌شوند. VISE نصب‌شده می‌ماند. ابتدا بازی را ببندید.
+Could not get the Custom Radio with Vise Mod installer to remove it: {0} ||| دریافت نصب‌کنندهٔ Custom Radio with Vise Mod برای حذف آن ممکن نشد: {0}
+Remove Custom Radio with Vise Mod ||| حذف Custom Radio with Vise Mod
+Running the Custom Radio with Vise Mod uninstaller... ||| در حال اجرای حذف‌کنندهٔ Custom Radio with Vise Mod...
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| هیچ اجراکنندهٔ larp یا Vodka با فایل اجرایی بازی پیدا نشد. ابتدا پوشهٔ اجراکننده را تعیین کنید (زیر دکمهٔ «بازی» آن).
 Install into the plugins folder of: ||| نصب در پوشهٔ plugins این موارد:
-Could not read the Vise Mod + Custom Radio releases: {0} ||| خواندن نسخه‌های Vise Mod + Custom Radio ممکن نشد: {0}
-No Vise Mod + Custom Radio release with {0} was found. ||| هیچ نسخه‌ای از Vise Mod + Custom Radio با {0} پیدا نشد.
-Install an older Vise Mod + Custom Radio ||| نصب نسخهٔ قدیمی‌تر Vise Mod + Custom Radio
-Choose a Vise Mod + Custom Radio version to download: ||| نسخه‌ای از Vise Mod + Custom Radio را برای دریافت انتخاب کنید:
-Could not download Vise Mod + Custom Radio: {0} ||| دریافت Vise Mod + Custom Radio ممکن نشد: {0}
-Running the Vise Mod + Custom Radio installer... ||| در حال اجرای نصب‌کنندهٔ Vise Mod + Custom Radio...
-Could not start the Vise Mod + Custom Radio installer: {0} ||| اجرای نصب‌کنندهٔ Vise Mod + Custom Radio ممکن نشد: {0}
-Vise Mod + Custom Radio log ||| گزارش Vise Mod + Custom Radio
+Could not read the Custom Radio with Vise Mod releases: {0} ||| خواندن نسخه‌های Custom Radio with Vise Mod ممکن نشد: {0}
+No Custom Radio with Vise Mod release with {0} was found. ||| هیچ نسخه‌ای از Custom Radio with Vise Mod با {0} پیدا نشد.
+Install an older Custom Radio with Vise Mod ||| نصب نسخهٔ قدیمی‌تر Custom Radio with Vise Mod
+Choose a Custom Radio with Vise Mod version to download: ||| نسخه‌ای از Custom Radio with Vise Mod را برای دریافت انتخاب کنید:
+Could not download Custom Radio with Vise Mod: {0} ||| دریافت Custom Radio with Vise Mod ممکن نشد: {0}
+Running the Custom Radio with Vise Mod installer... ||| در حال اجرای نصب‌کنندهٔ Custom Radio with Vise Mod...
+Could not start the Custom Radio with Vise Mod installer: {0} ||| اجرای نصب‌کنندهٔ Custom Radio with Vise Mod ممکن نشد: {0}
+Custom Radio with Vise Mod log ||| گزارش Custom Radio with Vise Mod
 # MiniXS: dialogs and status text
 Not installed. Click Install. ||| نصب نشده است. روی «نصب» کلیک کنید.
 Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| نصب‌شده: {0}. ابتدا Direct3D Agility SDK را از Runtime دریافت کنید؛ تا آن موقع «بازی» غیرفعال می‌ماند.
@@ -1658,7 +1658,7 @@ Keyboard and mouse controls for Vodka, through the release's own installer. Inst
 Remove truekeys from Vodka ||| حذف truekeys از Vodka
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| منوی ترینر و بازی گروهی آنلاین (Co-Op) برای اجراکننده‌های DirectX 12. «نصب» می‌پرسد برای کدام اجراکننده است.
 Allow Co-Op ||| اجازهٔ بازی گروهی (Co-Op)
-Vise Mod + Custom Radio ||| Vise Mod + رادیوی سفارشی
+Custom Radio with Vise Mod ||| Vise Mod + رادیوی سفارشی
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| ایستگاه خودتان را به چرخهٔ رادیو اضافه می‌کند: موسیقی محلی، YouTube، Plex یا Spotify. «نصب» نصب‌کنندهٔ سازنده را برای هر اجراکنندهٔ انتخاب‌شده اجرا می‌کند (اگر VISE نصب نباشد، آن هم نصب می‌شود). «حذف» موسیقی، تنظیمات و VISE شما را نگه می‌دارد.
 Music folder ||| پوشهٔ موسیقی
 Downloads the newest release and runs its installer. ||| جدیدترین نسخه را دریافت می‌کند و نصب‌کننده‌اش را اجرا می‌کند.
@@ -1768,8 +1768,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| Cool Start تمام شد. خروجی‌های ذخیره، داده‌ها، mod ها و پوشه‌های سفارشی شما نگه داشته شدند.
 Could not download Kerosene:  ||| Kerosene دانلود نشد: 
 Could not download Menyoo DX12:  ||| Menyoo DX12 دانلود نشد: 
-Could not download Vise Mod + Custom Radio:  ||| Vise Mod + Custom Radio دانلود نشد: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| نصب‌کنندهٔ Vise Mod + Custom Radio برای حذف آن دریافت نشد: 
+Could not download Custom Radio with Vise Mod:  ||| Custom Radio with Vise Mod دانلود نشد: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| نصب‌کنندهٔ Custom Radio with Vise Mod برای حذف آن دریافت نشد: 
 Could not install SumoNoir Achievements:  ||| SumoNoir Achievements نصب نشد: 
 Could not move the MiniXS folder:  ||| پوشهٔ MiniXS جابه‌جا نشد: 
 Could not move the Vodka folder:  ||| پوشهٔ Vodka جابه‌جا نشد: 
@@ -1777,11 +1777,11 @@ Could not open the music folder:  ||| پوشهٔ موسیقی باز نشد:
 Could not open truekeys.ini:  ||| truekeys.ini باز نشد: 
 Could not read the SumoNoir Achievements release page:  ||| صفحهٔ ریلیز SumoNoir Achievements خوانده نشد: 
 Could not read the SumoNoir Achievements releases:  ||| ریلیزهای SumoNoir Achievements خوانده نشدند: 
-Could not read the Vise Mod + Custom Radio release page:  ||| صفحهٔ ریلیز Vise Mod + Custom Radio خوانده نشد: 
-Could not read the Vise Mod + Custom Radio releases:  ||| ریلیزهای Vise Mod + Custom Radio خوانده نشدند: 
+Could not read the Custom Radio with Vise Mod release page:  ||| صفحهٔ ریلیز Custom Radio with Vise Mod خوانده نشد: 
+Could not read the Custom Radio with Vise Mod releases:  ||| ریلیزهای Custom Radio with Vise Mod خوانده نشدند: 
 Could not start the Kerosene script:  ||| اسکریپت Kerosene شروع نشد: 
 Could not start the Menyoo installer:  ||| نصب‌کنندهٔ Menyoo شروع نشد: 
-Could not start the Vise Mod + Custom Radio installer:  ||| نصب‌کنندهٔ Vise Mod + Custom Radio شروع نشد: 
+Could not start the Custom Radio with Vise Mod installer:  ||| نصب‌کنندهٔ Custom Radio with Vise Mod شروع نشد: 
 Delete Achievements.dll from:  ||| Achievements.dll را از این مسیر حذف کنید: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| فایل‌های runtime مورد استفادهٔ Vodka را دانلود کنید. «دانلود همه» هر فایل را کنار vodka.exe قرار می‌دهد.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| mod ها برای Darner فعال شوند؟ Darner در دفعهٔ بعدی اجرا، هر DLL موجود در پوشهٔ mods خود را بارگذاری می‌کند.
@@ -1789,7 +1789,7 @@ Installs on this PC ||| روی این کامپیوتر نصب شده
 Larp build (not recognised) ||| Build لارپ (شناسایی نشد)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| جابه‌جایی پوشهٔ Vodka
-No Vise Mod + Custom Radio release with  ||| هیچ ریلیز Vise Mod + Custom Radio با 
+No Custom Radio with Vise Mod release with  ||| هیچ ریلیز Custom Radio with Vise Mod با 
 No default builds or caches to remove. Custom folders are kept. ||| هیچ build یا کش پیش‌فرضی برای حذف وجود ندارد. پوشه‌های سفارشی حفظ می‌شوند.
 No releases with a Windows zip or exe were found. ||| هیچ ریلیزی با فایل zip یا exe ویندوز پیدا نشد.
 No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| هیچ runnerی در این پوشه پیدا نشد. پوشه‌ای را که فایل .exe runner را دارد رها کنید.

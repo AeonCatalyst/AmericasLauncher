@@ -1802,23 +1802,23 @@ Remove Menyoo DX12 from {0}? ||| إزالة Menyoo DX12 من {0}؟
 Running the Menyoo uninstaller... ||| جارٍ تشغيل أداة إزالة Menyoo...
 Preparing the Menyoo package... ||| جارٍ تجهيز حزمة Menyoo...
 Opening the Co-Op firewall rule... ||| جارٍ فتح قاعدة الجدار الناري للعب التعاوني...
-# Vise Mod + Custom Radio: dialogs and status text
-Could not read the Vise Mod + Custom Radio release page: {0} ||| تعذّرت قراءة صفحة إصدار Vise Mod + Custom Radio: {0}
+# Custom Radio with Vise Mod: dialogs and status text
+Could not read the Custom Radio with Vise Mod release page: {0} ||| تعذّرت قراءة صفحة إصدار Custom Radio with Vise Mod: {0}
 Could not open the music folder: {0} ||| تعذّر فتح مجلد الموسيقى: {0}
-Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| إزالة Vise Mod + Custom Radio من: {0}؟ يُحتفظ بموسيقاك وإعداداتك. ويبقى VISE مثبّتًا. أغلق اللعبة أولًا.
-Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| تعذّر الحصول على أداة تثبيت Vise Mod + Custom Radio لإزالته: {0}
-Remove Vise Mod + Custom Radio ||| إزالة Vise Mod + Custom Radio
-Running the Vise Mod + Custom Radio uninstaller... ||| جارٍ تشغيل أداة إزالة Vise Mod + Custom Radio...
+Remove Custom Radio with Vise Mod from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| إزالة Custom Radio with Vise Mod من: {0}؟ يُحتفظ بموسيقاك وإعداداتك. ويبقى VISE مثبّتًا. أغلق اللعبة أولًا.
+Could not get the Custom Radio with Vise Mod installer to remove it: {0} ||| تعذّر الحصول على أداة تثبيت Custom Radio with Vise Mod لإزالته: {0}
+Remove Custom Radio with Vise Mod ||| إزالة Custom Radio with Vise Mod
+Running the Custom Radio with Vise Mod uninstaller... ||| جارٍ تشغيل أداة إزالة Custom Radio with Vise Mod...
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| لم يُعثر على مشغّل larp أو Vodka لديه ملف تشغيل اللعبة. حدّد مجلد المشغّل أولًا (أسفل زر اللعب الخاص به).
 Install into the plugins folder of: ||| التثبيت في مجلد plugins الخاص بـ:
-Could not read the Vise Mod + Custom Radio releases: {0} ||| تعذّرت قراءة إصدارات Vise Mod + Custom Radio: {0}
-No Vise Mod + Custom Radio release with {0} was found. ||| لم يُعثر على إصدار من Vise Mod + Custom Radio يحتوي على {0}.
-Install an older Vise Mod + Custom Radio ||| تثبيت إصدار أقدم من Vise Mod + Custom Radio
-Choose a Vise Mod + Custom Radio version to download: ||| اختر إصدار Vise Mod + Custom Radio الذي تريد تنزيله:
-Could not download Vise Mod + Custom Radio: {0} ||| تعذّر تنزيل Vise Mod + Custom Radio: {0}
-Running the Vise Mod + Custom Radio installer... ||| جارٍ تشغيل أداة تثبيت Vise Mod + Custom Radio...
-Could not start the Vise Mod + Custom Radio installer: {0} ||| تعذّر بدء أداة تثبيت Vise Mod + Custom Radio: {0}
-Vise Mod + Custom Radio log ||| سجل Vise Mod + Custom Radio
+Could not read the Custom Radio with Vise Mod releases: {0} ||| تعذّرت قراءة إصدارات Custom Radio with Vise Mod: {0}
+No Custom Radio with Vise Mod release with {0} was found. ||| لم يُعثر على إصدار من Custom Radio with Vise Mod يحتوي على {0}.
+Install an older Custom Radio with Vise Mod ||| تثبيت إصدار أقدم من Custom Radio with Vise Mod
+Choose a Custom Radio with Vise Mod version to download: ||| اختر إصدار Custom Radio with Vise Mod الذي تريد تنزيله:
+Could not download Custom Radio with Vise Mod: {0} ||| تعذّر تنزيل Custom Radio with Vise Mod: {0}
+Running the Custom Radio with Vise Mod installer... ||| جارٍ تشغيل أداة تثبيت Custom Radio with Vise Mod...
+Could not start the Custom Radio with Vise Mod installer: {0} ||| تعذّر بدء أداة تثبيت Custom Radio with Vise Mod: {0}
+Custom Radio with Vise Mod log ||| سجل Custom Radio with Vise Mod
 # MiniXS: dialogs and status text
 Not installed. Click Install. ||| غير مثبّت. اضغط «تثبيت».
 Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| مثبّت: {0}. نزّل Direct3D Agility SDK من «ملفات التشغيل» أولًا، ويبقى زر اللعب معطّلًا حتى ذلك الحين.
@@ -1888,7 +1888,7 @@ Keyboard and mouse controls for Vodka, through the release's own installer. Inst
 Remove truekeys from Vodka ||| إزالة truekeys من Vodka
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| قائمة مدرّب ولعب تعاوني عبر الإنترنت لمشغّلات DirectX 12. يسألك «تثبيت» عن المشغّل المقصود.
 Allow Co-Op ||| السماح باللعب التعاوني
-Vise Mod + Custom Radio ||| Vise Mod + راديو مخصص
+Custom Radio with Vise Mod ||| Vise Mod + راديو مخصص
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| يضيف محطتك الخاصة إلى عجلة الراديو: موسيقى محلية أو YouTube أو Plex أو Spotify. يشغّل «تثبيت» أداة التثبيت الخاصة بالمطوّر لكل مشغّل تختاره (ويُثبَّت VISE أيضًا إن لم يكن موجودًا). يحتفظ «حذف» بموسيقاك وإعداداتك وVISE.
 Music folder ||| مجلد الموسيقى
 Downloads the newest release and runs its installer. ||| ينزّل أحدث إصدار ويشغّل أداة التثبيت الخاصة به.
@@ -1997,8 +1997,8 @@ Cool Start ||| Cool Start
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| انتهى Cool Start. تم الاحتفاظ بعمليات تصدير حفظك وبياناتك والمودات والمجلدات المخصصة.
 Could not download Kerosene:  ||| تعذر تنزيل Kerosene: 
 Could not download Menyoo DX12:  ||| تعذر تنزيل Menyoo DX12: 
-Could not download Vise Mod + Custom Radio:  ||| تعذر تنزيل Vise Mod + Custom Radio: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| تعذر الحصول على مُثبِّت Vise Mod + Custom Radio لإزالته: 
+Could not download Custom Radio with Vise Mod:  ||| تعذر تنزيل Custom Radio with Vise Mod: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| تعذر الحصول على مُثبِّت Custom Radio with Vise Mod لإزالته: 
 Could not install SumoNoir Achievements:  ||| تعذر تثبيت SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| تعذر نقل مجلد MiniXS: 
 Could not move the Vodka folder:  ||| تعذر نقل مجلد Vodka: 
@@ -2006,11 +2006,11 @@ Could not open the music folder:  ||| تعذر فتح مجلد الموسيقى:
 Could not open truekeys.ini:  ||| تعذر فتح truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| تعذر قراءة صفحة إصدارات SumoNoir Achievements: 
 Could not read the SumoNoir Achievements releases:  ||| تعذر قراءة إصدارات SumoNoir Achievements: 
-Could not read the Vise Mod + Custom Radio release page:  ||| تعذر قراءة صفحة إصدارات Vise Mod + Custom Radio: 
-Could not read the Vise Mod + Custom Radio releases:  ||| تعذر قراءة إصدارات Vise Mod + Custom Radio: 
+Could not read the Custom Radio with Vise Mod release page:  ||| تعذر قراءة صفحة إصدارات Custom Radio with Vise Mod: 
+Could not read the Custom Radio with Vise Mod releases:  ||| تعذر قراءة إصدارات Custom Radio with Vise Mod: 
 Could not start the Kerosene script:  ||| تعذر تشغيل سكربت Kerosene: 
 Could not start the Menyoo installer:  ||| تعذر تشغيل مُثبِّت Menyoo: 
-Could not start the Vise Mod + Custom Radio installer:  ||| تعذر تشغيل مُثبِّت Vise Mod + Custom Radio: 
+Could not start the Custom Radio with Vise Mod installer:  ||| تعذر تشغيل مُثبِّت Custom Radio with Vise Mod: 
 Delete Achievements.dll from:  ||| احذف Achievements.dll من: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| حمّل ملفات التشغيل التي يستخدمها Vodka. يضع "تنزيل الكل" كل ملف بجوار vodka.exe.
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| هل تفعّل المودات لـ Darner؟ سيحمّل Darner كل ملف DLL في مجلد المودات الخاص به في المرة القادمة التي يبدأ فيها.
@@ -2018,7 +2018,7 @@ Installs on this PC ||| مثبّت على هذا الجهاز
 Larp build (not recognised) ||| بناء larp (غير معروف)
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| نقل مجلد Vodka
-No Vise Mod + Custom Radio release with  ||| لم يُعثر على إصدار Vise Mod + Custom Radio يحتوي على 
+No Custom Radio with Vise Mod release with  ||| لم يُعثر على إصدار Custom Radio with Vise Mod يحتوي على 
 No default builds or caches to remove. Custom folders are kept. ||| لا توجد بناءات افتراضية أو ذاكرات مؤقتة لإزالتها. المجلدات المخصصة محفوظة.
 No releases with a Windows zip or exe were found. ||| لم يُعثر على إصدارات تحتوي على ملف zip أو exe لنظام Windows.
 No runner was found in that folder. Drop the folder that holds the runner's .exe. ||| لم يُعثر على أي مشغّل في هذا المجلد. اسحب المجلد الذي يحتوي على ملف .exe الخاص بالمشغّل.

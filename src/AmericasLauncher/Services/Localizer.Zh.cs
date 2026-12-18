@@ -1529,7 +1529,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| 更改会立即保存。游戏运行时会读取其中大部分内容。
 Choose a SumoNoir Achievements version to download: ||| 选择要下载的 SumoNoir Achievements 版本：
-Choose a Vise Mod + Custom Radio version to download: ||| 选择要下载的 Vise Mod + Custom Radio 版本：
+Choose a Custom Radio with Vise Mod version to download: ||| 选择要下载的 Custom Radio with Vise Mod 版本：
 Choose the folder that has {0} ||| 选择包含 {0} 的文件夹
 Choose the parent folder of Vodka's data, cache or mods folder. ||| 选择 Vodka 数据、缓存或模组文件夹的上级文件夹。
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| 请先关闭 Steam，然后重试。Steam 运行时会重写其快捷方式文件，因此更改会丢失。
@@ -1541,8 +1541,8 @@ Cool Start ||| 冷启动
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| 冷启动已完成。你的存档导出、数据、模组和自定义文件夹已保留。
 Could not download Kerosene:  ||| 无法下载 Kerosene: 
 Could not download Menyoo DX12:  ||| 无法下载 Menyoo DX12: 
-Could not download Vise Mod + Custom Radio:  ||| 无法下载 Vise Mod + Custom Radio: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| 无法获取 Vise Mod + Custom Radio 安装程序以进行移除: 
+Could not download Custom Radio with Vise Mod:  ||| 无法下载 Custom Radio with Vise Mod: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| 无法获取 Custom Radio with Vise Mod 安装程序以进行移除: 
 Could not install SumoNoir Achievements:  ||| 无法安装 SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| 无法移动 MiniXS 文件夹: 
 Could not move the Vodka folder:  ||| 无法移动 Vodka 文件夹: 
@@ -1550,17 +1550,17 @@ Could not open the music folder:  ||| 无法打开音乐文件夹:
 Could not open truekeys.ini:  ||| 无法打开 truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| 无法读取 SumoNoir Achievements 发布页面: 
 Could not read the SumoNoir Achievements releases:  ||| 无法读取 SumoNoir Achievements 版本: 
-Could not read the Vise Mod + Custom Radio release page:  ||| 无法读取 Vise Mod + Custom Radio 发布页面: 
-Could not read the Vise Mod + Custom Radio releases:  ||| 无法读取 Vise Mod + Custom Radio 版本: 
+Could not read the Custom Radio with Vise Mod release page:  ||| 无法读取 Custom Radio with Vise Mod 发布页面: 
+Could not read the Custom Radio with Vise Mod releases:  ||| 无法读取 Custom Radio with Vise Mod 版本: 
 Could not start the Kerosene script:  ||| 无法启动 Kerosene 脚本: 
 Could not start the Menyoo installer:  ||| 无法启动 Menyoo 安装程序: 
-Could not start the Vise Mod + Custom Radio installer:  ||| 无法启动 Vise Mod + Custom Radio 安装程序: 
+Could not start the Custom Radio with Vise Mod installer:  ||| 无法启动 Custom Radio with Vise Mod 安装程序: 
 Delete Achievements.dll from:  ||| 从以下位置删除 Achievements.dll: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下载 Vodka 使用的运行时文件。“全部下载”会将每个文件放到 vodka.exe 旁边。
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| 要为 Darner 启用模组吗? Darner 下次启动时将加载其模组文件夹中的每个 DLL。
 Install Achievements.dll into: ||| 将 Achievements.dll 安装到:
 Install an older SumoNoir Achievements ||| 安装较旧的 SumoNoir Achievements
-Install an older Vise Mod + Custom Radio ||| 安装较旧的 Vise Mod + Custom Radio
+Install an older Custom Radio with Vise Mod ||| 安装较旧的 Custom Radio with Vise Mod
 Install into the plugins folder of: ||| 安装到以下位置的 plugins 文件夹:
 Installs on this PC ||| 安装在此电脑上
 Kerosene is not installed for any runner. ||| Kerosene 未为任何运行器安装。
@@ -1568,7 +1568,7 @@ Larp build (not recognised) ||| Larp 构建（无法识别）
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| 移动 Vodka 文件夹
 No SumoNoir Achievements release with an Achievements.dll was found. ||| 未找到包含 Achievements.dll 的 SumoNoir Achievements 版本。
-No Vise Mod + Custom Radio release with  ||| 未找到包含以下内容的 Vise Mod + Custom Radio 版本: 
+No Custom Radio with Vise Mod release with  ||| 未找到包含以下内容的 Custom Radio with Vise Mod 版本: 
 No default builds or caches to remove. Custom folders are kept. ||| 没有可删除的默认构建或缓存。自定义文件夹会保留。
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 未找到带游戏 exe 的 larp 或 Vodka 运行器。请先设置运行器的文件夹（在其“运行”按钮下）。
 No releases with a Windows zip or exe were found. ||| 未找到包含 Windows zip 或 exe 的版本。
@@ -2076,18 +2076,18 @@ Remove Menyoo DX12 from {0}? ||| 从 {0} 中移除 Menyoo DX12？
 Running the Menyoo uninstaller... ||| 正在运行 Menyoo 卸载程序...
 Preparing the Menyoo package... ||| 正在准备 Menyoo 数据包...
 Opening the Co-Op firewall rule... ||| 正在打开合作模式防火墙规则...
-Could not read the Vise Mod + Custom Radio release page: {0} ||| 无法读取 Vise Mod + Custom Radio 的发布页面：{0}
+Could not read the Custom Radio with Vise Mod release page: {0} ||| 无法读取 Custom Radio with Vise Mod 的发布页面：{0}
 Could not open the music folder: {0} ||| 无法打开音乐文件夹：{0}
-Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| 从以下位置移除 Vise Mod + Custom Radio：{0}？你的音乐和设置会保留，VISE 保持安装状态。请先关闭游戏。
-Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| 无法获取 Vise Mod + Custom Radio 安装程序以进行移除：{0}
-Remove Vise Mod + Custom Radio ||| 移除 Vise Mod + Custom Radio
-Running the Vise Mod + Custom Radio uninstaller... ||| 正在运行 Vise Mod + Custom Radio 卸载程序...
-Could not read the Vise Mod + Custom Radio releases: {0} ||| 无法读取 Vise Mod + Custom Radio 的版本列表：{0}
-No Vise Mod + Custom Radio release with {0} was found. ||| 未找到包含 {0} 的 Vise Mod + Custom Radio 版本。
-Could not download Vise Mod + Custom Radio: {0} ||| 无法下载 Vise Mod + Custom Radio：{0}
-Running the Vise Mod + Custom Radio installer... ||| 正在运行 Vise Mod + Custom Radio 安装程序...
-Could not start the Vise Mod + Custom Radio installer: {0} ||| 无法启动 Vise Mod + Custom Radio 安装程序：{0}
-Vise Mod + Custom Radio log ||| Vise Mod + Custom Radio 日志
+Remove Custom Radio with Vise Mod from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| 从以下位置移除 Custom Radio with Vise Mod：{0}？你的音乐和设置会保留，VISE 保持安装状态。请先关闭游戏。
+Could not get the Custom Radio with Vise Mod installer to remove it: {0} ||| 无法获取 Custom Radio with Vise Mod 安装程序以进行移除：{0}
+Remove Custom Radio with Vise Mod ||| 移除 Custom Radio with Vise Mod
+Running the Custom Radio with Vise Mod uninstaller... ||| 正在运行 Custom Radio with Vise Mod 卸载程序...
+Could not read the Custom Radio with Vise Mod releases: {0} ||| 无法读取 Custom Radio with Vise Mod 的版本列表：{0}
+No Custom Radio with Vise Mod release with {0} was found. ||| 未找到包含 {0} 的 Custom Radio with Vise Mod 版本。
+Could not download Custom Radio with Vise Mod: {0} ||| 无法下载 Custom Radio with Vise Mod：{0}
+Running the Custom Radio with Vise Mod installer... ||| 正在运行 Custom Radio with Vise Mod 安装程序...
+Could not start the Custom Radio with Vise Mod installer: {0} ||| 无法启动 Custom Radio with Vise Mod 安装程序：{0}
+Custom Radio with Vise Mod log ||| Custom Radio with Vise Mod 日志
 Not installed. Click Install. ||| 未安装。请点击“安装”。
 Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| 已安装：{0}。请先在“运行时”页面下载 Direct3D Agility SDK，在此之前“开始游戏”保持不可用。
 Installed: {0}. Set the Game Executable in Settings. ||| 已安装：{0}。请在设置中设置游戏可执行文件。
@@ -2117,7 +2117,7 @@ Install Release ▾ ||| 安装发行版 ▾
 Choose a release ||| 选择一个发行版
 Vodka - Nvidia Only ||| Vodka - Nvidia Only
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| 适用于 DirectX 12 运行器的 Trainer 和在线合作菜单。安装时会询问用于哪个运行器。
-Vise Mod + Custom Radio ||| Vise Mod + Custom Radio
+Custom Radio with Vise Mod ||| Custom Radio with Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| 在电台轮盘中添加你自己的电台：本地音乐、YouTube、Plex 或 Spotify。安装时会为每个所选运行器运行作者提供的安装程序（如果缺少 VISE，也会一并安装）。删除会保留你的音乐、设置和 VISE。
 Downloads the newest Achievements.dll. ||| 下载最新的 Achievements.dll。
 Find my game ||| 查找我的游戏

@@ -1534,7 +1534,7 @@ zh-Hans ||| zh-Hans
 zh-Hant ||| zh-Hant
 Changes are saved at once. The game reads most of them while it runs. ||| 變更會立即儲存。遊戲執行時會讀取其中大部分設定。
 Choose a SumoNoir Achievements version to download: ||| 選擇要下載的 SumoNoir Achievements 版本：
-Choose a Vise Mod + Custom Radio version to download: ||| 選擇要下載的 Vise Mod + Custom Radio 版本：
+Choose a Custom Radio with Vise Mod version to download: ||| 選擇要下載的 Custom Radio with Vise Mod 版本：
 Choose the folder that has {0} ||| 選擇含有 {0} 的資料夾
 Choose the parent folder of Vodka's data, cache or mods folder. ||| 選擇 Vodka 資料、快取或模組資料夾的上層資料夾。
 Close Steam first, then try again. Steam rewrites its shortcut file while it runs, so the change would be lost. ||| 請先關閉 Steam，再試一次。Steam 執行時會改寫其捷徑檔，因此變更會遺失。
@@ -1546,8 +1546,8 @@ Cool Start ||| 冷啟動
 Cool Start finished. Your save exports, data, mods and custom folders were kept. ||| 冷啟動已完成。你的存檔匯出、資料、模組和自訂資料夾已保留。
 Could not download Kerosene:  ||| 無法下載 Kerosene: 
 Could not download Menyoo DX12:  ||| 無法下載 Menyoo DX12: 
-Could not download Vise Mod + Custom Radio:  ||| 無法下載 Vise Mod + Custom Radio: 
-Could not get the Vise Mod + Custom Radio installer to remove it:  ||| 無法取得 Vise Mod + Custom Radio 安裝程式以進行移除: 
+Could not download Custom Radio with Vise Mod:  ||| 無法下載 Custom Radio with Vise Mod: 
+Could not get the Custom Radio with Vise Mod installer to remove it:  ||| 無法取得 Custom Radio with Vise Mod 安裝程式以進行移除: 
 Could not install SumoNoir Achievements:  ||| 無法安裝 SumoNoir Achievements: 
 Could not move the MiniXS folder:  ||| 無法移動 MiniXS 資料夾: 
 Could not move the Vodka folder:  ||| 無法移動 Vodka 資料夾: 
@@ -1555,17 +1555,17 @@ Could not open the music folder:  ||| 無法開啟音樂資料夾:
 Could not open truekeys.ini:  ||| 無法開啟 truekeys.ini: 
 Could not read the SumoNoir Achievements release page:  ||| 無法讀取 SumoNoir Achievements 發行頁面: 
 Could not read the SumoNoir Achievements releases:  ||| 無法讀取 SumoNoir Achievements 版本: 
-Could not read the Vise Mod + Custom Radio release page:  ||| 無法讀取 Vise Mod + Custom Radio 發行頁面: 
-Could not read the Vise Mod + Custom Radio releases:  ||| 無法讀取 Vise Mod + Custom Radio 版本: 
+Could not read the Custom Radio with Vise Mod release page:  ||| 無法讀取 Custom Radio with Vise Mod 發行頁面: 
+Could not read the Custom Radio with Vise Mod releases:  ||| 無法讀取 Custom Radio with Vise Mod 版本: 
 Could not start the Kerosene script:  ||| 無法啟動 Kerosene 指令碼: 
 Could not start the Menyoo installer:  ||| 無法啟動 Menyoo 安裝程式: 
-Could not start the Vise Mod + Custom Radio installer:  ||| 無法啟動 Vise Mod + Custom Radio 安裝程式: 
+Could not start the Custom Radio with Vise Mod installer:  ||| 無法啟動 Custom Radio with Vise Mod 安裝程式: 
 Delete Achievements.dll from:  ||| 從以下位置刪除 Achievements.dll: 
 Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下載 Vodka 使用的執行環境檔案。「全部下載」會將每個檔案放到 vodka.exe 旁邊。
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| 要為 Darner 啟用模組嗎? Darner 下次啟動時會載入其模組資料夾中的每個 DLL。
 Install Achievements.dll into: ||| 將 Achievements.dll 安裝到:
 Install an older SumoNoir Achievements ||| 安裝較舊的 SumoNoir Achievements
-Install an older Vise Mod + Custom Radio ||| 安裝較舊的 Vise Mod + Custom Radio
+Install an older Custom Radio with Vise Mod ||| 安裝較舊的 Custom Radio with Vise Mod
 Install into the plugins folder of: ||| 安裝到以下位置的 plugins 資料夾:
 Installs on this PC ||| 安裝在此電腦上
 Kerosene is not installed for any runner. ||| Kerosene 未安裝給任何執行器。
@@ -1573,7 +1573,7 @@ Larp build (not recognised) ||| Larp 建置版（無法辨識）
 LarpCity ·  ||| LarpCity · 
 Move Vodka folder ||| 移動 Vodka 資料夾
 No SumoNoir Achievements release with an Achievements.dll was found. ||| 找不到包含 Achievements.dll 的 SumoNoir Achievements 發行版。
-No Vise Mod + Custom Radio release with  ||| 找不到包含以下內容的 Vise Mod + Custom Radio 發行版: 
+No Custom Radio with Vise Mod release with  ||| 找不到包含以下內容的 Custom Radio with Vise Mod 發行版: 
 No default builds or caches to remove. Custom folders are kept. ||| 沒有可刪除的預設建置或快取。自訂資料夾會保留。
 No larp or Vodka runner with its game exe was found. Set the runner's folder first (under its Play button). ||| 找不到含遊戲 exe 的 larp 或 Vodka 執行器。請先設定執行器的資料夾（在其「執行」按鈕下）。
 No releases with a Windows zip or exe were found. ||| 找不到含 Windows zip 或 exe 的發行版。
