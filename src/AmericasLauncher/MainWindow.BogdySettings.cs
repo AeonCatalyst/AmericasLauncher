@@ -205,10 +205,7 @@ public partial class MainWindow
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), IsDefault = true, IsCancel = true };
         close.Click += (_, _) => win.Close();
-        win.Content = DialogLayout(new UIElement[]
-        {
-            new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
-        }, close);
+        win.Content = DialogLayout(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, close);
         win.Loaded += (_, _) => { ready = true; close.Focus(); };
         win.ShowDialog();
     }

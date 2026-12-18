@@ -191,7 +191,13 @@ public partial class MainWindow
             }
         };
         var scroll = new System.Windows.Controls.ScrollViewer { Content = rows, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
-        win.Content = DialogLayout(new UIElement[] { scroll, status }, save, close);
+        var body = new System.Windows.Controls.Grid();
+        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = GridLength.Auto });
+        body.Children.Add(scroll);
+        System.Windows.Controls.Grid.SetRow(status, 1);
+        body.Children.Add(status);
+        win.Content = DialogLayout(body, save, close);
         win.ShowDialog();
     }
 
