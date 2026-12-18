@@ -1027,6 +1027,19 @@
                                             Visibility="Collapsed" ToolTip="More options" AutomationProperties.Name="Runner options" Click="RunnerGear_Click">
                                         <TextBlock Text="&#xE713;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"/>
                                     </Button>
+                                    <!-- Vodka family: the gear opens this menu (Use Pre-Settings and Launch options) -->
+                                    <Popup x:Name="RunnerGearMenu" PlacementTarget="{Binding ElementName=RunnerGearButton}" Placement="Bottom"
+                                           VerticalOffset="6" StaysOpen="False" AllowsTransparency="True">
+                                        <Border Style="{StaticResource MenuSurface}" Margin="0">
+                                            <StackPanel MinWidth="200">
+                                                <Button x:Name="RunnerGearPreSettingsButton" Style="{StaticResource MenuItemButton}" Content="Use Pre-Settings"
+                                                        ToolTip="Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card."
+                                                        Click="RunnerGearPreSettings_Click"/>
+                                                <Button x:Name="RunnerGearLaunchOptionsButton" Style="{StaticResource MenuItemButton}" Content="Launch options"
+                                                        Click="RunnerGearLaunchOptions_Click"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
                                     <Popup x:Name="ReVIctoryGearMenu" PlacementTarget="{Binding ElementName=RunnerGearButton}" Placement="Left"
                                            HorizontalOffset="-6" StaysOpen="False" AllowsTransparency="True">
                                         <Border Style="{StaticResource MenuSurface}" Margin="0">
@@ -1235,10 +1248,6 @@
                                             <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8"
                                                     Visibility="Collapsed" ToolTip="Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe."
                                                     Click="Runtime_Click"/>
-                                            <!-- Next to Runtime; shown exactly when Runtime is (Vodka family) -->
-                                            <Button x:Name="VodkaPreSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Use Pre-Settings" Margin="0,0,10,8"
-                                                    Visibility="Collapsed" Click="VodkaPreSettings_Click"
-                                                    ToolTip="Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card."/>
                                                                                         <!-- Secondary actions share one dock; what shows depends on the runner (MainWindow.RunnerList.cs) -->
                                             <Border x:Name="LaunchActionDock" Style="{StaticResource ActionDock}" Margin="0,0,10,8">
                                                 <!-- Wraps: in a narrow window (or a long language) the last buttons go to a second line instead of being cut off -->

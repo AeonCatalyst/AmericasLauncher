@@ -1634,6 +1634,21 @@ public partial class MainWindow : Window
     /// <summary>The gear on the Launch banner: the same as the gear on the selected runner's card.</summary>
     private void RunnerGear_Click(object sender, RoutedEventArgs e)
     {
+        if (Selected is not { } profile) return;
+        // Vodka family: the gear offers Use Pre-Settings and Launch options
+        if (IsVodka(profile)) { RunnerGearMenu.IsOpen = true; return; }
+        OpenRunnerSettings(profile);
+    }
+
+    private void RunnerGearPreSettings_Click(object sender, RoutedEventArgs e)
+    {
+        RunnerGearMenu.IsOpen = false;
+        VodkaPreSettings_Click(sender, e);
+    }
+
+    private void RunnerGearLaunchOptions_Click(object sender, RoutedEventArgs e)
+    {
+        RunnerGearMenu.IsOpen = false;
         if (Selected is { } profile) OpenRunnerSettings(profile);
     }
 
