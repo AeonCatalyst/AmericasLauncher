@@ -187,6 +187,7 @@ public partial class MainWindow
             var current = ReadGameValue(text, row.Key);
             var values = BogdyValuesFor(row, cards);
             var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
+            KeepWheelOnPage(box);
             foreach (var v in values) box.Items.Add(v);
             if (current != null && !values.Contains(current)) box.Items.Add(current);
             box.SelectedItem = current;
@@ -202,13 +203,12 @@ public partial class MainWindow
         }
 
         var win = NewDialog("Game Settings", 560, 620);
-        win.SizeToContent = SizeToContent.Height;
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), IsDefault = true, IsCancel = true };
         close.Click += (_, _) => win.Close();
         win.Content = DialogLayout(new UIElement[]
         {
-            new ScrollViewer { Content = stack, MaxHeight = 520, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+            new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         }, close);
         win.Loaded += (_, _) => { ready = true; close.Focus(); };
         win.ShowDialog();

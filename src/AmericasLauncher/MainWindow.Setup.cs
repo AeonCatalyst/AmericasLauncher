@@ -86,6 +86,28 @@ public partial class MainWindow
         return DialogLayout(stack, buttons);
     }
 
+    /// <summary>
+    /// A combo box on a settings page keeps the mouse wheel for the page: while its list is closed, the wheel scrolls the
+    /// page that holds it and never changes the value. The open list still scrolls itself.
+    /// </summary>
+    internal static void KeepWheelOnPage(System.Windows.Controls.ComboBox box)
+    {
+        box.PreviewMouseWheel += (_, e) =>
+        {
+            if (box.IsDropDownOpen) return;
+            System.Windows.DependencyObject? node = box;
+            System.Windows.Controls.ScrollViewer? scroll = null;
+            while (node != null && scroll == null)
+            {
+                node = System.Windows.Media.VisualTreeHelper.GetParent(node);
+                scroll = node as System.Windows.Controls.ScrollViewer;
+            }
+            if (scroll == null) return;
+            e.Handled = true;
+            scroll.ScrollToVerticalOffset(scroll.VerticalOffset - e.Delta / 3.0);
+        };
+    }
+
     private static UIElement DialogLayout(UIElement body, params Button[] buttons)
     {
         var grid = new Grid { Margin = new Thickness(20) };

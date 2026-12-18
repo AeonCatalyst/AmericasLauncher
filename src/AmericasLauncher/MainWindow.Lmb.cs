@@ -158,6 +158,7 @@ public partial class MainWindow
                 var items = s.Values.ToList();
                 if (!items.Contains(s.Value)) items.Insert(0, s.Value);
                 var combo = new System.Windows.Controls.ComboBox { ItemsSource = items, SelectedItem = s.Value, VerticalAlignment = VerticalAlignment.Center };
+                KeepWheelOnPage(combo);
                 read = () => combo.SelectedItem as string ?? s.Value;
                 System.Windows.Controls.Grid.SetColumn(combo, 1);
                 grid.Children.Add(combo);
@@ -189,7 +190,7 @@ public partial class MainWindow
                 status.Text = "Could not save: " + ex.Message;
             }
         };
-        var scroll = new System.Windows.Controls.ScrollViewer { Content = rows, Height = 480, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
+        var scroll = new System.Windows.Controls.ScrollViewer { Content = rows, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
         win.Content = DialogLayout(new UIElement[] { scroll, status }, save, close);
         win.ShowDialog();
     }
