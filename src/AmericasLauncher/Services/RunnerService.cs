@@ -20,8 +20,9 @@ public sealed class RunnerService
     public static string DefaultVodkaRoot => Path.Combine(Paths.DataHome, "larp");
     public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot) ? DefaultVodkaRoot : VodkaRoot;
 
-    /// <summary>Vodka's mods folder: root\mods. Vodka is started with LARP_MODS_DIR set to it (LaunchService).</summary>
-    public static string VodkaModsDirectory => Path.Combine(VodkaRootDirectory, "mods");
+    /// <summary>Vodka's mods folder: sources\vodka\target\release\mods, beside vodka.exe (the game loads the mods there;
+    /// LaunchService sets LARP_MODS_DIR to it).</summary>
+    public static string VodkaModsDirectory => Path.Combine(EffectiveRunnersRoot, "sources", "vodka", "target", "release", "mods");
 
     /// <summary>Vodka-RDNA keeps its saves, cache and mods in its own folder, as its launcher does (the fork's README).</summary>
     public static string VodkaRdnaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.vglalala.vodka-rdna");
@@ -38,7 +39,7 @@ public sealed class RunnerService
     public static string KovakRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.kovak");
 
     /// <summary>The mods folder of a Vodka family runner (LARP_MODS_DIR).</summary>
-    public static string VodkaModsFor(RunnerProfile? p) => Path.Combine(VodkaRootFor(p), "mods");
+    public static string VodkaModsFor(RunnerProfile? p) => p?.Id == "vodka" ? VodkaModsDirectory : Path.Combine(VodkaRootFor(p), "mods");
 
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;

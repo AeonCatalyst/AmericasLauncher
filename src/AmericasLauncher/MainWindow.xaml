@@ -3255,12 +3255,13 @@
                             <!-- MODS: pick one on the left, its buttons and status on the right -->
                             <Grid x:Name="ModsInstallerPanel">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="272"/>
+                                    <ColumnDefinition Width="560"/>
                                     <ColumnDefinition Width="14"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <StackPanel>
+                                    <!-- Two mods side by side: each one is 280 wide (272 plus its 8 px gap) -->
+                                    <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickWorldSmith" GroupName="ModPicks" Style="{StaticResource ModPickCard}" IsChecked="True" Checked="ModPick_Checked">
                                         <DockPanel>
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.WorldSmith}"><TextBlock Text="&#xE90F;" Style="{StaticResource ModTileGlyph}"/></Border>
@@ -3369,7 +3370,7 @@
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    </StackPanel>
+                                    </WrapPanel>
                                 </ScrollViewer>
                                 <Border Grid.Column="2" Style="{StaticResource FolderListCard}">
                                     <DockPanel>
