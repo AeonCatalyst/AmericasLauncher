@@ -2794,6 +2794,7 @@
     </Style>
     <LinearGradientBrush x:Key="Mod.WorldSmith" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1E7BC4" Offset="0"/><GradientStop Color="#0D3F66" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Leonida" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6A9A2E" Offset="0"/><GradientStop Color="#2F4F14" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Mod.PandaMart" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2E7DA3" Offset="0"/><GradientStop Color="#16405A" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.TrueKeys" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1F9A8A" Offset="0"/><GradientStop Color="#0E4A43" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Menyoo" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#4E9A3A" Offset="0"/><GradientStop Color="#244A1B" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Radio" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D0496B" Offset="0"/><GradientStop Color="#661F33" Offset="1"/></LinearGradientBrush>
