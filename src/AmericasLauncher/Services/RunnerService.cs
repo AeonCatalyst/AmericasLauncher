@@ -980,6 +980,11 @@ public sealed class RunnerService
             log($"Already built from this source ({after}).");
             // (A failed download is said in the log; the launch tries again.)
             await AgilityService.EnsureRuntimeAsync(SourceExePath(p), log, ct);
+            // The shader pack is checked on every update too: a build that stopped before this step, or a pack that
+            // went missing, is put right here, as after a fresh build below.
+            if (p.Id is "vodka" or "vodka-rdna" && Directory.Exists(Path.Combine(dir, "target", "shader-replace")) &&
+                !VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log))
+                return false;
             UseSourceBuild(p, log);
             return true;
         }

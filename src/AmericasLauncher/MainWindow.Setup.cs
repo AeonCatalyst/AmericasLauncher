@@ -87,10 +87,6 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// A combo box on a settings page keeps the mouse wheel for the page: while its list is closed, the wheel scrolls the
-    /// page that holds it and never changes the value. The open list still scrolls itself.
-    /// </summary>
-    /// <summary>
     /// The wheel over a closed combo box scrolls the page instead of changing the value. It scrolls the nearest scroll
     /// area that can still move in that direction, so the page can be scrolled to its bottom; when none can, the wheel
     /// is left alone.
