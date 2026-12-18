@@ -48,12 +48,12 @@
   </ItemGroup>
 
   <!--
-    Local builds (dotnet run / build) use the nearest version tag (vX.Y.Z; other tags are skipped), such as v3.0.5, as the version, so the app and its
+    Local builds (dotnet run / build) use the nearest version tag (vX.Y.Z; other tags, prereleases such as v3.0.6-rc1 and four-part tags are skipped), such as v3.0.5, as the version, so the app and its
     update check see the same version as the release. It runs only while Version is still the fallback, so a
     -p:Version passed on the command line (release.yml) is kept. Without git, or with no vX.Y.Z tag, the fallback is used.
   -->
   <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(_FallbackVersion)'">
-    <Exec Command="git describe --tags --abbrev=0 --match &quot;[vV][0-9]*.[0-9]*.[0-9]*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
+    <Exec Command="git describe --tags --abbrev=0 --match &quot;[vV][0-9]*.[0-9]*.[0-9]*&quot; --exclude &quot;*-*&quot; --exclude &quot;*+*&quot; --exclude &quot;*.*.*.*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
           ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
       <Output TaskParameter="ConsoleOutput" PropertyName="_GitTag" />
       <Output TaskParameter="ExitCode" PropertyName="_GitTagExit" />
