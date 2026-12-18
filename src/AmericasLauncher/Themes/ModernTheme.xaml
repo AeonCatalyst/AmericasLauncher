@@ -2242,6 +2242,8 @@
     <!-- One mod in the list on the Mods page -->
     <Style x:Key="ModPickCard" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Width" Value="272"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Margin" Value="0,0,8,4"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource ModernFocusVisual}"/>
         <Setter Property="Template">
