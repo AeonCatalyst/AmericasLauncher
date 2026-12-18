@@ -16,6 +16,9 @@ namespace AmericasLauncher;
 //   --console s|x      Series S or Series X, for CNF and Vodka. Only this start: the saved choice stays as it is.
 //   --exit-on-close    Close the launcher when the game has exited, so Steam sees the session end (CNF and the
 //                      runners on the Launch list; Darner, FoxHound and ReVIctory are started and the launcher stays).
+//   --update           Vodka and Vodka-RDNA: download the newest source on the installed channel (Stable or
+//                      Experimental) and build it when it changed, then start the game. A pinned version (Select
+//                      Version) and a linked exe are started as they are.
 //
 // It does what the Play button does (S/X in menu_style.ini, HDR, monitor placement, Before you launch ...), so a
 // shortcut keeps working after Move CNF folder.
@@ -24,9 +27,10 @@ public partial class MainWindow
     private string? _argPlay;
     private string? _argConsole;
     private bool _argExitOnClose;
+    private bool _argUpdate;
     private bool _argGameStarted;
 
-    /// <summary>Reads --play, --console and --exit-on-close. Unknown arguments (the updater's own) are left alone.</summary>
+    /// <summary>Reads --play, --console, --exit-on-close and --update. Unknown arguments (the updater's own) are left alone.</summary>
     private void ReadCommandLine()
     {
         var args = Environment.GetCommandLineArgs();
@@ -42,6 +46,7 @@ public partial class MainWindow
                 _ => null
             };
             else if (arg is "--exit-on-close" or "-exit-on-close" or "/exit-on-close") _argExitOnClose = true;
+            else if (arg is "--update" or "-update" or "/update") _argUpdate = true;
         }
         if (_argPlay != null)
             Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, PlayFromCommandLine);
@@ -59,10 +64,11 @@ public partial class MainWindow
         _ => null
     };
 
-    private void PlayFromCommandLine()
+    private async void PlayFromCommandLine()
     {
         var id = _argPlay!;
-        Log($"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "") + ".");
+        Log($"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
+            + (_argUpdate ? " --update" : "") + ".");
 
         if (id == "quickplay")
         {
@@ -104,9 +110,62 @@ public partial class MainWindow
             CommandLineProblem($"Could not select {profile.Name}. Open its card in the launcher and try again.");
             return;
         }
+        if (_argUpdate && RunnerService.IsChannelRunner(profile) && !await UpdateFromCommandLineAsync(profile))
+        {
+            CommandLineProblem($"{profile.Name} could not be updated. Check the messages in the launcher.");
+            return;
+        }
+        if (Selected != profile && !ShowLaunchRunner(profile))
+        {
+            CommandLineProblem($"Could not select {profile.Name}. Open its card in the launcher and try again.");
+            return;
+        }
         _argGameStarted = true;
         Launch_Click(this, new RoutedEventArgs());
         if (_launchCts == null) _argGameStarted = false;   // Launch did not start (Cancel in Before you launch ...): stay open
+    }
+
+    /// <summary>
+    /// --update: the newest source on the installed channel, built when it changed (the same download and build as
+    /// Install / Update). Returns false when the download or the build did not finish.
+    /// </summary>
+    private async Task<bool> UpdateFromCommandLineAsync(RunnerProfile profile)
+    {
+        if (RunnerService.LinkedExe(profile) != null)
+        {
+            Log($"--update: {profile.Name} uses a linked exe, nothing to update.");
+            return true;
+        }
+        var channel = VodkaSource.ReadState(RunnerService.SourceDir(profile)).Channel;
+        if (channel == "") channel = VodkaSource.Stable;   // a source from before the channel was saved
+        if (channel == VodkaSource.Version)
+        {
+            Log($"--update: {profile.Name} is pinned to a selected version, it is started as it is.");
+            return true;
+        }
+        SetBusy(true);
+        bool ok;
+        try
+        {
+            ok = await _runners.UpdateVodkaSourceAsync(profile, channel, Log);
+            await RefreshVersionAsync();
+        }
+        catch (Exception ex)
+        {
+            Log("ERROR: " + ex.Message);
+            ok = false;
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+        if (!ok) return false;
+        if (!VodkaBuildPending(profile) && _runners.IsInstalled(profile))
+        {
+            Log($"--update: {profile.Name} is up to date.");
+            return true;
+        }
+        return RequireGamePaths() && await BuildRunnerAsync(profile);
     }
 
     /// <summary>The console for this start: --console wins over the saved choice, without changing it.</summary>
