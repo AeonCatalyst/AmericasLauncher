@@ -34,11 +34,17 @@ public partial class MainWindow
     {
         Dispatcher.VerifyAccess();
         var selected = runners?.ToList() ?? (enabled ? _sharedSaves.Read()?.Previous : null) ?? [];
-        if (enabled && selected.Except(SaveRunners()).Any())
-            throw new InvalidOperationException("A runner's saves folder changed. Refresh and choose the runners again.");
+        var redirected = IsRedirectedSaveTarget(AutoSaveVodka);
+        void ConfirmSelection()
+        {
+            if (selected.Except(SaveRunners()).Any() || selected.Any(r => r.Id == "vodka"
+                && !ConfirmSaveTarget(AutoSaveVodka, r.Folder, redirected)))
+                throw new InvalidOperationException("A runner's saves folder changed. Refresh and choose the runners again.");
+        }
+        if (enabled) ConfirmSelection();
         return ChangeSharedSavesAsync(() =>
         {
-            if (enabled) _sharedSaves.Enable(selected, startFrom);
+            if (enabled) _sharedSaves.Enable(selected, startFrom, () => Dispatcher.Invoke(ConfirmSelection));
             else _sharedSaves.Disable();
         });
     }
@@ -188,18 +194,23 @@ public partial class MainWindow
     // Sandbar and Bogdy use one VIctory data directory, but each play session has its own name.
     private static string SaveRunnerId(string key) => key is "sandbar" or "victory-bogdy" ? "victory" : key;
 
-    private bool BeginSharedPlay(string key, string name)
+    private bool BeginSharedPlay(string key, string name, string? defaultRoot = null, string? gameExe = null)
     {
+        var addedSession = false;
         try
         {
             if (_switchingSaves) throw new IOException("Wait for the shared saves switch to finish.");
             var id = SaveRunnerId(key);
-            var session = _sharedSaves.BeginPlay(id, name, () => SaveRunners().FirstOrDefault(r => r.Id == id)?.Folder, key);
+            var session = defaultRoot == null
+                ? _sharedSaves.BeginPlay(id, name, () => SaveRunners().FirstOrDefault(r => r.Id == id)?.Folder, key)
+                : _sharedSaves.BeginVerifiedPlay(id, name,
+                    VodkaDefaultSaves.TitleFolder(defaultRoot, gameExe!) is { } title ? Path.Combine(title, "saves") : null);
             if (session != null && !_sharedGames.TryAdd(key, session))
             {
                 session.Dispose();
                 throw new IOException("A game is already running with this runner.");
             }
+            addedSession = session != null;
             // Counts a start for the first-launch notices (hidden after three starts, MainWindow.FirstLaunchNotice.cs).
             _config.GameStarts[key] = _config.GameStarts.GetValueOrDefault(key) + 1;
             _configService.Save(_config);
@@ -207,6 +218,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
+            if (addedSession) EndSharedPlay(key);
             var message = "Could not start with shared saves. " + ex.Message;
             if (key == "nvidia") NvidiaLog(message);
             else if (key.StartsWith("cnf:", StringComparison.Ordinal)) CnfLog(message);

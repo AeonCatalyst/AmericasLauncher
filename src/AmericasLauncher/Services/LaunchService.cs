@@ -21,11 +21,11 @@ public sealed class LaunchService
     /// user's own launch options (which win over the recommended ones).
     /// <paramref name="onExited"/> is called (possibly from a background thread) when the game process exits.
     /// </summary>
-    public async Task<Process> Launch(
+    internal async Task<Process> Launch(
         RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
-        string resolution = "default", Action<RunProblem>? onProblem = null)
+        string resolution = "default", Action<RunProblem>? onProblem = null, GuardedGameJob? guarded = null)
     {
         // A Custom Runner that runs its installed release does not use its source folder.
         if (!RunnerService.UsesRelease(p) && await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
@@ -151,27 +151,34 @@ public sealed class LaunchService
         psi.Environment["AL_LOG"] = GameLogPath;
         if (envConsole != null) psi.Environment["XCL_DEVICE_TYPE"] = envConsole;
 
+        if (guarded != null) ct.ThrowIfCancellationRequested();
+        var process = guarded?.Start(psi) ?? StartProcess(psi);
+
+        // A runner can exit before its first log read. Drain its last error before reporting the exit.
+        var diagnosis = new RunDiagnosis(gameExe);
+        _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct, guarded));
+        return process;
+    }
+
+    private static Process StartProcess(ProcessStartInfo psi)
+    {
         var process = new Process { StartInfo = psi };
         try
         {
             if (!process.Start()) throw new InvalidOperationException("Failed to start the process.");
+            return process;
         }
         catch
         {
             process.Dispose();
             throw;
         }
-
-        // A runner can exit before its first log read. Drain its last error before reporting the exit.
-        var diagnosis = new RunDiagnosis(gameExe);
-        _ = Task.Run(() => FollowGameAsync(process, diagnosis, log, onExited, onProblem, ct));
-        return process;
     }
 
     public static string GameLogPath => Path.Combine(Paths.Root, "logs", "game.log");
 
     private static async Task FollowGameAsync(Process process, RunDiagnosis diagnosis, Action<string> log,
-        Action? onExited, Action<RunProblem>? onProblem, CancellationToken stopped)
+        Action? onExited, Action<RunProblem>? onProblem, CancellationToken stopped, GuardedGameJob? guarded)
     {
         using var stop = new CancellationTokenSource();
         var tail = TailAsync(GameLogPath, line =>
@@ -179,6 +186,7 @@ public sealed class LaunchService
             log(line);
             diagnosis.Watch(line);
         }, stop.Token);
+        if (guarded != null) await guarded.WaitForExitAsync();
         try
         {
             await process.WaitForExitAsync();

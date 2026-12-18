@@ -7,6 +7,9 @@ using Windows.Win32;
 using Windows.Win32.Storage.FileSystem;
 using Runner = AmericasLauncher.Services.SharedSaves.Runner;
 
+if (args is ["--private-mutation", var mutationRoot, var mutationReady, var target, var mode])
+    return await GuardedGameChecks.MutateAsync(mutationRoot, mutationReady, target, mode);
+
 static void Check(bool condition, string message)
 {
     if (!condition) throw new Exception(message);
@@ -597,9 +600,144 @@ try
     repair.Disable();
     Check(SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
         "turn off works again after accepting changed files");
+    var guardedRoot = Path.Combine(temp.FullName, "guarded-sharing");
+    var guarded = new SharedSaves(guardedRoot);
+    var vodka = Make("verified-vodka", "Vodka");
+    var peer = Make("verified-peer", "Peer");
+    var independent = Make("verified-private", "Private");
+    Write(vodka.Folder, "SARC0000", "Original");
+    using (guarded.BeginVerifiedPlay(vodka.Id, vodka.Name, vodka.Folder))
+        Blocked(() => guarded.Enable([vodka, peer], vodka), "default writer holds a lock before sharing is enabled");
+    guarded.Enable([vodka, peer], vodka);
+    var verifiedAlias = Path.Combine(temp.FullName, "verified-alias");
+    SaveJunction.Create(verifiedAlias, Directory.GetParent(vodka.Folder)!.FullName);
+    try
+    {
+        var aliasedSaves = Path.Combine(verifiedAlias, "saves");
+        using (guarded.BeginVerifiedPlay(vodka.Id, vodka.Name, vodka.Folder))
+            Blocked(() => guarded.BeginVerifiedPlay("unregistered", "Alias", aliasedSaves), "alias cannot bypass a held writer lock");
+        Blocked(() => guarded.BeginVerifiedPlay("unregistered", "Alias", aliasedSaves), "unmatched alias cannot be treated as private");
+    }
+    finally { SaveJunction.Remove(verifiedAlias, Directory.GetParent(vodka.Folder)!.FullName); }
+    using (guarded.BeginVerifiedPlay(independent.Id, independent.Name, independent.Folder))
+        Blocked(guarded.Disable, "verified private writer cannot race a sharing mutation");
+    Blocked(() => guarded.BeginVerifiedPlay("unknown", "Unknown", null), "unknown title in an active group");
+
+    var guardedIndex = Path.Combine(guardedRoot, "sharing.json");
+    var established = File.ReadAllBytes(guardedIndex);
+    File.WriteAllText(guardedIndex, JsonSerializer.Serialize(guarded.Read()! with { Switching = true }));
+    Blocked(() => guarded.BeginVerifiedPlay(independent.Id, independent.Name, independent.Folder), "pending sharing");
+    File.WriteAllText(guardedIndex, "{");
+    try
+    {
+        using var unexpected = guarded.BeginVerifiedPlay(independent.Id, independent.Name, independent.Folder);
+        throw new Exception("Allowed unreadable sharing state");
+    }
+    catch (JsonException) { Console.WriteLine("Blocked unreadable sharing state"); }
+    File.WriteAllBytes(guardedIndex, established);
+    guarded.Disable();
+
+    await GuardedGameChecks.RunAsync(guarded, new SharedSaves(guardedRoot), vodka, peer,
+        Path.Combine(temp.FullName, "synthetic-writer"));
+
+    var defaultData = Path.Combine(temp.FullName, "default-data");
+    var inherited = Path.Combine(temp.FullName, "inherited-data");
+    var adjacent = Path.Combine(temp.FullName, "linked-runner", "data");
+    foreach (var oldRoot in new[] { inherited, adjacent })
+        Check(VodkaDefaultSaves.RedirectedRoot(false, "", null, defaultData, () => oldRoot) == defaultData,
+            "ordinary Vodka uses the Play default over " + oldRoot);
+    Check(VodkaDefaultSaves.ProtectsStorage(Path.Combine(inherited, "saved"), inherited, defaultData)
+        && VodkaDefaultSaves.ProtectsStorage(Path.GetDirectoryName(adjacent)!, adjacent, defaultData)
+        && VodkaDefaultSaves.ProtectsStorage(Path.Combine(defaultData, "7952987A"), adjacent, defaultData)
+        && !VodkaDefaultSaves.ProtectsStorage(independent.Folder, adjacent, defaultData),
+        "storage protects the former inherited or adjacent root and the active default");
+    Check(VodkaDefaultSaves.RedirectedRoot(false, "", null, defaultData, () => defaultData) == null,
+        "an already matching default stays on the existing path");
+    foreach (var option in new[] { "", inherited, "{file:save-location.txt}" })
+        Check(VodkaDefaultSaves.RedirectedRoot(false, "", option, defaultData, () => inherited) == null,
+            "configured option retains legacy discovery: " + option);
+    Check(VodkaDefaultSaves.RedirectedRoot(true, "", null, defaultData, () => adjacent) == null
+        && VodkaDefaultSaves.RedirectedRoot(false, inherited, null, defaultData, () => adjacent) == null,
+        "portable and custom storage retain legacy discovery");
+
+    var game = Directory.CreateDirectory(Path.Combine(temp.FullName, "test-game")).FullName;
+    var exe = Path.Combine(game, "game.exe");
+    File.WriteAllText(exe, "");
+    var manifest = Path.Combine(game, "MicrosoftGame.config");
+    var title = Path.Combine(defaultData, "7952987A");
+    var selectedSaves = Path.Combine(title, "saves");
+    var sibling = Directory.CreateDirectory(Path.Combine(defaultData, "11111111", "saves")).FullName;
+    Write(sibling, "SARC0000", "Unrelated");
+    Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == null, "missing title metadata does not select a populated sibling");
+    File.WriteAllText(manifest, "<Game><TitleId>7952987a</TitleId></Game>");
+    Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == title
+        && !VodkaDefaultSaves.CanWrite(selectedSaves, directory: true), "absent selected saves are not replaced by a populated sibling");
+    Directory.CreateDirectory(selectedSaves);
+    Check(VodkaDefaultSaves.CanWrite(selectedSaves, directory: true), "the exact empty save directory can be written");
+    File.WriteAllText(manifest, "<Game><TitleId>7952987A</TitleId><TitleId>11111111</TitleId></Game>");
+    Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == null, "ambiguous title metadata is refused");
+    foreach (var unsupported in new[] { "<![CDATA[7952987A]]>", "&#x37;952987A", "&#55;952987A" })
+    {
+        File.WriteAllText(manifest, $"<Game><TitleId>{unsupported}</TitleId></Game>");
+        Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == null, "reject nonliteral TitleId: " + unsupported);
+    }
+    const string plain = "<Game configVersion='1'>\r\n  <TitleId> 7952987a </TitleId>\r\n</Game>";
+    File.WriteAllText(manifest, plain, Encoding.Unicode);
+    Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == null, "reject UTF-16 title metadata");
+    File.WriteAllText(manifest, plain, new UTF8Encoding(true));
+    Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == title, "accept ordinary UTF-8 title metadata with a BOM and CRLF");
+    File.WriteAllText(manifest, plain, new UTF8Encoding(false));
+    Check(VodkaDefaultSaves.TitleFolder(defaultData, exe) == title, "accept ordinary UTF-8 title metadata without a BOM");
+
+    var pendingTitle = Path.Combine(defaultData, "pending-title");
+    var pendingSettings = Path.Combine(pendingTitle, "settings.ini");
+    Check(VodkaDefaultSaves.CanWaitForSettings(pendingSettings)
+        && !VodkaDefaultSaves.CanWrite(pendingSettings, directory: false), "first-run settings may be pending before the title exists");
+    Directory.CreateDirectory(pendingTitle);
+    File.WriteAllText(pendingSettings, "created");
+    Check(VodkaDefaultSaves.CanWrite(pendingSettings, directory: false), "the created settings file can be revalidated");
+    var linkedSettingsParent = Path.Combine(defaultData, "linked-settings");
+    SaveJunction.Create(linkedSettingsParent, pendingTitle);
+    try
+    {
+        Check(!VodkaDefaultSaves.CanWrite(Path.Combine(linkedSettingsParent, "settings.ini"), directory: false)
+            && !VodkaDefaultSaves.CanWaitForSettings(Path.Combine(linkedSettingsParent, "not-created.ini")),
+            "linked created and pending settings destinations are unsafe");
+    }
+    finally { SaveJunction.Remove(linkedSettingsParent, pendingTitle); }
+
+    var oldSaves = Directory.CreateDirectory(Path.Combine(title, "saves.old")).FullName;
+    Write(oldSaves, "SARC0001", "Old");
+    Write(selectedSaves, "SARC0000", "Current");
+    Check(VodkaDefaultSaves.CanPromoteBackup(oldSaves), "normal redirected backup is eligible for Re-Save");
+    var nestedBackupLink = Path.Combine(oldSaves, "nested");
+    SaveJunction.Create(nestedBackupLink, sibling);
+    var currentHash = SaveScanner.ContentHash(selectedSaves);
+    try
+    {
+        Blocked(() =>
+        {
+            if (VodkaDefaultSaves.CanPromoteBackup(oldSaves))
+                FolderSwap.Replace(oldSaves, selectedSaves, ".replaced", keepAside: true);
+        }, "nested junction before Re-Save promotion");
+        Check(currentHash == SaveScanner.ContentHash(selectedSaves), "rejected Re-Save leaves the live saves unchanged");
+    }
+    finally { SaveJunction.Remove(nestedBackupLink, sibling); }
+    if (VodkaDefaultSaves.CanPromoteBackup(oldSaves))
+        FolderSwap.Replace(oldSaves, selectedSaves, ".replaced", keepAside: true);
+    Check(SaveScanner.ReadSlots(selectedSaves).Single().Title == "Old"
+        && SaveScanner.ContentHash(selectedSaves + ".replaced") == currentHash, "valid Re-Save retains the previous live tree");
+    File.WriteAllText(Path.Combine(defaultData, ".larp-root"), "");
+    Check(!VodkaDefaultSaves.CanWrite(selectedSaves, directory: true), "a save destination inside a checkout cannot be written");
+    var linked = Path.Combine(title, "linked-saves");
+    SaveJunction.Create(linked, sibling);
+    try { Check(!VodkaDefaultSaves.CanWrite(linked, directory: true), "linked destination cannot be written"); }
+    finally { SaveJunction.Remove(linked, sibling); }
     Console.WriteLine("Shared saves checks passed.");
 }
 finally
 {
     temp.Delete(recursive: true);
 }
+
+return 0;
