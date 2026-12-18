@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private LauncherUpdateResult? _latestUpdate;   // the newer release, when one was found
 
     private Process? _runningProcess;
+    private GuardedGameJob? _guardedGame;
     private Task<bool>? _gitAvailability;
     private bool _reportedMissingGit;
 
@@ -175,6 +176,14 @@ public partial class MainWindow : Window
         };
         Loaded += async (_, _) => await RefreshVersionAsync();
         Loaded += (_, _) => StartGameDetection();
+        Closing += (_, e) =>
+        {
+            if (_guardedGame == null && !_autoSaveBusy) return;
+            e.Cancel = true;
+            LocBox.Show(_guardedGame != null ? "Close the game before closing the launcher. Its saves are still in use."
+                    : "Wait for the save operation to finish before closing the launcher.",
+                "Shared saves", MessageBoxButton.OK, MessageBoxImage.Information);
+        };
         Closing += (_, _) => FlushLaunchOptionsSave();
         Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
         Closed += (_, _) => { ThemeService.ThemeChanged -= OnThemeChanged; StopPlayTracking(); };
@@ -2399,7 +2408,9 @@ public partial class MainWindow : Window
 
     private void Quit_Click(object sender, RoutedEventArgs e)
     {
+        if (_guardedGame != null || _autoSaveBusy) { Close(); return; }
         if (LocBox.Show("Quit Americas Launcher?", "Quit", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (_guardedGame != null || _autoSaveBusy) { Close(); return; }
         Application.Current.Shutdown();
     }
 
@@ -2855,9 +2866,16 @@ public partial class MainWindow : Window
 
     private void EndLaunch(CancellationTokenSource cts)
     {
-        if (!ReferenceEquals(_launchCts, cts)) return;   // already ended
+        if (!ReferenceEquals(_launchCts, cts) || _guardedGame is { CanRelease: false }) return;
         _launchCts = null;
-        if (_launchProfile?.Id is { } playKey && PlayTimeStop(playKey) is { } played) Log(played);
+        var guarded = _guardedGame;
+        guarded?.Dispose();
+        _guardedGame = null;
+        if (_launchProfile?.Id is { } playKey)
+        {
+            if (PlayTimeStop(playKey) is { } played) Log(played);
+            else if (guarded != null) EndSharedPlay(playKey);
+        }
         _launchProfile = null;
         _stopRequested = false;
         _runningProcess = null;
@@ -2910,6 +2928,20 @@ public partial class MainWindow : Window
         ApplyRunnerButtons();
 
         try { cts.Cancel(); } catch (ObjectDisposedException) { }
+
+        if (_guardedGame is { } guarded)
+        {
+            try { guarded.Stop(); }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                Log("Could not stop the game: " + ex.Message);
+                _stopRequested = false;
+                _sessionStopping = false;
+                ApplyRunnerButtons();
+                UpdateSessionDetails();
+            }
+            return; // Completion is confirmed by the job watcher, even if Stop failed.
+        }
 
         try { _runningProcess?.Kill(entireProcessTree: true); }
         catch { /* already exited */ }
@@ -3232,7 +3264,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var exe = Path.GetFullPath(_config.GameExe);
+        var configuredExe = _config.GameExe;
+        var exe = Path.GetFullPath(configuredExe);
 
         // Vodka cannot start without the Direct3D 12 runtime next to vodka.exe: get it first (#625, #647).
         if (IsVodka(profile) && !await EnsureVodkaD3D12Async(profile)) return;
@@ -3242,18 +3275,25 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile))) return;
+        var guardedRoot = GuardedVodkaRoot(profile);
+        if (guardedRoot != null && (_updateLockedWindow || _launchCts != null || BlockedByRunningGame())) return;
+        if (guardedRoot != null && !GamePaths.SameExecutableSelection(configuredExe, _config.GameExe))
+        {
+            Log("The selected game changed while preparing to launch. Start Play again.");
+            return;
+        }
+        if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile), guardedRoot, exe)) return;
+        var guarded = _guardedGame = guardedRoot == null ? null : new GuardedGameJob();
 
         var cts = new CancellationTokenSource();
-        HideRunProblem();
         _launchCts = cts;
         _launchProfile = profile;
-        DiscordRpcService.SetBuild(DiscordBuildName(profile));
-        PlayTimeStart(profile.Id, DiscordBuildName(profile));
-        SetLaunchUi(true);
-
         try
         {
+            HideRunProblem();
+            DiscordRpcService.SetBuild(DiscordBuildName(profile));
+            PlayTimeStart(profile.Id, DiscordBuildName(profile));
+            SetLaunchUi(true);
             if (IsBogdy(profile))
             {
                 await BogdyLaunchAsync(profile, cts.Token);
@@ -3275,7 +3315,8 @@ public partial class MainWindow : Window
                 resolution: ResolutionFor(profile),
                 gpu: SelectedGpu,
                 useRecommended: _config.UseRecommended,
-                onProblem: problem => ShowRunProblem(problem, Log));
+                onProblem: problem => ShowRunProblem(problem, Log),
+                guarded: guarded);
 
             // Stop was clicked just as the game process was being started: close it right away.
             if (!ReferenceEquals(_launchCts, cts))
@@ -3290,10 +3331,11 @@ public partial class MainWindow : Window
             {
                 try
                 {
-                    if (!process.HasExited)
+                    if (guarded is { CanRelease: false } || !process.HasExited)
                     {
-                        process.StandardInput.WriteLine(text);
-                        process.StandardInput.Flush();
+                        var input = guarded?.Input ?? process.StandardInput;
+                        input.WriteLine(text);
+                        input.Flush();
                     }
                 }
                 catch { /* the game has exited */ }

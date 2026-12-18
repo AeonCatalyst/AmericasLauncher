@@ -104,7 +104,11 @@ public partial class MainWindow
 
             // 4. Game settings (settings.ini): now if the file exists, otherwise as soon as the game creates it.
             var values = PreSettingsGameValues(nvidia);
-            var path = PreSettingsGamePath(profile);
+            var path = VodkaSettingsFile(profile, pending: true);
+            var redirected = RedirectedVodkaRoot(profile);
+            bool Confirmed(bool pending) => redirected == null ||
+                string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)
+                && string.Equals(path, VodkaSettingsFile(profile, pending), StringComparison.OrdinalIgnoreCase);
             if (path == null)
             {
                 status.Text = "Could not find the Vodka data folder. Check LARP_DATA_DIR in Launch Options.";
@@ -112,12 +116,13 @@ public partial class MainWindow
             }
             if (File.Exists(path))
             {
+                if (!Confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
                 WritePreSettingsValues(path, values);
                 status.Text = "Setup complete. You can start the game now.";
             }
             else
             {
-                StartPreSettingsWait(path, values);
+                StartPreSettingsWait(path, values, Confirmed);
                 status.Text = "Setup complete. Start the game once: its graphics settings are written as soon as the game creates its settings file.";
             }
         }
@@ -177,31 +182,33 @@ public partial class MainWindow
         return values;
     }
 
-    private string? PreSettingsGamePath(RunnerProfile profile) =>
-        VodkaDataHome(profile) is { } data ? Path.Combine(data, "7952987A", "settings.ini") : null;
-
     private static void WritePreSettingsValues(string path, Dictionary<string, string> values)
     {
         foreach (var (key, value) in values) WriteGameValue(path, key, value);
     }
 
-    private void StartPreSettingsWait(string path, Dictionary<string, string> values)
+    private void StartPreSettingsWait(string path, Dictionary<string, string> values, Func<bool, bool> confirmed)
     {
         _preSettingsWait?.Cancel();
         var cts = new System.Threading.CancellationTokenSource();
         _preSettingsWait = cts;
-        _ = WaitForPreSettingsFileAsync(path, values, cts.Token);
+        _ = WaitForPreSettingsFileAsync(path, values, confirmed, cts.Token);
     }
 
-    private async Task WaitForPreSettingsFileAsync(string path, Dictionary<string, string> values, System.Threading.CancellationToken token)
+    private async Task WaitForPreSettingsFileAsync(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, System.Threading.CancellationToken token)
     {
         try
         {
-            while (!File.Exists(path)) await Task.Delay(2000, token);
+            while (!File.Exists(path))
+            {
+                if (!confirmed(true)) throw new IOException("The selected Vodka settings file changed.");
+                await Task.Delay(2000, token);
+            }
             // Give the game a moment to finish writing its first file, then change the values.
             await Task.Delay(3000, token);
             for (var attempt = 1; ; attempt++)
             {
+                if (!confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
                 try
                 {
                     WritePreSettingsValues(path, values);
@@ -216,6 +223,9 @@ public partial class MainWindow
             }
         }
         catch (OperationCanceledException) { }
-        catch (IOException ex) { Log("Pre-settings: could not write settings.ini: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log("Pre-settings: could not write settings.ini: " + ex.Message);
+        }
     }
 }

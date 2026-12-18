@@ -240,7 +240,7 @@ public partial class MainWindow
         var roots = new[] { VictoryHome(), VictoryBasedHome(), RunnerService.VodkaRootDirectory, CnfOriginalFolder,
             CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
         var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
-        var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(),
+        var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(), RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)),
             _config.NvidiaFolder, _config.ReVIctoryFolder, ReVIctoryLocalFolder, FoxHoundRoot,
             RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot,
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
@@ -381,13 +381,45 @@ public partial class MainWindow
         return string.IsNullOrWhiteSpace(home) ? null : Path.Combine(home, "larp", "data");
     }
 
+    private string? GuardedVodkaRoot(RunnerProfile profile) =>
+        IsVodkaOnly(profile) && !Paths.IsPortable && string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)
+            && VodkaOption(profile, "LARP_DATA_DIR") == null
+            ? Path.Combine(RunnerService.VodkaRootFor(profile), "data") : null;
+
+    private string? RedirectedVodkaRoot(RunnerProfile? profile)
+    {
+        if (!IsVodkaOnly(profile)) return null;
+        return VodkaDefaultSaves.RedirectedRoot(Paths.IsPortable, RunnerService.VodkaRoot,
+            VodkaOption(profile!, "LARP_DATA_DIR"), Path.Combine(RunnerService.VodkaRootFor(profile), "data"),
+            () => VodkaDataHome(profile));
+    }
+
+    private string? VodkaSavesFolder(bool forWrite = false)
+    {
+        if (RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)) is not { } root)
+            return FindSavesFolderIn(VodkaDataHome());
+        if (VodkaDefaultSaves.TitleFolder(root, _config.GameExe) is not { } title) return null;
+        var saves = Path.Combine(title, "saves");
+        return Directory.Exists(saves) && (!forWrite || VodkaDefaultSaves.CanWrite(saves, directory: true)) ? saves : null;
+    }
+
+    private string? VodkaSettingsFile(RunnerProfile? profile, bool pending = false)
+    {
+        profile ??= _profiles.FirstOrDefault(IsVodkaOnly);
+        if (RedirectedVodkaRoot(profile) is not { } root)
+            return VodkaDataHome(profile) is { } data ? Path.Combine(data, "7952987A", "settings.ini") : null;
+        if (VodkaDefaultSaves.TitleFolder(root, _config.GameExe) is not { } title) return null;
+        var path = Path.Combine(title, "settings.ini");
+        return (pending ? VodkaDefaultSaves.CanWaitForSettings(path) : VodkaDefaultSaves.CanWrite(path, directory: false)) ? path : null;
+    }
+
     private string? _vodkaSavesFolder;
 
     private void RefreshVodkaSavePage()
     {
         if (SaveVodkaPathBox == null) return;
-        var data = VodkaDataHome();
-        _vodkaSavesFolder = FindSavesFolderIn(data);
+        var data = RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)) ?? VodkaDataHome();
+        _vodkaSavesFolder = VodkaSavesFolder();
         SaveVodkaOpenButton.IsEnabled = _vodkaSavesFolder != null;
         if (data == null)
         {

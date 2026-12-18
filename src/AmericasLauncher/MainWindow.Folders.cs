@@ -181,12 +181,19 @@ public partial class MainWindow
         var inNewPlace = new List<string>();  // parts whose copy in the new place is complete
         var keepThere = new HashSet<string>();   // of those, the ones whose old folder is still partly there
 
+        SharedSaves.PrivateMutation? mutation = null;
         async Task MoveAllAsync()
         {
             await Task.Yield();   // the window is on screen before the work starts
             string? current = null;
             try
             {
+                if (parts.Contains("data"))
+                {
+                    mutation = _sharedSaves.BeginPrivateMutation();
+                    mutation.VerifyTarget(Path.Combine(root, "data"));
+                    mutation.VerifyTarget(Path.Combine(picked, "data"));
+                }
                 var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => FolderTransfer.Measure(Path.Combine(root, name))));
                 var total = sizes.Values.Sum();
                 long before = 0;
@@ -246,9 +253,11 @@ public partial class MainWindow
             }, TaskScheduler.FromCurrentSynchronizationContext());
             win.ShowDialog();
             await work;
+            if (error == null) SetVodkaFolder(picked);
         }
         finally
         {
+            mutation?.Dispose();
             _vodkaMoving = false;
         }
 
@@ -258,7 +267,6 @@ public partial class MainWindow
             RefreshLocationBars();
             return;
         }
-        SetVodkaFolder(picked);
         if (leftovers.Count > 0)
             LocBox.Show("Vodka now uses " + picked + ". " + string.Join(" ", leftovers), "Folders", MessageBoxButton.OK, MessageBoxImage.Warning);
         else

@@ -54,6 +54,27 @@ try
     File.WriteAllBytes(tool, Image(0x10B));
     File.WriteAllBytes(game, Image(0x20B));
     Check(folder, game, true);
+    var dotSegmentGame = Path.Combine(folder, ".", Path.GetFileName(game));
+    var selections = OperatingSystem.IsWindows() ? new[] { game, game.Replace('\\', '/'), dotSegmentGame }
+        : new[] { game, dotSegmentGame };
+    foreach (var configured in selections)
+    {
+        Check(folder, configured, true);
+        if (!GamePaths.SameExecutableSelection(configured, configured))
+            throw new Exception($"Launch preparation rejected the unchanged selection: {configured}");
+        if (Path.GetFullPath(configured) != game)
+            throw new Exception($"Expected the normalized launch and title verification path: {game}");
+        if (GamePaths.SameExecutableSelection(configured, child))
+            throw new Exception("Launch preparation accepted a different executable selection.");
+    }
+    if (!GamePaths.SameExecutableSelection(game, game.ToUpperInvariant()))
+        throw new Exception("A case-only change should preserve the existing selection comparison.");
+    foreach (var cleared in new string?[] { null, "", " " })
+    {
+        if (GamePaths.SameExecutableSelection(game, cleared))
+            throw new Exception("Launch preparation accepted a cleared executable selection.");
+    }
+    Check(folder, game + ".missing.exe", false);
     Check(folder, tool, false);
     if (GamePaths.Problem(folder, tool) != GamePaths.NotThe64BitGame) throw new Exception("A 32-bit file needs its own message.");
     var truncated = Path.Combine(folder, "cut.exe");

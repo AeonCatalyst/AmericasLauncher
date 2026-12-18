@@ -89,7 +89,7 @@ public partial class MainWindow
             bool Protected(string target)
             {
                 foreach (var path in new[] { _config.GameFolder, Path.GetDirectoryName(_config.GameExe),
-                    LocalSavesRoot, VodkaDataHome(), Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                    LocalSavesRoot, VodkaDataHome(), RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)), Environment.GetFolderPath(Environment.SpecialFolder.Windows),
                     Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
                     Environment.GetEnvironmentVariable("LARP_DATA_DIR") })
                     if (!string.IsNullOrWhiteSpace(path) && (AtOrUnder(target, path) || AtOrUnder(path, target))) return true;

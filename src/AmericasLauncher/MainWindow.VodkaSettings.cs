@@ -74,8 +74,7 @@ public partial class MainWindow
     ];
 
     // Do not fall back to a stale settings file if the selected data folder has no settings yet.
-    private string? VodkaGameSettingsPath => VodkaDataHome(Selected is { } s && IsVodka(s) ? s : null) is { } data
-        ? Path.Combine(data, "7952987A", "settings.ini") : null;
+    private string? VodkaGameSettingsPath => VodkaSettingsFile(Selected is { } s && IsVodka(s) ? s : null);
 
     private static string? ReadGameValue(string text, string key)
     {
@@ -97,6 +96,8 @@ public partial class MainWindow
     private void VodkaGameSettings_Click(object sender, RoutedEventArgs e)
     {
         Opened("vodkasettings");   // the New badge beside the button goes away once it is opened
+        var profile = Selected is { } selected && IsVodka(selected) ? selected : _profiles.FirstOrDefault(IsVodkaOnly);
+        var redirected = RedirectedVodkaRoot(profile);
         var path = VodkaGameSettingsPath;
         if (path == null)
         {
@@ -154,8 +155,10 @@ public partial class MainWindow
             box.SelectionChanged += (_, _) =>
             {
                 if (!ready || box.SelectedItem is not string value) return;
+                if (!string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
+                    || !string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)) return;
                 try { WriteGameValue(path, setting.Key, value); }
-                catch (IOException ex) { Log($"Game settings: {ex.Message}"); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log($"Game settings: {ex.Message}"); }
             };
             stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
             stack.Children.Add(box);
