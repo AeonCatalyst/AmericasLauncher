@@ -90,21 +90,27 @@ public partial class MainWindow
     /// A combo box on a settings page keeps the mouse wheel for the page: while its list is closed, the wheel scrolls the
     /// page that holds it and never changes the value. The open list still scrolls itself.
     /// </summary>
+    /// <summary>
+    /// The wheel over a closed combo box scrolls the page instead of changing the value. It scrolls the nearest scroll
+    /// area that can still move in that direction, so the page can be scrolled to its bottom; when none can, the wheel
+    /// is left alone.
+    /// </summary>
     internal static void KeepWheelOnPage(System.Windows.Controls.ComboBox box)
     {
         box.PreviewMouseWheel += (_, e) =>
         {
             if (box.IsDropDownOpen) return;
             System.Windows.DependencyObject? node = box;
-            System.Windows.Controls.ScrollViewer? scroll = null;
-            while (node != null && scroll == null)
+            while (node != null)
             {
                 node = System.Windows.Media.VisualTreeHelper.GetParent(node);
-                scroll = node as System.Windows.Controls.ScrollViewer;
+                if (node is not System.Windows.Controls.ScrollViewer scroll || scroll.ScrollableHeight <= 0) continue;
+                var target = System.Math.Clamp(scroll.VerticalOffset - e.Delta / 3.0, 0, scroll.ScrollableHeight);
+                if (System.Math.Abs(target - scroll.VerticalOffset) < 0.5) continue;   // already at this end: try the outer page
+                e.Handled = true;
+                scroll.ScrollToVerticalOffset(target);
+                return;
             }
-            if (scroll == null) return;
-            e.Handled = true;
-            scroll.ScrollToVerticalOffset(scroll.VerticalOffset - e.Delta / 3.0);
         };
     }
 
