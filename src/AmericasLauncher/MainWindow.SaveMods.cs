@@ -123,6 +123,7 @@ public partial class MainWindow
         RefreshMenyooPanel();
         RefreshKerosenePanel();
         RefreshViceXPanel();
+        RefreshX3GpsPanel();
         RefreshAchievementsPanel();
         RefreshRadioPanel();
         RefreshModmeeState();
