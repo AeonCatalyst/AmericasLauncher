@@ -3317,7 +3317,7 @@
                                             <Border DockPanel.Dock="Right" Tag="new:sixm" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                             </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="FasterMP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3329,7 +3329,7 @@
                                     <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickRadio" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Radio}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Custom Radio with Vise Mod" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=RadioRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3338,7 +3338,7 @@
                                     </RadioButton>
                                     <RadioButton x:Name="ModPickLeonida" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Leonida}"><TextBlock Text="&#xE8F1;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE8F1;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Leonida Exchange" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=LeonidaRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3350,7 +3350,7 @@
                                             <Border DockPanel.Dock="Right" Tag="new:pandamart" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                             </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PandaMart}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="PandaMart" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="Vodka" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3362,7 +3362,7 @@
                                             <Border DockPanel.Dock="Right" Tag="new:varweather" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                             </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.VarIable}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="VarIable Weather Everywhere" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Text, ElementName=VarIableRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3371,7 +3371,7 @@
                                     </RadioButton>
                                     <RadioButton x:Name="ModPickTrueKeys" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.TrueKeys}"><TextBlock Text="&#xE765;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE765;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="Truekeys for Vodka" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=TrueKeysStatusText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3380,7 +3380,7 @@
                                     </RadioButton>
                                     <RadioButton x:Name="ModPickAchievements" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Achievements}"><TextBlock Text="&#xE734;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE734;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="SumoNoir Achievements" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Text, ElementName=AchievementsRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -3449,7 +3449,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="LeonidaInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="LeonidaInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Leonida}"><TextBlock Text="&#xE8F1;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE8F1;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Leonida Exchange" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Trading mod" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3486,7 +3486,7 @@
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="PandaMartInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="PandaMartInstall_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.PandaMart}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="PandaMart" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Shop mod" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3513,7 +3513,7 @@
                                             <StackPanel>
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="TrueKeysInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="TrueKeysInstall_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.TrueKeys}"><TextBlock Text="&#xE765;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE765;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Style="{StaticResource PanelTitle}" TextWrapping="Wrap"><Run>Truekeys-Only for </Run><Run Foreground="{DynamicResource Status.Attention}">Vodka</Run><Run> Runner</Run></TextBlock>
                                                         <TextBlock Text="Controls" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3575,7 +3575,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="RadioInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="RadioInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Radio}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Custom Radio with Vise Mod" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Radio" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3655,7 +3655,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="VarIableInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="VarIableInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.VarIable}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE753;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="VarIable Weather Everywhere" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="More varied weather" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3729,7 +3729,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="AchievementsInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="AchievementsInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Achievements}"><TextBlock Text="&#xE734;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE734;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="SumoNoir Achievements" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Achievements" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
