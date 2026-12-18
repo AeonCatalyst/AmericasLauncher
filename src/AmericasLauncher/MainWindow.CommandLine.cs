@@ -10,7 +10,7 @@ namespace AmericasLauncher;
 //
 //   AmericasLauncher.exe --play cnf-community --console x --exit-on-close
 //
-//   --play <runner>    cnf-original, cnf-community (larpcity), cnf-amd (larp-amd), cnf-gimzzy (gimzzy), quickplay (the
+//   --play <runner>    cnf-original, cnf-community (larpcity), cnf-amd (larp-amd), cnf-gimzzy (gimzzy), lmb (Larp More Better), quickplay (the
 //                      runner set up in Home's Quick Play), or the id of a runner on the Launch list: vodka, sandbar,
 //                      victory-bogdy, custom, custom2, custom3, nvidia (darner), foxhound, revictory.
 //   --console s|x      Series S or Series X, for CNF and Vodka. Only this start: the saved choice stays as it is.
@@ -43,6 +43,8 @@ public partial class MainWindow
             {
                 "x" or "series-x" or "seriesx" => "x",
                 "s" or "series-s" or "seriess" => "s",
+                "ps5p" or "ps5-pro" => "ps5p",
+                "hepc" or "high-end-pc" => "hepc",
                 _ => null
             };
             else if (arg is "--exit-on-close" or "-exit-on-close" or "/exit-on-close") _argExitOnClose = true;
@@ -77,6 +79,7 @@ public partial class MainWindow
             else { CommandLineProblem("Quick Play is not set up yet. Set it up on Home first."); return; }
         }
         if (id == "darner") id = "nvidia";
+        if (id == "lmb") { await PlayLmbFromCommandLineAsync(); return; }
 
         if (CommandLineCnf(id) is { } cnf)
         {

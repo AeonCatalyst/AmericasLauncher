@@ -84,6 +84,7 @@ public partial class MainWindow
         panel.StateChanged += RefreshLmbCard;
         panel.GameSettingsRequested += ShowLmbGameSettings;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
+        panel.ShortcutRequested += LmbShortcut_Requested;
         panel.ExportRequested += () => ExportLog_Click(new System.Windows.Controls.Button { Tag = panel.Output }, new RoutedEventArgs());
         _lmbPanel = panel;
         CnfDetailScroll.Visibility = Visibility.Collapsed;
@@ -289,5 +290,29 @@ public partial class MainWindow
             status
         }, close);
         win.ShowDialog();
+    }
+
+    /// <summary>The panel's Shortcut: a Desktop / Start menu shortcut that starts LMB for the console the panel shows.</summary>
+    private void LmbShortcut_Requested(string selection)
+    {
+        var console = selection switch { "X" => "x", "PS5P" => "ps5p", "HEPC" => "hepc", _ => "s" };
+        CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true);
+    }
+
+    /// <summary>--play lmb [--console s|x|ps5p|hepc]: runs LMB's script for that console, or the console the panel last chose.</summary>
+    private async Task PlayLmbFromCommandLineAsync()
+    {
+        var selection = _argConsole switch { "x" => "X", "s" => "S", "ps5p" => "PS5P", "hepc" => "HEPC", _ => LmbPanel.LmbSelection() };
+        var script = Path.Combine(LmbService.Root, LmbPanel.ScriptFor(selection));
+        if (!LmbService.IsInstalled || !File.Exists(script))
+        {
+            CommandLineProblem("Larp More Better is not installed. Install it on the Larp Based page first.");
+            return;
+        }
+        _argGameStarted = true;
+        Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
+        var code = await LmbProcess.RunAsync(script, "", LmbService.Root, Log, "The game has closed.");
+        Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
+        CommandLineGameEnded();
     }
 }

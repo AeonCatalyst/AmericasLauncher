@@ -100,6 +100,8 @@
                                             Margin="0,0,10,8" ToolTip="Download the runtime files next to the game exe." Click="Runtime_Click"/>
                                     <Button x:Name="GameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
                                             Margin="0,0,10,8" ToolTip="The game's graphics options (resolution, frame rate, upscaler and more)." Click="GameSettings_Click"/>
+                                    <Button x:Name="ShortcutButton" Style="{StaticResource DockButton}" Tag="&#xE71B;" Content="Shortcut"
+                                            Margin="0,0,10,8" ToolTip="Create a Desktop or Start menu shortcut that starts Larp More Better with this console." Click="Shortcut_Click"/>
                                 </WrapPanel>
                             </StackPanel>
 

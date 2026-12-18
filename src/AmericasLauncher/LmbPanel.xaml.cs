@@ -51,7 +51,7 @@ public partial class LmbPanel : UserControl
     private static string SeriesFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "lmb-series.txt");
 
-    private static string LmbSelection()
+    internal static string LmbSelection()
     {
         try
         {
@@ -70,7 +70,7 @@ public partial class LmbPanel : UserControl
         _ => 0
     };
 
-    private static string ScriptFor(string selection) => selection switch
+    internal static string ScriptFor(string selection) => selection switch
     {
         "X" => "series-x.cmd",
         "PS5P" => "ps5-pro.cmd",
@@ -78,7 +78,7 @@ public partial class LmbPanel : UserControl
         _ => "series-s.cmd"
     };
 
-    private static string LabelFor(string selection) => selection switch
+    internal static string LabelFor(string selection) => selection switch
     {
         "X" => "Series X",
         "PS5P" => "PS5 Pro",
@@ -204,6 +204,11 @@ public partial class LmbPanel : UserControl
         var code = await LmbProcess.RunAsync(script, "", LmbService.Root, Say, "The game has closed.");
         Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     });
+
+    /// <summary>Raised when Shortcut is pressed, with the console the panel shows; the window creates the shortcut.</summary>
+    public event Action<string>? ShortcutRequested;
+
+    private void Shortcut_Click(object sender, RoutedEventArgs e) => ShortcutRequested?.Invoke(_selection);
 
     /// <summary>Raised when Runtime is pressed; the window shows the runtime files dialog.</summary>
     public event Action? RuntimeRequested;
