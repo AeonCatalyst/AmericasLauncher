@@ -74,9 +74,9 @@ public partial class MainWindow
             if (releases.Count == 0) throw new InvalidOperationException("No ViceX release with a vX.Y.Z tag was found.");
             var release = releases[0];
             var mods = await ViceXService.DownloadModsAsync(ApiHttp, release, Log, CancellationToken.None);
-            var count = ViceXService.CopyInto(mods, target.ModsFolder, Log);
-            ViceXService.SetInstalled(target.Key, release.Tag);
-            ViceXStatusText.Text = $"Installed for {target.Name}: {release.Tag} ({count} files).";
+            var copied = ViceXService.CopyInto(mods, target.ModsFolder, Log);
+            ViceXService.SetInstalled(target.Key, release.Tag, copied);
+            ViceXStatusText.Text = $"Installed for {target.Name}: {release.Tag} ({copied.Count} files).";
             Log($"[ok] ViceX {release.Tag} installed for {target.Name} in {target.ModsFolder}.");
         }
         catch (Exception ex)
@@ -89,6 +89,57 @@ public partial class MainWindow
             _viceXBusy = false;
             RefreshViceXPanel();
         }
+    }
+
+    /// <summary>Compares the installed tags with the newest vX.Y.Z release.</summary>
+    private async void ViceXCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viceXBusy) return;
+        _viceXBusy = true;
+        ViceXStatusText.Text = "Checking for updates...";
+        try
+        {
+            var releases = await ViceXService.ListAsync(ApiHttp);
+            if (releases.Count == 0) { ViceXStatusText.Text = "No ViceX release with a vX.Y.Z tag was found."; return; }
+            var latest = releases[0].Tag;
+            var installed = ViceXService.Installed();
+            if (installed.Count == 0) ViceXStatusText.Text = $"Latest ViceX is {latest}. Not installed yet.";
+            else if (installed.Values.All(t => t == latest)) ViceXStatusText.Text = $"Up to date ({latest}).";
+            else ViceXStatusText.Text = $"Update available: {latest}. Click Install to update.";
+        }
+        catch (Exception ex)
+        {
+            Log("[!!] ViceX: " + ex.Message);
+            ViceXStatusText.Text = "Could not check for updates. See the log.";
+        }
+        finally { _viceXBusy = false; }
+    }
+
+    /// <summary>Deletes only the files ViceX copied, from every runner it is installed for.</summary>
+    private void ViceXRemove_Click(object sender, RoutedEventArgs e)
+    {
+        var installed = ViceXService.Installed();
+        var targets = ViceXTargets().Where(t => installed.ContainsKey(t.Key)).ToList();
+        if (targets.Count == 0)
+        {
+            LocBox.Show("ViceX is not installed for any runner.", "Remove ViceX", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var names = string.Join(", ", targets.Select(t => t.Name));
+        if (LocBox.Show($"Remove the ViceX files from {names}?\n\nOnly the files ViceX added are deleted. Your other mods stay.",
+                "Remove ViceX", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+        foreach (var target in targets)
+        {
+            try
+            {
+                var removed = ViceXService.RemoveFrom(target.Key, target.ModsFolder, Log);
+                Log($"[ok] ViceX removed from {target.Name}: {removed} files.");
+            }
+            catch (Exception ex) { Log($"[!!] ViceX {target.Name}: {ex.Message}"); }
+        }
+        ViceXStatusText.Text = "Removed the ViceX files.";
+        RefreshViceXPanel();
     }
 
     private void ViceXGitHub_Click(object sender, RoutedEventArgs e) =>

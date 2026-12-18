@@ -3772,6 +3772,8 @@
                                                 </Border>
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="ViceXGitHub_Click"/>
+                                                    <Button Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="ViceXCheck_Click"/>
+                                                    <Button Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove the ViceX files (only the ones ViceX added)" Margin="2,0,0,0" Click="ViceXRemove_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
