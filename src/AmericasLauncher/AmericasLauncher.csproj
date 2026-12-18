@@ -53,7 +53,7 @@
     -p:Version passed on the command line (release.yml) is kept. Without git, or with no vX.Y.Z tag, the fallback is used.
   -->
   <Target Name="VersionFromGitTag" BeforeTargets="GetAssemblyVersion" Condition="'$(Version)' == '$(_FallbackVersion)'">
-    <Exec Command="git describe --tags --abbrev=0 --match &quot;[vV][0-9]*.[0-9]*.[0-9]*&quot; --exclude &quot;*-*&quot; --exclude &quot;*+*&quot; --exclude &quot;*.*.*.*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
+    <Exec Command="git describe --tags --abbrev=0 --match &quot;[vV][0-9]*.[0-9]*.[0-9]*&quot; --exclude &quot;[vV]*[!0-9.]*&quot; --exclude &quot;*.*.*.*&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
           ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
       <Output TaskParameter="ConsoleOutput" PropertyName="_GitTag" />
       <Output TaskParameter="ExitCode" PropertyName="_GitTagExit" />
