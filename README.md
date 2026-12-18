@@ -267,6 +267,7 @@ AmericasLauncher.exe --play cnf-community --console x --exit-on-close
 | `--play <runner>` | `cnf-original`, `cnf-community`, `cnf-amd`, `cnf-gimzzy`, `quickplay` (the runner set up in Quick Play on Home), or a runner id from the Launch list: `vodka`, `sandbar`, `victory-bogdy`, `custom`, `custom2`, `custom3`, `nvidia` (Darner), `foxhound`, `revictory`. |
 | `--console s` / `--console x` | Series S or Series X, for CNF and Vodka. It applies to this start only; your saved choice stays as it is. |
 | `--exit-on-close` | Closes the launcher when the game exits, so Steam sees the session end. Works with CNF and the runners on the Launch list. |
+| `--update` | Vodka and Vodka-RDNA: downloads the newest source on the installed channel (Stable or Experimental), builds it if it changed, then starts the game. A version picked with Select Version is started as it is. |
 
 In Steam: **Add a Game → Add a Non-Steam Game**, pick `AmericasLauncher.exe`, then in its **Properties** put the options in **Launch Options**. When the launcher is started this way, Auto Update waits until the next normal start.
 

@@ -3119,19 +3119,26 @@ public partial class MainWindow : Window
             // Grey Build: nothing new to build. A source whose exe is missing (failed or deleted build) can still be built.
             if (!VodkaBuildPending(profile) && _runners.IsInstalled(profile)) return;
         }
+        await BuildRunnerAsync(profile);
+    }
+
+    /// <summary>The build behind Install / Update and Build. Returns true when it finished.</summary>
+    private async Task<bool> BuildRunnerAsync(RunnerProfile profile)
+    {
         // A first download and first build of Vodka or Vodka-RDNA: Use Pre-Settings opens by itself when the build is done.
         var firstBuild = !_runners.IsInstalled(profile);
+        var ok = false;
         SetBusy(true);
         try
         {
-            var ok = _config.ReviewBeforeBuild || RunnerService.IsChannelRunner(profile)
+            ok = _config.ReviewBeforeBuild || RunnerService.IsChannelRunner(profile)
                 ? await _runners.BuildAsync(profile, _config, Log)
                 : await _runners.InstallOrUpdateAsync(profile, _config, Log);
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
             if (ok && RunnerService.IsChannelRunner(profile)) VodkaSource.MarkBuilt(RunnerService.SourceDir(profile));
             if (ok && firstBuild && profile.Id is "vodka" or "vodka-rdna")
-                Dispatcher.BeginInvoke(new Action(() => VodkaPreSettings_Click(this, new RoutedEventArgs())),
+                _ = Dispatcher.BeginInvoke(new Action(() => VodkaPreSettings_Click(this, new RoutedEventArgs())),
                     System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
             if (ok)
@@ -3157,6 +3164,7 @@ public partial class MainWindow : Window
             if (RunnerService.IsChannelRunner(profile)) UpdateRunnerLegendAndButtons(Selected);
             UpdateCnfCards();   // the green tick on the Vodka card follows the build at once
         }
+        return ok;
     }
 
     private async void Launch_Click(object sender, RoutedEventArgs e)
