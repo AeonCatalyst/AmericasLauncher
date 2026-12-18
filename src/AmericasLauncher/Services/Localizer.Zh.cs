@@ -1683,5 +1683,634 @@ Dark ||| 深色
 Light ||| 浅色
 System ||| 跟随系统
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| 默认关闭。开启后，同一游戏的各个启动器共用一个存档文件夹。每个启动器保留自己的设置。
+# Text that was English only until now: automatic save backup, key bindings, game settings (HDR, DualSense, streaming),
+# mods (Kerosene, Menyoo, Vise Mod, Leonida Exchange), the game screen, play time, Steam and the advice shown when a game fails.
+Versions this old have many bugs that are already fixed. Update to get the latest features and a smoother experience. ||| 这么旧的版本有许多早已修复的漏洞。请更新，以获得最新功能和更流畅的体验。
+Your launcher is very out of date ||| 你的启动器版本非常老旧
+Three slots for your own runners. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory ||| 三个槽位，用于存放你自己的运行器。请输入 GitHub 仓库地址，结尾不要带 .git。例如：https://github.com/Marvisak/VIctory
+Backups ||| 备份
+Selected save ||| 所选存档
+Search saves ||| 搜索存档
+Pick a save from the list ||| 从列表中选择一个存档
+Data is fetched live from ||| 数据实时获取自
+A new release is available ({0} -> {1}). Click Install to update. ||| 有新版本可用（{0} -> {1}）。点击“安装”以更新。
+by ReTerryDavis ||| by ReTerryDavis
+by TrustNo1-Coder ||| by TrustNo1-Coder
+by recklessfish ||| by recklessfish
+by readmet3xt-lab ||| by readmet3xt-lab
+%LocalAppData%\CNF-Larp\cache ||| %LocalAppData%\CNF-Larp\cache
+A folder named {0} already exists in {1}. Pick another place. ||| {1} 中已存在名为 {0} 的文件夹。请选择其他位置。
+Could not rename the folder to CNF-Larp: {0} ||| 无法将文件夹重命名为 CNF-Larp：{0}
+Failed to delete the {0} cache: {1} ||| 删除 {0} 缓存失败：{1}
+A folder named CNF-Larp already exists in {0}. Rename or move it first. ||| {0} 中已存在名为 CNF-Larp 的文件夹。请先重命名或移动它。
+CNF-Larp was copied to {0}, and CNF now uses that folder. {1} ||| CNF-Larp 已复制到 {0}，CNF 现在使用该文件夹。{1}
+Delete {0}? Its whole folder is removed, including everything saved in it. ||| 删除 {0}？其整个文件夹将被移除，包括其中保存的所有内容。
+•  Adding OptiScaler will be available from the mod list. ||| •  可以从模组列表中添加 OptiScaler。
+•  Easier setup: a getting-started guide will be added so new users can get going faster. ||| •  更简单的配置：将加入入门指南，让新用户更快上手。
+•  Quick Play will be more useful and better looking. ||| •  “快速开始”将更实用、更美观。
+•  The Mods section will be improved and its mod list expanded. ||| •  模组板块将得到改进，模组列表也会扩充。
+•  Vodka, Larp-dilih and Gimzzy runners will be added. ||| •  将加入 Vodka、Larp-dilih 和 Gimzzy 运行器。
+•  Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| •  想让启动器支持新的语言？请通过左下角的“问题与建议”链接提交你的语言需求。
+Delete winmm.dll from: {0}? Other mods are not touched. ||| 从以下位置删除 winmm.dll：{0}？其他模组不会受影响。
+Output ||| 输出
+Mouse ||| 鼠标
+Camera ||| 视角
+Vehicle ||| 载具
+Controller ||| 控制器
+Bindings ||| 按键绑定
+Other controls ||| 其他控制
+HUD and stats ||| HUD 和统计信息
+On-screen indicators ||| 屏幕指示器
+Performance panels ||| 性能面板
+Small panel ||| 小面板
+Memory budgets ||| 内存预算
+Upscaling ||| 超分辨率
+Detail ||| 细节
+Frames ||| 帧
+Compatibility mods ||| 兼容性模组
+Latency ||| 延迟
+Shadows ||| 阴影
+Textures ||| 纹理
+Water and volumetrics ||| 水面和体积效果
+Untested: read by the title, their effect here is not known ||| 未经测试：游戏会读取这些设置，但其在此处的效果未知
+Movement and interaction ||| 移动与交互
+Combat ||| 战斗
+Driving ||| 驾驶
+Aircraft ||| 飞行器
+Camera and puzzles ||| 视角与解谜
+D-pad and menus ||| 方向键与菜单
+Folder: {0} ||| 文件夹：{0}
+Folder not found ||| 未找到文件夹
+Build: {0} ||| 构建版本：{0}
+xbs_logo_480.png was not found in the Game Folder. ||| 在游戏文件夹中未找到 xbs_logo_480.png。
+The game reads these changes at its next start. Title settings: {0} ||| 游戏将在下次启动时读取这些更改。游戏配置：{0}
+Windows HDR is off or unavailable on {0}. ||| {0} 上的 Windows HDR 已关闭或不可用。
+{0} does not support HDR in its current configuration. ||| {0} 在当前配置下不支持 HDR。
+Windows display information is unavailable. Manual HDR settings are available. ||| 无法获取 Windows 显示器信息。可以手动进行 HDR 设置。
+Install downloads the nvidia-FULL or amd-FULL release from git.gtahub.st/gamingwithhomie69/larpcity, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| “安装”会从 git.gtahub.st/gamingwithhomie69/larpcity 下载 nvidia-FULL 或 amd-FULL 版本，然后在下方日志中运行 configure.cmd。“开始游戏”会运行 series-s.cmd 或 series-x.cmd。
+Small ||| 小
+Classic PC (default) ||| 经典 PC（默认）
+Modern PC ||| 现代 PC
+Custom ||| 自定义
+Menu style ||| 菜单样式
+Appearance of the F10 menu. ||| F10 菜单的外观。
+Menu background transparency (%) ||| 菜单背景透明度（%）
+Amount of the game visible behind the new menu. ||| 新菜单背后可见的游戏画面比例。
+Menu text size ||| 菜单文字大小
+Text and button size in the new menu. ||| 新菜单中文字和按钮的大小。
+Default console for the runner. The launcher?s Play Series S and Play Series X buttons select the corresponding console. ||| 运行器的默认主机类型。启动器的“运行 Series S”和“运行 Series X”按钮会选择相应的主机类型。
+Window mode ||| 窗口模式
+Window mode at startup. ||| 启动时的窗口模式。
+Stretch to the window ||| 拉伸至窗口
+Stretch the picture to fill the window. ||| 将画面拉伸以填满窗口。
+Input mode ||| 输入模式
+Automatic, mouse and keyboard, or gamepad. ||| 自动、鼠标键盘或手柄。
+Button icons ||| 按键图标
+Choose which button icons the game displays. ||| 选择游戏显示的按键图标。
+DualSense adaptive triggers ||| DualSense 自适应扳机
+Enable adaptive trigger effects on DualSense controllers. ||| 在 DualSense 手柄上启用自适应扳机效果。
+DualSense trigger intensity ||| DualSense 扳机力度
+Force applied by DualSense adaptive triggers. ||| DualSense 自适应扳机施加的力度。
+DualSense light bar ||| DualSense 灯条
+Follow the game or use a fixed lightbar color. ||| 跟随游戏，或使用固定的灯条颜色。
+DualSense USB haptics ||| DualSense USB 触觉反馈
+Send haptic audio to the USB controller. ||| 向 USB 手柄发送触觉音频。
+DualSense haptics gain ||| DualSense 触觉反馈增益
+Gain applied to the controller haptics. ||| 应用于手柄触觉反馈的增益。
+Frame generation pacing ||| 帧生成节奏
+Choose LarpCity or Streamline pacing for NVIDIA frame generation. ||| 为 NVIDIA 帧生成选择 LarpCity 或 Streamline 节奏。
+Enable the installed multi-frame generation unlocker. ||| 启用已安装的多帧生成解锁补丁。
+Start-up advice ||| 启动建议
+Check memory speed and shader heap at startup. ||| 启动时检查内存速度和着色器堆。
+Performance panel at start (F9) ||| 启动时的性能面板（F9）
+Start with no panel, a small panel, or the medium panel. ||| 启动时不显示面板、显示小面板或显示中等面板。
+Panels size ||| 面板大小
+Size of the performance panel. ||| 性能面板的大小。
+Panel corner ||| 面板角落
+Position of the performance panel. ||| 性能面板的位置。
+Panel background ||| 面板背景
+Opacity of the panel background. ||| 面板背景的不透明度。
+Truekeys for Vodka ||| Vodka 专用的 Truekeys
+Panel colour ||| 面板颜色
+Color of the panel background. ||| 面板背景的颜色。
+Frame time and 1% low ||| 帧时间和 1% 低帧
+Show frame time and 1% low in the small performance panel. ||| 在小性能面板中显示帧时间和 1% 低帧。
+Start the game once to generate its title settings. ||| 启动一次游戏以生成其游戏配置。
+Could not read settings: {0} ||| 无法读取设置：{0}
+Turn on Windows HDR first. Applies at the next launch. ||| 请先开启 Windows HDR。将在下次启动时生效。
+Enable HDR10 ||| 启用 HDR10
+Game monitor ||| 游戏显示器
+Move the game window to this display after launch and use its HDR brightness values. ||| 启动后将游戏窗口移到此显示器，并使用其 HDR 亮度值。
+Peak luminance (nits) ||| 峰值亮度（尼特）
+HUD paper white (nits) ||| HUD 纸白（尼特）
+Windows fills this value automatically. Save a value from {0} to {1} to override it. ||| 此值由 Windows 自动填写。保存一个 {0} 到 {1} 之间的值即可覆盖它。
+Use the current display value ||| 使用当前显示器的值
+Could not save the monitor name: {0} ||| 无法保存显示器名称：{0}
+{0} · Windows HDR on ||| {0} · Windows HDR 已开启
+{0} · Windows HDR on · Windows peak {1} nits ||| {0} · Windows HDR 已开启 · Windows 峰值 {1} 尼特
+{0} · Windows HDR on · Windows peak {1} nits · SDR white {2} nits ||| {0} · Windows HDR 已开启 · Windows 峰值 {1} 尼特 · SDR 白色 {2} 尼特
+{0} · Windows HDR on · Windows peak unavailable ||| {0} · Windows HDR 已开启 · Windows 峰值不可用
+{0} · Windows HDR on · Windows peak unavailable · SDR white {1} nits ||| {0} · Windows HDR 已开启 · Windows 峰值不可用 · SDR 白色 {1} 尼特
+Enter a whole number from {0} to {1}. ||| 请输入 {0} 到 {1} 之间的整数。
+Active streaming budget: {0} MB (package) ||| 当前流送预算：{0} MB（数据包）
+Active streaming budget: {0} MB (F10) ||| 当前流送预算：{0} MB（F10）
+Active streaming budget: console default ||| 当前流送预算：主机默认值
+The Series S and X scripts take their frame-rate cap from options.ini. ||| Series S 和 Series X 脚本从 options.ini 读取帧率上限。
+Package streaming budget (MB) ||| 数据包流送预算（MB）
+Default uses the F10 streaming budget. ||| “默认”使用 F10 的流送预算。
+Used when the package budget is default. Choose default to clear the F10 override. ||| 在数据包预算为“默认”时使用。选择“默认”可清除 F10 的覆盖值。
+The F10 streaming budget changed. Reopen settings. ||| F10 流送预算已更改。请重新打开设置。
+The installed launch.ps1 sets LARP_{0} to {1}. ||| 已安装的 launch.ps1 将 LARP_{0} 设为 {1}。
+GPU memory budget (MiB) ||| 显存预算（MiB）
+1 to 1048576. Leave blank for the system budget. ||| 1 到 1048576。留空则使用系统预算。
+Saved. ||| 已保存。
+The saved game monitor ||| 已保存的游戏显示器
+{0} (runner default) ||| {0}（运行器默认）
+{0} is unavailable. Using {1} until it reconnects. ||| {0} 不可用。在它重新连接之前将使用 {1}。
+LarpCity v1.3.0 falls back to SDR while Windows HDR is off on its first output ({0}). ||| 当 Windows 在其第一个输出设备（{0}）上关闭 HDR 时，LarpCity v1.3.0 会回退到 SDR。
+Larp (shader heap) ||| Larp（着色器堆）
+Apply assigns larp.exe to “{0}” and changes the heap for every application using that profile. ||| “应用”会将 larp.exe 分配给“{0}”，并更改使用该配置文件的所有应用的堆大小。
+NVIDIA profile “{0}”. Changes apply to every application using this profile. ||| NVIDIA 配置文件“{0}”。更改会应用于使用此配置文件的所有应用。
+Apply updates both “{0}” and “{1}”. Changes apply to every application using either profile. ||| “应用”会同时更新“{0}”和“{1}”。更改会应用于使用这两个配置文件之一的所有应用。
+Move forward / Gas ||| 前进 / 油门
+Move backward / Brake ||| 后退 / 刹车
+Move left / Steer left ||| 左移 / 左转
+Move right / Steer right ||| 右移 / 右转
+Jump / Confirm (A) ||| 跳跃 / 确认（A）
+Melee (X) ||| 近战（X）
+Crouch / Back (B) ||| 蹲下 / 返回（B）
+Enter / Hijack (Y) ||| 上车 / 劫车（Y）
+Interact (D-pad Right) ||| 互动（方向键右）
+Weapon wheel (LB) ||| 武器轮盘（LB）
+Cover / Next inventory (RB) ||| 掩体 / 下一物品（RB）
+Sprint / Horn (LS) ||| 冲刺 / 喇叭（LS）
+Look behind (RS) ||| 向后看（RS）
+Focus / Special (LS+RS) ||| 专注 / 特殊能力（LS+RS）
+Pause / Menu (Start) ||| 暂停 / 菜单（Start）
+Camera / View (Back) ||| 视角 / 视图（Back）
+D-pad Up (Phone) ||| 方向键上（手机）
+Shoot fallback (RT) ||| 射击后备键（RT）
+Aim fallback (LT) ||| 瞄准后备键（LT）
+Driving handbrake (A) ||| 驾驶手刹（A）
+Mouse -> Right stick ||| 鼠标 -> 右摇杆
+Walk (hold) ||| 行走（按住）
+Horn (in vehicle) ||| 喇叭（驾驶时）
+Radio / vehicle menu (in vehicle) ||| 电台 / 载具菜单（驾驶时）
+Headlights (in vehicle) ||| 车灯（驾驶时）
+Puzzle drag: left stick (hold) ||| 解谜拖动：左摇杆（按住）
+Puzzle drag: right stick (R icon) ||| 解谜拖动：右摇杆（R 图标）
+Aircraft: throttle up / climb ||| 飞行器：加大油门 / 爬升
+Aircraft: throttle down / descend ||| 飞行器：减小油门 / 下降
+Aircraft: yaw left (X) ||| 飞行器：向左偏航（X）
+Aircraft: yaw right (B) ||| 飞行器：向右偏航（B）
+Aircraft: pitch forward (nose down) ||| 飞行器：机头下压
+Aircraft: pitch back (nose up) ||| 飞行器：机头上仰
+Aircraft: roll left ||| 飞行器：向左滚转
+Aircraft: roll right ||| 飞行器：向右滚转
+Aircraft: fire (RB) ||| 飞行器：开火（RB）
+Aircraft: landing gear (L3) ||| 飞行器：起落架（L3）
+Additional melee key (X) ||| 额外近战键（X）
+Confirm (A) ||| 确认（A）
+Cancel (B) ||| 取消（B）
+Pause (Start) ||| 暂停（Start）
+Map (Start) ||| 地图（Start）
+Unknown controls profile. ||| 未知的控制配置文件。
+This action accepts one key or mouse button. ||| 此操作只能设置一个按键或鼠标按钮。
+Bindings changed on disk. Reopen the settings and try again. ||| 磁盘上的按键绑定已更改。请重新打开设置并重试。
+Enter a recognized key, record a key or mouse button, or enter none. ||| 请输入可识别的按键，录制一个按键或鼠标按钮，或输入 none。
+Changes the NVIDIA driver profile for larp.exe. Windows asks for administrator access when you apply a change. ||| 更改 larp.exe 的 NVIDIA 驱动配置文件。应用更改时 Windows 会请求管理员权限。
+Reading NVIDIA driver profile... ||| 正在读取 NVIDIA 驱动配置文件...
+Current: {0} MiB ||| 当前：{0} MiB
+Current: driver default (512 MiB) ||| 当前：驱动默认值（512 MiB）
+Could not start LarpCity. ||| 无法启动 LarpCity。
+Choose the folder for FoxHound ||| 选择 FoxHound 的文件夹
+Choose the folder with your game files and victory.exe ||| 选择包含游戏文件和 victory.exe 的文件夹
+Choose the new folder ||| 选择新文件夹
+{0} already exists in that folder. Remove it or pick another folder. ||| 该文件夹中已存在 {0}。请将其移除或选择其他文件夹。
+Choose the new folder for FoxHound ||| 选择 FoxHound 的新文件夹
+Close LarpCity to save controls here, or change them in the game's F10 menu. ||| 请关闭 LarpCity 以便在此处保存控制设置，或在游戏的 F10 菜单中进行更改。
+The installed LarpCity version changed. Reopen settings before saving bindings. ||| 已安装的 LarpCity 版本已更改。保存按键绑定前请重新打开设置。
+Controls profile ||| 控制配置文件
+Classic PC and Modern PC apply presets. Saving a changed binding switches to Custom and keeps the other bindings. ||| “经典 PC”和“现代 PC”会应用预设。保存更改后的按键绑定会切换到“自定义”，并保留其他按键绑定。
+Enable mouse and keyboard ||| 启用鼠标和键盘
+Mouse sensitivity ||| 鼠标灵敏度
+Invert mouse Y axis ||| 反转鼠标 Y 轴
+Invert mouse wheel ||| 反转鼠标滚轮
+Auto-center the camera when driving ||| 驾驶时自动回正视角
+Keyboard driving ||| 键盘驾驶
+Walking speed ||| 步行速度
+Left-click melee ||| 左键近战
+Aim-down-sights sensitivity ||| 开镜灵敏度
+Stick drag range ||| 摇杆拖动范围
+Mouse flight controls ||| 鼠标飞行控制
+The control changed on disk. Reopen settings. ||| 控制设置在磁盘上已更改。请重新打开设置。
+Used when Input mode is Auto. ||| 在输入模式为“自动”时使用。
+Enter {0} from {1} to {2}. ||| 请输入 {0}，范围从 {1} 到 {2}。
+Each listed key or mouse button triggers this action. Separate alternatives with commas. ||| 列出的每个按键或鼠标按钮都会触发此操作。多个按键之间用逗号分隔。
+controls.ini ({0}). {1} Enter none to clear. ||| controls.ini（{0}）。{1} 输入 none 可清除。
+Replace ||| 替换
+Record ||| 录制
+Record a new binding. ||| 录制新的按键绑定。
+Add key ||| 添加按键
+Keep the current bindings and record another. ||| 保留当前按键绑定并再录制一个。
+Revert edit ||| 撤销编辑
+Restore this binding’s last saved keys. ||| 恢复此按键绑定上次保存的按键。
+Unsaved binding discarded. ||| 未保存的按键绑定已放弃。
+Press a key or mouse button. Esc cancels. ||| 请按下一个按键或鼠标按钮。按 Esc 取消。
+Press input… ||| 请按下按键…
+HDR10 output ||| HDR10 输出
+Load mods ||| 加载模组
+Loads all DLLs in Darner's mods folder the next time the game starts. Only keep mods you trust in that folder. ||| 下次启动游戏时加载 Darner 模组文件夹中的所有 DLL。请只在此文件夹中保留你信任的模组。
+Coming soon ||| 即将推出
+Runtime ||| 运行时
+Default (the game's saved setting) ||| 默认（游戏已保存的设置）
+•  Vodka (Inside of Launch page) ||| •  Vodka（位于“启动”页面内）
+•  Larpcity in Larp-CNF ||| •  Larp-CNF 中的 Larpcity
+•  Original CNF in Larp-CNF ||| •  Larp-CNF 中的 Original CNF
+•  Larp-AMD in Larp-CNF ||| •  Larp-CNF 中的 Larp-AMD
+•  The UI will be completely changed and moved to a more modern UI. ||| •  界面将彻底改版，换成更现代的界面。
+•  Larp-dilih and Gimzzy runners will be added. ||| •  将加入 Larp-dilih 和 Gimzzy 运行器。
+Vodka Save folder ||| Vodka 存档文件夹
+Found automatically: %LOCALAPPDATA%\larp\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动找到：%LOCALAPPDATA%\larp\data\&lt;TITLE_ID&gt;\saves。每台电脑的标题 ID 都不同，因此启动器会自动为你查找。此文件夹无法在此处更改。
+Show Runners Name: OFF ||| 显示 runner 名称：关闭
+xbs_splash.png was not found in the Game Folder. ||| 在游戏文件夹中未找到 xbs_splash.png。
+Vodka (Inside of Launch page) ||| Vodka（位于“启动”页面内）
+Larpcity in Larp-CNF ||| Larp-CNF 中的 Larpcity
+Original CNF in Larp-CNF ||| Larp-CNF 中的 Original CNF
+Larp-AMD in Larp-CNF ||| Larp-CNF 中的 Larp-AMD
+The UI will be completely changed and moved to a more modern UI. ||| 界面将彻底改版，换成更现代的界面。
+Larp-dilih and Gimzzy runners will be added. ||| 将加入 Larp-dilih 和 Gimzzy 运行器。
+Error fix ||| 错误修复
+Română ||| Română
+Install Experimental ||| 安装实验版
+The latest commit of the development branch. May be unstable. ||| 开发分支的最新提交。可能不稳定。
+Vodka's data folder (not set) ||| Vodka 的数据文件夹（未设置）
+{0}: no saves folder found. ||| {0}：未找到存档文件夹。
+{0} has not changed since the last backup. ||| {0} 自上次备份以来没有变化。
+{0} is being written by the game. The next check tries again. ||| 游戏正在写入 {0}。下次检查时会重试。
+{0}: the saves folder is empty. ||| {0}：存档文件夹为空。
+Backed up {0}: {1}, {2}. ||| 已备份 {0}：{1}，{2}。
+Backed up {0}: {1}, {2}. The oldest backup made room. ||| 已备份 {0}：{1}，{2}。为腾出空间，最早的备份已被移除。
+Backed up {0}. ||| 已备份 {0}。
+Backed up {0}. The oldest backup made room. ||| 已备份 {0}。为腾出空间，最早的备份已被移除。
+{0} is already backed up ({1}). ||| {0} 已有备份（{1}）。
+All {n0} slots are locked. Unlock or delete a backup to make room. ||| 全部 {n0} 个槽位都已锁定。请解锁或删除一个备份以腾出空间。
+No saves found yet. ||| 尚未找到存档。
+{0}: automatic backup failed: {1} ||| {0}：自动备份失败：{1}
+A backup is running. Try again in a moment. ||| 备份正在进行中。请稍后重试。
+{0} (launcher started): {1} ||| {0}（启动器启动时）：{1}
+{0} (game closed): {1} ||| {0}（游戏关闭后）：{1}
+{0} (turned on): {1} ||| {0}（开启时）：{1}
+{0} (every {n1} min): {2} ||| {0}（每 {n1} 分钟）：{2}
+Automatic backup ||| 自动备份
+Looks in every runner for the best save (the most story progress, or the newest: see Best save) and keeps it in one of {n0} backup slots. Runs when the launcher starts, every few minutes, and after a game closes. An unchanged save is not backed up twice; when the slots are full, the oldest backup that is not locked makes room. ||| 在每个运行器中查找最佳存档（剧情进度最高，或最新的存档：见“最佳存档”），并将其保存在 {n0} 个备份槽位之一中。在启动器启动时、每隔几分钟以及游戏关闭后运行。未变化的存档不会重复备份；槽位已满时，会移除最早的未锁定备份以腾出空间。
+Automatic backup: ON ||| 自动备份：开启
+Automatic backup: OFF ||| 自动备份：关闭
+Most progress, then newest ||| 剧情进度优先，其次最新
+Newest, then most progress ||| 最新优先，其次剧情进度
+Only on start and after a game ||| 仅在启动时和游戏关闭后
+Every {n0} minutes ||| 每 {n0} 分钟
+Best save ||| 最佳存档
+No saves found yet. Start a runner and save the game once, or add a folder below. ||| 尚未找到存档。请启动一个运行器并保存一次游戏，或在下方添加文件夹。
+Best save now: {0} · {1} · {2} · saved {3} ||| 当前最佳存档：{0} · {1} · {2} · 保存于 {3}
+Back up best save now ||| 立即备份最佳存档
+Backing up {0}... ||| 正在备份 {0}...
+Open backups folder ||| 打开备份文件夹
+Last check: {0} ||| 上次检查：{0}
+Add folder ||| 添加文件夹
+Add a saves folder the launcher does not know, e.g. a copy on another drive ||| 添加启动器尚不认识的存档文件夹，例如其他驱动器上的副本
+Saves found ||| 找到的存档
+No saves folder yet: {0}. ||| 尚无存档文件夹：{0}。
+A runner makes its saves folder (data\TITLE_ID\saves) the first time it runs. ||| 运行器首次运行时会创建其存档文件夹（data\TITLE_ID\saves）。
+Added folder ||| 已添加的文件夹
+Could not read: {0} ||| 无法读取：{0}
+No saves folder found in {0} ||| 在 {0} 中未找到存档文件夹
+No save slots in this folder yet. ||| 此文件夹中尚无存档位。
+Last: {0} · {n1} save slot ||| 上次：{0} · {n1} 个存档位
+Last: {0} · {n1} save slots ||| 上次：{0} · {n1} 个存档位
+untitled ||| 未命名
+Restore ||| 恢复
+Unlock ||| 解锁
+Lock ||| 锁定
+Manual ||| 手动
+Locked ||| 已锁定
+Put this save back into a runner's saves folder ||| 将此存档放回某个运行器的存档文件夹
+Locked: this backup is kept when the slots fill up. ||| 已锁定：槽位填满时会保留此备份。
+Unlocked: this backup can make room for newer ones. ||| 已解锁：此备份可能被移除，以便为较新的备份腾出空间。
+Let the rotation delete this backup when the slots are full ||| 允许轮换在槽位已满时删除此备份
+Keep this backup: the rotation never deletes a locked backup ||| 保留此备份：轮换绝不会删除已锁定的备份
+Empty slot ||| 空槽位
+Untitled save ||| 未命名存档
+Saved in game {0} · backed up {1} · {2} ||| 游戏内保存于 {0} · 备份于 {1} · {2}
+Saved in game {0} · backed up {1} · {2} · Before restore ||| 游戏内保存于 {0} · 备份于 {1} · {2} · 恢复前
+backed up {0} · {1} ||| 备份于 {0} · {1}
+backed up {0} · {1} · Before restore ||| 备份于 {0} · {1} · 恢复前
+Delete the backup "{0}" from {1}? This cannot be undone. ||| 删除 {1} 中的备份“{0}”？此操作无法撤销。
+Deleting... ||| 正在删除...
+Deleted the backup from {0}. ||| 已删除 {0} 中的备份。
+Restore this save into {0}? ||| 将此存档恢复到 {0}？
+Restoring into {0}... ||| 正在恢复到 {0}...
+Before restore ||| 恢复前
+Restored "{0}" into {1}. {2} ||| 已将“{0}”恢复到 {1}。{2}
+Restore "{0}" into: ||| 将“{0}”恢复到：
+{0}  (where it came from) ||| {0}（原始位置）
+Add to Steam ||| 添加到 Steam
+Steam was not found on this computer (no SteamPath in the registry). ||| 在此电脑上未找到 Steam（注册表中没有 SteamPath）。
+Added "{0}" to {n1} Steam account(s). ||| 已将“{0}”添加到 {n1} 个 Steam 账户。
+Updated "{0}" in {n1} Steam account(s). ||| 已在 {n1} 个 Steam 账户中更新“{0}”。
+No Steam account folder was found. ||| 未找到 Steam 账户文件夹。
+Start Steam again to see it in your library. ||| 重新启动 Steam 后即可在库中看到它。
+Set the game first: its folder and game.exe. ||| 请先设置游戏：游戏文件夹和 game.exe。
+Installed: version unknown. ||| 已安装：版本未知。
+Installed: version unknown. Up to date. ||| 已安装：版本未知。已是最新。
+Installed: {0}. Up to date. ||| 已安装：{0}。已是最新。
+Installed: version unknown. Newer version {0} is out: press Install. ||| 已安装：版本未知。已有更新的版本 {0}：请点击“安装”。
+Installed: {0}. Newer version {1} is out: press Install. ||| 已安装：{0}。已有更新的版本 {1}：请点击“安装”。
+Not installed. ||| 未安装。
+Not installed. Latest version: {0}. ||| 未安装。最新版本：{0}。
+Could not open truekeys.ini: {0} ||| 无法打开 truekeys.ini：{0}
+Done. ||| 完成。
+VODKA's bindings.ini was not found, so VODKA's keyboard mode could not be switched off. Start VODKA once, then reinstall truekeys. ||| 未找到 VODKA 的 bindings.ini，因此无法关闭 VODKA 的键盘模式。请启动一次 VODKA，然后重新安装 truekeys。
+Could not change VODKA's bindings.ini: {0} ||| 无法更改 VODKA 的 bindings.ini：{0}
+truekeys-installer.exe did not start. ||| truekeys-installer.exe 未能启动。
+Graphics (settings.ini) ||| 画面（settings.ini）
+Draw distance ||| 绘制距离
+Crowd density ||| 行人密度
+Traffic density ||| 车流密度
+Install Kerosene ||| 安装 Kerosene
+Could not start the Kerosene script: {0} ||| 无法启动 Kerosene 脚本：{0}
+Kerosene log ||| Kerosene 日志
+Could not start the Kerosene script. ||| 无法启动 Kerosene 脚本。
+Finished. ||| 已完成。
+Downloading the newest Kerosene... ||| 正在下载最新版 Kerosene...
+Could not download Kerosene: {0} ||| 无法下载 Kerosene：{0}
+Running the Kerosene installer... ||| 正在运行 Kerosene 安装程序...
+Delete Kerosene ||| 删除 Kerosene
+Remove Kerosene from {n0} mods folder(s)? ||| 从 {n0} 个模组文件夹中移除 Kerosene？
+Kerosene.asi, ViceHook.dll and the larp loader (xinput1_4.dll) are deleted. ||| Kerosene.asi、ViceHook.dll 和 larp 加载器（xinput1_4.dll）将被删除。
+The Kerosene folder (settings, bookmarks, outfits) is kept. ||| Kerosene 文件夹（设置、书签、服装）会保留。
+Removing Kerosene... ||| 正在移除 Kerosene...
+Removed {n0} file(s). The Kerosene folder (settings, bookmarks, outfits) was kept. ||| 已移除 {n0} 个文件。Kerosene 文件夹（设置、书签、服装）已保留。
+Could not remove: ||| 无法移除：
+Close the game and try again. ||| 请关闭游戏后重试。
+Removed. ||| 已移除。
+Some files could not be removed. ||| 部分文件无法移除。
+Running the Kerosene updater... ||| 正在运行 Kerosene 更新程序...
+Install Menyoo DX12 ||| 安装 Menyoo DX12
+1   Trainer (solo mod menu) ||| 1   Trainer（单人模组菜单）
+2   Online Co-Op (shared world) ||| 2   在线合作（共享世界）
+3   Both (Trainer + Online Co-Op) ||| 3   两者都要（Trainer + 在线合作）
+Install mode ||| 安装模式
+Could not start the Menyoo installer: {0} ||| 无法启动 Menyoo 安装程序：{0}
+Menyoo DX12 log ||| Menyoo DX12 日志
+Could not start the installer. ||| 无法启动安装程序。
+Downloading the newest Menyoo DX12... ||| 正在下载最新版 Menyoo DX12...
+Could not download Menyoo DX12: {0} ||| 无法下载 Menyoo DX12：{0}
+Running the Menyoo installer... ||| 正在运行 Menyoo 安装程序...
+Update Menyoo DX12 ||| 更新 Menyoo DX12
+Menyoo DX12 is not installed for any runner. Use Install first. ||| Menyoo DX12 未为任何运行器安装。请先点击“安装”。
+Running the Menyoo updater... ||| 正在运行 Menyoo 更新程序...
+Delete Menyoo DX12 ||| 删除 Menyoo DX12
+Menyoo DX12 is not installed for any runner. ||| Menyoo DX12 未为任何运行器安装。
+Remove Menyoo DX12 from {0}? ||| 从 {0} 中移除 Menyoo DX12？
+Running the Menyoo uninstaller... ||| 正在运行 Menyoo 卸载程序...
+Preparing the Menyoo package... ||| 正在准备 Menyoo 数据包...
+Opening the Co-Op firewall rule... ||| 正在打开合作模式防火墙规则...
+Could not read the Vise Mod + Custom Radio release page: {0} ||| 无法读取 Vise Mod + Custom Radio 的发布页面：{0}
+Could not open the music folder: {0} ||| 无法打开音乐文件夹：{0}
+Remove Vise Mod + Custom Radio from: {0}? Your music and settings are kept. VISE stays installed. Close the game first. ||| 从以下位置移除 Vise Mod + Custom Radio：{0}？你的音乐和设置会保留，VISE 保持安装状态。请先关闭游戏。
+Could not get the Vise Mod + Custom Radio installer to remove it: {0} ||| 无法获取 Vise Mod + Custom Radio 安装程序以进行移除：{0}
+Remove Vise Mod + Custom Radio ||| 移除 Vise Mod + Custom Radio
+Running the Vise Mod + Custom Radio uninstaller... ||| 正在运行 Vise Mod + Custom Radio 卸载程序...
+Could not read the Vise Mod + Custom Radio releases: {0} ||| 无法读取 Vise Mod + Custom Radio 的版本列表：{0}
+No Vise Mod + Custom Radio release with {0} was found. ||| 未找到包含 {0} 的 Vise Mod + Custom Radio 版本。
+Could not download Vise Mod + Custom Radio: {0} ||| 无法下载 Vise Mod + Custom Radio：{0}
+Running the Vise Mod + Custom Radio installer... ||| 正在运行 Vise Mod + Custom Radio 安装程序...
+Could not start the Vise Mod + Custom Radio installer: {0} ||| 无法启动 Vise Mod + Custom Radio 安装程序：{0}
+Vise Mod + Custom Radio log ||| Vise Mod + Custom Radio 日志
+Not installed. Click Install. ||| 未安装。请点击“安装”。
+Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| 已安装：{0}。请先在“运行时”页面下载 Direct3D Agility SDK，在此之前“开始游戏”保持不可用。
+Installed: {0}. Set the Game Executable in Settings. ||| 已安装：{0}。请在设置中设置游戏可执行文件。
+unknown ||| 未知
+No stable release was found. ||| 未找到稳定版本。
+No version was picked. ||| 未选择版本。
+Select MiniXS version ||| 选择 MiniXS 版本
+Up to date: {0} is the newest stable release. ||| 已是最新：{0} 是最新的稳定版本。
+Up to date: {0} is the newest release, pre-releases included. ||| 已是最新：{0} 是最新的版本（含预发布版本）。
+New stable release: {0} -> {1}. Use Install to update. ||| 有新的稳定版本：{0} -> {1}。请点击“安装”以更新。
+New release: {0} -> {1}. Use Install to update. ||| 有新版本：{0} -> {1}。请点击“安装”以更新。
+Wait until MiniXS has finished. ||| 请等待 MiniXS 完成。
+Choose the folder for MiniXS (a minixs folder is created inside it) ||| 选择 MiniXS 的文件夹（会在其中创建一个 minixs 文件夹）
+Could not move the MiniXS folder: {0} ||| 无法移动 MiniXS 文件夹：{0}
+Vodka's source is not downloaded. Pick Install Stable in the Vodka Install Source menu first. ||| Vodka 的源码尚未下载。请先在 Vodka 安装来源菜单中选择“安装稳定版”。
+Download all ||| 全部下载
+Creates the "Larp (shader heap)" NVIDIA driver profile. Run it once, from an administrator console. ||| 创建“Larp（着色器堆）”NVIDIA 驱动配置文件。请在管理员控制台中运行一次。
+NV-Profile did not start: {0} ||| NV-Profile 未能启动：{0}
+MiniXS runtime ||| MiniXS 运行时
+Could not read the SumoNoir Achievements release page: {0} ||| 无法读取 SumoNoir Achievements 的发布页面：{0}
+Delete Achievements.dll from: {0}? Other mods are not touched. Your progress and settings are kept. ||| 从以下位置删除 Achievements.dll：{0}？其他模组不会受影响。你的进度和设置会保留。
+Could not read the SumoNoir Achievements releases: {0} ||| 无法读取 SumoNoir Achievements 的版本列表：{0}
+Could not install SumoNoir Achievements: {0} ||| 无法安装 SumoNoir Achievements：{0}
+Save Backup ||| 存档备份
+Resolution and the game's graphics settings. ||| 分辨率和游戏的画面设置。
+Install Release ▾ ||| 安装发行版 ▾
+Choose a release ||| 选择一个发行版
+Vodka - Nvidia Only ||| Vodka - Nvidia Only
+Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| 适用于 DirectX 12 运行器的 Trainer 和在线合作菜单。安装时会询问用于哪个运行器。
+Vise Mod + Custom Radio ||| Vise Mod + Custom Radio
+Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| 在电台轮盘中添加你自己的电台：本地音乐、YouTube、Plex 或 Spotify。安装时会为每个所选运行器运行作者提供的安装程序（如果缺少 VISE，也会一并安装）。删除会保留你的音乐、设置和 VISE。
+Downloads the newest Achievements.dll. ||| 下载最新的 Achievements.dll。
+Find my game ||| 查找我的游戏
+Show game name in Steam: OFF ||| 在 Steam 中显示游戏名称：关闭
+Show game name in Steam: ON ||| 在 Steam 中显示游戏名称：开启
+Game name shown in Steam ||| 在 Steam 中显示的游戏名称
+Add your runner to steam ||| 将你的运行器添加到 Steam
+Failed to delete Darner cache: ||| 删除 Darner 缓存失败：
+Failed to delete pipeline cache: ||| 删除管线缓存失败：
+Re-Save brings back the saves from before Install for: ||| Re-Save 将恢复以下内容在安装前的存档：
+This deletes darner.exe and the whole folder ||| 这将删除 darner.exe 及其整个文件夹
+This deletes victory.exe and the whole folder ||| 这将删除 victory.exe 及其整个文件夹
+Back up saves ||| 备份存档
+Keyboard controls ||| 键盘控制
+Runner folder ||| 运行器文件夹
+Saves folder ||| 存档文件夹
+Stop game ||| 停止游戏
+Use the rest of the launcher ||| 使用启动器的其他功能
+Game running ||| 游戏运行中
+Live log ||| 实时日志
+While you play ||| 游戏进行时
+Type here to answer a question from the runner, then press Enter. ||| 在此处输入内容以回答运行器提出的问题，然后按 Enter。
+Stopping… ||| 正在停止…
+Return to game screen ||| 返回游戏界面
+The game is not waiting for any input. ||| 游戏当前没有等待任何输入。
+Total play time ||| 总游戏时长
+That folder does not exist yet. ||| 该文件夹尚不存在。
+Tip: inside the game, press F1 for the game's own menu. Settings changed here apply the next time the game starts. ||| 提示：在游戏中按 F1 可打开游戏自带的菜单。此处更改的设置会在下次启动游戏时生效。
+Stop the running game before starting another one. ||| 请先停止正在运行的游戏，再启动另一个。
+This game was already running, so its live log and input are not available here. ||| 此游戏此前已在运行，因此此处无法使用它的实时日志和输入。
+Could not stop the game. Close it from the game itself or Task Manager. ||| 无法停止游戏。请在游戏中关闭它，或使用任务管理器结束它。
+Back up your progress, install saves and open the save folders. ||| 备份你的进度，安装存档并打开存档文件夹。
+Trainers, menus and add-ons for your runners. ||| 适用于你的运行器的 Trainer、菜单和附加内容。
+Trainer ||| Trainer
+About ||| 关于
+Trainer and co-op menu ||| Trainer 和合作模式菜单
+Radio ||| 电台
+Gameplay ||| 游戏玩法
+The version you have, and when the launcher looks for a new one. ||| 你当前的版本，以及启动器何时检查新版本。
+Where your copy of the game is. Every runner reads it from here. ||| 你的游戏副本所在的位置。所有运行器都从这里读取。
+Your own runners, their addresses and their launch options. ||| 你自己的运行器、它们的地址和启动选项。
+What the launcher keeps on this PC, and how to free space. ||| 启动器在此电脑上保留的内容，以及如何释放空间。
+Add the launcher to your Steam library. ||| 将启动器添加到你的 Steam 库。
+Language, size and how the launcher behaves. ||| 语言、大小以及启动器的行为方式。
+Now playing ||| 正在游玩
+Back to launcher ||| 返回启动器
+This session ||| 本次游戏
+Started ||| 开始时间
+Last save backup ||| 上次存档备份
+Shortcuts ||| 快捷方式
+Session details ||| 本次游戏详情
+Play time by runner ||| 各运行器的游戏时长
+Open game screen ||| 打开游戏界面
+Play is locked until this game is closed. ||| 在此游戏关闭前，“开始游戏”处于锁定状态。
+Version ||| 版本
+None yet ||| 暂无
+Backup history ||| 备份历史
+No backups yet ||| 暂无备份
+The first one appears here after a runner has saved the game. ||| 运行器保存游戏后，第一条记录会显示在这里。
+Best save now ||| 当前最佳存档
+Copy path ||| 复制路径
+Copied ||| 已复制
+Installed: release {0} ||| 已安装：发行版 {0}
+Keeps your best save in {0} backup slots. ||| 将你的最佳存档保存在 {0} 个备份槽位中。
+{0} of {1} ||| {0} / {1}
+Check ||| 检查
+Back up ||| 备份
+Modmee Character Editor ||| Modmee Character Editor
+Character editor ||| 角色编辑器
+Downloads the newest release. ||| 下载最新的版本。
+Only works with the VISE mod. If VISE is not installed, it will not work. ||| 仅在安装了 VISE 模组时可用。如果未安装 VISE，它将无法工作。
+Edit your character in the game. Install asks which runner it is for. ||| 在游戏中编辑你的角色。安装时会询问用于哪个运行器。
+Latest release: {0} ||| 最新版本：{0}
+Could not read latest version. ||| 无法读取最新版本。
+Installed: release {0} ({1}). Update to a newer release or pick another one. ||| 已安装：发行版 {0}（{1}）。请更新到更新的发行版，或选择其他发行版。
+Continue ||| 继续
+Which runner is Modmee Character Editor for? ||| Modmee Character Editor 用于哪个运行器？
+May not work for all runners. Known to work on Vodka, Larpcity, and Original Larp. ||| 可能并非对所有运行器都有效。已知可在 Vodka、Larpcity 和 Original Larp 上使用。
+Fetching latest release... ||| 正在获取最新版本...
+No zip asset found in latest release. ||| 最新版本中未找到 zip 资源。
+Fetching releases... ||| 正在获取版本列表...
+No releases found. ||| 未找到任何版本。
+Installing... ||| 正在安装...
+Ultimate Edition and Vice City Pack added in your game. ||| 已在你的游戏中添加 Ultimate Edition 和 Vice City Pack。
+Adds the Ultimate Edition and Vice City Pack store ids to Vodka's launch options (LARP_OWNED). ||| 将 Ultimate Edition 和 Vice City Pack 的商店 ID 添加到 Vodka 的启动选项（LARP_OWNED）中。
+Turned off while VarIable Weather Everywhere is installed for Vodka (Mods page). ||| 当为 Vodka 安装了 VarIable Weather Everywhere（模组页面）时，此项会关闭。
+Skip intro ||| 跳过开场
+Series S ||| Series S
+Series X ||| Series X
+The game picture will show here after the Quick Play setup. ||| 完成“快速开始”的配置后，游戏图片将显示在这里。
+Runner default ||| 运行器默认
+F10 streaming budget (MB) ||| F10 流送预算（MB）
+ready ||| 就绪
+Downloading... ||| 正在下载...
+Pick a release. Its commit is downloaded and built. Pre-releases are included. ||| 选择一个版本。将下载并构建其对应的提交。包含预发布版本。
+Install Source ▾ ||| 安装来源 ▾
+Update Source ▾ ||| 更新来源 ▾
+Gimzzy - Based from Larp ||| Gimzzy - 基于 Larp
+Resolution the game starts with ||| 游戏启动时的分辨率
+Truekeys-Only for ||| 仅使用 Truekeys 的运行器
+Update Release ▾ ||| 更新发行版 ▾
+(pre-release) ||| （预发布版本）
+New release available ||| 有新版本可用
+Move folder… ||| 移动文件夹…
+Move… ||| 移动…
+Open saves folder ||| 打开存档文件夹
+Use the launcher's own folder ||| 使用启动器自身的文件夹
+Open saves and mods folder ||| 打开存档和模组文件夹
+Use another saves folder… ||| 使用其他存档文件夹…
+Move saves, cache and mods… ||| 移动存档、缓存和模组…
+Reset saves folder ||| 重置存档文件夹
+Using your copy ||| 正在使用你的副本
+Your copy is no longer there ||| 你的副本已不在原位置
+Installed in ||| 安装位置
+Source downloaded, not built ||| 源码已下载，尚未构建
+Already have it? ||| 已经拥有了？
+Use the copy on your PC instead of downloading it again. ||| 使用你电脑上的副本，而不用重新下载。
+Find it for me ||| 帮我查找
+Open ||| 打开
+Manage ||| 管理
+Use a different copy… ||| 使用其他副本…
+Search this PC… ||| 在此电脑中搜索…
+Stop using this copy ||| 不再使用此副本
+Searching your drives… ||| 正在搜索你的驱动器…
+In use ||| 使用中
+Use this ||| 使用此副本
+Searching ||| 正在搜索
+Best ||| 最佳
+Take this folder off the list. Nothing is deleted. ||| 从列表中移除此文件夹。不会删除任何内容。
+Choose a saves folder, a runner's data folder, or the runner folder ||| 选择存档文件夹、运行器的 data 文件夹或运行器文件夹
+Open release page ||| 打开发布页面
+Available ||| 可用
+All ||| 全部
+Security ||| 安全
+Improved ||| 改进
+Changed ||| 变更
+Refactored ||| 重构
+Fixed ||| 修复
+Removed ||| 移除
+This page is outside the launcher and opens in your web browser: ||| 此页面位于启动器之外，将在你的浏览器中打开：
+Open it? ||| 要打开吗？
+Open in browser ||| 在浏览器中打开
+Unverified download ||| 未经校验的下载
+That .exe is a 32-bit program, not the game. In Settings, select game_scarlett_master.exe inside the Game Folder. ||| 该 .exe 是 32 位程序，不是游戏。请在设置中选择游戏文件夹内的 game_scarlett_master.exe。
+Game Exe is the launcher or a runner, not the game. In Settings, select the game's own .exe (usually game_scarlett_master.exe). ||| 游戏可执行文件是启动器或某个运行器，而不是游戏。请在设置中选择游戏本身的 .exe（通常是 game_scarlett_master.exe）。
+The runner does not recognise this game file ||| 运行器无法识别此游戏文件
+In Settings, set Game Exe to game_scarlett_master.exe from your own game dump. A patched or modded exe, a different game version, or the launcher's own exe will not work. If it is the right file, update the runner's source and build it again. ||| 请在设置中将游戏可执行文件设为你自己游戏副本中的 game_scarlett_master.exe。打过补丁或装有模组的 exe、其他版本的游戏或启动器自身的 exe 都无法使用。如果文件没有问题，请更新运行器的源码并重新构建。
+The game ran on the wrong graphics card or out of video memory ||| 游戏运行在了错误的显卡上，或显存不足
+Replacement shaders are missing ||| 缺少替换着色器
+The runner's files are incomplete. Install it again, or build it again, and keep the shader-replace folder next to its exe. ||| 运行器的文件不完整。请重新安装或重新构建，并确保 shader-replace 文件夹与其 exe 位于同一目录。
+This graphics card or driver is not supported ||| 此显卡或驱动不受支持
+The Direct3D runtime is too old ||| Direct3D 运行时版本过旧
+The graphics driver reset (device removed) ||| 显卡驱动已重置（设备已移除）
+NVIDIA: raise the driver's shader heap (Vodka: Runtime, then NVIDIA profile; LarpCity: Game Settings, Shader Heap). Use Series S on cards with 12 GB or less, update the graphics driver, and remove overclocks and undervolts. ||| NVIDIA：请调大驱动的着色器堆（Vodka：运行时，然后是 NVIDIA 配置文件；LarpCity：游戏设置，着色器堆）。显存为 12 GB 或更小的显卡请使用 Series S，更新显卡驱动，并取消超频和降压设置。
+The AMD graphics driver crashed ||| AMD 显卡驱动已崩溃
+Update the AMD driver and the runner, then delete the runner's shader cache (Settings, Storage) and start again. ||| 请更新 AMD 驱动和运行器，然后删除运行器的着色器缓存（设置，存储），并重新启动。
+The game crashed (access violation) ||| 游戏已崩溃（访问冲突）
+Update the runner, turn off mods, remove CPU and graphics overclocks, and try Series S. If it keeps happening, send the runner's crashes.log to the runner's project. ||| 请更新运行器，关闭模组，取消 CPU 和显卡的超频，并尝试 Series S。如果问题仍然存在，请将运行器的 crashes.log 发送给该运行器的项目。
+This processor is missing an instruction the runner uses ||| 此处理器缺少运行器所需的一条指令
+The CPU needs AVX2. If you built the runner yourself, clear any RUSTFLAGS target-cpu=native setting and build it again. ||| CPU 需要支持 AVX2。如果你是自己构建的运行器，请清除所有 RUSTFLAGS target-cpu=native 设置，然后重新构建。
+Installed {0} to {1}. ||| 已将 {0} 安装到 {1}。
+Removed from {0}. ||| 已从 {0} 中移除。
+No {0} in {1}. ||| {1} 中没有 {0}。
+Delete FasterMP from {0}? ||| 从 {0} 中删除 FasterMP？
+Delete VarIable Weather Everywhere from {0}? Its VarIableWeather.ini settings are deleted too. ||| 从 {0} 中删除 VarIable Weather Everywhere？其 VarIableWeather.ini 设置也会被删除。
+New Setup: {0} ||| 新配置：{0}
+Runner: {0}. Check Update, then Play Series S or Series X. ||| 运行器：{0}。请检查更新，然后运行 Series S 或 Series X。
+Install latest release ({0}) ||| 安装最新版本（{0}）
+Reinstall latest release ({0}) ||| 重新安装最新版本（{0}）
+Release {0} is installed, but Launch Game starts the build from source. Install a release to use it again. ||| 已安装发行版 {0}，但“启动游戏”会启动从源码构建的版本。请重新安装一个发行版以再次使用它。
+Choose a {0} release to download: ||| 选择要下载的 {0} 版本：
+{n0} of {n1} ||| {n0} / {n1}
+{n0} of {n1} components ||| {n1} 个组件中的 {n0} 个
+Use Pre-Settings ||| 使用预设
+Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card. ||| 根据 AMD 或 NVIDIA 显卡设置运行时文件、Ultimate Edition、启动选项和游戏设置。
+The newest release whose tag starts with v. ||| 标签以 v 开头的最新版本。
+Pick any release whose tag starts with v, from the list. ||| 从列表中选择任意一个标签以 v 开头的版本。
+The game's F10 menu: picture, upscaling, latency, ray tracing and the rest. ||| 游戏的 F10 菜单：画面、超分辨率、延迟、光线追踪及其他设置。
+Hide this notice ||| 隐藏此提示
+Found automatically: %LOCALAPPDATA%\larp-more-better\data\<TITLE_ID>\saves. The folder cannot be changed here. ||| 自动找到：%LOCALAPPDATA%\larp-more-better\data\<TITLE_ID>\saves。此文件夹无法在此处更改。
+Larp More Better Save folder ||| Larp More Better 存档文件夹
+Installs worldsmith.dll into the runners you choose: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Community CNF-Larp and Larp-AMD. Original CNF is not included. Note: For Vodka and Vodka-RDNA, the mod only loads when started from AmericasLauncher. ||| 将 worldsmith.dll 安装到你选择的运行器中：Darner、VIctory - Bogdy、Vodka、Vodka-RDNA、Community CNF-Larp 和 Larp-AMD。不包括 Original CNF。注意：对于 Vodka 和 Vodka-RDNA，该模组仅在从 AmericasLauncher 启动时加载。
+Trading mod ||| 交易模组
+This About section explains what Leonida Exchange is and what its buttons do. It is a trading mod for the game; Install adds it to the runner you choose, Update moves installed copies to the newest release, and Delete removes it again. GitHub opens the project page with its source, release notes and bug reports, so you can read what the mod changes before you install it. ||| 此“关于”部分介绍 Leonida Exchange 是什么以及它的各个按钮的功能。它是游戏的一个交易模组：“安装”会将其添加到你选择的运行器，“更新”会将已安装的副本升级到最新版本，“删除”会将其移除。GitHub 会打开项目页面，其中包含源码、更新日志和问题报告，你可以在安装前了解该模组的改动。
+Installs Leonida Exchange 1.1.0 (VISE 0.6.0) into the runner you choose: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community) or Larp-AMD. Needs game build 1.0.2.1. The author's compatibility list does not include VIctory - Bogdy, so it is not tested there. Close the game before you install or delete. ||| 将 Leonida Exchange 1.1.0（VISE 0.6.0）安装到你选择的运行器中：Vodka、Vodka-RDNA、Project-Kovak、VIctory - Bogdy、Larpcity (Community) 或 Larp-AMD。需要游戏版本 1.0.2.1。作者的兼容性列表不包括 VIctory - Bogdy，因此未在该运行器上测试。安装或删除前请关闭游戏。
+Delete removes only the files the launcher installed and restores the files it replaced. Your saves and LeonidaExchange.history are kept. ||| “删除”只会移除启动器安装的文件，并恢复被它替换的文件。你的存档和 LeonidaExchange.history 会保留。
+Truekeys does not work in some missions and may prevent you from completing them. Mod makers are working on these issues. ||| Truekeys 在某些任务中无法使用，可能导致你无法完成这些任务。模组作者正在解决这些问题。
+Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue. ||| Menyoo 可能会触发病毒误报。如果无法下载，请尝试其他模组。模组作者正在解决此问题。
+Add a mod: a zip, a .dll or a .asi ||| 添加模组：zip、.dll 或 .asi 文件
+VIctory - Bogdy Mods Folder ||| VIctory - Bogdy 模组文件夹
+A zip keeps its own layout: a mods folder inside it goes here, anything else goes beside victory-amd.exe. A .dll goes here, a .asi goes beside the game. The data folder is never written by a mod. ||| zip 会保留其自身的目录结构：其中的 mods 文件夹会被放到这里，其他内容则放到 victory-amd.exe 旁边。.dll 放到这里，.asi 放到游戏旁边。data 文件夹永远不会被模组写入。
+Launcher settings ||| 启动器设置
+The version you have, when the launcher looks for a new one, where the game is, and the launch options of each runner. ||| 你当前的版本、启动器何时检查新版本、游戏的位置，以及每个运行器的启动选项。
+When on, the launcher opens filling the screen every time it starts. Turn it off to open it in a normal window. ||| 开启后，启动器每次启动时都会全屏打开。关闭后则以普通窗口打开。
 """;
 }
