@@ -20,7 +20,8 @@ public partial class LmbPanel : UserControl
     private readonly HttpClient _http;
     private readonly Func<List<LmbService.Release>, LmbService.Release?> _pickVersion;
     private bool _busy;
-    private bool _xSeries;
+    /// <summary>The selected console: "S", "X", "PS5P" or "HEPC" (the file lmb-series.txt).</summary>
+    private string _selection = "S";
 
     /// <summary>Raised when the installed state or version changes, so the card can update.</summary>
     public event Action? StateChanged;
@@ -37,8 +38,8 @@ public partial class LmbPanel : UserControl
 
         if (cover != null) MainWindow.AddKeyArt(Banner, BannerText, cover);
 
-        _xSeries = LmbSeriesX();
-        ThumbOffset.X = _xSeries ? 100 : 0;
+        _selection = LmbSelection();
+        ThumbOffset.X = SlotOffset(_selection);
 
         ShowState();
         _ = RefreshLatestAsync();
@@ -50,18 +51,47 @@ public partial class LmbPanel : UserControl
     private static string SeriesFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "lmb-series.txt");
 
-    private static bool LmbSeriesX()
+    private static string LmbSelection()
     {
-        try { return File.Exists(SeriesFile) && File.ReadAllText(SeriesFile).Trim() == "X"; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+        try
+        {
+            var v = File.Exists(SeriesFile) ? File.ReadAllText(SeriesFile).Trim() : "";
+            return v is "X" or "PS5P" or "HEPC" ? v : "S";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "S"; }
     }
 
-    private static void LmbSaveSeries(bool x)
+    /// <summary>The thumb's position: four slots, 105 px each.</summary>
+    private static double SlotOffset(string selection) => selection switch
+    {
+        "X" => 105,
+        "PS5P" => 210,
+        "HEPC" => 315,
+        _ => 0
+    };
+
+    private static string ScriptFor(string selection) => selection switch
+    {
+        "X" => "series-x.cmd",
+        "PS5P" => "ps5-pro.cmd",
+        "HEPC" => "high-end-pc.cmd",
+        _ => "series-s.cmd"
+    };
+
+    private static string LabelFor(string selection) => selection switch
+    {
+        "X" => "Series X",
+        "PS5P" => "PS5 Pro",
+        "HEPC" => "High-End-PC",
+        _ => "Series S"
+    };
+
+    private static void LmbSaveSelection(string selection)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SeriesFile)!);
-            File.WriteAllText(SeriesFile, x ? "X" : "S");
+            File.WriteAllText(SeriesFile, selection);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
@@ -147,26 +177,30 @@ public partial class LmbPanel : UserControl
         Say(code == 0 ? "Configure finished." : $"Configure ended with exit code {code}.");
     }
 
-    private void SeriesS_Click(object sender, RoutedEventArgs e) => SetSeries(false);
+    private void SeriesS_Click(object sender, RoutedEventArgs e) => SetSelection("S");
 
-    private void SeriesX_Click(object sender, RoutedEventArgs e) => SetSeries(true);
+    private void SeriesX_Click(object sender, RoutedEventArgs e) => SetSelection("X");
 
-    private void SetSeries(bool x)
+    private void Ps5Pro_Click(object sender, RoutedEventArgs e) => SetSelection("PS5P");
+
+    private void HighEndPc_Click(object sender, RoutedEventArgs e) => SetSelection("HEPC");
+
+    private void SetSelection(string selection)
     {
-        _xSeries = x;
-        ThumbOffset.X = x ? 100 : 0;
-        LmbSaveSeries(x);
+        _selection = selection;
+        ThumbOffset.X = SlotOffset(selection);
+        LmbSaveSelection(selection);
     }
 
     private void Launch_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>
     {
-        var script = _xSeries ? LmbService.SeriesXScript : LmbService.SeriesSScript;
+        var script = Path.Combine(LmbService.Root, ScriptFor(_selection));
         if (!File.Exists(script))
         {
             LocBox.Show("Install Larp More Better first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        Say("Launching " + (_xSeries ? "Series X" : "Series S") + "...");
+        Say("Launching " + LabelFor(_selection) + "...");
         var code = await LmbProcess.RunAsync(script, "", LmbService.Root, Say, "The game has closed.");
         Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     });

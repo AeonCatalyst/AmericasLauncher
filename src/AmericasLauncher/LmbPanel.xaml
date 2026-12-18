@@ -63,46 +63,43 @@
 
                             <!-- Console and Launch Game -->
                             <StackPanel Grid.Row="2">
-                                <Grid Margin="0,8,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*" MaxWidth="270"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Margin="0,0,12,0">
-                                        <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                        <Grid Width="200" Height="44" HorizontalAlignment="Left">
-                                            <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                            <Border CornerRadius="18" Width="96" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left"
-                                                    Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
-                                                <Border.RenderTransform>
-                                                    <TranslateTransform x:Name="ThumbOffset" X="0"/>
-                                                </Border.RenderTransform>
-                                            </Border>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
+                                    <Grid Width="420" Height="44" HorizontalAlignment="Left">
+                                        <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
+                                        <Border CornerRadius="18" Width="99" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left"
+                                                Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
+                                            <Border.RenderTransform>
+                                                <TranslateTransform x:Name="ThumbOffset" X="0"/>
+                                            </Border.RenderTransform>
+                                        </Border>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
                                                 <Button x:Name="SeriesSButton" Grid.Column="0" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Series S" FontWeight="SemiBold" Cursor="Hand" Click="SeriesS_Click"/>
+                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Series S" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="SeriesS_Click"/>
                                                 <Button x:Name="SeriesXButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Series X" FontWeight="SemiBold" Cursor="Hand" Click="SeriesX_Click"/>
-                                            </Grid>
+                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Series X" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="SeriesX_Click"/>
+                                                <Button x:Name="Ps5ProButton" Grid.Column="2" Background="Transparent" BorderThickness="0"
+                                                        Foreground="{DynamicResource Text.OnAccent}" Content="PS5 Pro" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="Ps5Pro_Click"/>
+                                                <Button x:Name="HighEndPcButton" Grid.Column="3" Background="Transparent" BorderThickness="0"
+                                                        Foreground="{DynamicResource Text.OnAccent}" Content="High-End-PC" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="HighEndPc_Click"/>
                                         </Grid>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Orientation="Horizontal">
-                                        <Button x:Name="GameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
-                                                HorizontalAlignment="Left" ToolTip="The game's graphics options (resolution, frame rate, upscaler and more)."
-                                                Click="GameSettings_Click"/>
-                                    </StackPanel>
-                                </Grid>
+                                    </Grid>
+                                </StackPanel>
 
                                 <WrapPanel Margin="0,12,0,0">
                                     <Button x:Name="LaunchButton" Style="{StaticResource PatriotRedButton}" Content="▶  Launch Game"
                                             Padding="20,10" MinWidth="150" Margin="0,0,10,8" FontSize="{StaticResource Type.BodyStrong}" Click="Launch_Click"/>
                                     <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime"
                                             Margin="0,0,10,8" ToolTip="Download the runtime files next to the game exe." Click="Runtime_Click"/>
+                                    <Button x:Name="GameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings"
+                                            Margin="0,0,10,8" ToolTip="The game's graphics options (resolution, frame rate, upscaler and more)." Click="GameSettings_Click"/>
                                 </WrapPanel>
                             </StackPanel>
 
