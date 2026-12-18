@@ -63,4 +63,28 @@
     </PropertyGroup>
   </Target>
 
+  <!--
+    The short git commit this build was made from, shown at the bottom of Settings > General. A generated file in obj
+    holds it; without git (or outside a checkout) it says unknown.
+  -->
+  <Target Name="WriteBuildCommit" BeforeTargets="BeforeCompile;CoreCompile">
+    <Exec Command="git rev-parse --short HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" EchoOff="true"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_BuildCommitRaw" />
+      <Output TaskParameter="ExitCode" PropertyName="_BuildCommitExit" />
+    </Exec>
+    <PropertyGroup Condition="'$(_BuildCommitExit)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_BuildCommitRaw)', '^[0-9a-f]{4,40}$'))">
+      <_BuildCommit>$(_BuildCommitRaw)</_BuildCommit>
+    </PropertyGroup>
+    <PropertyGroup>
+      <_BuildCommit Condition="'$(_BuildCommit)' == ''">unknown</_BuildCommit>
+      <_BuildCommitFile>$(IntermediateOutputPath)BuildCommit.g.cs</_BuildCommitFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_BuildCommitFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+      Lines="namespace AmericasLauncher%3B;%0Ainternal static class BuildInfo%0A{%0A    public const string Commit = &quot;$(_BuildCommit)&quot;%3B%0A}" />
+    <ItemGroup>
+      <Compile Include="$(_BuildCommitFile)" />
+    </ItemGroup>
+  </Target>
+
 </Project>
