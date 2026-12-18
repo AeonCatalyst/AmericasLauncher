@@ -486,7 +486,7 @@ public partial class MainWindow
 
     private void ShowVodkaRuntimeDialog(RunnerProfile profile)
     {
-        var win = NewDialog("Runtime - " + profile.Name, 580, 600);
+        var win = NewDialog("Runtime - " + profile.Name, 700, 600);
         var exeName = Path.GetFileName(RunnerService.ExePath(profile));
         var rows = new StackPanel();
         var status = Txt("", 12, "Text.BodyMuted");
@@ -506,6 +506,13 @@ public partial class MainWindow
             ToolTip = "Adds the Ultimate Edition and Vice City Pack store ids to the launch options (" + EnvPrefix(profile) + "OWNED)."
         };
         ownedDurables.Click += (_, _) => AddVodkaOwnedDurables(profile);
+
+        var shaderReplace = new Button
+        {
+            Content = "Shader Replace", Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
+            ToolTip = "Installs the shader replacements the build made (target\\shader-replace) next to vodka.exe, each one checked against its hash."
+        };
 
         var downloadAll = new Button
         {
@@ -547,6 +554,7 @@ public partial class MainWindow
         void Refresh()
         {
             driver.IsEnabled = !busy && _launchCts == null && !Progress.IsIndeterminate && VodkaProfileExe(profile) != null;
+            shaderReplace.IsEnabled = !busy && _launchCts == null;
             close.IsEnabled = !applyingProfile;
             rows.Children.Clear();
             var dir = VodkaOutputDir(profile);
@@ -599,6 +607,14 @@ public partial class MainWindow
             }
         }
 
+        shaderReplace.Click += (_, _) =>
+        {
+            // The same pack the install step copies (RunnerService): target\shader-replace -> beside vodka.exe
+            var dir = RunnerService.SourceDir(profile);
+            var ok = VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, Log);
+            status.Text = ok ? $"Shader Replace: the pack is installed next to {exeName}." : "Shader Replace did not finish. Check the log.";
+        };
+
         driver.Click += async (_, _) =>
         {
             if (busy) return;
@@ -619,7 +635,7 @@ public partial class MainWindow
         {
             Txt($"Download the runtime files that {profile.Name} uses. \"Download all\" puts every file next to {exeName}. " +
                 "Each file is checked against its SHA-256 before it is kept.", 13, "Text.Heading"),
-            new WrapPanel { Children = { downloadAll, driver, ownedDurables } },
+            new WrapPanel { Children = { downloadAll, driver, ownedDurables, shaderReplace } },
             new ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
             status
         }, close);
