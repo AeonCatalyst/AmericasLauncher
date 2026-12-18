@@ -86,30 +86,6 @@ public partial class MainWindow
         return DialogLayout(stack, buttons);
     }
 
-    /// <summary>
-    /// The wheel over a closed combo box scrolls the page instead of changing the value. It scrolls the nearest scroll
-    /// area that can still move in that direction, so the page can be scrolled to its bottom; when none can, the wheel
-    /// is left alone.
-    /// </summary>
-    internal static void KeepWheelOnPage(System.Windows.Controls.ComboBox box)
-    {
-        box.PreviewMouseWheel += (_, e) =>
-        {
-            if (box.IsDropDownOpen) return;
-            System.Windows.DependencyObject? node = box;
-            while (node != null)
-            {
-                node = System.Windows.Media.VisualTreeHelper.GetParent(node);
-                if (node is not System.Windows.Controls.ScrollViewer scroll || scroll.ScrollableHeight <= 0) continue;
-                var target = System.Math.Clamp(scroll.VerticalOffset - e.Delta / 3.0, 0, scroll.ScrollableHeight);
-                if (System.Math.Abs(target - scroll.VerticalOffset) < 0.5) continue;   // already at this end: try the outer page
-                e.Handled = true;
-                scroll.ScrollToVerticalOffset(target);
-                return;
-            }
-        };
-    }
-
     private static UIElement DialogLayout(UIElement body, params Button[] buttons)
     {
         var grid = new Grid { Margin = new Thickness(20) };

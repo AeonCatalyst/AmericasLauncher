@@ -187,7 +187,6 @@ public partial class MainWindow
             var current = ReadGameValue(text, row.Key);
             var values = BogdyValuesFor(row, cards);
             var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
-            KeepWheelOnPage(box);
             foreach (var v in values) box.Items.Add(v);
             if (current != null && !values.Contains(current)) box.Items.Add(current);
             box.SelectedItem = current;

@@ -127,7 +127,6 @@ public partial class MainWindow
         {
             stack.Children.Add(Txt("Resolution", 13, "Text.Body"));
             var resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
-            KeepWheelOnPage(resolution);
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
             var savedResolution = _config.Resolution.GetValueOrDefault(VodkaKey(Selected), "default");
             resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
@@ -148,7 +147,6 @@ public partial class MainWindow
         {
             var current = ReadGameValue(text, setting.Key) ?? "default";
             var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
-            KeepWheelOnPage(box);
             foreach (var v in setting.Values) box.Items.Add(v);
             if (!setting.Values.Contains(current)) box.Items.Add(current);
             box.SelectedItem = current;

@@ -80,7 +80,6 @@ public partial class MainWindow
     private UIElement WithGimzzyResolution(UIElement content)
     {
         var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Width = 240, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 16) };
-        KeepWheelOnPage(box);
         foreach (var size in GimzzySizes) box.Items.Add(size);
         var saved = ReadGimzzyChoice().Size;
         box.SelectedItem = GimzzySizes.Contains(saved) ? saved : "1920x1080";

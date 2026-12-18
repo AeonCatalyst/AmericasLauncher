@@ -159,7 +159,6 @@ public partial class MainWindow
                 var items = s.Values.ToList();
                 if (!items.Contains(s.Value)) items.Insert(0, s.Value);
                 var combo = new System.Windows.Controls.ComboBox { ItemsSource = items, SelectedItem = s.Value, VerticalAlignment = VerticalAlignment.Center };
-                KeepWheelOnPage(combo);
                 read = () => combo.SelectedItem as string ?? s.Value;
                 System.Windows.Controls.Grid.SetColumn(combo, 1);
                 grid.Children.Add(combo);
