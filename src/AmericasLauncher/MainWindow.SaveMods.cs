@@ -122,6 +122,7 @@ public partial class MainWindow
         RefreshLeonidaPanel();
         RefreshMenyooPanel();
         RefreshKerosenePanel();
+        RefreshViceXPanel();
         RefreshAchievementsPanel();
         RefreshRadioPanel();
         RefreshModmeeState();
