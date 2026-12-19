@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -53,6 +54,47 @@ File.WriteAllBytes(temp, bytes);
 using (var http = new HttpClient(new Handler(HttpStatusCode.OK, Json(bad, ""))))
     try { await DownloadCheck.EnsureFileAsync(http, Url, temp); Check(false, "mismatched file"); }
     catch (InvalidDataException) { Check(!File.Exists(temp), "a refused file is deleted"); }
+
+const string Older = "NVIDIA GeForce RTX 3070", Newer = "NVIDIA GeForce RTX 5070 Ti";
+string Folders(params string[] names) => string.Join(",", DlssNeuralRendering.BuildsFor(names).Select(b => b.Folder));
+Check(Folders(Older, Newer) == "dlss,dlss-nr-compat" && Folders(Newer, Older) == Folders(Older, Newer), "both orders");
+Check(Folders(Older, "NVIDIA GeForce RTX 4090") == "dlss-nr-compat", "one build for two older cards");
+Check(Folders("AMD Radeon(TM) Graphics", "NVIDIA GeForce RTX 5090 D v2", Newer) == "dlss", "one Blackwell build");
+Check(Folders("NVIDIA RTX 5000 Ada Generation", "NVIDIA RTX PRO 6000 Blackwell") == Folders(Older, Newer), "workstations");
+Check(Folders("NVIDIA RTX PRO 5000") == "dlss", "short Blackwell workstation name");
+Check(Folders("NVIDIA GeForce RTX 2080Ti", Newer) == Folders(Older, Newer), "suffix without space");
+Check(Folders("NVIDIA GeForce GTX 1080", Newer) == "dlss", "ignore unrelated cards");
+Check(Folders() == "dlss-nr-compat", "unchanged fallback");
+
+// Use a tiny synthetic archive with the same two member paths. An invalid second member
+// must not replace the first DLL or leave a new file on either search path.
+var nr = Directory.CreateTempSubdirectory("nr-check-");
+try
+{
+    var builds = DlssNeuralRendering.BuildsFor([Older, Newer]);
+    byte[][] payloads = [[1, 2], [3, 4]];
+    using var archive = new MemoryStream();
+    using (var zip = new ZipArchive(archive, ZipArchiveMode.Create, leaveOpen: true))
+        for (var i = 0; i < builds.Length; i++)
+        {
+            using var member = zip.CreateEntry(builds[i].Member).Open();
+            member.Write(payloads[i]);
+            builds[i] = builds[i] with { Sha256 = Convert.ToHexString(SHA256.HashData(payloads[i])) };
+        }
+    using var input = new ZipArchive(archive, ZipArchiveMode.Read);
+    var signed = Path.Combine(nr.FullName, "dlss", "nvngx_dlssnr.dll");
+    var compat = Path.Combine(nr.FullName, "dlss-nr-compat", "nvngx_dlssnr.dll");
+    Directory.CreateDirectory(Path.GetDirectoryName(signed)!);
+    File.WriteAllText(signed, "installed");
+    foreach (var invalid in new[] { builds[1] with { Sha256 = bad }, builds[1] with { Member = "missing" } })
+        Check(!await DlssNeuralRendering.InstallBuildsAsync(input, [builds[0], invalid], nr.FullName, _ => { }, default)
+            && File.ReadAllText(signed) == "installed" && !File.Exists(compat), "check both before replacing either");
+    Check(await DlssNeuralRendering.InstallBuildsAsync(input, builds, nr.FullName, _ => { }, default)
+        && File.ReadAllBytes(signed).SequenceEqual(payloads[0])
+        && File.ReadAllBytes(compat).SequenceEqual(payloads[1]), "each member in its own folder");
+    Check(!nr.EnumerateDirectories(".dlssnr-*").Any(), "no staging dirs left");
+}
+finally { nr.Delete(true); }
 
 Console.WriteLine("Download checks passed.");
 

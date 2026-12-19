@@ -258,7 +258,7 @@ public partial class MainWindow
             foreach (var runtime in VodkaRuntimes)
             {
                 if (runtime.Key == DlssNeuralRendering.Key) continue;
-                var installed = File.Exists(Path.Combine(LmbService.BinDir, MarkerOf(runtime)));
+                var installed = RuntimeInstalled(LmbService.BinDir, runtime);
                 var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });
