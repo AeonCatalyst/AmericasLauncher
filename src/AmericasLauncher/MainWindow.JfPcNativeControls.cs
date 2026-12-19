@@ -104,6 +104,33 @@ public partial class MainWindow
 
     private async void JfPcInstall_Click(object sender, RoutedEventArgs e) => await JfPcInstallAsync();
 
+    /// <summary>Asks which installed runner gets the mod. One button per runner and a Cancel; null when the user cancels.</summary>
+    private JfTarget? PickJfTarget(IReadOnlyList<JfTarget> targets)
+    {
+        JfTarget? picked = null;
+        var win = NewDialog("JF PC Native Controls", 380, 170 + 40 * targets.Count);
+        var buttons = new List<Button>();
+        foreach (var t in targets)
+        {
+            var target = t;
+            var button = new Button
+            {
+                Content = t.Name, Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8),
+                Margin = new Thickness(0, 0, 0, 8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left
+            };
+            button.Click += (_, _) => { picked = target; win.Close(); };
+            buttons.Add(button);
+        }
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        cancel.Click += (_, _) => win.Close();
+        var stack = new StackPanel();
+        stack.Children.Add(Txt("Add JF PC Native Controls to which runner?"));
+        foreach (var b in buttons) stack.Children.Add(b);
+        win.Content = DialogLayout(stack, cancel);
+        win.ShowDialog();
+        return picked;
+    }
+
     private async Task JfPcInstallAsync()
     {
         if (_jfBusy) return;
@@ -120,6 +147,9 @@ public partial class MainWindow
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+        var chosen = PickJfTarget(targets);
+        if (chosen == null) return;
+        targets = [chosen];
 
         _jfBusy = true;
         _jfCheckError = null;
