@@ -301,7 +301,7 @@ public partial class MainWindow
     private void LmbShortcut_Requested(string selection)
     {
         var console = selection switch { "X" => "x", "PS5P" => "ps5p", "HEPC" => "hepc", _ => "s" };
-        CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true);
+        CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: false);   // the script waits for the game: no "running" moment
     }
 
     /// <summary>--play lmb [--console s|x|ps5p|hepc]: runs LMB's script for that console, or the console the panel last chose.</summary>

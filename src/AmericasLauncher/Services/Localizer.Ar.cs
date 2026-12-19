@@ -2286,5 +2286,49 @@ Choose a {0} release to download: ||| اختر إصدار {0} الذي تريد 
 {n0} of {n1} components ||| {n0} من {n1} مكوّنات
 Use Pre-Settings ||| استخدام الإعدادات الجاهزة
 Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card. ||| يضبط ملفات التشغيل وUltimate Edition وخيارات التشغيل وإعدادات اللعبة لكرت AMD أو NVIDIA.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| اختصار
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| أنشئ اختصارًا على سطح المكتب أو في قائمة ابدأ يشغّل اللعبة بهذا المشغّل.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| أنشئ اختصارًا على سطح المكتب أو في قائمة ابدأ يشغّل اللعبة بإصدار CNF هذا وهذا الكونسول.
+Create shortcut ||| إنشاء اختصار
+Could not determine the launcher executable path. ||| تعذّر تحديد مسار الملف التنفيذي للانشر.
+Desktop ||| سطح المكتب
+Start menu ||| قائمة ابدأ
+Keep the launcher minimized ||| إبقاء اللانشر مصغّرًا
+Start the launcher in the tray ||| تشغيل اللانشر في منطقة الإشعارات
+Close the launcher once the game has started ||| إغلاق اللانشر بعد بدء اللعبة
+Close the launcher when the game exits ||| إغلاق اللانشر عند الخروج من اللعبة
+Create ||| إنشاء
+Choose the Desktop, the Start menu or both. ||| اختر سطح المكتب أو قائمة ابدأ أو كليهما.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| يشغّل اللعبة بهذا المشغّل، تمامًا مثل الضغط على التشغيل أو لعب هنا. ضعه في:
+While the game runs: ||| أثناء تشغيل اللعبة:
+Shortcut created: ||| تم إنشاء الاختصار:
+Could not create: ||| تعذّر الإنشاء:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| أضف اللانشر إلى مكتبة Steam، أو مشغّلًا يبدأ اللعبة مباشرة.
+Play in Steam starts ||| زر اللعب في Steam يشغّل
+What Play in Steam starts ||| ما يشغّله زر اللعب في Steam
+Americas Launcher only ||| Americas Launcher فقط
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| يبدأ اللانشر مخفيًا مع أيقونة بجانب الساعة. انقر على الأيقونة لفتحه.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| يُغلق اللانشر بمجرد تشغيل اللعبة. لن يتمكن Steam حينها من تتبّع اللعبة بنفسه.
+Steam then sees the game end, so playtime and the Playing status are right. ||| يرى Steam حينها انتهاء اللعبة، فيكون وقت اللعب وحالة «يلعب» صحيحين.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| يضيف اختصارًا إلى Steam لما تم اختياره أعلاه. يجب إغلاق Steam أثناء الإضافة.
+The game's splash image was not found, so Steam shows its own library art. ||| لم يُعثر على صورة البداية للعبة، لذا يعرض Steam صور المكتبة الخاصة به.
+The library art could not be written for every account (see the log). ||| تعذّرت كتابة صور المكتبة لكل الحسابات (راجع السجل).
+Added "{0}" to {n0} Steam account(s). ||| تمت إضافة "{0}" إلى {n0} من حسابات Steam.
+Updated "{0}" in {n0} Steam account(s). ||| تم تحديث "{0}" في {n0} من حسابات Steam.
+Show Americas Launcher ||| إظهار Americas Launcher
+Exit ||| خروج
+{0} could not be updated. Check the messages in the launcher. ||| تعذّر تحديث {0}. راجع الرسائل في اللانشر.
+Could not select {0}. Open its card in the launcher and try again. ||| تعذّر اختيار {0}. افتح بطاقته في اللانشر وحاول مرة أخرى.
+Start the launcher in the tray: ON ||| تشغيل اللانشر في منطقة الإشعارات: تشغيل
+Start the launcher in the tray: OFF ||| تشغيل اللانشر في منطقة الإشعارات: إيقاف
+Close the launcher once the game has started: ON ||| إغلاق اللانشر بعد بدء اللعبة: تشغيل
+Close the launcher once the game has started: OFF ||| إغلاق اللانشر بعد بدء اللعبة: إيقاف
+Close the launcher when the game exits: ON ||| إغلاق اللانشر عند الخروج من اللعبة: تشغيل
+Close the launcher when the game exits: OFF ||| إغلاق اللانشر عند الخروج من اللعبة: إيقاف
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better غير مثبّت. ثبّته من صفحة Larp Based أولًا.
+Put the runner's name in the shortcut's name ||| أضف اسم المشغّل إلى اسم الاختصار
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| عند الإيقاف: يحمل الاختصار اسم اللعبة فقط. سيحمل اختصار مشغّل آخر حينها الاسم نفسه ويحلّ محله.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| أنشئ اختصارًا على سطح المكتب أو في قائمة ابدأ يشغّل Larp More Better بهذا الكونسول.
 """;
 }

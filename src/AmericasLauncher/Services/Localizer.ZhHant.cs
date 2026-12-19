@@ -1688,5 +1688,53 @@ Dark ||| 深色
 Light ||| 淺色
 System ||| 跟隨系統
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| 預設關閉。開啟後，同一遊戲的各個啟動器會共用一個存檔資料夾。每個啟動器保留自己的設定。
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| 捷徑
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| 建立桌面或開始功能表捷徑，以此執行器啟動遊戲。
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| 建立桌面或開始功能表捷徑，以此 CNF 版本和主機啟動遊戲。
+Create shortcut ||| 建立捷徑
+Could not determine the launcher executable path. ||| 無法判斷啟動器執行檔的路徑。
+Desktop ||| 桌面
+Start menu ||| 開始功能表
+Keep the launcher minimized ||| 保持啟動器最小化
+Start the launcher in the tray ||| 在系統匣中啟動啟動器
+Close the launcher once the game has started ||| 遊戲啟動後關閉啟動器
+Close the launcher when the game exits ||| 遊戲結束時關閉啟動器
+Create ||| 建立
+Choose the Desktop, the Start menu or both. ||| 請選擇桌面、開始功能表或兩者。
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| 以此執行器啟動遊戲，與在此按「啟動」或「開始遊戲」相同。放置位置：
+While the game runs: ||| 遊戲執行時：
+Shortcut created: ||| 已建立捷徑：
+Could not create: ||| 無法建立：
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| 將啟動器加入你的 Steam 收藏庫，或加入直接啟動遊戲的執行器。
+Play in Steam starts ||| Steam 中的「開始遊戲」啟動
+What Play in Steam starts ||| Steam 中「開始遊戲」啟動的內容
+Americas Launcher only ||| 僅 Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| 啟動器會隱藏啟動，時鐘旁會顯示圖示。點選圖示即可開啟。
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| 遊戲一執行，啟動器就會關閉。Steam 將無法自行追蹤遊戲。
+Steam then sees the game end, so playtime and the Playing status are right. ||| 這樣 Steam 能看到遊戲結束，遊戲時數和「遊戲中」狀態都會正確。
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| 為上方選擇的項目在 Steam 中加入捷徑。加入時必須關閉 Steam。
+The game's splash image was not found, so Steam shows its own library art. ||| 找不到遊戲的開機畫面圖片，Steam 會顯示自己的收藏庫圖片。
+The library art could not be written for every account (see the log). ||| 無法為每個帳戶寫入收藏庫圖片（請查看記錄）。
+Add to Steam ||| 加入 Steam
+Added "{0}" to {n0} Steam account(s). ||| 已將「{0}」加入 {n0} 個 Steam 帳戶。
+Updated "{0}" in {n0} Steam account(s). ||| 已在 {n0} 個 Steam 帳戶中更新「{0}」。
+No Steam account folder was found. ||| 找不到 Steam 帳戶資料夾。
+Start Steam again to see it in your library. ||| 重新啟動 Steam 即可在收藏庫中看到。
+Steam was not found on this computer (no SteamPath in the registry). ||| 這台電腦上找不到 Steam（登錄檔中沒有 SteamPath）。
+Show Americas Launcher ||| 顯示 Americas Launcher
+Exit ||| 結束
+{0} could not be updated. Check the messages in the launcher. ||| {0} 無法更新。請查看啟動器中的訊息。
+Could not select {0}. Open its card in the launcher and try again. ||| 無法選擇 {0}。請在啟動器中開啟它的卡片後重試。
+Start the launcher in the tray: ON ||| 在系統匣中啟動啟動器：開啟
+Start the launcher in the tray: OFF ||| 在系統匣中啟動啟動器：關閉
+Close the launcher once the game has started: ON ||| 遊戲啟動後關閉啟動器：開啟
+Close the launcher once the game has started: OFF ||| 遊戲啟動後關閉啟動器：關閉
+Close the launcher when the game exits: ON ||| 遊戲結束時關閉啟動器：開啟
+Close the launcher when the game exits: OFF ||| 遊戲結束時關閉啟動器：關閉
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better 尚未安裝。請先在 Larp Based 頁面安裝。
+Put the runner's name in the shortcut's name ||| 在捷徑名稱中加入執行器名稱
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| 關閉：捷徑只以遊戲命名。為其他執行器建立的捷徑將使用相同名稱並取代它。
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| 建立桌面或開始功能表捷徑，以此主機啟動 Larp More Better。
 """;
 }

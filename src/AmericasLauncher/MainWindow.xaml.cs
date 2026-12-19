@@ -142,6 +142,7 @@ public partial class MainWindow : Window
         SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;
         SteamGameNameBox.Text = _config.SteamGameName;
         SteamUpdateLabels();
+        FillSteamRunnerBox(installedOnly: false);   // the saved choice; the full list when the box opens
         ControllerNavToggle.IsChecked = _config.EnableControllerNavigation;
         ApplyControllerNav();
         InitControllerNavigation();
@@ -194,6 +195,7 @@ public partial class MainWindow : Window
             WindowState = WindowState.Maximized;
             UpdateWindowCaption();  // the window may not have a handle yet
         }
+        ApplyStartWindowState();   // --minimized / --tray (MainWindow.Tray.cs)
     }
 
     private void UpdateWindowCaption()
@@ -3327,6 +3329,7 @@ public partial class MainWindow : Window
             }
 
             _runningProcess = process;
+            CommandLineGameRunning();   // --close-on-start (MainWindow.CommandLine.cs)
             // The log's input box writes to the game's input.
             SetLogInputSender(text =>
             {

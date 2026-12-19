@@ -1682,5 +1682,53 @@ Dark ||| Koyu
 Light ||| Açık
 System ||| Sistem
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Varsayılan olarak kapalı. Aynı oyunun runner'ları arasında tek bir kayıt klasörü paylaşmak için açın. Her runner kendi ayarlarını korur.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Kısayol
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Oyunu bu runner ile başlatan bir Masaüstü veya Başlat menüsü kısayolu oluştur.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Oyunu bu CNF sürümü ve konsolla başlatan bir Masaüstü veya Başlat menüsü kısayolu oluştur.
+Create shortcut ||| Kısayol oluştur
+Could not determine the launcher executable path. ||| Başlatıcının çalıştırılabilir dosya yolu belirlenemedi.
+Desktop ||| Masaüstü
+Start menu ||| Başlat menüsü
+Keep the launcher minimized ||| Başlatıcıyı simge durumunda tut
+Start the launcher in the tray ||| Başlatıcıyı sistem tepsisinde başlat
+Close the launcher once the game has started ||| Oyun başladığında başlatıcıyı kapat
+Close the launcher when the game exits ||| Oyundan çıkıldığında başlatıcıyı kapat
+Create ||| Oluştur
+Choose the Desktop, the Start menu or both. ||| Masaüstünü, Başlat menüsünü ya da ikisini seçin.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Oyunu bu runner ile başlatır; burada Başlat veya Oyna'ya basmakla aynıdır. Şuraya koy:
+While the game runs: ||| Oyun çalışırken:
+Shortcut created: ||| Kısayol oluşturuldu:
+Could not create: ||| Oluşturulamadı:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Başlatıcıyı Steam kütüphanenize ekleyin ya da oyunu hemen başlatan bir runner ekleyin.
+Play in Steam starts ||| Steam'de Oyna şunu başlatır
+What Play in Steam starts ||| Steam'de Oyna'nın başlattığı
+Americas Launcher only ||| Yalnızca Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| Başlatıcı gizli başlar, saatin yanında bir simgeyle. Açmak için simgeye tıklayın.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| Başlatıcı, oyun çalışır çalışmaz kapanır. Steam bu durumda oyunu kendisi izleyemez.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Böylece Steam oyunun bittiğini görür; oyun süresi ve Oynuyor durumu doğru olur.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Yukarıda seçilen için Steam'e bir kısayol ekler. Eklenirken Steam kapalı olmalıdır.
+The game's splash image was not found, so Steam shows its own library art. ||| Oyunun açılış görseli bulunamadı, bu yüzden Steam kendi kütüphane görsellerini gösterir.
+The library art could not be written for every account (see the log). ||| Kütüphane görselleri her hesap için yazılamadı (günlüğe bakın).
+Add to Steam ||| Steam'e ekle
+Added "{0}" to {n0} Steam account(s). ||| "{0}", {n0} Steam hesabına eklendi.
+Updated "{0}" in {n0} Steam account(s). ||| "{0}", {n0} Steam hesabında güncellendi.
+No Steam account folder was found. ||| Steam hesap klasörü bulunamadı.
+Start Steam again to see it in your library. ||| Kütüphanenizde görmek için Steam'i yeniden başlatın.
+Steam was not found on this computer (no SteamPath in the registry). ||| Bu bilgisayarda Steam bulunamadı (kayıt defterinde SteamPath yok).
+Show Americas Launcher ||| Americas Launcher'ı göster
+Exit ||| Çıkış
+{0} could not be updated. Check the messages in the launcher. ||| {0} güncellenemedi. Başlatıcıdaki mesajlara bakın.
+Could not select {0}. Open its card in the launcher and try again. ||| {0} seçilemedi. Başlatıcıda kartını açıp yeniden deneyin.
+Start the launcher in the tray: ON ||| Başlatıcıyı sistem tepsisinde başlat: AÇIK
+Start the launcher in the tray: OFF ||| Başlatıcıyı sistem tepsisinde başlat: KAPALI
+Close the launcher once the game has started: ON ||| Oyun başladığında başlatıcıyı kapat: AÇIK
+Close the launcher once the game has started: OFF ||| Oyun başladığında başlatıcıyı kapat: KAPALI
+Close the launcher when the game exits: ON ||| Oyundan çıkıldığında başlatıcıyı kapat: AÇIK
+Close the launcher when the game exits: OFF ||| Oyundan çıkıldığında başlatıcıyı kapat: KAPALI
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better kurulu değil. Önce Larp Based sayfasından kurun.
+Put the runner's name in the shortcut's name ||| Runner'ın adını kısayolun adına ekle
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Kapalı: kısayol yalnızca oyunun adını alır. Başka bir runner için kısayol aynı adı alır ve bunun yerine geçer.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Larp More Better'ı bu konsolla başlatan bir Masaüstü veya Başlat menüsü kısayolu oluştur.
 """;
 }

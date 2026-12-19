@@ -1951,5 +1951,49 @@ Dark ||| تیره
 Light ||| روشن (حالت روز)
 System ||| هماهنگ با سیستم
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| به‌طور پیش‌فرض خاموش است. روشنش کنید تا یک پوشهٔ ذخیره بین runnerهای همان بازی مشترک شود. هر runner تنظیمات خودش را نگه می‌دارد.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| میان‌بر
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| یک میان‌بر روی دسکتاپ یا در منوی استارت بسازید که بازی را با این اجراکننده اجرا کند.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| یک میان‌بر روی دسکتاپ یا در منوی استارت بسازید که بازی را با این نسخه CNF و این کنسول اجرا کند.
+Create shortcut ||| ساخت میان‌بر
+Could not determine the launcher executable path. ||| مسیر فایل اجرایی لانچر مشخص نشد.
+Desktop ||| دسکتاپ
+Start menu ||| منوی استارت
+Keep the launcher minimized ||| لانچر کوچک بماند
+Start the launcher in the tray ||| اجرای لانچر در ناحیه اعلان‌ها
+Close the launcher once the game has started ||| بستن لانچر پس از شروع بازی
+Close the launcher when the game exits ||| بستن لانچر هنگام خروج از بازی
+Create ||| ساخت
+Choose the Desktop, the Start menu or both. ||| دسکتاپ، منوی استارت یا هر دو را انتخاب کنید.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| بازی را با این اجراکننده اجرا می‌کند، درست مثل زدن اجرا یا بازی در اینجا. قرار دادن در:
+While the game runs: ||| هنگام اجرای بازی:
+Shortcut created: ||| میان‌بر ساخته شد:
+Could not create: ||| ساخته نشد:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| لانچر را به کتابخانه Steam خود اضافه کنید، یا اجراکننده‌ای که بازی را مستقیم اجرا می‌کند.
+Play in Steam starts ||| دکمه بازی در Steam اجرا می‌کند
+What Play in Steam starts ||| آنچه دکمه بازی در Steam اجرا می‌کند
+Americas Launcher only ||| فقط Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| لانچر پنهان اجرا می‌شود، با یک آیکون کنار ساعت. برای باز کردن آن روی آیکون کلیک کنید.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| لانچر به‌محض اجرای بازی بسته می‌شود. در این حالت Steam نمی‌تواند خودش بازی را دنبال کند.
+Steam then sees the game end, so playtime and the Playing status are right. ||| در این حالت Steam پایان بازی را می‌بیند و زمان بازی و وضعیت «در حال بازی» درست است.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| برای مورد انتخاب‌شده در بالا یک میان‌بر به Steam اضافه می‌کند. هنگام افزودن، Steam باید بسته باشد.
+The game's splash image was not found, so Steam shows its own library art. ||| تصویر آغازین بازی پیدا نشد، بنابراین Steam تصاویر کتابخانه خودش را نشان می‌دهد.
+The library art could not be written for every account (see the log). ||| تصاویر کتابخانه برای همه حساب‌ها نوشته نشد (گزارش را ببینید).
+Added "{0}" to {n0} Steam account(s). ||| «{0}» به {n0} حساب Steam اضافه شد.
+Updated "{0}" in {n0} Steam account(s). ||| «{0}» در {n0} حساب Steam به‌روز شد.
+Show Americas Launcher ||| نمایش Americas Launcher
+Exit ||| خروج
+{0} could not be updated. Check the messages in the launcher. ||| {0} به‌روز نشد. پیام‌های لانچر را بررسی کنید.
+Could not select {0}. Open its card in the launcher and try again. ||| {0} انتخاب نشد. کارت آن را در لانچر باز کنید و دوباره امتحان کنید.
+Start the launcher in the tray: ON ||| اجرای لانچر در ناحیه اعلان‌ها: روشن
+Start the launcher in the tray: OFF ||| اجرای لانچر در ناحیه اعلان‌ها: خاموش
+Close the launcher once the game has started: ON ||| بستن لانچر پس از شروع بازی: روشن
+Close the launcher once the game has started: OFF ||| بستن لانچر پس از شروع بازی: خاموش
+Close the launcher when the game exits: ON ||| بستن لانچر هنگام خروج از بازی: روشن
+Close the launcher when the game exits: OFF ||| بستن لانچر هنگام خروج از بازی: خاموش
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better نصب نیست. اول آن را در صفحهٔ Larp Based نصب کنید.
+Put the runner's name in the shortcut's name ||| نام اجراکننده در نام میان‌بر بیاید
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| خاموش: میان‌بر فقط نام بازی را دارد. میان‌بر اجراکننده دیگر در این حالت همان نام را می‌گیرد و جای آن را می‌گیرد.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| یک میان‌بر روی دسکتاپ یا در منوی استارت بسازید که Larp More Better را با این کنسول اجرا کند.
 """;
 }

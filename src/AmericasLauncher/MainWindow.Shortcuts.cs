@@ -10,9 +10,11 @@ namespace AmericasLauncher;
 // The Shortcut button beside Launch (and beside Play on a CNF page) writes a Desktop and/or Start menu shortcut that
 // starts this launcher with --play for the runner shown (MainWindow.CommandLine.cs):
 //
-//   "...\AmericasLauncher.exe" --play vodka --console x --exit-on-close
+//   "...\AmericasLauncher.exe" --play vodka --console x --exit-on-close [--tray | --close-on-start]
 //
-// "Keep the launcher minimized" sets the shortcut's own Run: Minimized; the launcher itself is not told anything.
+// "Keep the launcher minimized" sets the shortcut's own Run: Minimized; "Start the launcher in the tray" adds --tray
+// (and greys out the first). "Close the launcher once the game has started" adds --close-on-start and greys out
+// "Close the launcher when the game exits" (MainWindow.CommandLine.cs, MainWindow.Tray.cs).
 // Its icon is the game's own Xbox logo (xbs_logo_*.png next to the game exe), turned into an .ico once per shortcut.
 public partial class MainWindow
 {
@@ -23,7 +25,7 @@ public partial class MainWindow
     {
         if (Selected is not { IsAddItem: false } p) return;
         var console = IsVodka(p) ? ConsoleModeFor(p) : null;   // --console only reaches the Vodka family
-        CreatePlayShortcut(p.Id, p.Name, console, closeApplies: !p.IsPageRunner);
+        CreatePlayShortcut(p.Id, p.Name, console, closeApplies: !p.IsPageRunner, closeOnStartApplies: !p.IsPageRunner);
     }
 
     /// <summary>Beside Play on a CNF page: the CNF version shown, with the console its switch shows.</summary>
@@ -31,7 +33,8 @@ public partial class MainWindow
     {
         var runner = CnfActive;
         var console = runner == CnfRunner.Gimzzy ? null : CnfSelectedIsX() ? "x" : "s";   // Gimzzy keeps its own choice
-        CreatePlayShortcut(CnfPlayId(runner), CnfDisplayName(runner), console, closeApplies: true);
+        // CNF runs through its script window, so there is no point at which the game has started: no --close-on-start.
+        CreatePlayShortcut(CnfPlayId(runner), CnfDisplayName(runner), console, closeApplies: true, closeOnStartApplies: false);
     }
 
     private static string CnfPlayId(CnfRunner runner) => runner switch
@@ -46,7 +49,7 @@ public partial class MainWindow
     private string ShortcutGameName() =>
         (_config.SteamGameName ?? "").Trim() is { Length: > 0 } game ? game : "Grand Theft Auto 6";
 
-    private void CreatePlayShortcut(string id, string runnerName, string? console, bool closeApplies)
+    private void CreatePlayShortcut(string id, string runnerName, string? console, bool closeApplies, bool closeOnStartApplies)
     {
         var exe = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe))
@@ -56,7 +59,7 @@ public partial class MainWindow
         }
 
         var game = ShortcutGameName();
-        var name = $"{game} - ({runnerName})";
+        string NameFor(bool withRunner) => withRunner ? $"{game} - ({runnerName})" : game;
 
         // 1) Where, and how the launcher behaves.
         CheckBox Box(string text, bool on) => new()
@@ -65,9 +68,24 @@ public partial class MainWindow
         };
         var desktopBox = Box("Desktop", true);
         var startBox = Box("Start menu", true);
+        var runnerNameBox = Box("Put the runner's name in the shortcut's name", _config.ShortcutRunnerInName);
+        runnerNameBox.ToolTip = "Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it.";
         var minimizedBox = Box("Keep the launcher minimized", true);
+        var trayBox = Box("Start the launcher in the tray", false);
+        var closeOnStartBox = Box("Close the launcher once the game has started", false);
+        closeOnStartBox.Visibility = closeOnStartApplies ? Visibility.Visible : Visibility.Collapsed;
         var closeBox = Box("Close the launcher when the game exits", true);
         closeBox.Visibility = closeApplies ? Visibility.Visible : Visibility.Collapsed;
+        // The tray already keeps the launcher out of sight; closing once the game has started leaves nothing to close at its end.
+        void Grey()
+        {
+            minimizedBox.IsEnabled = trayBox.IsChecked != true;
+            closeBox.IsEnabled = closeOnStartBox.IsChecked != true;
+        }
+        trayBox.Checked += (_, _) => Grey();
+        trayBox.Unchecked += (_, _) => Grey();
+        closeOnStartBox.Checked += (_, _) => Grey();
+        closeOnStartBox.Unchecked += (_, _) => Grey();
 
         var ok = new Button { Content = "Create", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
@@ -84,24 +102,40 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
+        var title = Txt($"\"{NameFor(runnerNameBox.IsChecked == true)}\"", 14, "Text.Heading");
+        runnerNameBox.Checked += (_, _) => title.Text = $"\"{NameFor(true)}\"";
+        runnerNameBox.Unchecked += (_, _) => title.Text = $"\"{NameFor(false)}\"";
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt($"\"{name}\"", 14, "Text.Heading"),
+            title,
             Txt("Starts the game with this runner, the same as pressing Launch or Play here. Put it on:"),
             desktopBox,
             startBox,
+            runnerNameBox,
             Txt("While the game runs:", 13, "Text.Heading"),
             minimizedBox,
+            trayBox,
+            closeOnStartBox,
             closeBox
         }, ok, cancel);
         win.ShowDialog();
         if (!picked) return;
 
         // 2) The shortcut(s).
-        var minimized = minimizedBox.IsChecked == true;
+        var withRunner = runnerNameBox.IsChecked == true;
+        if (_config.ShortcutRunnerInName != withRunner)
+        {
+            _config.ShortcutRunnerInName = withRunner;
+            _configService.Save(_config);
+        }
+        var name = NameFor(withRunner);
+        var tray = trayBox.IsChecked == true;
+        var minimized = !tray && minimizedBox.IsChecked == true;
+        var closeOnStart = closeOnStartApplies && closeOnStartBox.IsChecked == true;
         var args = $"--play {id}"
                    + (console != null ? $" --console {console}" : "")
-                   + (closeApplies && closeBox.IsChecked == true ? " --exit-on-close" : "");
+                   + (closeOnStart ? " --close-on-start" : closeApplies && closeBox.IsChecked == true ? " --exit-on-close" : "")
+                   + (tray ? " --tray" : "");
         var icon = ShortcutIcon();
         var fileName = SafeFileName(name) + ".lnk";
 
@@ -141,9 +175,7 @@ public partial class MainWindow
     /// </summary>
     private string? ShortcutIcon()
     {
-        var exeDir = string.IsNullOrWhiteSpace(_config.GameExe) ? null : Path.GetDirectoryName(_config.GameExe);
-        var folder = string.IsNullOrWhiteSpace(_config.GameFolder) ? null : _config.GameFolder;
-        var logo = ShortcutService.FindGameLogo([exeDir, folder, folder == null ? null : Path.Combine(folder, "game")]);
+        var logo = ShortcutService.FindGameLogo(GameImageFolders());
         if (logo == null)
         {
             Log("Shortcut: the game's xbs_logo_*.png was not found; the launcher's icon is used.");
@@ -160,6 +192,14 @@ public partial class MainWindow
             Log($"[!!] Shortcut icon not made from {logo}: {ex.Message}");
             return File.Exists(ico) ? ico : null;
         }
+    }
+
+    /// <summary>Where the game keeps its xbs_*.png images: beside the game exe, else in the game folder (or its "game").</summary>
+    private string?[] GameImageFolders()
+    {
+        var exeDir = string.IsNullOrWhiteSpace(_config.GameExe) ? null : Path.GetDirectoryName(_config.GameExe);
+        var folder = string.IsNullOrWhiteSpace(_config.GameFolder) ? null : _config.GameFolder;
+        return [exeDir, folder, folder == null ? null : Path.Combine(folder, "game")];
     }
 
     private static string SafeFileName(string name)
