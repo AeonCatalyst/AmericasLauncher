@@ -307,7 +307,7 @@ public partial class MainWindow
         LaunchButton.ToolTip = fox && FoxHoundInstalled
             ? "Starts Foxhound.exe. Its settings (resolution, DLSS, folders ...) are in its own window." : null;
         // Vodka and VIctory-Bogdy turn the primary button grey until they are built: every other runner gets it back.
-        LaunchButton.Style = (Style)FindResource("PatriotRedButton");
+        LaunchButton.Style = (Style)FindResource("PlayButton");
         if (Selected is not { IsPageRunner: true } page)
         {
             // A page runner that is not installed hides Install and the version line and makes the primary button
@@ -329,7 +329,7 @@ public partial class MainWindow
                 // Launch needs a built vodka.exe; until then it is the dark dock style, like Update Source.
                 var built = Selected is { } current && _runners.IsInstalled(current);
                 LaunchButton.IsEnabled = LaunchButtonEnabled(Selected);   // Stop Game stays clickable while the game runs
-                LaunchButton.Style = (Style)FindResource(built ? "PatriotRedButton" : "DockButton");
+                LaunchButton.Style = (Style)FindResource(built ? "PlayButton" : "DockButton");
                 ApplySourceUninstallButton();
                 PageRunnerEmptyState.Visibility = Visibility.Collapsed;
                 PlacePageConsoles();

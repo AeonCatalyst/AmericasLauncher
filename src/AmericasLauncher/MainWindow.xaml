@@ -1191,7 +1191,7 @@
                                         <WrapPanel Margin="0,12,0,0">
                                             <Border x:Name="LaunchLock">
                                             <Button x:Name="LaunchButton"
-                                                    Style="{StaticResource PatriotRedButton}"
+                                                    Style="{StaticResource PlayButton}"
                                                     Content="▶  Launch Game"
                                                     Padding="20,10"
                                                     MinWidth="150"
@@ -1242,7 +1242,7 @@
                                             <!-- MiniXS status line: shown in the card's legend text (MainWindow.MiniXs.cs) -->
                                             <TextBlock x:Name="MiniXsStatusText" Visibility="Collapsed"/>
                                             <!-- Desktop / Start menu shortcut that starts this runner from the command line (MainWindow.Shortcuts.cs) -->
-                                            <Button x:Name="LaunchShortcutButton" Style="{StaticResource DockButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
+                                            <Button x:Name="LaunchShortcutButton" Style="{StaticResource DockLinkButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
                                                     ToolTip="Create a Desktop or Start menu shortcut that starts the game with this runner."
                                                     Click="LaunchShortcut_Click"/>
                                             <Button x:Name="RuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE70F;" Content="Runtime" Margin="0,0,10,8"
@@ -1751,7 +1751,7 @@
                                                     <Button x:Name="OneClickCheckButton" Style="{StaticResource BannerButton}" Content="Check Update" Padding="16,10" Margin="0,0,8,0" Click="OneClickCheck_Click"/>
                                                                                                 <Button x:Name="OneClickBuildButton" Style="{StaticResource BannerButton}" Content="Build" Padding="16,10" Margin="0,0,12,0" Click="OneClickBuild_Click"/>
                                                                                                 <Border x:Name="OneClickLock">
-                                                                                                <Button x:Name="OneClickPlayButton" Style="{StaticResource PatriotRedButton}" FontSize="{StaticResource Type.Subtitle}"
+                                                                                                <Button x:Name="OneClickPlayButton" Style="{StaticResource PlayButton}" FontSize="{StaticResource Type.Subtitle}"
                                                                                                         Padding="28,10" MinWidth="140" Click="OneClickPlay_Click">
                                                                                                     <StackPanel Orientation="Horizontal">
                                                                                                         <TextBlock Text="&#xE768;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
@@ -2740,7 +2740,7 @@
                                                 <!-- Play is the primary action; the console switch and Stop sit beside it -->
                                                 <WrapPanel Margin="0,12,0,0">
                                                     <Border x:Name="CnfLock">
-                                                    <Button x:Name="CnfPlayButton" Style="{StaticResource PatriotRedButton}" ContentTemplate="{StaticResource PlayIconContent}" Content="Play"
+                                                    <Button x:Name="CnfPlayButton" Style="{StaticResource PlayButton}" ContentTemplate="{StaticResource PlayIconContent}" Content="Play"
                                                             Padding="28,11" MinWidth="176" MinHeight="44" Margin="0,0,12,8" FontSize="{StaticResource Type.Subtitle}" Click="CnfPlay_Click"/>
                                                     </Border>
                                                     <!-- Console switch: one sliding thumb under the two labels. Play uses the selected console. -->
@@ -2776,7 +2776,7 @@
                                                         </Button.Style>
                                                     </Button>
                                                     <!-- Desktop / Start menu shortcut that starts this CNF version from the command line (MainWindow.Shortcuts.cs) -->
-                                                    <Button x:Name="CnfShortcutButton" Style="{StaticResource DockButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
+                                                    <Button x:Name="CnfShortcutButton" Style="{StaticResource DockLinkButton}" Tag="&#xE71B;" Content="Shortcut" Margin="0,0,10,8"
                                                             VerticalAlignment="Center"
                                                             ToolTip="Create a Desktop or Start menu shortcut that starts the game with this CNF version and console."
                                                             Click="CnfShortcut_Click"/>
