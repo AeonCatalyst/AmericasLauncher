@@ -36,13 +36,14 @@ public partial class MainWindow
         new("FSR", "AMD FidelityFX SDK 2.4.0", @"fsr\amd_fidelityfx_loader_dx12.dll"),
         new("XeSS", "Intel XeSS SDK 3.0.2", @"xess\libxess.dll"),
         new("DLSSLATEWARP", "NVIDIA Reflex 2 Frame Warp 310.7 (optional)", @"dlss\nvngx_latewarp.dll"),
-        // The marker depends on the card (see MarkerOf); the download is the pinned archive, not get-runtimes.ps1.
+        // DLSSNR has one marker per applicable build and uses its own pinned archive.
         new(DlssNeuralRendering.Key, "NVIDIA DLSS 5 Neural Rendering 310.9.16 (experimental, optional)", ""),
     ];
 
-    /// <summary>The file that shows a runtime is installed: DLSS 5 has one per card generation.</summary>
-    private static string MarkerOf(VodkaRuntime runtime) =>
-        runtime.Key == DlssNeuralRendering.Key ? DlssNeuralRendering.RelativePath : runtime.Marker;
+    private static bool RuntimeInstalled(string dir, VodkaRuntime runtime) =>
+        runtime.Key == DlssNeuralRendering.Key
+            ? DlssNeuralRendering.Installed(dir)
+            : File.Exists(Path.Combine(dir, runtime.Marker));
 
     /// <summary>Files changed on this PC block a source update: ask before they are replaced.</summary>
     private bool AskReplaceLocalChanges(string runner, IReadOnlyList<string> files) => Dispatcher.Invoke(() =>
@@ -353,7 +354,7 @@ public partial class MainWindow
     private void UpdateRuntimeButtonColor(RunnerProfile? profile)
     {
         var dir = profile != null && (IsVodka(profile) || IsBogdy(profile)) ? VodkaOutputDir(profile) : null;
-        var anyInstalled = dir != null && VodkaRuntimes.Any(r => File.Exists(Path.Combine(dir, MarkerOf(r))));
+        var anyInstalled = dir != null && VodkaRuntimes.Any(r => RuntimeInstalled(dir, r));
         if (anyInstalled)
         {
             RuntimeButton.ClearValue(Control.BackgroundProperty);
@@ -571,7 +572,7 @@ public partial class MainWindow
             }
             foreach (var runtime in VodkaRuntimes)
             {
-                var installed = dir != null && File.Exists(Path.Combine(dir, MarkerOf(runtime)));
+                var installed = dir != null && RuntimeInstalled(dir, runtime);
                 var grid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

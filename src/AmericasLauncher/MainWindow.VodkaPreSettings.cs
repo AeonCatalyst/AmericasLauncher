@@ -75,7 +75,7 @@ public partial class MainWindow
             var missing = wanted.Where(key =>
             {
                 var runtime = VodkaRuntimes.First(r => r.Key == key);
-                return dir == null || !File.Exists(Path.Combine(dir, MarkerOf(runtime)));
+                return dir == null || !RuntimeInstalled(dir, runtime);
             }).ToArray();
             if (missing.Length > 0)
             {
