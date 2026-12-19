@@ -3421,7 +3421,6 @@
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    </WrapPanel>
                                     <RadioButton x:Name="ModPickX3Gps" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE707;" Style="{StaticResource ModTileGlyph}"/></Border>
@@ -3431,6 +3430,7 @@
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
+                                    </WrapPanel>
                                     </StackPanel>
                                 </ScrollViewer>
                                 <Border Grid.Column="2" Style="{StaticResource FolderListCard}">
