@@ -1953,6 +1953,16 @@ public partial class MainWindow : Window
 
     private static RunnerStorageItem StorageItemFor(RunnerProfile p)
     {
+        // Match the Folders page. Bogdy's package contains player data and is
+        // outside the source/release folders that the generic Delete button owns.
+        if (IsBogdy(p))
+        {
+            var root = BogdyPackage.Root;
+            var size = File.Exists(BogdyPackage.ExePath)
+                ? RunnerService.FormatBytes(RunnerService.GetDirectorySize(root)) : "Not installed";
+            return new RunnerStorageItem(p, p.Name, size, CanDelete: false, Location: root);
+        }
+
         // The source folder, and for a Custom Runner the release installed from GitHub too. The row's location is the
         // source folder, or the release folder when only that one is there.
         var dir = RunnerService.SourceDir(p);
