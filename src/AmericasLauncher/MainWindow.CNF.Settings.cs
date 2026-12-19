@@ -111,10 +111,12 @@ public partial class MainWindow
         var rows = ReadCnfRows(file);
         var legacy = CnfSettings.Picture.Select(s => ("picture", s)).Concat(CnfSettings.Untested.Select(s => ("untested", s)));
         var definitions = legacy.ToDictionary(pair => (pair.Item1, pair.s.Key), pair => pair.s);
-        if (tabs != null && rows.Any(r => r.Setting != null))
+        if (rows.Any(r => r.Setting != null))
         {
-            // The installed title's annotated entries supply both the vocabulary and the choices.
-            // A known entry whose comments were removed can still use its legacy definition.
+            // The installed title's annotated entries supply both the vocabulary and the choices, for every larp-based
+            // runner (Larpcity, Larp-AMD, Original CNF, Gimzzy): each one shows exactly the options its own build has.
+            // A known entry whose comments were removed can still use its legacy definition. The legacy list is only
+            // used as it is when the file has no annotations (an older build) or does not exist yet.
             definitions.Clear();
             var fallback = legacy.ToDictionary(pair => (pair.Item1, pair.s.Key), pair => pair.s);
             foreach (var row in rows)
@@ -128,10 +130,12 @@ public partial class MainWindow
         foreach (var ((section, key), setting) in definitions)
         {
             if (packageSetsRate && key == "frame_rate") continue;
+            // Gimzzy starts the game at the resolution set above the settings (LARP_RESOLUTION), which wins over the file.
+            if (CnfActive == CnfRunner.Gimzzy && key == "resolution") continue;
             var panel = tabs?.For(key, section) ?? (section == "picture" ? CnfPicturePanel : CnfOtherPanel);
             var stored = rows.LastOrDefault(r => r.Section == section && r.Key == key)?.Value;
             var save = CnfWriter(file, section, key, stored);
-            if (section == "layer" && key == "pipeline_cache_dir")
+            if (setting.FreeForm || (section == "layer" && key == "pipeline_cache_dir"))
                 AddField(panel, setting.Label, setting.Hint, stored ?? "default", v => save(v.Length == 0 ? "default" : v));
             else
                 AddChoice(panel, setting, stored, save);

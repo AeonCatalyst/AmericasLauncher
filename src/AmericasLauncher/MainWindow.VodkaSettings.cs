@@ -143,7 +143,70 @@ public partial class MainWindow
             stack.Children.Add(resolution);
         }
 
-        foreach (var setting in GameSettings)
+        // Vodka writes the same annotated settings.ini as the other larp-based runners ("; Values: ..." above each key):
+        // when it does, its own options and choices are shown. The list above is kept for a file without annotations.
+        // Its resolution is left out: the launcher's Resolution above is passed at launch (LARP_RESOLUTION) and wins over it.
+        var annotated = CnfIni.Rows(text).Where(r => r.Setting != null && r.Key != "resolution")
+            .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
+        if (annotated.Count > 0)
+        {
+            if (!annotated.Any(r => r.Key == "display_mode")) AddResolution();
+            string? heading = null;
+            foreach (var row in annotated.OrderBy(r => r.Section == "picture" ? 0 : 1))
+            {
+                if (row.Section != "picture" && heading == null)
+                    stack.Children.Add(Txt("Other settings", 13, "Text.Heading"));
+                if (row.Section != "picture" && heading != row.Section)
+                {
+                    heading = row.Section;
+                    if (row.Section == "untested")
+                        stack.Children.Add(Txt("Untested: read by the title, their effect here is not known", 12, "Text.Secondary"));
+                }
+                var setting = row.Setting!;
+                var (section, key, stored) = (row.Section, row.Key, row.Value);
+                bool Save(string value)
+                {
+                    try { CnfIni.Save(path, section, key, value, stored); stored = value; return true; }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+                    {
+                        Log($"Game settings: {ex.Message}");
+                        return false;
+                    }
+                }
+                stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
+                if (setting.FreeForm)
+                {
+                    // A value of the user's own, such as a folder: typed, then applied.
+                    var line = new DockPanel { Margin = new Thickness(0, 4, 0, 10), ToolTip = setting.Hint };
+                    var apply = new Button { Content = "Apply", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(6, 0, 0, 0) };
+                    DockPanel.SetDock(apply, Dock.Right);
+                    var field = new TextBox { Text = stored, VerticalContentAlignment = VerticalAlignment.Center };
+                    apply.Click += (_, _) =>
+                    {
+                        var value = field.Text.Trim();
+                        if (value.Length == 0) value = "default";
+                        if (value != stored && !Save(value)) field.Text = stored;
+                    };
+                    line.Children.Add(apply);
+                    line.Children.Add(field);
+                    stack.Children.Add(line);
+                    continue;
+                }
+                var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10), ToolTip = setting.Hint };
+                foreach (var (value, label) in setting.Values) box.Items.Add(new ComboBoxItem { Content = label, Tag = value });
+                ComboBoxItem Item(string value) => box.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value)
+                    ?? (ComboBoxItem)box.Items[box.Items.Add(new ComboBoxItem { Content = value, Tag = value })]!;
+                box.SelectedItem = Item(stored);
+                box.SelectionChanged += (_, _) =>
+                {
+                    if (!ready || box.SelectedItem is not ComboBoxItem { Tag: string value } || value == stored) return;
+                    if (!Save(value)) box.SelectedItem = Item(stored);
+                };
+                stack.Children.Add(box);
+                if (key == "display_mode") AddResolution();
+            }
+        }
+        else foreach (var setting in GameSettings)
         {
             var current = ReadGameValue(text, setting.Key) ?? "default";
             var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
