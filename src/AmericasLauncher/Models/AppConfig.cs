@@ -104,6 +104,7 @@ public sealed class AppConfig
     /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>
     public string TrueKeysInstalledTag { get; set; } = "";
     public string PandaMartInstalledTag { get; set; } = "";
+    public string JfPcInstalledTag { get; set; } = "";
 
     /// <summary>Xbox (XInput) controller moves focus and clicks in the launcher. Paused while a game runs.</summary>
     public bool EnableControllerNavigation { get; set; } = true;

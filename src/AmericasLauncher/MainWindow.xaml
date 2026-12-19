@@ -3345,6 +3345,18 @@
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
+                                    <RadioButton x:Name="ModPickJfPcNativeControls" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Tag="new:jfpc" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                            </Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.JfPcNativeControls}"><TextBlock Text="&#xE7FC;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="JF PC Native Controls" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="Keyboard and mouse" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
                                     <RadioButton x:Name="ModPickPandaMart" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
                                             <Border DockPanel.Dock="Right" Tag="new:pandamart" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
@@ -3491,6 +3503,37 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp-AMD" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                                 <TextBlock Text="Installs Leonida Exchange 1.1.0 (VISE 0.6.0) into the runner you choose: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community) or Larp-AMD. Needs game build 1.0.2.1. The author's compatibility list does not include VIctory - Bogdy, so it is not tested there. Close the game before you install or delete." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Delete removes only the files the launcher installed and restores the files it replaced. Your saves and LeonidaExchange.history are kept." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="ModDetailJfPcNativeControls" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" x:Name="JfPcInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="JfPcInstall_Click"/>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.JfPcNativeControls}"><TextBlock Text="&#xE7FC;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="JF PC Native Controls" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="Native keyboard and mouse" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <Border Background="{DynamicResource Surface.Inset}" CornerRadius="12" Padding="16,14" Margin="0,18,0,0">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
+                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                        <TextBlock x:Name="JfPcStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+                                                </Border>
+                                                <WrapPanel Margin="-6,10,0,0">
+                                                    <Button x:Name="JfPcCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="JfPcCheck_Click"/>
+                                                    <Button x:Name="JfPcGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://git.gtahub.st/jfmmm/jf-pc-native-controls" Margin="4,2,0,2" Click="JfPcGitHub_Click"/>
+                                                    <Button x:Name="JfPcDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove JF PC Native Controls" Margin="4,2,0,2" Click="JfPcDelete_Click"/>
+                                                    <Button x:Name="JfPcKeybindsButton" Style="{StaticResource CompactDockButton}" Tag="&#xE713;" Content="Keybind settings" Margin="4,2,0,2" Click="JfPcKeybinds_Click"/>
+                                                </WrapPanel>
+                                                <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
+                                                <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
+                                                <TextBlock Text="Native keyboard and mouse for the game. Keys and mouse buttons go to the game's own actions, so each action can have its own key, the on-screen prompts show that key, and the mouse turns the camera 1:1. Also: steering with the mouse in vehicles, a touchscreen phone you tap with the mouse, and mouse minigames such as the gym, pool and fishing." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Press F2 while you play to open the key menu. Click a key, then press the new one. Keybind settings opens native-bindings.ini, where the keys are kept." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Install adds it to each of these that is installed. Larpcity, Larp More Better and VIctory - Bogdy get their env.ini changed; your own env.ini is kept as env-old.ini and put back by Delete." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Do not use it together with another keyboard and mouse mod (for example Truekeys). They change the same controls and fight." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailPandaMart" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">

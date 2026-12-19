@@ -2799,6 +2799,7 @@
     <LinearGradientBrush x:Key="Mod.WorldSmith" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1E7BC4" Offset="0"/><GradientStop Color="#0D3F66" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Leonida" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6A9A2E" Offset="0"/><GradientStop Color="#2F4F14" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.ViceX" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#8E3FB8" Offset="0"/><GradientStop Color="#3E1A56" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Mod.JfPcNativeControls" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#C9A227" Offset="0"/><GradientStop Color="#5C4A0E" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.PandaMart" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E8803A" Offset="0"/><GradientStop Color="#8A3E12" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.TrueKeys" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#1F9A8A" Offset="0"/><GradientStop Color="#0E4A43" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Menyoo" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#4E9A3A" Offset="0"/><GradientStop Color="#244A1B" Offset="1"/></LinearGradientBrush>
