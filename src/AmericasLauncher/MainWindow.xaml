@@ -3484,7 +3484,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="World Smith Trainer VI adds a trainer menu with options you switch on from inside the game. Installs worldsmith.dll" TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Darner, Larpcity (Community), Larp-AMD, Vodka, Vodka-RDNA, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Darner, Larpcity (Community), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                                 <TextBlock Text="For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3522,7 +3522,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Leonida Exchange is a trading mod for the game. Install adds it to the runner you choose, Update moves installed copies to the newest release, and Delete removes it again. GitHub opens the project page with its source, release notes and bug reports." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp-AMD" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                                 <TextBlock Text="Installs Leonida Exchange 1.1.0 (VISE 0.6.0) into the runner you choose: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community) or Larp-AMD. Needs game build 1.0.2.1. The author's compatibility list does not include VIctory - Bogdy, so it is not tested there. Close the game before you install or delete." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Delete removes only the files the launcher installed and restores the files it replaced. Your saves and LeonidaExchange.history are kept." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
@@ -3645,7 +3645,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Spawn vehicles and characters, change player and world options, and play together online in co-op sessions. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                                 <TextBlock Text="Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3687,7 +3687,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp-AMD, Original CNF, Gimzzy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailModmee" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3728,7 +3728,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Character editor: change your character's looks in the game, such as body, face and outfit. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailVarIable" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3766,7 +3766,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Weather comes in spells: fair weather from the game, then unsettled weather of clouds, rain, thunder and storms. Install asks which runner it is for. Weather Settings edits VarIableWeather.ini (spell lengths, variance, hurricanes)." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp-AMD, Gimzzy, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailSixm" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3804,7 +3804,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Multiplayer for Larp: see each other, drive, fight and talk together. Install asks which runner it is for. Host server explains how to run a server." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp-AMD, Gimzzy, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailAchievements" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3844,7 +3844,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Unlock notifications, a progress list and the 100% checklist. Installs Achievements.dll into the runners you choose: Vodka, Community CNF-Larp, Larp-AMD and MiniXS. Press F11 in the game to see the list." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp-AMD, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailViceX" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3871,7 +3871,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="ViceX is a mod pack from the DracoZs/ViceX project. Install copies its mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity or Darner. Check for updates compares your copy with the newest vX.Y.Z release, and the trash button removes only the files the launcher copied. Key: F4." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Darner" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Darner" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailX3Gps" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3898,7 +3898,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="x3GPS improves the in-game GPS. Its route takes sensible roads, including wrong-way roads, and heads for the better side of the pin. It plans by shortest distance rather than quickest, and lets you set the minimap zoom. Key: Home opens and closes its menu. Works on game build 1.0.2.1 only." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Darner" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Darner" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailKerosene" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3929,7 +3929,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Gameplay mod for VIctory, darner and the larp runners: it changes how the game plays. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         </Grid>
@@ -4029,6 +4029,21 @@
                                             <TextBlock Style="{StaticResource FolderRowInfo}" ToolTip="The mods folder inside the Community CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here."/>
                                         </DockPanel>
                                         <controls:PathChip x:Name="ModsCommunityPathBox" Margin="20,6,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource FolderListRow}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button Style="{StaticResource FolderRowButton}" x:Name="ModsLmbOpenButton" Tag="&#xE838;" ToolTip="Open mods folder" Click="ModsLmbOpen_Click"/>
+                                                <Button Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="ModsLmbRefresh_Click"/>
+                                                <Button Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Clear all mods" Click="ModsLmbClear_Click"/>
+                                            </StackPanel>
+                                            <Ellipse Style="{StaticResource FolderDot}" Tag="{Binding IsEnabled, ElementName=ModsLmbOpenButton}"/>
+                                            <TextBlock Text="Larp More Better Mods Folder" Style="{StaticResource FolderRowTitle}" TextWrapping="Wrap" Margin="0,0,4,0"/>
+                                            <TextBlock Style="{StaticResource FolderRowInfo}" ToolTip="The mods folder of Larp More Better (%LOCALAPPDATA%\larp-more-better\mods). Shown once Larp More Better is installed. The folder cannot be changed here."/>
+                                        </DockPanel>
+                                        <controls:PathChip x:Name="ModsLmbPathBox" Margin="20,6,0,0"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource FolderListRow}">

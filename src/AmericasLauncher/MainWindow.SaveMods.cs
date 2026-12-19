@@ -166,6 +166,7 @@ public partial class MainWindow
     {
         SetModsBox(CnfModsPathBox, CnfModsOpenButton, CnfModsPath, onlyWhenInstalled: true);
         SetModsBox(ModsCommunityPathBox, ModsCommunityOpenButton, CnfCommunityModsPath, onlyWhenInstalled: true);
+        SetModsBox(ModsLmbPathBox, ModsLmbOpenButton, LmbModsPath, onlyWhenInstalled: true);
         SetModsBox(ModsAmdPathBox, ModsAmdOpenButton, CnfAmdModsPath, onlyWhenInstalled: true);
         SetModsBox(ModsGimzzyPathBox, ModsGimzzyOpenButton, CnfGimzzyModsPath, onlyWhenInstalled: true);
     }
@@ -184,6 +185,16 @@ public partial class MainWindow
 
     private void ModsCommunityClear_Click(object sender, RoutedEventArgs e) =>
         ClearModsFolder(CnfCommunityModsPath, "Larpcity (Community)", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyCommunity); _config.AchievementsInstalled.Remove("Community"); });
+
+    private void ModsLmbOpen_Click(object sender, RoutedEventArgs e)
+    {
+        if (Directory.Exists(LmbModsPath)) OpenFolder(LmbModsPath);
+    }
+
+    private void ModsLmbRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
+
+    private void ModsLmbClear_Click(object sender, RoutedEventArgs e) =>
+        ClearModsFolder(LmbModsPath, "Larp More Better", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyLmb); _config.AchievementsInstalled.Remove(AchKeyLmb); });
 
     private void ModsAmdOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -240,7 +251,7 @@ public partial class MainWindow
     private bool DedicatedModsFolder(string folder)
     {
         var roots = new[] { VictoryHome(), VictoryBasedHome(), RunnerService.VodkaRootDirectory, CnfOriginalFolder,
-            CnfCommunityFolder, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
+            CnfCommunityFolder, LmbService.Root, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
         var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
         var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(), RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)),
             _config.NvidiaFolder, _config.ReVIctoryFolder, ReVIctoryLocalFolder, FoxHoundRoot,

@@ -31,6 +31,7 @@ public partial class MainWindow
         new("Project-Kovak", () => { var p = RuntimeKovakProfile(); return p == null ? null : VodkaOutputDir(p); }, "kovak.exe"),
         new("VIctory - Bogdy", () => BogdyPackage.Root, "victory-amd.exe"),
         new("Larpcity (Community)", () => CnfCommunityFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
+        new("Larp More Better", () => LmbService.IsInstalled ? LmbService.BinDir : null, "larp.exe"),
         new("Larp-AMD", () => CnfAmdFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new("Original CNF", () => CnfOriginalFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new("Gimzzy", () => CnfGimzzyFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),

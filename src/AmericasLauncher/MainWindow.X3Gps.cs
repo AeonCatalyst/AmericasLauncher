@@ -18,6 +18,7 @@ public partial class MainWindow
         new("vodka", "Vodka", RunnerService.VodkaModsDirectory),
         new("vodka-rdna", "Vodka-RDNA", Path.Combine(RunnerService.VodkaRdnaRoot, "mods")),
         new("larpcity", "Larpcity", CnfCommunityModsPath),
+        new("lmb", "Larp More Better", LmbModsPath),
         new("darner", "Darner", Path.Combine(VictoryHome(), "mods")),
     ];
 

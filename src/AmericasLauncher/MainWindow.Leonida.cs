@@ -20,7 +20,7 @@ public partial class MainWindow
 {
     /// <summary>The runners the card offers, by their names in MenyooRunners().</summary>
     private static readonly string[] LeonidaRunnerNames =
-        ["Vodka", "Vodka-RDNA", "VIctory - Bogdy", "Larpcity (Community)", "Larp-AMD"];
+        ["Vodka", "Vodka-RDNA", "VIctory - Bogdy", "Larpcity (Community)", "Larp More Better", "Larp-AMD"];
 
     private bool _lxBusy;
 

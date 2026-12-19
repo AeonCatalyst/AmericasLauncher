@@ -30,6 +30,7 @@ public partial class MainWindow
     [
         new("Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", KeroseneService.Kind.Larp, false),
         new("Larpcity (Community)", () => CnfCommunityFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new("Larp More Better", () => LmbService.IsInstalled ? LmbService.Root : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new("Larp-AMD", () => CnfAmdFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new("Original CNF", () => CnfOriginalFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
         new("Gimzzy", () => CnfGimzzyFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),

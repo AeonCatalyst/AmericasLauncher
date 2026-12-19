@@ -112,6 +112,7 @@ public partial class MainWindow
 
         // Portwatch calls LarpCity "cnf". Its "larp" entry is Smoothlarp, not Original CNF.
         Add("cnf", "LarpCity (Community)", Path.Combine(CnfCommunityFolder, "bin", "larp.exe"), CnfCommunityModsPath);
+        Add("lmb", "Larp More Better", Path.Combine(LmbService.BinDir, "larp.exe"), LmbModsPath);
         Add("larp-amd", "Larp-AMD", Path.Combine(CnfAmdFolder, "bin", "larp.exe"), CnfAmdModsPath);
         Add("minixs", "MiniXS", MiniXsService.Exe, Path.Combine(MiniXsService.Dir, "mods"));
         if (RuntimeVodkaProfile() is { } vodka)
