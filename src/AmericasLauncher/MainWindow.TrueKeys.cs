@@ -9,9 +9,10 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// The truekeys card on the Mods page, for Vodka. The release's own installer does the work: the launcher downloads and
-/// checks the zip, extracts it, and runs "--install" or "--uninstall" on the game's folder. The launcher keeps the tag of
-/// the release it installed, so the card can tell when a newer one is out.
+/// The truekeys card on the Mods page, for Vodka. The launcher downloads and checks the zip, extracts it, and runs
+/// truekeys.exe "--install <game folder> --vodka" or "--uninstall <game folder>" from the command line. The game folder is
+/// the launcher's game setting; nothing is asked on click. The launcher keeps the tag of the release it installed, so the
+/// card can tell when a newer one is out.
 /// </summary>
 public partial class MainWindow
 {
@@ -233,7 +234,7 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Downloads the newest release. Returns its installer and tag. Asks first when the release has no hash list.</summary>
+    /// <summary>Downloads the newest release. Returns its truekeys.exe and tag. Asks first when the release has no hash list.</summary>
     private async Task<(string Installer, string Tag)> TrueKeysInstallerAsync()
     {
         var release = await TrueKeysService.FetchLatestAsync();
@@ -265,7 +266,7 @@ public partial class MainWindow
         psi.ArgumentList.Add(flag);
         psi.ArgumentList.Add(gameDir);
         foreach (var option in options) psi.ArgumentList.Add(option);
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("truekeys-installer.exe did not start.");
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("truekeys.exe did not start.");
         var stdout = proc.StandardOutput.ReadToEndAsync();
         var stderr = proc.StandardError.ReadToEndAsync();
         await proc.WaitForExitAsync();

@@ -10,9 +10,9 @@ namespace AmericasLauncher.Services;
 
 /// <summary>
 /// truekeys (github.com/FiveNine/truekeys): keyboard and mouse controls for the console build of a game. A release
-/// zip holds truekeys-installer.exe and truekeys.dll (they must stay together). The installer does the install and the
-/// uninstall; the launcher downloads the zip, checks it against the release's SHA-256 list when there is one, extracts
-/// it and runs the installer.
+/// zip holds truekeys.exe (the app, which also installs and uninstalls with --install / --uninstall) and truekeys.dll
+/// (they must stay together, in one folder). The launcher downloads the zip, checks it against the release's SHA-256
+/// list when there is one, extracts it and runs truekeys.exe from the command line.
 /// </summary>
 public static class TrueKeysService
 {
@@ -71,7 +71,7 @@ public static class TrueKeysService
     }
 
     /// <summary>
-    /// Makes sure the release is downloaded, checked and extracted, and returns the path of truekeys-installer.exe.
+    /// Makes sure the release is downloaded, checked and extracted, and returns the path of truekeys.exe.
     /// Throws <see cref="UnverifiedReleaseException"/> when there is no hash list and <paramref name="allowUnverified"/> is false.
     /// </summary>
     public static async Task<string> PrepareAsync(Release release, bool allowUnverified = false, CancellationToken ct = default)
@@ -118,10 +118,10 @@ public static class TrueKeysService
         File.Delete(zip);
 
         return FindInstaller(pkg)
-            ?? throw new InvalidOperationException("truekeys-installer.exe was not found in the zip.");
+            ?? throw new InvalidOperationException("truekeys.exe (with truekeys.dll beside it) was not found in the zip.");
     }
 
-    /// <summary>An installer from an earlier download, if one is still on disk (uninstall works without a download).</summary>
+    /// <summary>An exe from an earlier download, if one is still on disk (uninstall works without a download).</summary>
     public static string? FindAnyInstaller()
     {
         if (!Directory.Exists(Root)) return null;
@@ -131,10 +131,12 @@ public static class TrueKeysService
             .FirstOrDefault(p => p != null);
     }
 
+    /// <summary>truekeys.exe in the extracted package, only when truekeys.dll sits beside it (the app needs both).</summary>
     private static string? FindInstaller(string folder)
     {
         if (!Directory.Exists(folder)) return null;
-        return Directory.EnumerateFiles(folder, "truekeys-installer*.exe", SearchOption.AllDirectories).FirstOrDefault();
+        return Directory.EnumerateFiles(folder, "truekeys.exe", SearchOption.AllDirectories)
+            .FirstOrDefault(exe => File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "truekeys.dll")));
     }
 
     private static string? ExpectedHash(string sums, string fileName)
