@@ -83,11 +83,15 @@ public partial class MainWindow
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         VodkaConsolePanel.Visibility = IsVodka(profile) || IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
+        // The three-way switch is VODKA's own (runner "vodka" only); the two-way one stays for the other VODKA-family runners.
+        VodkaConsoleSwitch.Visibility = IsVodkaPlain(profile) ? Visibility.Collapsed : Visibility.Visible;
+        VodkaConsoleSwitch3.Visibility = IsVodkaPlain(profile) ? Visibility.Visible : Visibility.Collapsed;
         UpdateRuntimeButtonColor(profile);
         if (IsBogdy(profile)) { ApplyBogdyButtons(profile!); return; }
         if (IsVodka(profile))
         {
-            ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
+            if (IsVodkaPlain(profile)) ApplyVodkaConsole3(SavedVodkaConsole(profile!));
+            else ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
             RuntimeButton.Visibility = Visibility.Visible;
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             VodkaFirstLaunchCard.Visibility = FirstLaunchNoticeShown(profile!.Id) ? Visibility.Visible : Visibility.Collapsed;
@@ -337,6 +341,117 @@ public partial class MainWindow
             EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
         };
         VodkaConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
+    }
+
+    /// <summary>VODKA itself (runner "vodka"), the only runner with the three-way Series S / Series X / PS5 Pro switch.</summary>
+    private static bool IsVodkaPlain(RunnerProfile? profile) => profile?.Id == "vodka";
+
+    /// <summary>The saved choice for VODKA: "s", "x" or "pro" (Series S is the default).</summary>
+    private string SavedVodkaConsole(RunnerProfile profile)
+    {
+        var mode = _config.ConsoleMode.GetValueOrDefault(VodkaKey(profile));
+        return mode is ("x" or "pro") ? mode : "s";
+    }
+
+    /// <summary>
+    /// PS5 Pro in VODKA 0.8.0 is Series X plus these graphics settings (VODKA's launcher, graphics-presets.ts proDetail).
+    /// The game starts with --console series-x; the launcher writes these values into the game's settings.ini first.
+    /// Switching back to Series S or X sets back the ones that still hold these values, as VODKA does.
+    /// </summary>
+    private static readonly (string Key, string Value)[] VodkaProSettings =
+    [
+        ("bvh_quality", "ultra"),
+        ("rt_directional_shadows", "low"),
+        ("rt_lod_light_shadows", "on"),
+        ("rt_dynamic_shadows", "on"),
+        ("global_illumination_quality", "high"),
+        ("reflection_quality", "high"),
+        ("mirror_quality", "high"),
+        ("directional_shadow_quality", "high"),
+        ("local_shadow_quality", "high"),
+        ("shadow_soft_shadows", "high"),
+        ("directional_screen_space_shadow_quality", "2"),
+        ("lighting_quality", "high"),
+        ("particle_quality", "high"),
+        ("subsurface_scatter_quality", "high"),
+        ("tessellation", "high"),
+        ("texture_quality", "high"),
+        ("volumetrics_quality", "medium"),
+        ("water_quality", "high"),
+        ("async_compute_enabled", "on"),
+        ("damage_models_enabled", "on"),
+        ("decal_quality", "high"),
+        ("decoration_resolution_shift", "0"),
+        ("deepsurface_quality", "high"),
+        ("fur_display_quality", "high"),
+        ("hair_gpu_memory_budget", "high"),
+        ("hair_simulation_quality", "high"),
+        ("texture_streaming_quality", "medium"),
+        ("ped_max_texture_quality", "high"),
+        ("ped_prop_max_texture_quality", "high"),
+        ("pom_quality", "high"),
+        ("shadow_alpha_shadow_quality", "high"),
+        ("shadow_alpha_tinted_shadows", "on"),
+        ("shadow_grass_shadows", "high"),
+        ("shadow_long_shadows", "on"),
+        ("shadow_particle_shadows", "on"),
+        ("tree_tessellation_enabled", "off"),
+        ("vehicle_max_texture_quality", "ultra"),
+        ("vehicle_hd_count", "2"),
+        ("volumetrics_lighting_quality", "medium"),
+        ("volumetrics_raymarch_resolution_unclamped", "on"),
+        ("water_lighting_quality", "high"),
+        ("water_simulation_quality", "high"),
+        ("water_surface_wave_sim_quality", "high"),
+        ("weapon_max_texture_quality", "medium"),
+        ("map_msaa", "on"),
+        ("vrs_enabled", "on"),
+        ("timecycle_quality", "medium"),
+    ];
+
+    /// <summary>Slides the three-way VODKA switch to the saved console.</summary>
+    private void ApplyVodkaConsole3(string mode)
+    {
+        VodkaConsole3SeriesSButton.SetResourceReference(Control.ForegroundProperty, mode == "s" ? "Text.OnAccent" : "Text.Secondary");
+        VodkaConsole3SeriesXButton.SetResourceReference(Control.ForegroundProperty, mode == "x" ? "Text.OnAccent" : "Text.Secondary");
+        VodkaConsole3Ps5ProButton.SetResourceReference(Control.ForegroundProperty, mode == "pro" ? "Text.OnAccent" : "Text.Secondary");
+        double target = mode switch { "x" => 80, "pro" => 160, _ => 0 };
+        if (Math.Abs(VodkaConsole3ThumbOffset.X - target) < 0.5) return;
+        var anim = new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+        VodkaConsole3ThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
+    }
+
+    /// <summary>Writes (or, when turning PS5 Pro off, clears) the PS5 Pro settings in VODKA's settings.ini.</summary>
+    private void ApplyVodkaProSettings(RunnerProfile profile, bool on)
+    {
+        var path = VodkaSettingsFile(profile);
+        if (path == null || !File.Exists(path))
+        {
+            Log("PS5 Pro: VODKA's settings.ini is not there yet. Start the game once with VODKA, then choose PS5 Pro again.");
+            return;
+        }
+        var text = File.ReadAllText(path);
+        foreach (var (key, pro) in VodkaProSettings)
+        {
+            if (on) WriteGameValue(path, key, pro);
+            else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, "default");
+        }
+        Log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
+    }
+
+    /// <summary>Series S / Series X / PS5 Pro for VODKA. PS5 Pro is saved as "pro" and starts with --console series-x.</summary>
+    private void VodkaConsole3_Click(object sender, RoutedEventArgs e)
+    {
+        var mode = (sender as FrameworkElement)?.Tag as string ?? "s";
+        var previous = SavedVodkaConsole(Selected);
+        _config.ConsoleMode[VodkaKey(Selected)] = mode;
+        _configService.Save(_config);
+        ApplyVodkaConsole3(mode);
+        if (previous == "pro" && mode != "pro") ApplyVodkaProSettings(Selected, on: false);
+        Log($"Vodka console: {(mode == "pro" ? "PS5 Pro (Series X with the PS5 Pro settings)" : mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>

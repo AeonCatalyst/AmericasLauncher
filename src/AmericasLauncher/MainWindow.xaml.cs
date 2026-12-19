@@ -535,7 +535,7 @@ public partial class MainWindow : Window
 
     /// <summary>The console a launch uses: Vodka's own choice (Series S by default), other runners keep none.</summary>
     private string ConsoleModeFor(RunnerProfile profile) =>
-        IsVodka(profile) || IsBogdy(profile) ? (IsVodka(profile) ? CommandLineConsoleFor(profile) : null) ?? (_config.ConsoleMode.GetValueOrDefault(VodkaKey(profile)) == "x" ? "x" : "s") : "off";
+        IsVodka(profile) || IsBogdy(profile) ? (IsVodka(profile) ? CommandLineConsoleFor(profile) : null) ?? (_config.ConsoleMode.GetValueOrDefault(VodkaKey(profile)) is ("x" or "pro") ? "x" : "s") : "off";
 
     /// <summary>Shows the current page after the title, e.g. "Americas Launcher - CNF".</summary>
     private RadioButton? _titleNav;
@@ -3314,6 +3314,7 @@ public partial class MainWindow : Window
                 return;
             }
 
+            if (IsVodkaPlain(profile) && SavedVodkaConsole(profile) == "pro") ApplyVodkaProSettings(profile, on: true);
             var options = _launchStore.Get(profile.Id);
             var process = await _launcher.Launch(
                 profile, _config.GameFolder, exe, Log,
