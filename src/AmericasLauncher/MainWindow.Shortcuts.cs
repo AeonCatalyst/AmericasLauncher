@@ -59,7 +59,7 @@ public partial class MainWindow
         }
 
         var game = ShortcutGameName();
-        var name = $"{game} - ({runnerName})";
+        string NameFor(bool withRunner) => withRunner ? $"{game} - ({runnerName})" : game;
 
         // 1) Where, and how the launcher behaves.
         CheckBox Box(string text, bool on) => new()
@@ -68,6 +68,8 @@ public partial class MainWindow
         };
         var desktopBox = Box("Desktop", true);
         var startBox = Box("Start menu", true);
+        var runnerNameBox = Box("Put the runner's name in the shortcut's name", _config.ShortcutRunnerInName);
+        runnerNameBox.ToolTip = "Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it.";
         var minimizedBox = Box("Keep the launcher minimized", true);
         var trayBox = Box("Start the launcher in the tray", false);
         var closeOnStartBox = Box("Close the launcher once the game has started", false);
@@ -100,12 +102,16 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
+        var title = Txt($"\"{NameFor(runnerNameBox.IsChecked == true)}\"", 14, "Text.Heading");
+        runnerNameBox.Checked += (_, _) => title.Text = $"\"{NameFor(true)}\"";
+        runnerNameBox.Unchecked += (_, _) => title.Text = $"\"{NameFor(false)}\"";
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt($"\"{name}\"", 14, "Text.Heading"),
+            title,
             Txt("Starts the game with this runner, the same as pressing Launch or Play here. Put it on:"),
             desktopBox,
             startBox,
+            runnerNameBox,
             Txt("While the game runs:", 13, "Text.Heading"),
             minimizedBox,
             trayBox,
@@ -116,6 +122,13 @@ public partial class MainWindow
         if (!picked) return;
 
         // 2) The shortcut(s).
+        var withRunner = runnerNameBox.IsChecked == true;
+        if (_config.ShortcutRunnerInName != withRunner)
+        {
+            _config.ShortcutRunnerInName = withRunner;
+            _configService.Save(_config);
+        }
+        var name = NameFor(withRunner);
         var tray = trayBox.IsChecked == true;
         var minimized = !tray && minimizedBox.IsChecked == true;
         var closeOnStart = closeOnStartApplies && closeOnStartBox.IsChecked == true;
