@@ -47,18 +47,53 @@ internal static class ShortcutService
     }
 
     /// <summary>The first of the game's logo files found in <paramref name="folders"/>, or null.</summary>
-    public static string? FindGameLogo(IEnumerable<string?> folders)
+    public static string? FindGameLogo(IEnumerable<string?> folders) => FindGameImage(folders, LogoFiles);
+
+    /// <summary>The game's 1920x1080 splash (the art with the logo in the middle), or null.</summary>
+    public static string? FindGameSplash(IEnumerable<string?> folders) => FindGameImage(folders, ["xbs_splash.png"]);
+
+    private static string? FindGameImage(IEnumerable<string?> folders, string[] names)
     {
         foreach (var folder in folders)
         {
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) continue;
-            foreach (var name in LogoFiles)
+            foreach (var name in names)
             {
                 var path = Path.Combine(folder, name);
                 if (File.Exists(path)) return path;
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// Writes a <paramref name="width"/> x <paramref name="height"/> PNG from <paramref name="pngPath"/>: scaled to cover
+    /// the whole size and cut from the middle (the splash keeps its logo there), as Steam's library images want.
+    /// </summary>
+    public static void WriteCover(string pngPath, string outPath, int width, int height)
+    {
+        var source = LoadFrozen(pngPath);
+        double w = source.PixelWidth, h = source.PixelHeight;
+        var scale = Math.Max(width / w, height / h);
+        var rect = new Rect((width - w * scale) / 2, (height - h * scale) / 2, w * scale, h * scale);
+
+        var visual = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.HighQuality);
+        using (var dc = visual.RenderOpen())
+        {
+            dc.PushClip(new RectangleGeometry(new Rect(0, 0, width, height)));
+            dc.DrawImage(source, rect);
+            dc.Pop();
+        }
+        var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        target.Render(visual);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(target));
+        Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+        var temp = outPath + ".tmp";
+        using (var file = File.Create(temp)) encoder.Save(file);
+        File.Move(temp, outPath, overwrite: true);
     }
 
     /// <summary>

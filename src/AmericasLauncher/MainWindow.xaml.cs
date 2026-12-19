@@ -142,6 +142,7 @@ public partial class MainWindow : Window
         SteamShowGameNameToggle.IsChecked = _config.SteamShowGameName;
         SteamGameNameBox.Text = _config.SteamGameName;
         SteamUpdateLabels();
+        FillSteamRunnerBox(installedOnly: false);   // the saved choice; the full list when the box opens
         ControllerNavToggle.IsChecked = _config.EnableControllerNavigation;
         ApplyControllerNav();
         InitControllerNavigation();

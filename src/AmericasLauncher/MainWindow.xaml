@@ -4664,7 +4664,7 @@
                             </StackPanel>
                             <StackPanel x:Name="SettingsSteamPanel" Visibility="Collapsed">
                                 <TextBlock Text="Steam" Style="{StaticResource PanelTitle}"/>
-                                <TextBlock Text="Add the launcher to your Steam library." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
+                                <TextBlock Text="Add the launcher to your Steam library, or a runner that starts the game straight away." Style="{StaticResource PageNote}" Margin="0,4,0,14"/>
                                 <Border Style="{StaticResource FolderListCard}" Margin="0,0,0,12">
                                     <StackPanel>
                                         <Border ClipToBounds="True">
@@ -4680,10 +4680,46 @@
                                                 <TextBlock Text="Game name shown in Steam" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/>
                                             </DockPanel>
                                         </Border>
+                                        <!-- What Steam's Play starts: the launcher alone, or a runner with play arguments (MainWindow.Steam.cs) -->
+                                        <Border Style="{StaticResource SettingsSection}">
+                                            <DockPanel>
+                                                <ComboBox x:Name="SteamRunnerBox" Style="{StaticResource ModernComboBox}" DockPanel.Dock="Right" Width="260" VerticalAlignment="Center"
+                                                          ToolTip="What Play in Steam starts" DropDownOpened="SteamRunnerBox_DropDownOpened" SelectionChanged="SteamRunner_Changed"/>
+                                                <TextBlock Text="Play in Steam starts" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border x:Name="SteamConsoleRow" Style="{StaticResource SettingsSection}" Visibility="Collapsed">
+                                            <DockPanel>
+                                                <ComboBox x:Name="SteamConsoleBox" Style="{StaticResource ModernComboBox}" DockPanel.Dock="Right" Width="260" VerticalAlignment="Center"
+                                                          SelectedIndex="0" ToolTip="Console" SelectionChanged="SteamConsole_Changed">
+                                                    <ComboBoxItem Tag="x" Content="Series X"/>
+                                                    <ComboBoxItem Tag="s" Content="Series S"/>
+                                                </ComboBox>
+                                                <TextBlock Text="Console" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border x:Name="SteamTrayRow" ClipToBounds="True" Visibility="Collapsed">
+                                            <ToggleButton x:Name="SteamTrayToggle" Style="{StaticResource SettingsSwitchRow}"
+                                                          Content="Start the launcher in the tray: ON" IsChecked="True"
+                                                          ToolTip="The launcher starts hidden, with an icon by the clock. Click the icon to open it."
+                                                          Checked="SteamSwitch_Changed" Unchecked="SteamSwitch_Changed" Padding="20,14"/>
+                                        </Border>
+                                        <Border x:Name="SteamCloseOnStartRow" ClipToBounds="True" Visibility="Collapsed">
+                                            <ToggleButton x:Name="SteamCloseOnStartToggle" Style="{StaticResource SettingsSwitchRow}"
+                                                          Content="Close the launcher once the game has started: OFF" IsChecked="False"
+                                                          ToolTip="The launcher closes as soon as the game is running. Steam then cannot track the game itself."
+                                                          Checked="SteamSwitch_Changed" Unchecked="SteamSwitch_Changed" Padding="20,14"/>
+                                        </Border>
+                                        <Border x:Name="SteamExitOnCloseRow" ClipToBounds="True" Visibility="Collapsed">
+                                            <ToggleButton x:Name="SteamExitOnCloseToggle" Style="{StaticResource SettingsSwitchRow}"
+                                                          Content="Close the launcher when the game exits: ON" IsChecked="True"
+                                                          ToolTip="Steam then sees the game end, so playtime and the Playing status are right."
+                                                          Checked="SteamSwitch_Changed" Unchecked="SteamSwitch_Changed" Padding="20,14"/>
+                                        </Border>
                                         <Border Style="{StaticResource SettingsSection}">
                                             <Button x:Name="SteamAddRunnerButton" Style="{StaticResource SecondaryButton}" Content="Add your runner to steam"
                                                     HorizontalAlignment="Left" Click="SteamAddRunner_Click"
-                                                    ToolTip="Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added."/>
+                                                    ToolTip="Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added."/>
                                         </Border>
                                     </StackPanel>
                                 </Border>

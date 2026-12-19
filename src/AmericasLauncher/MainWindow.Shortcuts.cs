@@ -175,9 +175,7 @@ public partial class MainWindow
     /// </summary>
     private string? ShortcutIcon()
     {
-        var exeDir = string.IsNullOrWhiteSpace(_config.GameExe) ? null : Path.GetDirectoryName(_config.GameExe);
-        var folder = string.IsNullOrWhiteSpace(_config.GameFolder) ? null : _config.GameFolder;
-        var logo = ShortcutService.FindGameLogo([exeDir, folder, folder == null ? null : Path.Combine(folder, "game")]);
+        var logo = ShortcutService.FindGameLogo(GameImageFolders());
         if (logo == null)
         {
             Log("Shortcut: the game's xbs_logo_*.png was not found; the launcher's icon is used.");
@@ -194,6 +192,14 @@ public partial class MainWindow
             Log($"[!!] Shortcut icon not made from {logo}: {ex.Message}");
             return File.Exists(ico) ? ico : null;
         }
+    }
+
+    /// <summary>Where the game keeps its xbs_*.png images: beside the game exe, else in the game folder (or its "game").</summary>
+    private string?[] GameImageFolders()
+    {
+        var exeDir = string.IsNullOrWhiteSpace(_config.GameExe) ? null : Path.GetDirectoryName(_config.GameExe);
+        var folder = string.IsNullOrWhiteSpace(_config.GameFolder) ? null : _config.GameFolder;
+        return [exeDir, folder, folder == null ? null : Path.Combine(folder, "game")];
     }
 
     private static string SafeFileName(string name)
