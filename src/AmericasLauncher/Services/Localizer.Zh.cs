@@ -1475,11 +1475,11 @@ Wait for the current operation or game to finish. ||| 请等待当前操作或�
 Adds one shortcut to Steam that opens the launcher. Steam must be closed while it is added. ||| 向 Steam 添加一个用于打开启动器的快捷方式。添加时必须关闭 Steam。
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music and settings. VISE is removed too when no other mod uses it. ||| 将你自己的电台添加到广播轮盘：本地音乐、YouTube、Plex 或 Spotify。安装会为每个所选运行器运行作者的安装程序（如果缺少 VISE，也会一并安装）。删除会保留你的音乐和设置。如果没有其他模组使用 VISE，也会一并删除。
 Allow Co-Op ||| 允许合作模式
-Before you start the game, press Runtime and download the required files. ||| 开始游戏前，请点击运行时并下载所需文件。
-Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| 缺少 Direct3D Agility SDK。请在运行时中下载以启用运行。
+Before you start the game, press Runtime and download the required files. ||| 开始游戏前，请点击运行库并下载所需文件。
+Direct3D Agility SDK is missing. Download it in Runtime to enable Play. ||| 缺少 Direct3D Agility SDK。请在运行库中下载以启用运行。
 Download a ready-made build from the repository's GitHub releases. Nothing is built. ||| 从仓库的 GitHub 发布页下载现成的构建版本。不会进行任何编译。
-Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| 将运行时文件（DLSS、Streamline、FSR 等）下载到 vodka.exe 旁边。
-Download the runtime files MiniXS uses, into its folder. ||| 将 MiniXS 使用的运行时文件下载到其文件夹中。
+Download the runtime files (DLSS, Streamline, FSR, ...) next to vodka.exe. ||| 将运行库文件（DLSS、Streamline、FSR 等）下载到 vodka.exe 旁边。
+Download the runtime files MiniXS uses, into its folder. ||| 将 MiniXS 使用的运行库文件下载到其文件夹中。
 Downloads the newest release and runs its installer. ||| 下载最新版本并运行其安装程序。
 Downloads the newest stable MiniXS.exe. ||| 下载最新的稳定版 MiniXS.exe。
 Drop a runner folder to use it ||| 拖入运行器文件夹即可使用
@@ -1556,7 +1556,7 @@ Could not start the Kerosene script:  ||| 无法启动 Kerosene 脚本:
 Could not start the Menyoo installer:  ||| 无法启动 Menyoo 安装程序: 
 Could not start the Custom Radio with Vise Mod installer:  ||| 无法启动 Custom Radio with Vise Mod 安装程序: 
 Delete Achievements.dll from:  ||| 从以下位置删除 Achievements.dll: 
-Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下载 Vodka 使用的运行时文件。“全部下载”会将每个文件放到 vodka.exe 旁边。
+Download the runtime files that Vodka uses. "Download all" puts every file next to vodka.exe. ||| 下载 Vodka 使用的运行库文件。“全部下载”会将每个文件放到 vodka.exe 旁边。
 Enable mods for Darner? Darner will load every DLL in its mods folder the next time it starts. ||| 要为 Darner 启用模组吗? Darner 下次启动时将加载其模组文件夹中的每个 DLL。
 Install Achievements.dll into: ||| 将 Achievements.dll 安装到:
 Install an older SumoNoir Achievements ||| 安装较旧的 SumoNoir Achievements
@@ -1922,7 +1922,7 @@ HDR10 output ||| HDR10 输出
 Load mods ||| 加载模组
 Loads all DLLs in Darner's mods folder the next time the game starts. Only keep mods you trust in that folder. ||| 下次启动游戏时加载 Darner 模组文件夹中的所有 DLL。请只在此文件夹中保留你信任的模组。
 Coming soon ||| 即将推出
-Runtime ||| 运行时
+Runtime ||| 运行库
 Default (the game's saved setting) ||| 默认（游戏已保存的设置）
 •  Vodka (Inside of Launch page) ||| •  Vodka（位于“启动”页面内）
 •  Larpcity in Larp-CNF ||| •  Larp-CNF 中的 Larpcity
@@ -2089,7 +2089,7 @@ Running the Custom Radio with Vise Mod installer... ||| 正在运行 Custom Radi
 Could not start the Custom Radio with Vise Mod installer: {0} ||| 无法启动 Custom Radio with Vise Mod 安装程序：{0}
 Custom Radio with Vise Mod log ||| Custom Radio with Vise Mod 日志
 Not installed. Click Install. ||| 未安装。请点击“安装”。
-Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| 已安装：{0}。请先在“运行时”页面下载 Direct3D Agility SDK，在此之前“开始游戏”保持不可用。
+Installed: {0}. Download the Direct3D Agility SDK in Runtime first, Play stays off until then. ||| 已安装：{0}。请先在“运行库”页面下载 Direct3D Agility SDK，在此之前“开始游戏”保持不可用。
 Installed: {0}. Set the Game Executable in Settings. ||| 已安装：{0}。请在设置中设置游戏可执行文件。
 unknown ||| 未知
 No stable release was found. ||| 未找到稳定版本。
@@ -2106,7 +2106,7 @@ Vodka's source is not downloaded. Pick Install Stable in the Vodka Install Sourc
 Download all ||| 全部下载
 Creates the "Larp (shader heap)" NVIDIA driver profile. Run it once, from an administrator console. ||| 创建“Larp（着色器堆）”NVIDIA 驱动配置文件。请在管理员控制台中运行一次。
 NV-Profile did not start: {0} ||| NV-Profile 未能启动：{0}
-MiniXS runtime ||| MiniXS 运行时
+MiniXS runtime ||| MiniXS 运行库
 Could not read the SumoNoir Achievements release page: {0} ||| 无法读取 SumoNoir Achievements 的发布页面：{0}
 Delete Achievements.dll from: {0}? Other mods are not touched. Your progress and settings are kept. ||| 从以下位置删除 Achievements.dll：{0}？其他模组不会受影响。你的进度和设置会保留。
 Could not read the SumoNoir Achievements releases: {0} ||| 无法读取 SumoNoir Achievements 的版本列表：{0}
@@ -2271,7 +2271,7 @@ The runner's files are incomplete. Install it again, or build it again, and keep
 This graphics card or driver is not supported ||| 此显卡或驱动不受支持
 The Direct3D runtime is too old ||| Direct3D 运行时版本过旧
 The graphics driver reset (device removed) ||| 显卡驱动已重置（设备已移除）
-NVIDIA: raise the driver's shader heap (Vodka: Runtime, then NVIDIA profile; LarpCity: Game Settings, Shader Heap). Use Series S on cards with 12 GB or less, update the graphics driver, and remove overclocks and undervolts. ||| NVIDIA：请调大驱动的着色器堆（Vodka：运行时，然后是 NVIDIA 配置文件；LarpCity：游戏设置，着色器堆）。显存为 12 GB 或更小的显卡请使用 Series S，更新显卡驱动，并取消超频和降压设置。
+NVIDIA: raise the driver's shader heap (Vodka: Runtime, then NVIDIA profile; LarpCity: Game Settings, Shader Heap). Use Series S on cards with 12 GB or less, update the graphics driver, and remove overclocks and undervolts. ||| NVIDIA：请调大驱动的着色器堆（Vodka：运行库，然后是 NVIDIA 配置文件；LarpCity：游戏设置，着色器堆）。显存为 12 GB 或更小的显卡请使用 Series S，更新显卡驱动，并取消超频和降压设置。
 The AMD graphics driver crashed ||| AMD 显卡驱动已崩溃
 Update the AMD driver and the runner, then delete the runner's shader cache (Settings, Storage) and start again. ||| 请更新 AMD 驱动和运行器，然后删除运行器的着色器缓存（设置，存储），并重新启动。
 The game crashed (access violation) ||| 游戏已崩溃（访问冲突）
@@ -2292,7 +2292,7 @@ Choose a {0} release to download: ||| 选择要下载的 {0} 版本：
 {n0} of {n1} ||| {n0} / {n1}
 {n0} of {n1} components ||| {n1} 个组件中的 {n0} 个
 Use Pre-Settings ||| 使用预设
-Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card. ||| 根据 AMD 或 NVIDIA 显卡设置运行时文件、Ultimate Edition、启动选项和游戏设置。
+Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card. ||| 根据 AMD 或 NVIDIA 显卡设置运行库文件、Ultimate Edition、启动选项和游戏设置。
 The newest release whose tag starts with v. ||| 标签以 v 开头的最新版本。
 Pick any release whose tag starts with v, from the list. ||| 从列表中选择任意一个标签以 v 开头的版本。
 The game's F10 menu: picture, upscaling, latency, ray tracing and the rest. ||| 游戏的 F10 菜单：画面、超分辨率、延迟、光线追踪及其他设置。
