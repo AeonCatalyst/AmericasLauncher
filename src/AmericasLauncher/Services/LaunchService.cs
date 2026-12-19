@@ -81,8 +81,12 @@ public sealed class LaunchService
 
         var env = LaunchOptionsService.ResolveEnv(options, runDir, gameFolder, gameExe, log);
         if (p.Id is "vodka" or "vodka-rdna" or "kovak") ApplyVodkaResolution(env, resolution, p.Id == "kovak" ? "KOVAK_" : "LARP_");
-        if (!env.ContainsKey("VICTORY_NO_WATCHDOG"))
-            env["VICTORY_NO_WATCHDOG"] = "1";
+        // Vodka's own launcher defaults, written unless the player's launch options already set them.
+        if (p.Id is "vodka" or "vodka-rdna")
+        {
+            if (!env.ContainsKey("LARP_DSTORAGE_CACHE_GB")) env["LARP_DSTORAGE_CACHE_GB"] = "256";
+            if (!env.ContainsKey("LARP_LAZY_PIPELINES")) env["LARP_LAZY_PIPELINES"] = "0";
+        }
         // Vodka: data and cache are pinned to the runner's root (LARP_DATA_DIR / LARP_CACHE_DIR). With no custom root this is
         // the game's own default, so it changes nothing; the shader translation cache stays out of the build folder.
         if (p.Id is "vodka" or "vodka-rdna" or "kovak")
