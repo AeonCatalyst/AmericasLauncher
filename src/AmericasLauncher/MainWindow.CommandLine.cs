@@ -19,6 +19,11 @@ namespace AmericasLauncher;
 //   --update           Vodka and Vodka-RDNA: download the newest source on the installed channel (Stable or
 //                      Experimental) and build it when it changed, then start the game. A pinned version (Select
 //                      Version) and a linked exe are started as they are.
+//   --minimized        Start the launcher minimized. Only how it starts: nothing brings it back up by itself.
+//   --tray             Start the launcher hidden, with an icon in the notification area (MainWindow.Tray.cs).
+//                      Both also work without --play.
+//   --close-on-start   Close the launcher once the game process has started (the runners on the Launch list and the
+//                      Vodka family; CNF and the page runners keep the launcher open). Wins over --exit-on-close.
 //
 // It does what the Play button does (S/X in menu_style.ini, HDR, monitor placement, Before you launch ...), so a
 // shortcut keeps working after Move CNF folder.
@@ -28,9 +33,10 @@ public partial class MainWindow
     private string? _argConsole;
     private bool _argExitOnClose;
     private bool _argUpdate;
+    private bool _argCloseOnStart;
     private bool _argGameStarted;
 
-    /// <summary>Reads --play, --console, --exit-on-close and --update. Unknown arguments (the updater's own) are left alone.</summary>
+    /// <summary>Reads --play, --console, --exit-on-close, --update, --minimized, --tray and --close-on-start. Unknown arguments (the updater's own) are left alone.</summary>
     private void ReadCommandLine()
     {
         var args = Environment.GetCommandLineArgs();
@@ -49,6 +55,9 @@ public partial class MainWindow
             };
             else if (arg is "--exit-on-close" or "-exit-on-close" or "/exit-on-close") _argExitOnClose = true;
             else if (arg is "--update" or "-update" or "/update") _argUpdate = true;
+            else if (arg is "--minimized" or "-minimized" or "/minimized") _argMinimized = true;   // MainWindow.Tray.cs
+            else if (arg is "--tray" or "-tray" or "/tray") _argTray = true;
+            else if (arg is "--close-on-start" or "-close-on-start" or "/close-on-start") _argCloseOnStart = true;
         }
         if (_argPlay != null)
             Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, PlayFromCommandLine);
@@ -70,7 +79,7 @@ public partial class MainWindow
     {
         var id = _argPlay!;
         Log($"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
-            + (_argUpdate ? " --update" : "") + ".");
+            + (_argUpdate ? " --update" : "") + (_argCloseOnStart ? " --close-on-start" : "") + ".");
 
         if (id == "quickplay")
         {
@@ -179,6 +188,15 @@ public partial class MainWindow
     {
         Log("[!!] " + message);
         LocBox.Show(message, "Americas Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    /// <summary>With --close-on-start, the launcher closes once the game it started from the shortcut is running.</summary>
+    private void CommandLineGameRunning()
+    {
+        if (!_argGameStarted || !_argCloseOnStart) return;
+        _argGameStarted = false;   // nothing waits for the game's end any more
+        Log("--close-on-start: the game is running, so the launcher closes.");
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, Close);
     }
 
     /// <summary>With --exit-on-close, the launcher closes once the game it started from the shortcut has exited.</summary>
