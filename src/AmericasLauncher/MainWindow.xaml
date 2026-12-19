@@ -1751,7 +1751,7 @@
                                                     <Button x:Name="OneClickCheckButton" Style="{StaticResource BannerButton}" Content="Check Update" Padding="16,10" Margin="0,0,8,0" Click="OneClickCheck_Click"/>
                                                                                                 <Button x:Name="OneClickBuildButton" Style="{StaticResource BannerButton}" Content="Build" Padding="16,10" Margin="0,0,12,0" Click="OneClickBuild_Click"/>
                                                                                                 <Border x:Name="OneClickLock">
-                                                                                                <Button x:Name="OneClickPlayButton" Style="{StaticResource PatriotRedButton}" FontSize="{StaticResource Type.Subtitle}"
+                                                                                                <Button x:Name="OneClickPlayButton" Style="{StaticResource PlayButton}" FontSize="{StaticResource Type.Subtitle}"
                                                                                                         Padding="28,10" MinWidth="140" Click="OneClickPlay_Click">
                                                                                                     <StackPanel Orientation="Horizontal">
                                                                                                         <TextBlock Text="&#xE768;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
