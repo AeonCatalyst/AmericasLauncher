@@ -862,7 +862,21 @@ public partial class MainWindow
                 log("[!!] Could not download the runtime script: " + ex.Message);
                 return false;
             }
-            return await RunRuntimeScriptAsync(profile, script, folder, keys, log, destination);
+            var unknown = RuntimeScript.Unknown(await File.ReadAllTextAsync(script), keys);
+            if (unknown.Length == 0) return await RunRuntimeScriptAsync(profile, script, folder, keys, log, destination);
+
+            // Not in the runner's newest script either. The script refuses the whole request for one such name, so the
+            // others are downloaded without it. Vodka-RDNA loads Reflex 2 Frame Warp from the same place as Vodka, but
+            // has no download for it: Vodka's script puts it there.
+            var known = keys.Except(unknown).ToArray();
+            var ok = known.Length == 0 || await RunRuntimeScriptAsync(profile, script, folder, known, log, destination);
+            if (IsVodkaOnly(profile) || RuntimeVodkaProfile() is not { } vodka || (destination ?? VodkaOutputDir(profile)) is not { } target)
+            {
+                log($"[!!] {profile.Name} has no download for {string.Join(", ", unknown)}.");
+                return false;
+            }
+            log($"{profile.Name} has no download for {string.Join(", ", unknown)}. Using Vodka's...");
+            return await RunVodkaRuntimeDownloadAsync(vodka, unknown, log, target) && ok;
         }
         finally
         {
@@ -876,8 +890,7 @@ public partial class MainWindow
         string text;
         try { text = File.ReadAllText(script); }
         catch (IOException) { return false; }
-        return keys.Any(k => !System.Text.RegularExpressions.Regex.IsMatch(
-            text, @"(?m)^\s*" + System.Text.RegularExpressions.Regex.Escape(k) + @"\s*=\s*@\{"));
+        return RuntimeScript.Unknown(text, keys).Length > 0;
     }
 
     private async Task<bool> RunRuntimeScriptAsync(RunnerProfile profile, string script, string workingDirectory, string[] keys,
