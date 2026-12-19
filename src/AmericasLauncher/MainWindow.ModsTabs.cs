@@ -24,7 +24,7 @@ public partial class MainWindow
             (ModPickWorldSmith, ModDetailWorldSmith), (ModPickExitGame, ModDetailExitGame), (ModPickTrueKeys, ModDetailTrueKeys), (ModPickMenyoo, ModDetailMenyoo),
             (ModPickRadio, ModDetailRadio), (ModPickModmee, ModDetailModmee), (ModPickAchievements, ModDetailAchievements), (ModPickKerosene, ModDetailKerosene), (ModPickVise, ModDetailVise), (ModPickOberDriver, ModDetailOberDriver),
             (ModPickVarIable, ModDetailVarIable), (ModPickSixm, ModDetailSixm), (ModPickVimp, ModDetailVimp), (ModPickLeonida, ModDetailLeonida),
-            (ModPickPandaMart, ModDetailPandaMart), (ModPickJfPcNativeControls, ModDetailJfPcNativeControls), (ModPickViceX, ModDetailViceX), (ModPickX3Gps, ModDetailX3Gps),
+            (ModPickPandaMart, ModDetailPandaMart), (ModPickJfPcNativeControls, ModDetailJfPcNativeControls), (ModPickSkipInputs, ModDetailSkipInputs), (ModPickViceX, ModDetailViceX), (ModPickX3Gps, ModDetailX3Gps),
         ];
         foreach (var (pick, detail) in mods)
             detail.Visibility = ReferenceEquals(pick, sender) ? Visibility.Visible : Visibility.Collapsed;

@@ -134,6 +134,7 @@ public partial class MainWindow
         RefreshTrueKeysPanel();
         RefreshPandaMartPanel();
         RefreshJfPanel();
+        RefreshSkipInputsPanel();
         RefreshVisePanel();
         RefreshOberDriverPanel();
         // The mods folder is never created here: it appears only when the runner makes it (or on install).

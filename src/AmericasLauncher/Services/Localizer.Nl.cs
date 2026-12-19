@@ -2649,5 +2649,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| Werkt met: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: geen geïnstalleerde runner gevonden om bij te werken.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Omdat Vodka niet meer met builds werkt, zijn je mods verwijderd. Download de mods opnieuw via de Mods-pagina.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| Meteen het spel in, zonder iets in te drukken
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| Slaat de twee keer drukken over waar het spel op wacht voordat het start: het startscherm ACCOUNT PICKER / PLAYER en de melding "Controller Disconnected" die erna zou komen. Het spel gaat meteen van het compileren van shaders naar het laden van je laatste opgeslagen spel.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| Er wordt geen invoer verstuurd of nagebootst: de mod voert de eigen code van het spel uit waar een druk toe leidt. Toetsenbord, muis of controller werken daarna zoals altijd.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Werkt met: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Hij verandert de eigen code van het spel in het geheugen, dus de runner maakt niet uit. Installeren vraagt welke hem krijgt en kopieert larp_skip_player_inputs.dll naar de map mods ervan. Alleen spelversie 1.0.2.1: bij elke andere versie verandert de mod niets.
+Open log ||| Logboek openen
+Remove Skip Player Inputs ||| Skip Player Inputs verwijderen
+Add Skip Player Inputs to which runner? ||| Skip Player Inputs aan welke runner toevoegen?
+Close the game first, then install Skip Player Inputs. ||| Sluit eerst het spel en installeer dan Skip Player Inputs.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Deze versie van Skip Player Inputs heeft geen SHA-256-lijst, dus de download kan niet worden gecontroleerd. Toch installeren?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0} is geïnstalleerd in {1}. De volgende start gaat meteen het spel in.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| De mod schrijft zijn logboek de eerste keer dat het spel ermee start. Start het spel één keer en druk hier dan opnieuw.
+Could not open the log: {0} ||| Kon het logboek niet openen: {0}
+Close the game first, then remove Skip Player Inputs. ||| Sluit eerst het spel en verwijder dan Skip Player Inputs.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Skip Player Inputs verwijderen? De DLL wordt verwijderd uit elke runner die hem heeft. Bij de volgende start is het startscherm terug.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| Geen versie van Skip Player Inputs met larp_skip_player_inputs.dll gevonden.
 """;
 }

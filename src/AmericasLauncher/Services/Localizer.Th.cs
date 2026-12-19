@@ -2650,5 +2650,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| ทำงานร่วมกับ: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: ไม่พบตัวรันที่ติดตั้งไว้สำหรับอัปเดต
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Vodka ไม่ทำงานจากการ build อีกต่อไป มอดของคุณจึงถูกลบแล้ว กรุณาดาวน์โหลดมอดอีกครั้งจากหน้า Mods
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| เข้าเกมทันที ไม่ต้องกดอะไร
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| ข้ามการกดสองครั้งที่เกมรอก่อนเริ่ม: หน้าจอเริ่ม ACCOUNT PICKER / PLAYER และข้อความ "Controller Disconnected" ที่จะตามมา เกมจะไปจากการคอมไพล์เชเดอร์สู่การโหลดเซฟล่าสุดของคุณทันที
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| ไม่มีการส่งหรือจำลองการกดใด ๆ: ม็อดจะรันโค้ดของเกมเองที่การกดนำไป คีย์บอร์ด เมาส์ หรือคอนโทรลเลอร์ยังใช้ได้ตามปกติหลังจากนั้น
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| ใช้ได้กับ: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy ม็อดเปลี่ยนโค้ดของเกมเองในหน่วยความจำ จึงใช้ Runner ไหนก็ได้ ติดตั้งจะถามว่าตัวไหนได้รับ แล้วคัดลอก larp_skip_player_inputs.dll ไปยังโฟลเดอร์ mods ของตัวนั้น ใช้ได้กับเกมเวอร์ชัน 1.0.2.1 เท่านั้น: กับเวอร์ชันอื่นม็อดจะไม่เปลี่ยนอะไร
+Open log ||| เปิดบันทึก
+Remove Skip Player Inputs ||| ลบ Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| เพิ่ม Skip Player Inputs ให้ Runner ไหน?
+Close the game first, then install Skip Player Inputs. ||| ปิดเกมก่อน แล้วค่อยติดตั้ง Skip Player Inputs
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| รีลีสนี้ของ Skip Player Inputs ไม่มีรายการ SHA-256 จึงตรวจสอบไฟล์ที่ดาวน์โหลดไม่ได้ ติดตั้งต่อไหม?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| ติดตั้ง Skip Player Inputs {0} ใน {1} แล้ว การเริ่มครั้งถัดไปจะเข้าเกมทันที
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| ม็อดจะเขียนบันทึกครั้งแรกที่เกมเริ่มพร้อมม็อด เริ่มเกมหนึ่งครั้ง แล้วกดที่นี่อีกครั้ง
+Could not open the log: {0} ||| เปิดบันทึกไม่ได้: {0}
+Close the game first, then remove Skip Player Inputs. ||| ปิดเกมก่อน แล้วค่อยลบ Skip Player Inputs
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| ลบ Skip Player Inputs ไหม? DLL จะถูกลบออกจากทุก Runner ที่มี หน้าจอเริ่มจะกลับมาในการเริ่มครั้งถัดไป
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| ไม่พบรีลีสของ Skip Player Inputs ที่มี larp_skip_player_inputs.dll
 """;
 }

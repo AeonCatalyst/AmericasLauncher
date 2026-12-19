@@ -2736,5 +2736,21 @@ Your saves could not be moved: {0} ||| Не вдалося перемістит�
 Close Vodka and any game windows, then try again. ||| Закрийте Vodka та всі вікна гри, потім спробуйте ще раз.
 Your saves were recovered. ||| Ваші збереження відновлено.
 They are now in {0}. ||| Тепер вони в {0}.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| Одразу в гру, нічого не натискаючи
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| Пропускає два натискання, на які гра чекає перед стартом: стартовий екран ACCOUNT PICKER / PLAYER і повідомлення «Controller Disconnected», яке було б після нього. Гра одразу переходить від компіляції шейдерів до завантаження вашого останнього збереження.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| Жодне введення не надсилається й не підробляється: мод запускає код самої гри, до якого веде натискання. Клавіатура, миша чи контролер потім працюють як завжди.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Працює з: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Мод змінює код самої гри в пам'яті, тож ранер не важливий. Встановлення питає, який ранер його отримає, і копіює larp_skip_player_inputs.dll у його теку mods. Лише версія гри 1.0.2.1: на будь-якій іншій версії мод нічого не змінює.
+Open log ||| Відкрити журнал
+Remove Skip Player Inputs ||| Видалити Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| До якого ранера додати Skip Player Inputs?
+Close the game first, then install Skip Player Inputs. ||| Спочатку закрийте гру, потім встановіть Skip Player Inputs.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Цей випуск Skip Player Inputs не має списку SHA-256, тож завантаження неможливо перевірити. Все одно встановити?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0} встановлено в {1}. Наступний запуск одразу веде в гру.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| Мод пише журнал під час першого запуску гри з ним. Запустіть гру один раз, потім натисніть тут знову.
+Could not open the log: {0} ||| Не вдалося відкрити журнал: {0}
+Close the game first, then remove Skip Player Inputs. ||| Спочатку закрийте гру, потім видаліть Skip Player Inputs.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Видалити Skip Player Inputs? Його DLL видаляється з кожного ранера, де вона є. Під час наступного запуску стартовий екран повернеться.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| Не знайдено випуску Skip Player Inputs із larp_skip_player_inputs.dll.
 """;
 }

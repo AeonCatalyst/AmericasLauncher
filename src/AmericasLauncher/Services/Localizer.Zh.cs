@@ -2659,5 +2659,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| 兼容: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange：未找到可更新的已安装运行器。
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| 由于 Vodka 不再基于构建运行，你的模组已被删除。请在 Mods 页面重新下载模组。
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| 直接进入游戏，无需按键
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| 跳过游戏开始前等待的两次按键：ACCOUNT PICKER / PLAYER 开始画面，以及随后会出现的“Controller Disconnected”消息。游戏会从着色器编译直接进入读取你最近的存档。
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| 不会发送或伪造任何输入：模组运行的是按键所触发的游戏自身代码。之后键盘、鼠标或手柄照常使用。
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| 适用于：Vodka、Vodka-RDNA、Larpcity (Community)、Larp More Better、VIctory - Bogdy。模组在内存中修改游戏自身的代码，因此与运行器无关。安装时会询问装到哪一个，并把 larp_skip_player_inputs.dll 复制到它的 mods 文件夹。仅支持游戏版本 1.0.2.1：在其他版本上模组不做任何更改。
+Open log ||| 打开日志
+Remove Skip Player Inputs ||| 移除 Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| 将 Skip Player Inputs 添加到哪个运行器？
+Close the game first, then install Skip Player Inputs. ||| 请先关闭游戏，再安装 Skip Player Inputs。
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| 此 Skip Player Inputs 版本没有 SHA-256 列表，因此无法校验下载。仍要安装吗？
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0} 已安装到 {1}。下次启动将直接进入游戏。
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| 模组会在游戏首次带它启动时写入日志。请先启动一次游戏，然后再按此按钮。
+Could not open the log: {0} ||| 无法打开日志：{0}
+Close the game first, then remove Skip Player Inputs. ||| 请先关闭游戏，再移除 Skip Player Inputs。
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| 移除 Skip Player Inputs？它的 DLL 会从每个装有它的运行器中删除。下次启动时开始画面会恢复。
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| 未找到包含 larp_skip_player_inputs.dll 的 Skip Player Inputs 版本。
 """;
 }

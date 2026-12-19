@@ -141,6 +141,8 @@ public sealed class AppConfig
     public string ExitGameInstalledTag { get; set; } = "";
     public string PandaMartInstalledTag { get; set; } = "";
     public string JfPcInstalledTag { get; set; } = "";
+    /// <summary>The Skip Player Inputs release the launcher installed (empty when unknown or not installed).</summary>
+    public string SkipInputsInstalledTag { get; set; } = "";
 
     /// <summary>Xbox (XInput) controller moves focus and clicks in the launcher. Paused while a game runs.</summary>
     public bool EnableControllerNavigation { get; set; } = true;

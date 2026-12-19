@@ -2735,5 +2735,21 @@ Your saves could not be moved: {0} ||| تعذّر نقل حفظاتك: {0}
 Close Vodka and any game windows, then try again. ||| أغلق Vodka وأي نوافذ للعبة، ثم حاول مرة أخرى.
 Your saves were recovered. ||| تمت استعادة حفظاتك.
 They are now in {0}. ||| هي الآن في {0}.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| مباشرة إلى اللعبة دون ضغط أي زر
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| يتخطى الضغطتين اللتين تنتظرهما اللعبة قبل أن تبدأ: شاشة البداية ACCOUNT PICKER / PLAYER، ورسالة "Controller Disconnected" التي تليها. تنتقل اللعبة مباشرة من تجميع الشيدرات إلى تحميل أحدث حفظ لديك.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| لا يُرسل أي إدخال ولا يُزيَّف: يشغّل المود شيفرة اللعبة نفسها التي تؤدي إليها الضغطة. تعمل لوحة المفاتيح أو الفأرة أو وحدة التحكم بعدها كالمعتاد.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| يعمل مع: Vodka وVodka-RDNA وLarpcity (Community) وLarp More Better وVIctory - Bogdy. يغيّر شيفرة اللعبة نفسها في الذاكرة، لذا لا يهم المشغّل. يسأل التثبيت أيّها يحصل عليه وينسخ larp_skip_player_inputs.dll إلى مجلد mods الخاص به. إصدار اللعبة 1.0.2.1 فقط: في أي إصدار آخر لا يغيّر المود شيئًا.
+Open log ||| فتح السجل
+Remove Skip Player Inputs ||| إزالة Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| إلى أي مشغّل تريد إضافة Skip Player Inputs؟
+Close the game first, then install Skip Player Inputs. ||| أغلق اللعبة أولًا، ثم ثبّت Skip Player Inputs.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| لا تحتوي هذه النسخة من Skip Player Inputs على قائمة SHA-256، لذا لا يمكن التحقق من التنزيل. هل تريد التثبيت على أي حال؟
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| تم تثبيت Skip Player Inputs {0} في {1}. التشغيل التالي يدخل اللعبة مباشرة.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| يكتب المود سجله أول مرة تبدأ فيها اللعبة معه. شغّل اللعبة مرة واحدة، ثم اضغط هنا مجددًا.
+Could not open the log: {0} ||| تعذّر فتح السجل: {0}
+Close the game first, then remove Skip Player Inputs. ||| أغلق اللعبة أولًا، ثم أزل Skip Player Inputs.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| إزالة Skip Player Inputs؟ يُحذف ملف DLL الخاص به من كل مشغّل يحتويه. تعود شاشة البداية في التشغيل التالي.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| لم يُعثر على نسخة من Skip Player Inputs تحتوي على larp_skip_player_inputs.dll.
 """;
 }

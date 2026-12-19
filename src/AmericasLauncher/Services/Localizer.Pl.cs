@@ -2659,5 +2659,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| Działa z: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: nie znaleziono zainstalowanego runnera do aktualizacji.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Ponieważ Vodka nie działa już na podstawie buildów, twoje mody zostały usunięte. Pobierz mody ponownie ze strony Mody.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| Prosto do gry, bez naciskania
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| Pomija dwa naciśnięcia, na które gra czeka przed startem: ekran startowy ACCOUNT PICKER / PLAYER i komunikat „Controller Disconnected”, który by po nim nastąpił. Gra przechodzi prosto od kompilacji shaderów do wczytania ostatniego zapisu.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| Żadne wejście nie jest wysyłane ani udawane: mod uruchamia własny kod gry, do którego prowadzi naciśnięcie. Klawiatura, mysz i kontroler działają potem jak zwykle.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Działa z: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Zmienia własny kod gry w pamięci, więc runner nie ma znaczenia. Instalacja pyta, który go dostaje, i kopiuje larp_skip_player_inputs.dll do jego folderu mods. Tylko wersja gry 1.0.2.1: w każdej innej wersji mod nic nie zmienia.
+Open log ||| Otwórz log
+Remove Skip Player Inputs ||| Usuń Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| Do którego runnera dodać Skip Player Inputs?
+Close the game first, then install Skip Player Inputs. ||| Najpierw zamknij grę, potem zainstaluj Skip Player Inputs.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| To wydanie Skip Player Inputs nie ma listy SHA-256, więc pobrania nie da się sprawdzić. Zainstalować mimo to?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0} jest zainstalowany w {1}. Następny start prowadzi prosto do gry.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| Mod zapisuje log przy pierwszym uruchomieniu gry z nim. Uruchom grę raz, a potem naciśnij tu ponownie.
+Could not open the log: {0} ||| Nie udało się otworzyć logu: {0}
+Close the game first, then remove Skip Player Inputs. ||| Najpierw zamknij grę, potem usuń Skip Player Inputs.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Usunąć Skip Player Inputs? Jego DLL zostanie usunięta z każdego runnera, który ją ma. Przy następnym starcie ekran startowy wróci.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| Nie znaleziono wydania Skip Player Inputs z larp_skip_player_inputs.dll.
 """;
 }
