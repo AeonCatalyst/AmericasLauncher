@@ -1694,6 +1694,26 @@ Dark ||| 深色
 Light ||| 淺色
 System ||| 跟隨系統
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| 預設關閉。開啟後，同一遊戲的各個啟動器會共用一個存檔資料夾。每個啟動器保留自己的設定。
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| 尚未安裝支援的執行器（Vodka、Vodka-RDNA、Larpcity、Larp More Better 或 VIctory - Bogdy）。
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| 已安裝於 {0}：{1}。新版本 {2} 已推出：請按「安裝」。
+Installed in {0}: {1}. Up to date. ||| 已安裝於 {0}：{1}。已是最新。
+Installed in {0}: {1}. ||| 已安裝於 {0}：{1}。
+Installed in {0}. ||| 已安裝於 {0}。
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} 與該版本的 SHA-256 清單不符。未使用此下載。
+Add Exit Game to which runner? ||| 要將 Exit Game 加入哪個執行器？
+Close the game first, then install Exit Game. ||| 請先關閉遊戲，再安裝 Exit Game。
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| 此 Exit Game 版本沒有 SHA-256 清單，因此無法驗證下載。仍要安裝嗎？
+Close the game first, then remove Exit Game. ||| 請先關閉遊戲，再移除 Exit Game。
+No Exit Game release with larp_exit_game.dll was found. ||| 找不到包含 larp_exit_game.dll 的 Exit Game 版本。
+Quit to desktop from the pause menu ||| 從暫停選單退出到桌面
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| 在「暫停 > 遊戲」下顯示 Exit Game，並讓它像視窗的關閉按鈕一樣結束遊戲，這樣不用 Alt+F4，用控制器就能退出到桌面。
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| 在執行器的啟動選項中設定 LARP_EXIT_GAME=0 會把選單交還給遊戲。以 Geofferey/larp-exit-game 中經過審查的原始碼建置；由 SavageCore 根據 Vodka PR #2857 封裝為模組。
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| 適用於：Vodka、Vodka-RDNA、Larpcity (Community)、Larp More Better、VIctory - Bogdy。模組在記憶體中修改遊戲本身的程式碼，因此與執行器無關。安裝時會詢問要裝到哪一個，並將 larp_exit_game.dll 複製到它的 mods 資料夾。僅支援遊戲版本 1.0.2.1：在其他版本上模組不做任何變更。
+Remove Exit Game ||| 移除 Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| Exit Game {0} 已安裝到 {1}。下次啟動時會出現在「暫停 > 遊戲」下。
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| 移除 Exit Game？它的 DLL 會從每個裝有它的執行器中刪除。
+Any runner ||| 任何執行器
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| 捷徑
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| 建立桌面或開始功能表捷徑，以此執行器啟動遊戲。

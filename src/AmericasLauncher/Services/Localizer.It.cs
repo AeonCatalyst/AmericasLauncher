@@ -1698,6 +1698,26 @@ Dark ||| Scuro
 Light ||| Chiaro
 System ||| Sistema
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Disattivato per impostazione predefinita. Attivalo per condividere una sola cartella di salvataggi tra i runner dello stesso gioco. Ogni runner mantiene le proprie impostazioni.
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| Nessun runner supportato è ancora installato (Vodka, Vodka-RDNA, Larpcity, Larp More Better o VIctory - Bogdy).
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| Installato in {0}: {1}. È uscita la versione {2}: premi Installa.
+Installed in {0}: {1}. Up to date. ||| Installato in {0}: {1}. Aggiornato.
+Installed in {0}: {1}. ||| Installato in {0}: {1}.
+Installed in {0}. ||| Installato in {0}.
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} non corrisponde alla lista SHA-256 della versione. Il download non è stato usato.
+Add Exit Game to which runner? ||| A quale runner aggiungere Exit Game?
+Close the game first, then install Exit Game. ||| Chiudi prima il gioco, poi installa Exit Game.
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Questa versione di Exit Game non ha una lista SHA-256, quindi il download non può essere verificato. Installarla comunque?
+Close the game first, then remove Exit Game. ||| Chiudi prima il gioco, poi rimuovi Exit Game.
+No Exit Game release with larp_exit_game.dll was found. ||| Nessuna versione di Exit Game con larp_exit_game.dll trovata.
+Quit to desktop from the pause menu ||| Esci al desktop dal menu di pausa
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| Mostra Exit Game in Pausa > Gioco e lo fa chiudere il gioco come il pulsante di chiusura della finestra, così esci al desktop con il controller, senza Alt+F4.
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| LARP_EXIT_GAME=0 nelle opzioni di avvio del runner lascia il menu al gioco. Compilato dal sorgente verificato di Geofferey/larp-exit-game; impacchettato come mod da SavageCore, dalla PR di Vodka #2857.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Funziona con: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Cambia il codice del gioco in memoria, quindi il runner non conta. Installa chiede quale lo riceve e copia larp_exit_game.dll nella sua cartella mods. Solo la versione 1.0.2.1 del gioco: su qualsiasi altra versione la mod non cambia nulla.
+Remove Exit Game ||| Rimuovi Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| Exit Game {0} è installato in {1}. Compare in Pausa > Gioco al prossimo avvio.
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| Rimuovere Exit Game? La sua DLL viene eliminata da ogni runner che la ha.
+Any runner ||| Qualsiasi runner
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| Collegamento
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Crea un collegamento sul desktop o nel menu Start che avvia il gioco con questo runner.

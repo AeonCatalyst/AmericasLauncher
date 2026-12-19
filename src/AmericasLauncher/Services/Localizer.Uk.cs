@@ -2192,6 +2192,26 @@ Dark ||| Темна
 Light ||| Світла
 System ||| Системна
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Вимкнено за замовчуванням. Увімкніть, щоб раннери однієї гри використовували одну папку збережень. Кожен раннер зберігає власні налаштування.
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| Підтримуваний ранер ще не встановлено (Vodka, Vodka-RDNA, Larpcity, Larp More Better або VIctory - Bogdy).
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| Встановлено в {0}: {1}. Вийшла версія {2}: натисніть «Встановити».
+Installed in {0}: {1}. Up to date. ||| Встановлено в {0}: {1}. Актуально.
+Installed in {0}: {1}. ||| Встановлено в {0}: {1}.
+Installed in {0}. ||| Встановлено в {0}.
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} не збігається зі списком SHA-256 випуску. Завантаження не використано.
+Add Exit Game to which runner? ||| До якого ранера додати Exit Game?
+Close the game first, then install Exit Game. ||| Спочатку закрийте гру, потім встановіть Exit Game.
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Цей випуск Exit Game не має списку SHA-256, тож завантаження неможливо перевірити. Все одно встановити?
+Close the game first, then remove Exit Game. ||| Спочатку закрийте гру, потім видаліть Exit Game.
+No Exit Game release with larp_exit_game.dll was found. ||| Не знайдено випуску Exit Game із larp_exit_game.dll.
+Quit to desktop from the pause menu ||| Вихід на робочий стіл із меню паузи
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| Показує Exit Game у «Пауза > Гра» і змушує його закривати гру так само, як кнопка закриття вікна, щоб вийти на робочий стіл із контролера, без Alt+F4.
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| LARP_EXIT_GAME=0 у параметрах запуску ранера залишає меню грі. Зібрано з перевіреного вихідного коду в Geofferey/larp-exit-game; упаковано в мод SavageCore, на основі PR Vodka #2857.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Працює з: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Мод змінює код самої гри в пам'яті, тож ранер не важливий. Встановлення питає, який ранер його отримає, і копіює larp_exit_game.dll у його теку mods. Лише версія гри 1.0.2.1: на будь-якій іншій версії мод нічого не змінює.
+Remove Exit Game ||| Видалити Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| Exit Game {0} встановлено в {1}. Він з'явиться в «Пауза > Гра» під час наступного запуску.
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| Видалити Exit Game? Його DLL видаляється з кожного ранера, де вона є.
+Any runner ||| Будь-який ранер
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| Ярлик
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Створити ярлик на робочому столі або в меню «Пуск», який запускає гру з цим ранером.

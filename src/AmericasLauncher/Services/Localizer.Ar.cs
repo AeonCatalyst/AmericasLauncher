@@ -2292,6 +2292,26 @@ Choose a {0} release to download: ||| اختر إصدار {0} الذي تريد 
 {n0} of {n1} components ||| {n0} من {n1} مكوّنات
 Use Pre-Settings ||| استخدام الإعدادات الجاهزة
 Sets the runtime files, Ultimate Edition, launch options and game settings for an AMD or NVIDIA card. ||| يضبط ملفات التشغيل وUltimate Edition وخيارات التشغيل وإعدادات اللعبة لكرت AMD أو NVIDIA.
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| لا يوجد مشغّل مدعوم مثبّت بعد (Vodka أو Vodka-RDNA أو Larpcity أو Larp More Better أو VIctory - Bogdy).
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| مثبّت في {0}: {1}. صدر الإصدار {2}: اضغط تثبيت.
+Installed in {0}: {1}. Up to date. ||| مثبّت في {0}: {1}. محدَّث.
+Installed in {0}: {1}. ||| مثبّت في {0}: {1}.
+Installed in {0}. ||| مثبّت في {0}.
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} لا يطابق قائمة SHA-256 للنسخة. لم يُستخدم التنزيل.
+Add Exit Game to which runner? ||| إلى أي مشغّل تريد إضافة Exit Game؟
+Close the game first, then install Exit Game. ||| أغلق اللعبة أولًا، ثم ثبّت Exit Game.
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| لا تحتوي هذه النسخة من Exit Game على قائمة SHA-256، لذا لا يمكن التحقق من التنزيل. هل تريد التثبيت على أي حال؟
+Close the game first, then remove Exit Game. ||| أغلق اللعبة أولًا، ثم أزل Exit Game.
+No Exit Game release with larp_exit_game.dll was found. ||| لم يُعثر على نسخة من Exit Game تحتوي على larp_exit_game.dll.
+Quit to desktop from the pause menu ||| الخروج إلى سطح المكتب من قائمة الإيقاف المؤقت
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| يُظهر Exit Game تحت الإيقاف المؤقت > اللعبة ويجعله ينهي اللعبة كما يفعل زر إغلاق النافذة، فتخرج إلى سطح المكتب بوحدة التحكم دون Alt+F4.
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| LARP_EXIT_GAME=0 في خيارات تشغيل المشغّل يترك القائمة للعبة. بُني من الشيفرة المراجَعة في Geofferey/larp-exit-game؛ وحزمه SavageCore كمود من طلب الدمج ‎#2857 في Vodka.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| يعمل مع: Vodka وVodka-RDNA وLarpcity (Community) وLarp More Better وVIctory - Bogdy. يغيّر شيفرة اللعبة نفسها في الذاكرة، لذا لا يهم المشغّل. يسأل التثبيت أيّها يحصل عليه وينسخ larp_exit_game.dll إلى مجلد mods الخاص به. إصدار اللعبة 1.0.2.1 فقط: في أي إصدار آخر لا يغيّر المود شيئًا.
+Remove Exit Game ||| إزالة Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| تم تثبيت Exit Game {0} في {1}. يظهر تحت الإيقاف المؤقت > اللعبة في التشغيل التالي.
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| إزالة Exit Game؟ يُحذف ملف DLL الخاص به من كل مشغّل يحتويه.
+Any runner ||| أي مشغّل
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| اختصار
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| أنشئ اختصارًا على سطح المكتب أو في قائمة ابدأ يشغّل اللعبة بهذا المشغّل.
