@@ -2312,5 +2312,49 @@ A zip keeps its own layout: a mods folder inside it goes here, anything else goe
 Launcher settings ||| 启动器设置
 The version you have, when the launcher looks for a new one, where the game is, and the launch options of each runner. ||| 你当前的版本、启动器何时检查新版本、游戏的位置，以及每个运行器的启动选项。
 When on, the launcher opens filling the screen every time it starts. Turn it off to open it in a normal window. ||| 开启后，启动器每次启动时都会全屏打开。关闭后则以普通窗口打开。
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| 快捷方式
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| 创建桌面或开始菜单快捷方式，用此运行器启动游戏。
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| 创建桌面或开始菜单快捷方式，用此 CNF 版本和主机启动游戏。
+Create shortcut ||| 创建快捷方式
+Could not determine the launcher executable path. ||| 无法确定启动器可执行文件的路径。
+Desktop ||| 桌面
+Start menu ||| 开始菜单
+Keep the launcher minimized ||| 保持启动器最小化
+Start the launcher in the tray ||| 在系统托盘中启动启动器
+Close the launcher once the game has started ||| 游戏启动后关闭启动器
+Close the launcher when the game exits ||| 游戏退出时关闭启动器
+Create ||| 创建
+Choose the Desktop, the Start menu or both. ||| 请选择桌面、开始菜单或两者。
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| 用此运行器启动游戏，与在此处按“启动”或“开始游戏”相同。放置位置：
+While the game runs: ||| 游戏运行时：
+Shortcut created: ||| 已创建快捷方式：
+Could not create: ||| 无法创建：
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| 将启动器添加到你的 Steam 库，或添加一个直接启动游戏的运行器。
+Play in Steam starts ||| Steam 中的“开始游戏”启动
+What Play in Steam starts ||| Steam 中“开始游戏”启动的内容
+Americas Launcher only ||| 仅 Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| 启动器隐藏启动，时钟旁会显示图标。点击图标即可打开。
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| 游戏运行后启动器立即关闭。Steam 将无法自行跟踪游戏。
+Steam then sees the game end, so playtime and the Playing status are right. ||| 这样 Steam 能看到游戏结束，游戏时间和“正在玩”状态都会正确。
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| 为上面选择的内容向 Steam 添加快捷方式。添加时必须关闭 Steam。
+The game's splash image was not found, so Steam shows its own library art. ||| 未找到游戏的启动画面图片，Steam 将显示它自己的库图片。
+The library art could not be written for every account (see the log). ||| 无法为所有账户写入库图片（请查看日志）。
+Added "{0}" to {n0} Steam account(s). ||| 已将“{0}”添加到 {n0} 个 Steam 账户。
+Updated "{0}" in {n0} Steam account(s). ||| 已在 {n0} 个 Steam 账户中更新“{0}”。
+Show Americas Launcher ||| 显示 Americas Launcher
+Exit ||| 退出
+{0} could not be updated. Check the messages in the launcher. ||| {0} 无法更新。请查看启动器中的消息。
+Could not select {0}. Open its card in the launcher and try again. ||| 无法选择 {0}。请在启动器中打开它的卡片后重试。
+Start the launcher in the tray: ON ||| 在系统托盘中启动启动器：开启
+Start the launcher in the tray: OFF ||| 在系统托盘中启动启动器：关闭
+Close the launcher once the game has started: ON ||| 游戏启动后关闭启动器：开启
+Close the launcher once the game has started: OFF ||| 游戏启动后关闭启动器：关闭
+Close the launcher when the game exits: ON ||| 游戏退出时关闭启动器：开启
+Close the launcher when the game exits: OFF ||| 游戏退出时关闭启动器：关闭
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better 尚未安装。请先在 Larp Based 页面安装。
+Put the runner's name in the shortcut's name ||| 在快捷方式名称中加入运行器名称
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| 关闭：快捷方式只以游戏命名。为其他运行器创建的快捷方式将使用相同名称并替换它。
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| 创建桌面或开始菜单快捷方式，用此主机启动 Larp More Better。
 """;
 }

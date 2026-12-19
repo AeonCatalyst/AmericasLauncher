@@ -2186,5 +2186,49 @@ Dark ||| Темна
 Light ||| Світла
 System ||| Системна
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Вимкнено за замовчуванням. Увімкніть, щоб раннери однієї гри використовували одну папку збережень. Кожен раннер зберігає власні налаштування.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Ярлик
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Створити ярлик на робочому столі або в меню «Пуск», який запускає гру з цим ранером.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Створити ярлик на робочому столі або в меню «Пуск», який запускає гру з цією версією CNF і консоллю.
+Create shortcut ||| Створити ярлик
+Could not determine the launcher executable path. ||| Не вдалося визначити шлях до виконуваного файлу лаунчера.
+Desktop ||| Робочий стіл
+Start menu ||| Меню «Пуск»
+Keep the launcher minimized ||| Тримати лаунчер згорнутим
+Start the launcher in the tray ||| Запускати лаунчер в області сповіщень
+Close the launcher once the game has started ||| Закривати лаунчер після запуску гри
+Close the launcher when the game exits ||| Закривати лаунчер після виходу з гри
+Create ||| Створити
+Choose the Desktop, the Start menu or both. ||| Виберіть робочий стіл, меню «Пуск» або обидва.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Запускає гру з цим ранером, так само як кнопка «Запуск» або «Грати» тут. Розмістити:
+While the game runs: ||| Поки гра запущена:
+Shortcut created: ||| Ярлик створено:
+Could not create: ||| Не вдалося створити:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Додайте лаунчер до бібліотеки Steam або ранер, який одразу запускає гру.
+Play in Steam starts ||| «Грати» в Steam запускає
+What Play in Steam starts ||| Що запускає «Грати» в Steam
+Americas Launcher only ||| Лише Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| Лаунчер запускається прихованим, зі значком біля годинника. Натисніть на значок, щоб відкрити його.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| Лаунчер закривається, щойно гра запущена. Тоді Steam не може сам відстежувати гру.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Тоді Steam бачить завершення гри, і час у грі та статус «Грає» правильні.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Додає до Steam ярлик для вибраного вище. Під час додавання Steam має бути закритий.
+The game's splash image was not found, so Steam shows its own library art. ||| Заставку гри не знайдено, тому Steam показує власні зображення бібліотеки.
+The library art could not be written for every account (see the log). ||| Не вдалося записати зображення бібліотеки для всіх облікових записів (див. журнал).
+Added "{0}" to {n0} Steam account(s). ||| «{0}» додано до облікових записів Steam: {n0}.
+Updated "{0}" in {n0} Steam account(s). ||| «{0}» оновлено в облікових записах Steam: {n0}.
+Show Americas Launcher ||| Показати Americas Launcher
+Exit ||| Вийти
+{0} could not be updated. Check the messages in the launcher. ||| Не вдалося оновити {0}. Перевірте повідомлення в лаунчері.
+Could not select {0}. Open its card in the launcher and try again. ||| Не вдалося вибрати {0}. Відкрийте його картку в лаунчері та спробуйте ще раз.
+Start the launcher in the tray: ON ||| Запускати лаунчер в області сповіщень: УВІМК.
+Start the launcher in the tray: OFF ||| Запускати лаунчер в області сповіщень: ВИМК.
+Close the launcher once the game has started: ON ||| Закривати лаунчер після запуску гри: УВІМК.
+Close the launcher once the game has started: OFF ||| Закривати лаунчер після запуску гри: ВИМК.
+Close the launcher when the game exits: ON ||| Закривати лаунчер після виходу з гри: УВІМК.
+Close the launcher when the game exits: OFF ||| Закривати лаунчер після виходу з гри: ВИМК.
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better не встановлено. Спочатку встановіть його на сторінці Larp Based.
+Put the runner's name in the shortcut's name ||| Додавати назву ранера до назви ярлика
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Вимк.: ярлик називається лише за грою. Ярлик для іншого ранера тоді отримає ту саму назву й замінить його.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Створити ярлик на робочому столі або в меню «Пуск», який запускає Larp More Better з цією консоллю.
 """;
 }

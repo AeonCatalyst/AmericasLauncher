@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
@@ -116,9 +117,9 @@ public partial class MainWindow
     private void ShowTrayMenu(IntPtr hwnd)
     {
         SetForegroundWindow(hwnd);   // so the menu closes when clicking elsewhere
-        var show = new MenuItem { Header = "Show Americas Launcher", FontWeight = FontWeights.SemiBold };
+        var show = new MenuItem { Header = Localizer.T("Show Americas Launcher"), FontWeight = FontWeights.SemiBold };
         show.Click += (_, _) => ShowFromTray();
-        var exit = new MenuItem { Header = "Exit" };
+        var exit = new MenuItem { Header = Localizer.T("Exit") };   // a context menu is not in the windows Localizer walks
         exit.Click += (_, _) => Close();
         var menu = new ContextMenu { Placement = PlacementMode.MousePoint };
         menu.Items.Add(show);

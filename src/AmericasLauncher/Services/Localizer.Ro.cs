@@ -1921,5 +1921,53 @@ Dark ||| Întunecat
 Light ||| Luminos
 System ||| Sistem
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Dezactivat implicit. Activează-l pentru a partaja un singur dosar de salvări între runnerele aceluiași joc. Fiecare runner își păstrează setările.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Comandă rapidă
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Creați o comandă rapidă pe desktop sau în meniul Start care pornește jocul cu acest runner.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Creați o comandă rapidă pe desktop sau în meniul Start care pornește jocul cu această versiune CNF și această consolă.
+Create shortcut ||| Creare comandă rapidă
+Could not determine the launcher executable path. ||| Nu s-a putut determina calea executabilului lansatorului.
+Desktop ||| Desktop
+Start menu ||| Meniul Start
+Keep the launcher minimized ||| Păstrează lansatorul minimizat
+Start the launcher in the tray ||| Pornește lansatorul în zona de notificare
+Close the launcher once the game has started ||| Închide lansatorul după ce jocul a pornit
+Close the launcher when the game exits ||| Închide lansatorul când jocul se închide
+Create ||| Creare
+Choose the Desktop, the Start menu or both. ||| Alegeți desktopul, meniul Start sau ambele.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Pornește jocul cu acest runner, la fel ca apăsarea pe Lansare sau Joacă aici. Plasați-o pe:
+While the game runs: ||| În timp ce jocul rulează:
+Shortcut created: ||| Comandă rapidă creată:
+Could not create: ||| Nu s-a putut crea:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Adăugați lansatorul în biblioteca Steam sau un runner care pornește jocul direct.
+Play in Steam starts ||| Joacă în Steam pornește
+What Play in Steam starts ||| Ce pornește Joacă în Steam
+Americas Launcher only ||| Doar Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| Lansatorul pornește ascuns, cu o pictogramă lângă ceas. Faceți clic pe pictogramă pentru a-l deschide.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| Lansatorul se închide imediat ce jocul rulează. Steam nu mai poate urmări jocul singur.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Astfel Steam vede sfârșitul jocului, iar timpul de joc și starea „În joc” sunt corecte.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Adaugă în Steam o comandă rapidă pentru ce ați ales mai sus. Steam trebuie să fie închis în timpul adăugării.
+The game's splash image was not found, so Steam shows its own library art. ||| Imaginea de pornire a jocului nu a fost găsită, așa că Steam afișează propriile imagini de bibliotecă.
+The library art could not be written for every account (see the log). ||| Imaginile de bibliotecă nu au putut fi scrise pentru toate conturile (vedeți jurnalul).
+Add to Steam ||| Adaugă în Steam
+Added "{0}" to {n0} Steam account(s). ||| „{0}” adăugat în {n0} cont(uri) Steam.
+Updated "{0}" in {n0} Steam account(s). ||| „{0}” actualizat în {n0} cont(uri) Steam.
+No Steam account folder was found. ||| Nu s-a găsit niciun folder de cont Steam.
+Start Steam again to see it in your library. ||| Porniți din nou Steam pentru a-l vedea în bibliotecă.
+Steam was not found on this computer (no SteamPath in the registry). ||| Steam nu a fost găsit pe acest computer (lipsește SteamPath din registru).
+Show Americas Launcher ||| Afișează Americas Launcher
+Exit ||| Ieșire
+{0} could not be updated. Check the messages in the launcher. ||| {0} nu a putut fi actualizat. Verificați mesajele din lansator.
+Could not select {0}. Open its card in the launcher and try again. ||| Nu s-a putut selecta {0}. Deschideți cardul său în lansator și încercați din nou.
+Start the launcher in the tray: ON ||| Pornește lansatorul în zona de notificare: ACTIVAT
+Start the launcher in the tray: OFF ||| Pornește lansatorul în zona de notificare: DEZACTIVAT
+Close the launcher once the game has started: ON ||| Închide lansatorul după ce jocul a pornit: ACTIVAT
+Close the launcher once the game has started: OFF ||| Închide lansatorul după ce jocul a pornit: DEZACTIVAT
+Close the launcher when the game exits: ON ||| Închide lansatorul când jocul se închide: ACTIVAT
+Close the launcher when the game exits: OFF ||| Închide lansatorul când jocul se închide: DEZACTIVAT
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better nu este instalat. Instalați-l mai întâi pe pagina Larp Based.
+Put the runner's name in the shortcut's name ||| Pune numele runnerului în numele comenzii rapide
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Dezactivat: comanda rapidă poartă doar numele jocului. O comandă rapidă pentru alt runner va avea atunci același nume și o va înlocui.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Creați o comandă rapidă pe desktop sau în meniul Start care pornește Larp More Better cu această consolă.
 """;
 }

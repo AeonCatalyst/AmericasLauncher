@@ -1675,5 +1675,53 @@ Dark ||| Donker
 Light ||| Licht
 System ||| Systeem
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Standaard uit. Zet het aan om één savemap te delen tussen runners van hetzelfde spel. Elke runner behoudt zijn eigen instellingen.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Snelkoppeling
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Maak een snelkoppeling op het bureaublad of in het Startmenu die het spel met deze runner start.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Maak een snelkoppeling op het bureaublad of in het Startmenu die het spel met deze CNF-versie en console start.
+Create shortcut ||| Snelkoppeling maken
+Could not determine the launcher executable path. ||| Het pad naar het programmabestand van de launcher kon niet worden bepaald.
+Desktop ||| Bureaublad
+Start menu ||| Startmenu
+Keep the launcher minimized ||| Launcher geminimaliseerd houden
+Start the launcher in the tray ||| Launcher starten in het systeemvak
+Close the launcher once the game has started ||| Launcher sluiten zodra het spel is gestart
+Close the launcher when the game exits ||| Launcher sluiten wanneer het spel afsluit
+Create ||| Maken
+Choose the Desktop, the Start menu or both. ||| Kies het bureaublad, het Startmenu of beide.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Start het spel met deze runner, net als Starten of Spelen hier. Plaatsen op:
+While the game runs: ||| Terwijl het spel draait:
+Shortcut created: ||| Snelkoppeling gemaakt:
+Could not create: ||| Kon niet maken:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Voeg de launcher toe aan je Steam-bibliotheek, of een runner die het spel meteen start.
+Play in Steam starts ||| Spelen in Steam start
+What Play in Steam starts ||| Wat Spelen in Steam start
+Americas Launcher only ||| Alleen Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| De launcher start verborgen, met een pictogram bij de klok. Klik op het pictogram om hem te openen.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| De launcher sluit zodra het spel draait. Steam kan het spel dan niet zelf volgen.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Steam ziet dan het einde van het spel, zodat speeltijd en de status Speelt kloppen.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Voegt een snelkoppeling aan Steam toe voor wat hierboven is gekozen. Steam moet gesloten zijn tijdens het toevoegen.
+The game's splash image was not found, so Steam shows its own library art. ||| De opstartafbeelding van het spel is niet gevonden, dus Steam toont zijn eigen bibliotheekafbeeldingen.
+The library art could not be written for every account (see the log). ||| De bibliotheekafbeeldingen konden niet voor elk account worden geschreven (zie het logboek).
+Add to Steam ||| Toevoegen aan Steam
+Added "{0}" to {n0} Steam account(s). ||| "{0}" toegevoegd aan {n0} Steam-account(s).
+Updated "{0}" in {n0} Steam account(s). ||| "{0}" bijgewerkt in {n0} Steam-account(s).
+No Steam account folder was found. ||| Geen Steam-accountmap gevonden.
+Start Steam again to see it in your library. ||| Start Steam opnieuw om het in je bibliotheek te zien.
+Steam was not found on this computer (no SteamPath in the registry). ||| Steam is niet gevonden op deze computer (geen SteamPath in het register).
+Show Americas Launcher ||| Americas Launcher tonen
+Exit ||| Afsluiten
+{0} could not be updated. Check the messages in the launcher. ||| {0} kon niet worden bijgewerkt. Bekijk de meldingen in de launcher.
+Could not select {0}. Open its card in the launcher and try again. ||| Kon {0} niet selecteren. Open de kaart ervan in de launcher en probeer het opnieuw.
+Start the launcher in the tray: ON ||| Launcher starten in het systeemvak: AAN
+Start the launcher in the tray: OFF ||| Launcher starten in het systeemvak: UIT
+Close the launcher once the game has started: ON ||| Launcher sluiten zodra het spel is gestart: AAN
+Close the launcher once the game has started: OFF ||| Launcher sluiten zodra het spel is gestart: UIT
+Close the launcher when the game exits: ON ||| Launcher sluiten wanneer het spel afsluit: AAN
+Close the launcher when the game exits: OFF ||| Launcher sluiten wanneer het spel afsluit: UIT
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better is niet geïnstalleerd. Installeer het eerst op de pagina Larp Based.
+Put the runner's name in the shortcut's name ||| De naam van de runner in de naam van de snelkoppeling zetten
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Uit: de snelkoppeling krijgt alleen de naam van het spel. Een snelkoppeling voor een andere runner krijgt dan dezelfde naam en vervangt hem.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Maak een snelkoppeling op het bureaublad of in het Startmenu die Larp More Better met deze console start.
 """;
 }

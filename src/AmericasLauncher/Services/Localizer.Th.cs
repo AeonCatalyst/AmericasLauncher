@@ -1683,5 +1683,53 @@ Dark ||| มืด
 Light ||| สว่าง
 System ||| ตามระบบ
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| ปิดไว้เป็นค่าเริ่มต้น เปิดเพื่อใช้โฟลเดอร์เซฟร่วมกันระหว่างรันเนอร์ของเกมเดียวกัน แต่ละรันเนอร์ยังคงการตั้งค่าของตัวเอง
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| ทางลัด
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| สร้างทางลัดบนเดสก์ท็อปหรือเมนูเริ่มที่เปิดเกมด้วย Runner นี้
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| สร้างทางลัดบนเดสก์ท็อปหรือเมนูเริ่มที่เปิดเกมด้วย CNF เวอร์ชันนี้และคอนโซลนี้
+Create shortcut ||| สร้างทางลัด
+Could not determine the launcher executable path. ||| ไม่พบเส้นทางไฟล์โปรแกรมของตัวเปิด
+Desktop ||| เดสก์ท็อป
+Start menu ||| เมนูเริ่ม
+Keep the launcher minimized ||| ย่อตัวเปิดไว้
+Start the launcher in the tray ||| เปิดตัวเปิดในถาดระบบ
+Close the launcher once the game has started ||| ปิดตัวเปิดเมื่อเกมเริ่มแล้ว
+Close the launcher when the game exits ||| ปิดตัวเปิดเมื่อออกจากเกม
+Create ||| สร้าง
+Choose the Desktop, the Start menu or both. ||| เลือกเดสก์ท็อป เมนูเริ่ม หรือทั้งสองอย่าง
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| เปิดเกมด้วย Runner นี้ เหมือนกดเปิดเกมหรือเล่นที่นี่ วางไว้ที่:
+While the game runs: ||| ขณะเล่นเกม:
+Shortcut created: ||| สร้างทางลัดแล้ว:
+Could not create: ||| สร้างไม่ได้:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| เพิ่มตัวเปิดลงในคลัง Steam ของคุณ หรือเพิ่ม Runner ที่เปิดเกมทันที
+Play in Steam starts ||| ปุ่มเล่นใน Steam จะเปิด
+What Play in Steam starts ||| สิ่งที่ปุ่มเล่นใน Steam จะเปิด
+Americas Launcher only ||| Americas Launcher เท่านั้น
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| ตัวเปิดจะเริ่มแบบซ่อนอยู่ พร้อมไอคอนข้างนาฬิกา คลิกไอคอนเพื่อเปิด
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| ตัวเปิดจะปิดทันทีที่เกมทำงาน Steam จะติดตามเกมเองไม่ได้
+Steam then sees the game end, so playtime and the Playing status are right. ||| Steam จะเห็นว่าเกมจบแล้ว เวลาเล่นและสถานะกำลังเล่นจึงถูกต้อง
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| เพิ่มทางลัดลงใน Steam สำหรับสิ่งที่เลือกไว้ด้านบน ต้องปิด Steam ระหว่างเพิ่ม
+The game's splash image was not found, so Steam shows its own library art. ||| ไม่พบภาพหน้าเปิดของเกม Steam จึงแสดงภาพคลังของตัวเอง
+The library art could not be written for every account (see the log). ||| เขียนภาพคลังให้ทุกบัญชีไม่ได้ (ดูบันทึก)
+Add to Steam ||| เพิ่มลงใน Steam
+Added "{0}" to {n0} Steam account(s). ||| เพิ่ม "{0}" ลงในบัญชี Steam {n0} บัญชีแล้ว
+Updated "{0}" in {n0} Steam account(s). ||| อัปเดต "{0}" ในบัญชี Steam {n0} บัญชีแล้ว
+No Steam account folder was found. ||| ไม่พบโฟลเดอร์บัญชี Steam
+Start Steam again to see it in your library. ||| เปิด Steam อีกครั้งเพื่อดูในคลังของคุณ
+Steam was not found on this computer (no SteamPath in the registry). ||| ไม่พบ Steam ในคอมพิวเตอร์นี้ (ไม่มี SteamPath ในรีจิสทรี)
+Show Americas Launcher ||| แสดง Americas Launcher
+Exit ||| ออก
+{0} could not be updated. Check the messages in the launcher. ||| อัปเดต {0} ไม่ได้ ดูข้อความในตัวเปิด
+Could not select {0}. Open its card in the launcher and try again. ||| เลือก {0} ไม่ได้ เปิดการ์ดในตัวเปิดแล้วลองอีกครั้ง
+Start the launcher in the tray: ON ||| เปิดตัวเปิดในถาดระบบ: เปิด
+Start the launcher in the tray: OFF ||| เปิดตัวเปิดในถาดระบบ: ปิด
+Close the launcher once the game has started: ON ||| ปิดตัวเปิดเมื่อเกมเริ่มแล้ว: เปิด
+Close the launcher once the game has started: OFF ||| ปิดตัวเปิดเมื่อเกมเริ่มแล้ว: ปิด
+Close the launcher when the game exits: ON ||| ปิดตัวเปิดเมื่อออกจากเกม: เปิด
+Close the launcher when the game exits: OFF ||| ปิดตัวเปิดเมื่อออกจากเกม: ปิด
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better ยังไม่ได้ติดตั้ง ติดตั้งที่หน้า Larp Based ก่อน
+Put the runner's name in the shortcut's name ||| ใส่ชื่อ Runner ในชื่อทางลัด
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| ปิด: ทางลัดจะใช้ชื่อเกมอย่างเดียว ทางลัดของ Runner อื่นจะได้ชื่อเดียวกันและแทนที่อันนี้
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| สร้างทางลัดบนเดสก์ท็อปหรือเมนูเริ่มที่เปิด Larp More Better ด้วยคอนโซลนี้
 """;
 }

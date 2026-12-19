@@ -1692,5 +1692,53 @@ Dark ||| Тёмная
 Light ||| Светлая
 System ||| Системная
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| По умолчанию выключено. Включите, чтобы раннеры одной игры использовали одну папку сохранений. Каждый раннер сохраняет свои настройки.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Ярлык
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Создать ярлык на рабочем столе или в меню «Пуск», который запускает игру с этим раннером.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Создать ярлык на рабочем столе или в меню «Пуск», который запускает игру с этой версией CNF и консолью.
+Create shortcut ||| Создать ярлык
+Could not determine the launcher executable path. ||| Не удалось определить путь к исполняемому файлу лаунчера.
+Desktop ||| Рабочий стол
+Start menu ||| Меню «Пуск»
+Keep the launcher minimized ||| Оставлять лаунчер свёрнутым
+Start the launcher in the tray ||| Запускать лаунчер в области уведомлений
+Close the launcher once the game has started ||| Закрывать лаунчер после запуска игры
+Close the launcher when the game exits ||| Закрывать лаунчер при выходе из игры
+Create ||| Создать
+Choose the Desktop, the Start menu or both. ||| Выберите рабочий стол, меню «Пуск» или оба.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Запускает игру с этим раннером, так же как кнопка «Запуск» или «Играть» здесь. Разместить:
+While the game runs: ||| Пока игра запущена:
+Shortcut created: ||| Ярлык создан:
+Could not create: ||| Не удалось создать:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Добавьте лаунчер в библиотеку Steam или раннер, который сразу запускает игру.
+Play in Steam starts ||| «Играть» в Steam запускает
+What Play in Steam starts ||| Что запускает «Играть» в Steam
+Americas Launcher only ||| Только Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| Лаунчер запускается скрытым, со значком у часов. Нажмите на значок, чтобы открыть его.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| Лаунчер закрывается, как только игра запущена. Тогда Steam не может сам отслеживать игру.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Тогда Steam видит завершение игры, и время в игре и статус «В игре» верны.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Добавляет в Steam ярлык для выбранного выше. Во время добавления Steam должен быть закрыт.
+The game's splash image was not found, so Steam shows its own library art. ||| Заставка игры не найдена, поэтому Steam показывает свои изображения библиотеки.
+The library art could not be written for every account (see the log). ||| Не удалось записать изображения библиотеки для всех аккаунтов (см. журнал).
+Add to Steam ||| Добавить в Steam
+Added "{0}" to {n0} Steam account(s). ||| «{0}» добавлен в аккаунты Steam: {n0}.
+Updated "{0}" in {n0} Steam account(s). ||| «{0}» обновлён в аккаунтах Steam: {n0}.
+No Steam account folder was found. ||| Папка аккаунта Steam не найдена.
+Start Steam again to see it in your library. ||| Перезапустите Steam, чтобы увидеть его в библиотеке.
+Steam was not found on this computer (no SteamPath in the registry). ||| Steam не найден на этом компьютере (в реестре нет SteamPath).
+Show Americas Launcher ||| Показать Americas Launcher
+Exit ||| Выход
+{0} could not be updated. Check the messages in the launcher. ||| Не удалось обновить {0}. Проверьте сообщения в лаунчере.
+Could not select {0}. Open its card in the launcher and try again. ||| Не удалось выбрать {0}. Откройте его карточку в лаунчере и попробуйте снова.
+Start the launcher in the tray: ON ||| Запускать лаунчер в области уведомлений: ВКЛ
+Start the launcher in the tray: OFF ||| Запускать лаунчер в области уведомлений: ВЫКЛ
+Close the launcher once the game has started: ON ||| Закрывать лаунчер после запуска игры: ВКЛ
+Close the launcher once the game has started: OFF ||| Закрывать лаунчер после запуска игры: ВЫКЛ
+Close the launcher when the game exits: ON ||| Закрывать лаунчер при выходе из игры: ВКЛ
+Close the launcher when the game exits: OFF ||| Закрывать лаунчер при выходе из игры: ВЫКЛ
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better не установлен. Сначала установите его на странице Larp Based.
+Put the runner's name in the shortcut's name ||| Добавлять название раннера в название ярлыка
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Выкл.: ярлык называется только по игре. Ярлык для другого раннера тогда получит то же имя и заменит его.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Создать ярлык на рабочем столе или в меню «Пуск», который запускает Larp More Better с этой консолью.
 """;
 }

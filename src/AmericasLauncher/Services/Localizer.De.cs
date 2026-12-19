@@ -1674,5 +1674,53 @@ Dark ||| Dunkel
 Light ||| Hell
 System ||| System
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Standardmäßig aus. Aktiviere es, um einen Speicherordner für Runner desselben Spiels zu teilen. Jeder Runner behält seine eigenen Einstellungen.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Verknüpfung
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Eine Desktop- oder Startmenü-Verknüpfung erstellen, die das Spiel mit diesem Runner startet.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Eine Desktop- oder Startmenü-Verknüpfung erstellen, die das Spiel mit dieser CNF-Version und Konsole startet.
+Create shortcut ||| Verknüpfung erstellen
+Could not determine the launcher executable path. ||| Der Pfad zur Launcher-Datei konnte nicht ermittelt werden.
+Desktop ||| Desktop
+Start menu ||| Startmenü
+Keep the launcher minimized ||| Launcher minimiert lassen
+Start the launcher in the tray ||| Launcher im Infobereich starten
+Close the launcher once the game has started ||| Launcher schließen, sobald das Spiel gestartet ist
+Close the launcher when the game exits ||| Launcher schließen, wenn das Spiel beendet wird
+Create ||| Erstellen
+Choose the Desktop, the Start menu or both. ||| Wähle den Desktop, das Startmenü oder beides.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Startet das Spiel mit diesem Runner, genau wie Starten oder Spielen hier. Ablegen auf:
+While the game runs: ||| Während das Spiel läuft:
+Shortcut created: ||| Verknüpfung erstellt:
+Could not create: ||| Konnte nicht erstellt werden:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Füge den Launcher zu deiner Steam-Bibliothek hinzu, oder einen Runner, der das Spiel direkt startet.
+Play in Steam starts ||| „Spielen“ in Steam startet
+What Play in Steam starts ||| Was „Spielen“ in Steam startet
+Americas Launcher only ||| Nur Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| Der Launcher startet versteckt, mit einem Symbol neben der Uhr. Klicke auf das Symbol, um ihn zu öffnen.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| Der Launcher schließt sich, sobald das Spiel läuft. Steam kann das Spiel dann nicht selbst verfolgen.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Steam sieht dann das Spielende, so stimmen Spielzeit und der Status „Spielt“.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Fügt Steam eine Verknüpfung für die Auswahl oben hinzu. Steam muss dabei geschlossen sein.
+The game's splash image was not found, so Steam shows its own library art. ||| Das Startbild des Spiels wurde nicht gefunden, daher zeigt Steam seine eigenen Bibliotheksbilder.
+The library art could not be written for every account (see the log). ||| Die Bibliotheksbilder konnten nicht für jedes Konto geschrieben werden (siehe Protokoll).
+Add to Steam ||| Zu Steam hinzufügen
+Added "{0}" to {n0} Steam account(s). ||| „{0}“ zu {n0} Steam-Konto/Konten hinzugefügt.
+Updated "{0}" in {n0} Steam account(s). ||| „{0}“ in {n0} Steam-Konto/Konten aktualisiert.
+No Steam account folder was found. ||| Kein Steam-Kontoordner gefunden.
+Start Steam again to see it in your library. ||| Starte Steam neu, um es in deiner Bibliothek zu sehen.
+Steam was not found on this computer (no SteamPath in the registry). ||| Steam wurde auf diesem Computer nicht gefunden (kein SteamPath in der Registry).
+Show Americas Launcher ||| Americas Launcher anzeigen
+Exit ||| Beenden
+{0} could not be updated. Check the messages in the launcher. ||| {0} konnte nicht aktualisiert werden. Sieh dir die Meldungen im Launcher an.
+Could not select {0}. Open its card in the launcher and try again. ||| {0} konnte nicht ausgewählt werden. Öffne seine Karte im Launcher und versuche es erneut.
+Start the launcher in the tray: ON ||| Launcher im Infobereich starten: AN
+Start the launcher in the tray: OFF ||| Launcher im Infobereich starten: AUS
+Close the launcher once the game has started: ON ||| Launcher schließen, sobald das Spiel gestartet ist: AN
+Close the launcher once the game has started: OFF ||| Launcher schließen, sobald das Spiel gestartet ist: AUS
+Close the launcher when the game exits: ON ||| Launcher schließen, wenn das Spiel beendet wird: AN
+Close the launcher when the game exits: OFF ||| Launcher schließen, wenn das Spiel beendet wird: AUS
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better ist nicht installiert. Installiere es zuerst auf der Seite Larp Based.
+Put the runner's name in the shortcut's name ||| Den Namen des Runners in den Namen der Verknüpfung aufnehmen
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Aus: Die Verknüpfung heißt nur wie das Spiel. Eine Verknüpfung für einen anderen Runner bekommt dann denselben Namen und ersetzt sie.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Eine Desktop- oder Startmenü-Verknüpfung erstellen, die Larp More Better mit dieser Konsole startet.
 """;
 }

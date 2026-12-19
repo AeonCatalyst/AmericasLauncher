@@ -1688,5 +1688,53 @@ Dark ||| Fosc
 Light ||| Clar
 System ||| Sistema
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Desactivat per defecte. Activa-ho per compartir una sola carpeta de partides entre els executors del mateix joc. Cada executor manté la seva configuració.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Drecera
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Crea una drecera a l'Escriptori o al menú Inici que inicia el joc amb aquest executor.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Crea una drecera a l'Escriptori o al menú Inici que inicia el joc amb aquesta versió de CNF i aquesta consola.
+Create shortcut ||| Crea una drecera
+Could not determine the launcher executable path. ||| No s'ha pogut determinar el camí de l'executable del llançador.
+Desktop ||| Escriptori
+Start menu ||| Menú Inici
+Keep the launcher minimized ||| Mantén el llançador minimitzat
+Start the launcher in the tray ||| Inicia el llançador a la safata del sistema
+Close the launcher once the game has started ||| Tanca el llançador quan el joc s'hagi iniciat
+Close the launcher when the game exits ||| Tanca el llançador quan el joc es tanqui
+Create ||| Crea
+Choose the Desktop, the Start menu or both. ||| Tria l'Escriptori, el menú Inici o tots dos.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Inicia el joc amb aquest executor, igual que prémer Inicia o Juga aquí. Posa-la a:
+While the game runs: ||| Mentre el joc s'executa:
+Shortcut created: ||| Drecera creada:
+Could not create: ||| No s'ha pogut crear:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Afegeix el llançador a la teva biblioteca de Steam, o un executor que iniciï el joc directament.
+Play in Steam starts ||| Juga a Steam inicia
+What Play in Steam starts ||| Què inicia Juga a Steam
+Americas Launcher only ||| Només Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| El llançador s'inicia amagat, amb una icona al costat del rellotge. Fes clic a la icona per obrir-lo.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| El llançador es tanca tan bon punt el joc s'executa. Aleshores Steam no pot seguir el joc per si mateix.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Així Steam veu quan acaba el joc, i el temps de joc i l'estat «Jugant» són correctes.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Afegeix a Steam una drecera per al que s'ha triat a dalt. Steam ha d'estar tancat mentre s'afegeix.
+The game's splash image was not found, so Steam shows its own library art. ||| No s'ha trobat la imatge de presentació del joc, així que Steam mostra les seves pròpies imatges de biblioteca.
+The library art could not be written for every account (see the log). ||| No s'han pogut escriure les imatges de biblioteca per a tots els comptes (vegeu el registre).
+Add to Steam ||| Afegeix a Steam
+Added "{0}" to {n0} Steam account(s). ||| «{0}» afegit a {n0} compte(s) de Steam.
+Updated "{0}" in {n0} Steam account(s). ||| «{0}» actualitzat a {n0} compte(s) de Steam.
+No Steam account folder was found. ||| No s'ha trobat cap carpeta de compte de Steam.
+Start Steam again to see it in your library. ||| Torna a obrir Steam per veure'l a la teva biblioteca.
+Steam was not found on this computer (no SteamPath in the registry). ||| No s'ha trobat Steam en aquest ordinador (no hi ha SteamPath al registre).
+Show Americas Launcher ||| Mostra Americas Launcher
+Exit ||| Surt
+{0} could not be updated. Check the messages in the launcher. ||| No s'ha pogut actualitzar {0}. Revisa els missatges al llançador.
+Could not select {0}. Open its card in the launcher and try again. ||| No s'ha pogut seleccionar {0}. Obre la seva targeta al llançador i torna-ho a provar.
+Start the launcher in the tray: ON ||| Inicia el llançador a la safata del sistema: SÍ
+Start the launcher in the tray: OFF ||| Inicia el llançador a la safata del sistema: NO
+Close the launcher once the game has started: ON ||| Tanca el llançador quan el joc s'hagi iniciat: SÍ
+Close the launcher once the game has started: OFF ||| Tanca el llançador quan el joc s'hagi iniciat: NO
+Close the launcher when the game exits: ON ||| Tanca el llançador quan el joc es tanqui: SÍ
+Close the launcher when the game exits: OFF ||| Tanca el llançador quan el joc es tanqui: NO
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better no està instal·lat. Instal·la'l primer a la pàgina Larp Based.
+Put the runner's name in the shortcut's name ||| Inclou el nom de l'executor al nom de la drecera
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Desactivat: la drecera només porta el nom del joc. Una drecera per a un altre executor tindrà aleshores el mateix nom i la substituirà.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Crea una drecera a l'Escriptori o al menú Inici que inicia Larp More Better amb aquesta consola.
 """;
 }

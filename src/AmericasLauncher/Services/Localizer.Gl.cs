@@ -1688,5 +1688,53 @@ Dark ||| Escuro
 Light ||| Claro
 System ||| Sistema
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Desactivado por defecto. Actívao para compartir unha soa cartafol de gardados entre os runners do mesmo xogo. Cada runner conserva a súa configuración.
+# ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
+Shortcut ||| Atallo
+Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Crea un atallo no Escritorio ou no menú Inicio que inicia o xogo con este executor.
+Create a Desktop or Start menu shortcut that starts the game with this CNF version and console. ||| Crea un atallo no Escritorio ou no menú Inicio que inicia o xogo con esta versión de CNF e esta consola.
+Create shortcut ||| Crear atallo
+Could not determine the launcher executable path. ||| Non se puido determinar a ruta do executable do lanzador.
+Desktop ||| Escritorio
+Start menu ||| Menú Inicio
+Keep the launcher minimized ||| Manter o lanzador minimizado
+Start the launcher in the tray ||| Iniciar o lanzador na bandexa do sistema
+Close the launcher once the game has started ||| Pechar o lanzador cando o xogo comece
+Close the launcher when the game exits ||| Pechar o lanzador cando o xogo se peche
+Create ||| Crear
+Choose the Desktop, the Start menu or both. ||| Escolle o Escritorio, o menú Inicio ou ambos.
+Starts the game with this runner, the same as pressing Launch or Play here. Put it on: ||| Inicia o xogo con este executor, igual que premer Iniciar ou Xogar aquí. Poñelo en:
+While the game runs: ||| Mentres o xogo se executa:
+Shortcut created: ||| Atallo creado:
+Could not create: ||| Non se puido crear:
+Add the launcher to your Steam library, or a runner that starts the game straight away. ||| Engade o lanzador á túa biblioteca de Steam, ou un executor que inicie o xogo directamente.
+Play in Steam starts ||| Xogar en Steam inicia
+What Play in Steam starts ||| Que inicia Xogar en Steam
+Americas Launcher only ||| Só Americas Launcher
+The launcher starts hidden, with an icon by the clock. Click the icon to open it. ||| O lanzador iníciase oculto, cunha icona xunto ao reloxo. Fai clic na icona para abrilo.
+The launcher closes as soon as the game is running. Steam then cannot track the game itself. ||| O lanzador péchase en canto o xogo está en marcha. Entón Steam non pode seguir o xogo por si mesmo.
+Steam then sees the game end, so playtime and the Playing status are right. ||| Así Steam ve cando remata o xogo, e o tempo de xogo e o estado «Xogando» son correctos.
+Adds a shortcut to Steam for what is picked above. Steam must be closed while it is added. ||| Engade a Steam un atallo para o escollido arriba. Steam debe estar pechado mentres se engade.
+The game's splash image was not found, so Steam shows its own library art. ||| Non se atopou a imaxe de presentación do xogo, así que Steam amosa as súas propias imaxes de biblioteca.
+The library art could not be written for every account (see the log). ||| Non se puideron escribir as imaxes de biblioteca para todas as contas (ver o rexistro).
+Add to Steam ||| Engadir a Steam
+Added "{0}" to {n0} Steam account(s). ||| «{0}» engadido a {n0} conta(s) de Steam.
+Updated "{0}" in {n0} Steam account(s). ||| «{0}» actualizado en {n0} conta(s) de Steam.
+No Steam account folder was found. ||| Non se atopou ningún cartafol de conta de Steam.
+Start Steam again to see it in your library. ||| Abre de novo Steam para velo na túa biblioteca.
+Steam was not found on this computer (no SteamPath in the registry). ||| Non se atopou Steam neste ordenador (non hai SteamPath no rexistro).
+Show Americas Launcher ||| Amosar Americas Launcher
+Exit ||| Saír
+{0} could not be updated. Check the messages in the launcher. ||| Non se puido actualizar {0}. Revisa as mensaxes no lanzador.
+Could not select {0}. Open its card in the launcher and try again. ||| Non se puido seleccionar {0}. Abre a súa tarxeta no lanzador e téntao de novo.
+Start the launcher in the tray: ON ||| Iniciar o lanzador na bandexa do sistema: SI
+Start the launcher in the tray: OFF ||| Iniciar o lanzador na bandexa do sistema: NON
+Close the launcher once the game has started: ON ||| Pechar o lanzador cando o xogo comece: SI
+Close the launcher once the game has started: OFF ||| Pechar o lanzador cando o xogo comece: NON
+Close the launcher when the game exits: ON ||| Pechar o lanzador cando o xogo se peche: SI
+Close the launcher when the game exits: OFF ||| Pechar o lanzador cando o xogo se peche: NON
+Larp More Better is not installed. Install it on the Larp Based page first. ||| Larp More Better non está instalado. Instálao primeiro na páxina Larp Based.
+Put the runner's name in the shortcut's name ||| Incluír o nome do executor no nome do atallo
+Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| Desactivado: o atallo só leva o nome do xogo. Un atallo para outro executor terá entón o mesmo nome e substituirao.
+Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| Crea un atallo no Escritorio ou no menú Inicio que inicia Larp More Better con esta consola.
 """;
 }
