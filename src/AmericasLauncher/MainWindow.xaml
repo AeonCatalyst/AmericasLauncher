@@ -3270,6 +3270,9 @@
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton x:Name="ModsInstallerTab" GroupName="ModsTabs" Style="{StaticResource PageTab}" Content="Mods" IsChecked="True" Checked="ModsTab_Checked"/>
                                     <RadioButton x:Name="ModsFoldersTab" GroupName="ModsTabs" Style="{StaticResource PageTab}" Content="Folders" Checked="ModsTab_Checked"/>
+                                    <!-- Always there so players see what VI:MP offers; it opens once VI:MP is installed for a runner (MainWindow.Vimp.cs) -->
+                                    <RadioButton x:Name="ModsServersTab" GroupName="ModsTabs" Style="{StaticResource PageTab}" Content="Servers for VI:MP" IsEnabled="False"
+                                                 ToolTipService.ShowOnDisabled="True" ToolTip="Install VI:MP from the Mods tab to see its servers and join them." Checked="ModsTab_Checked"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -3448,6 +3451,18 @@
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="FasterMP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModPickVimp" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Tag="new:vimp" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                            </Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Vimp}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="VI:MP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=VimpRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
@@ -3891,6 +3906,46 @@
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
+                                        <Border x:Name="ModDetailVimp" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" x:Name="VimpInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
+                                                        Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="VimpInstallMenu_Click"/>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Vimp}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="VI:MP" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="Multiplayer" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <Popup x:Name="VimpInstallMenu" PlacementTarget="{Binding ElementName=VimpInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                                    <Border Style="{StaticResource MenuSurface}">
+                                                        <StackPanel MinWidth="170">
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install" ToolTip="Installs the newest release, or updates VI:MP to it." Click="VimpInstallLatest_Click"/>
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install old" ToolTip="Pick any release, to join a server that runs an older one." Click="VimpInstallOld_Click"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Popup>
+                                                <TextBlock x:Name="VimpHowText" Text="Install it for a runner, then pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2." FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                                                <Border Background="{DynamicResource Surface.Inset}" CornerRadius="12" Padding="16,14" Margin="0,18,0,0">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="VimpRunnersText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Text="Not installed for any runner."/>
+                                                        <TextBlock x:Name="VimpStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,4,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <WrapPanel Margin="-6,10,0,0">
+                                                    <Button x:Name="VimpServersButton" Visibility="Collapsed" Style="{StaticResource CompactDockButton}" Tag="&#xE968;" Content="Servers" ToolTip="Opens the list of public servers." Click="VimpServers_Click"/>
+                                                    <Button x:Name="VimpCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="VimpCheck_Click"/>
+                                                    <Button x:Name="VimpSiteButton" Style="{StaticResource CompactDockButton}" Tag="&#xE774;" Content="Website" Click="VimpSite_Click"/>
+                                                    <Button x:Name="VimpGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="VimpGitHub_Click"/>
+                                                    <Button x:Name="VimpHostButton" Style="{StaticResource CompactDockButton}" Tag="&#xE977;" Content="Host server" ToolTip="Opens the hosting guide." Click="VimpHost_Click"/>
+                                                    <Button x:Name="VimpDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="VimpDelete_Click"/>
+                                                </WrapPanel>
+                                                <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
+                                                <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
+                                                <TextBlock Text="Multiplayer for Larp and its forks, with servers and resources in FiveM's style: see each other, drive, fight, chat and talk together. Install asks which runner it is for and keeps VI:MP up to date with its own updater. Host server explains how to run a server." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                            </StackPanel>
+                                        </Border>
                                         <Border x:Name="ModDetailAchievements" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
                                                 <DockPanel>
@@ -4164,6 +4219,132 @@
                                 </StackPanel>
                             </Border>
                             </ScrollViewer>
+                            <!-- SERVERS: VI:MP's public servers, from masterlist.vimp.app; shown once VI:MP is installed (MainWindow.VimpServers.cs) -->
+                            <Grid x:Name="ModsServersPanel" Visibility="Collapsed" Margin="0,0,18,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap">
+                                            <Run Text="Public VI:MP servers, from "/>
+                                            <Hyperlink NavigateUri="https://vimp.app/" Foreground="{DynamicResource Text.LinkSoft}" RequestNavigate="Hyperlink_RequestNavigate">
+                                                <Run Text="vimp.app"/>
+                                            </Hyperlink>
+                                            <Run Text=" · "/>
+                                            <Run x:Name="ServersUpdatedText" Text="Loading..."/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Button x:Name="ServersRefreshButton" Grid.Column="1" Style="{StaticResource CompactSecondaryButton}"
+                                            Content="Refresh" Click="ServersRefresh_Click">
+                                        <Button.ContentTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13" VerticalAlignment="Center" Margin="0,1,8,0"/>
+                                                    <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </Button.ContentTemplate>
+                                    </Button>
+                                </Grid>
+
+                                <!-- How Join plays: the runner, the name over your head and the search; or, before VI:MP is installed, how to get it -->
+                                <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                                    <Border x:Name="ServersInstallNotice" Style="{StaticResource SubPageCard}" Padding="22,18,22,18" Visibility="Collapsed">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource CompactPrimaryButton}" Content="Install VI:MP" VerticalAlignment="Center" Margin="16,0,0,0" Click="ServersInstall_Click"/>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Vimp}" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,16,0"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Install VI:MP to join these servers" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="VI:MP is the multiplayer mod these servers run. Install it once for a runner on the Mods page, then Join starts that runner's game on the server you pick." FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <Grid x:Name="ServersPlayBar" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Play on" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,0,6"/>
+                                            <ComboBox x:Name="ServersRunnerBox" Style="{StaticResource ModernComboBox}" Width="220" SelectionChanged="ServersRunner_SelectionChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                                            <TextBlock Text="Your name" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,0,6"/>
+                                            <TextBox x:Name="ServersNameBox" FlowDirection="LeftToRight" Style="{StaticResource ModernTextBox}" Width="200" MaxLength="32"
+                                                     ToolTip="The name over your head. Empty: VI:MP's own setting, else this PC's name." LostFocus="ServersName_LostFocus"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Search" Style="{StaticResource SettingsGroupLabel}" Margin="0,0,0,6"/>
+                                            <TextBox x:Name="ServersSearchBox" FlowDirection="LeftToRight" Style="{StaticResource ModernTextBox}" MaxWidth="360" HorizontalAlignment="Left" MinWidth="220" TextChanged="ServersSearch_TextChanged"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock x:Name="ServersJoinStatus" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <!-- One table: the column names once at the top, one row per server -->
+                                <Border Grid.Row="2" Style="{StaticResource FolderListCard}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Width="{Binding ActualWidth, ElementName=ServersList}" HorizontalAlignment="Left" Padding="20,14,14,12">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="3*"/>
+                                                    <ColumnDefinition Width="110"/>
+                                                    <ColumnDefinition Width="140"/>
+                                                    <ColumnDefinition Width="110"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Server" Style="{StaticResource SettingsGroupLabel}"/>
+                                                <TextBlock Grid.Column="1" Text="Players" Style="{StaticResource SettingsGroupLabel}"/>
+                                                <TextBlock Grid.Column="2" Text="Server version" Style="{StaticResource SettingsGroupLabel}"/>
+                                            </Grid>
+                                        </Border>
+                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="ServersList">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource FolderRow}">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="3*"/>
+                                                                    <ColumnDefinition Width="110"/>
+                                                                    <ColumnDefinition Width="140"/>
+                                                                    <ColumnDefinition Width="110"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                                    <WrapPanel>
+                                                                        <TextBlock FlowDirection="LeftToRight" Text="{Binding Name}" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                                        <Border Visibility="{Binding OfficialVisibility}" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="7,1,7,2" Margin="0,1,6,1" VerticalAlignment="Center">
+                                                                            <TextBlock Text="Official" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                                                        </Border>
+                                                                        <TextBlock Visibility="{Binding LockedVisibility}" Text="&#xE72E;" FontFamily="{DynamicResource Font.Icon}" FontSize="12" Foreground="{DynamicResource Text.Secondary}" VerticalAlignment="Center" ToolTip="Asks for a password"/>
+                                                                    </WrapPanel>
+                                                                    <TextBlock FlowDirection="LeftToRight" Text="{Binding Address}" Margin="0,3,0,0" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}"/>
+                                                                </StackPanel>
+                                                                <TextBlock FlowDirection="LeftToRight" Grid.Column="1" Text="{Binding PlayersText}" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center"/>
+                                                                <TextBlock FlowDirection="LeftToRight" Grid.Column="2" Text="{Binding VersionText}" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                                                <Button Grid.Column="3" Style="{StaticResource CompactPrimaryButton}" Content="Join" Tag="{Binding}" MinWidth="88" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Click="ServersJoin_Click"/>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <TextBlock x:Name="ServersEmptyText" Grid.Row="1" Visibility="Collapsed" Text="No servers are online right now." FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,40,0,0"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
                         </Grid>
                         <ContentControl x:Name="PortwatchHost" Grid.RowSpan="2" Visibility="Collapsed" Focusable="False"
                                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="0,0,0,4"/>

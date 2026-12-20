@@ -161,6 +161,8 @@ public partial class MainWindow : Window
         Loaded += (_, _) => UpdateTitleSection(HomeNavButton);
         Loaded += (_, _) => UpdatePlayTimeViews();
         Loaded += (_, _) => StartSaveBackupTimers();
+        Loaded += (_, _) => RefreshVimpState();   // Servers shows only once VI:MP is installed (MainWindow.Vimp.cs)
+        Activated += (_, _) => RefreshVimpState();   // ...also when it was installed from VI:MP's own launcher meanwhile
         UpdateRunnerLegendAndButtons(Selected);
 
         InitNewTags();
@@ -1529,6 +1531,7 @@ public partial class MainWindow : Window
         RuntimeView.Visibility = RuntimeNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (RuntimeNavButton.IsChecked == true) _ = RefreshRuntimePageAsync();
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
+        if (ModsNavButton.IsChecked == true && ModsServersTab.IsChecked == true) _ = OpenServersPageAsync();   // VI:MP's servers, a tab of Mods
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         LaunchView.Visibility = LaunchNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (LaunchNavButton.IsChecked == true) SyncPageRunnerStates();   // FoxHound and ReVIctory have no page of their own to refresh them

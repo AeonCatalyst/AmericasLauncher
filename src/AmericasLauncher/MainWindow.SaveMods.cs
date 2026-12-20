@@ -129,6 +129,7 @@ public partial class MainWindow
         RefreshModmeeState();
         RefreshVarIableState();
         RefreshSixmState();
+        RefreshVimpState();
         RefreshTrueKeysPanel();
         RefreshPandaMartPanel();
         RefreshJfPanel();
