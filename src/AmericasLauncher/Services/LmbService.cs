@@ -28,7 +28,6 @@ public static class LmbService
     public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
     public static string BinDir => Path.Combine(Root, "bin");
     public static string LauncherExe => Path.Combine(Root, "larp-launcher.exe");
-    public static string ConfigureScript => Path.Combine(Root, "configure.cmd");
     private static string VersionFile => Path.Combine(Root, "installed-version.txt");
 
     /// <summary>True when the files of a release are in place: larp-launcher.exe and the game exe in bin.</summary>

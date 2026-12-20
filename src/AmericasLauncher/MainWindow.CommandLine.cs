@@ -51,6 +51,7 @@ public partial class MainWindow
                 "s" or "series-s" or "seriess" => "s",
                 "ps5p" or "ps5-pro" => "ps5p",
                 "hepc" or "high-end-pc" => "hepc",
+                "low8" or "low-spec" => "low8",
                 _ => null
             };
             else if (arg is "--exit-on-close" or "-exit-on-close" or "/exit-on-close") _argExitOnClose = true;

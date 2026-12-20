@@ -116,7 +116,7 @@ public partial class MainWindow
         var path = LmbSettingsFile.Path;
         if (!File.Exists(path))
         {
-            LocBox.Show("The game's settings file is not there yet. Run Configure and start the game once.",
+            LocBox.Show("The game's settings file is not there yet. Start the game once with Launch Game.",
                 "Game settings", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -300,23 +300,22 @@ public partial class MainWindow
     /// <summary>The panel's Shortcut: a Desktop / Start menu shortcut that starts LMB for the console the panel shows.</summary>
     private void LmbShortcut_Requested(string selection)
     {
-        var console = selection switch { "X" => "x", "PS5P" => "ps5p", "HEPC" => "hepc", _ => "s" };
+        var console = selection switch { "X" => "x", "PS5P" => "ps5p", "LOW8" => "low8", "HEPC" => "hepc", _ => "s" };
         CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: false);   // the script waits for the game: no "running" moment
     }
 
     /// <summary>--play lmb [--console s|x|ps5p|hepc]: runs LMB's script for that console, or the console the panel last chose.</summary>
     private async Task PlayLmbFromCommandLineAsync()
     {
-        var selection = _argConsole switch { "x" => "X", "s" => "S", "ps5p" => "PS5P", "hepc" => "HEPC", _ => LmbPanel.LmbSelection() };
-        var script = Path.Combine(LmbService.Root, LmbPanel.ScriptFor(selection));
-        if (!LmbService.IsInstalled || !File.Exists(script))
+        var selection = _argConsole switch { "x" => "X", "s" => "S", "ps5p" => "PS5P", "low8" => "LOW8", "hepc" => "HEPC", _ => LmbPanel.LmbSelection() };
+        if (!LmbService.IsInstalled)
         {
             CommandLineProblem("Larp More Better is not installed. Install it on the Larp Based page first.");
             return;
         }
         _argGameStarted = true;
         Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
-        var code = await LmbProcess.RunAsync(script, "", LmbService.Root, Log, "The game has closed.");
+        var code = await LmbProcess.RunAsync(LmbService.LauncherExe, $"--play --profile \"{LmbPanel.ProfileFor(selection)}\"", LmbService.Root, Log, "The game has closed.");
         Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
         CommandLineGameEnded();
     }

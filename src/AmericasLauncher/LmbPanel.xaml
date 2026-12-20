@@ -55,7 +55,7 @@
                                 <StackPanel x:Name="BannerText" DockPanel.Dock="Bottom" HorizontalAlignment="Left" MaxWidth="680">
                                     <TextBlock Text="Larp More Better" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}"
                                                FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Launch with Series S or Series X, get the runtime files, install or update."
+                                    <TextBlock Text="Pick a preset, get the runtime files, install or update, then Launch Game."
                                                FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.BodyMuted}"
                                                TextWrapping="Wrap" MaxWidth="470" Margin="0,4,0,0"/>
                                 </StackPanel>
@@ -66,9 +66,9 @@
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="Console" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                    <Grid Width="420" Height="44" HorizontalAlignment="Left">
+                                    <Grid Width="500" Height="44" HorizontalAlignment="Left">
                                         <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
-                                        <Border CornerRadius="18" Width="99" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left"
+                                        <Border CornerRadius="18" Width="94" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left"
                                                 Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
                                             <Border.RenderTransform>
                                                 <TranslateTransform x:Name="ThumbOffset" X="0"/>
@@ -80,6 +80,7 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                                 <Button x:Name="SeriesSButton" Grid.Column="0" Background="Transparent" BorderThickness="0"
                                                         Foreground="{DynamicResource Text.OnAccent}" Content="Series S" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="SeriesS_Click"/>
@@ -87,8 +88,10 @@
                                                         Foreground="{DynamicResource Text.OnAccent}" Content="Series X" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="SeriesX_Click"/>
                                                 <Button x:Name="Ps5ProButton" Grid.Column="2" Background="Transparent" BorderThickness="0"
                                                         Foreground="{DynamicResource Text.OnAccent}" Content="PS5 Pro" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="Ps5Pro_Click"/>
-                                                <Button x:Name="HighEndPcButton" Grid.Column="3" Background="Transparent" BorderThickness="0"
-                                                        Foreground="{DynamicResource Text.OnAccent}" Content="High-End-PC" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="HighEndPc_Click"/>
+                                                <Button x:Name="LowSpecButton" Grid.Column="3" Background="Transparent" BorderThickness="0"
+                                                        Foreground="{DynamicResource Text.OnAccent}" Content="Low-Spec 8GB" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="LowSpec_Click"/>
+                                                <Button x:Name="HighEndPcButton" Grid.Column="4" Background="Transparent" BorderThickness="0"
+                                                        Foreground="{DynamicResource Text.OnAccent}" Content="High-End PC" FontWeight="SemiBold" FontSize="12" Cursor="Hand" Click="HighEndPc_Click"/>
                                         </Grid>
                                     </Grid>
                                 </StackPanel>

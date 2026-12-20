@@ -61,30 +61,27 @@ public partial class LmbPanel : UserControl
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "S"; }
     }
 
-    /// <summary>The thumb's position: four slots, 105 px each.</summary>
+    /// <summary>The thumb's position: five slots, 100 px each.</summary>
     private static double SlotOffset(string selection) => selection switch
     {
-        "X" => 105,
-        "PS5P" => 210,
-        "HEPC" => 315,
+        "X" => 100,
+        "PS5P" => 200,
+        "LOW8" => 300,
+        "HEPC" => 400,
         _ => 0
     };
 
-    internal static string ScriptFor(string selection) => selection switch
-    {
-        "X" => "series-x.cmd",
-        "PS5P" => "ps5-pro.cmd",
-        "HEPC" => "high-end-pc.cmd",
-        _ => "series-s.cmd"
-    };
-
-    internal static string LabelFor(string selection) => selection switch
+    /// <summary>The preset name larp-launcher.exe takes after --profile.</summary>
+    internal static string ProfileFor(string selection) => selection switch
     {
         "X" => "Series X",
         "PS5P" => "PS5 Pro",
-        "HEPC" => "High-End-PC",
+        "LOW8" => "Low-Spec 8GB",
+        "HEPC" => "High-End PC",
         _ => "Series S"
     };
+
+    internal static string LabelFor(string selection) => ProfileFor(selection);
 
     private static void LmbSaveSelection(string selection)
     {
@@ -164,17 +161,7 @@ public partial class LmbPanel : UserControl
     {
         Say($"Installing v{release.Version}...");
         await LmbService.InstallAsync(_http, release, Say);
-        Say($"Installed v{release.Version}. Configure opens now.");
-        var game = _gameFolder();
-        if (string.IsNullOrWhiteSpace(game) || !Directory.Exists(game))
-        {
-            LocBox.Show("Set your Game Folder in the launcher settings first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        Say("Configuring with the Game Folder...");
-        var code = await LmbProcess.RunAsync(LmbService.ConfigureScript, $"-GameDir \"{game}\"", LmbService.Root, Say,
-            "Configure is done. You can start the game now with Launch Game.");
-        Say(code == 0 ? "Configure finished." : $"Configure ended with exit code {code}.");
+        Say($"Installed v{release.Version}. Pick a preset, then Launch Game.");
     }
 
     private void SeriesS_Click(object sender, RoutedEventArgs e) => SetSelection("S");
@@ -182,6 +169,8 @@ public partial class LmbPanel : UserControl
     private void SeriesX_Click(object sender, RoutedEventArgs e) => SetSelection("X");
 
     private void Ps5Pro_Click(object sender, RoutedEventArgs e) => SetSelection("PS5P");
+
+    private void LowSpec_Click(object sender, RoutedEventArgs e) => SetSelection("LOW8");
 
     private void HighEndPc_Click(object sender, RoutedEventArgs e) => SetSelection("HEPC");
 
@@ -194,14 +183,14 @@ public partial class LmbPanel : UserControl
 
     private void Launch_Click(object sender, RoutedEventArgs e) => _ = Run(async () =>
     {
-        var script = Path.Combine(LmbService.Root, ScriptFor(_selection));
-        if (!File.Exists(script))
+        if (!LmbService.IsInstalled)
         {
             LocBox.Show("Install Larp More Better first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         Say("Launching " + LabelFor(_selection) + "...");
-        var code = await LmbProcess.RunAsync(script, "", LmbService.Root, Say, "The game has closed.");
+        var code = await LmbProcess.RunAsync(LmbService.LauncherExe, $"--play --profile \"{ProfileFor(_selection)}\"",
+            LmbService.Root, Say, "The game has closed.");
         Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     });
 
