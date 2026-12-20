@@ -97,6 +97,7 @@ public partial class MainWindow
     {
         Opened("vodkasettings");   // the New badge beside the button goes away once it is opened
         var profile = Selected is { } selected && IsVodka(selected) ? selected : _profiles.FirstOrDefault(IsVodkaOnly);
+        var log = _runnerLogs.WriterFor(VodkaKey(profile));
         var redirected = RedirectedVodkaRoot(profile);
         var path = VodkaGameSettingsPath;
         if (path == null)
@@ -138,7 +139,7 @@ public partial class MainWindow
                 if (_config.Resolution.GetValueOrDefault(VodkaKey(Selected), "default") == value) return;
                 _config.Resolution[VodkaKey(Selected)] = value;
                 _configService.Save(_config);
-                Log($"Vodka resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
+                log($"Resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
             };
             stack.Children.Add(resolution);
         }
@@ -169,7 +170,7 @@ public partial class MainWindow
                     try { CnfIni.Save(path, section, key, value, stored); stored = value; return true; }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
                     {
-                        Log($"Game settings: {ex.Message}");
+                        log($"Game settings: {ex.Message}");
                         return false;
                     }
                 }
@@ -219,7 +220,7 @@ public partial class MainWindow
                 if (!string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
                     || !string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)) return;
                 try { WriteGameValue(path, setting.Key, value); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log($"Game settings: {ex.Message}"); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log($"Game settings: {ex.Message}"); }
             };
             stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
             stack.Children.Add(box);

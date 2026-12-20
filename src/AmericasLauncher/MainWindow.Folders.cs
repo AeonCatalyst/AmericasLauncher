@@ -55,7 +55,7 @@ public partial class MainWindow
         }
         setFolder(target, moved);
         _configService.Save(_config);
-        UpdateNvidiaState();
+        UpdateDarnerState();
         UpdateReVIctoryState();
         RefreshLocationBars();
     }

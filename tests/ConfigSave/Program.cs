@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Text.Json;
 using AmericasLauncher.Services;
 
 var root = Path.Combine(Path.GetTempPath(), "AmericasLauncher-ConfigSave-" + Guid.NewGuid().ToString("N"));
@@ -49,7 +50,26 @@ try
     var temps = Directory.GetFiles(root, "*.tmp");
     Assert(temps.Length == 0, $"leftover temp files: {temps.Length}");
 
-    Console.WriteLine("Config save atomic replace, retry, and fallback checks passed.");
+    File.WriteAllText(configPath, """
+        {
+          "NvidiaFolder": "D:\\Darner", "NvidiaTag": "v1",
+          "SelectedRunnerId": "nvidia", "OneClickRunnerId": "nvidia", "SteamRunnerId": "nvidia",
+          "FavoriteRunnerIds": ["vodka", "nvidia"], "SeenNewTags": ["runner:nvidia"],
+          "PlayTime": {"nvidia": {"Seconds": 123}}, "GameStarts": {"nvidia": 3},
+          "RunnerGpu": {"vodka": "nvidia"}, "ConsoleMode": {"nvidia": "s", "darner": "x"}
+        }
+        """);
+    var config = ConfigService.TryRead(configPath) ?? throw new Exception("Could not load legacy config");
+    Assert(config.DarnerFolder == @"D:\Darner" && config.DarnerTag == "v1", "Darner install");
+    Assert(config.SelectedRunnerId == "darner" && config.OneClickRunnerId == "darner" && config.SteamRunnerId == "darner",
+        "Darner selections");
+    Assert(config.FavoriteRunnerIds is ["vodka", "darner"] && config.SeenNewTags is ["runner:darner"], "Darner cards");
+    Assert(config.PlayTime["darner"].Seconds == 123 && config.GameStarts["darner"] == 3, "Darner history");
+    Assert(config.RunnerGpu["vodka"] == "nvidia" && config.ConsoleMode["darner"] == "x", "GPU and existing values preserved");
+    var saved = JsonSerializer.Serialize(config);
+    Assert(!saved.Contains("NvidiaFolder") && !saved.Contains("NvidiaTag") && saved.Contains("DarnerFolder"),
+        "write only the new Darner fields");
+    Console.WriteLine("Config save, retry, fallback and Darner migration checks passed.");
 }
 finally
 {

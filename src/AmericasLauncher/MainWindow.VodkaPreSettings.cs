@@ -24,7 +24,11 @@ public partial class MainWindow
     private void VodkaPreSettings_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } profile || !IsVodka(profile)) return;
+        ShowVodkaPreSettings(profile);
+    }
 
+    private void ShowVodkaPreSettings(RunnerProfile profile)
+    {
         var win = NewDialog("Use Pre-Settings - " + profile.Name, 500, 250);
         var status = Txt("Choose your graphics card. The runtime files, launch options and game settings are set for it.",
             13, "Text.Body");
@@ -66,6 +70,7 @@ public partial class MainWindow
 
     private async Task ApplyPreSettingsAsync(Window owner, RunnerProfile profile, bool nvidia, TextBlock status, Action<bool> setBusy)
     {
+        var log = _runnerLogs.WriterFor(profile.Id);
         setBusy(true);
         try
         {
@@ -98,8 +103,8 @@ public partial class MainWindow
             {
                 status.Text = "Setting up Pre-Settings. Applying the NVIDIA profile…";
                 try { status.Text = await ApplyVodkaProfileAsync(owner, profile); }
-                catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) { Log("Pre-settings: NVIDIA profile cancelled."); }
-                catch (Exception ex) { Log("Pre-settings: NVIDIA profile was not applied: " + ex.Message); }
+                catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) { log("Pre-settings: NVIDIA profile cancelled."); }
+                catch (Exception ex) { log("Pre-settings: NVIDIA profile was not applied: " + ex.Message); }
             }
 
             // 4. Game settings (settings.ini): now if the file exists, otherwise as soon as the game creates it.
@@ -122,13 +127,13 @@ public partial class MainWindow
             }
             else
             {
-                StartPreSettingsWait(path, values, Confirmed);
+                StartPreSettingsWait(path, values, Confirmed, log);
                 status.Text = "Setup complete. Start the game once: its graphics settings are written as soon as the game creates its settings file.";
             }
         }
         catch (Exception ex)
         {
-            Log("ERROR: Pre-settings: " + ex.Message);
+            log("ERROR: Pre-settings: " + ex.Message);
             status.Text = "Pre-Settings did not finish: " + ex.Message;
         }
         finally
@@ -187,15 +192,15 @@ public partial class MainWindow
         foreach (var (key, value) in values) WriteGameValue(path, key, value);
     }
 
-    private void StartPreSettingsWait(string path, Dictionary<string, string> values, Func<bool, bool> confirmed)
+    private void StartPreSettingsWait(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log)
     {
         _preSettingsWait?.Cancel();
         var cts = new System.Threading.CancellationTokenSource();
         _preSettingsWait = cts;
-        _ = WaitForPreSettingsFileAsync(path, values, confirmed, cts.Token);
+        _ = WaitForPreSettingsFileAsync(path, values, confirmed, log, cts.Token);
     }
 
-    private async Task WaitForPreSettingsFileAsync(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, System.Threading.CancellationToken token)
+    private async Task WaitForPreSettingsFileAsync(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log, System.Threading.CancellationToken token)
     {
         try
         {
@@ -212,7 +217,7 @@ public partial class MainWindow
                 try
                 {
                     WritePreSettingsValues(path, values);
-                    Log("Pre-settings: the graphics settings are written to the game's settings.ini.");
+                    log("Pre-settings: the graphics settings are written to the game's settings.ini.");
                     return;
                 }
                 catch (IOException) when (attempt < 15)
@@ -225,7 +230,7 @@ public partial class MainWindow
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log("Pre-settings: could not write settings.ini: " + ex.Message);
+            log("Pre-settings: could not write settings.ini: " + ex.Message);
         }
     }
 }

@@ -8,17 +8,17 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using AmericasLauncher.Controls;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-/// <summary>The Larp Based panel for Larp More Better (LMB): its actions, the Series switch and the log.</summary>
+/// <summary>The Larp Based panel for Larp More Better (LMB): its actions, the Series switch.</summary>
 public partial class LmbPanel : UserControl
 {
     private readonly Func<string> _gameFolder;
     private readonly HttpClient _http;
     private readonly Func<List<LmbService.Release>, LmbService.Release?> _pickVersion;
+    private readonly RunnerLog _log;
     private bool _busy;
     /// <summary>The selected console: "S", "X", "PS5P" or "HEPC" (the file lmb-series.txt).</summary>
     private string _selection = "S";
@@ -28,10 +28,11 @@ public partial class LmbPanel : UserControl
 
     public bool IsBusy => _busy;
 
-    public LmbPanel(ImageSource? cover, Func<string> gameFolder, HttpClient http,
-        Func<List<LmbService.Release>, LmbService.Release?> pickVersion)
+    internal LmbPanel(ImageSource? cover, Func<string> gameFolder, HttpClient http,
+        Func<List<LmbService.Release>, LmbService.Release?> pickVersion, RunnerLog log)
     {
         InitializeComponent();
+        _log = log;
         _gameFolder = gameFolder;
         _http = http;
         _pickVersion = pickVersion;
@@ -43,9 +44,10 @@ public partial class LmbPanel : UserControl
 
         ShowState();
         _ = RefreshLatestAsync();
-        Say(LmbService.IsInstalled
-            ? "Ready. Launch Game starts the selected console."
-            : "Not installed yet. Press Install to download Larp More Better.");
+        if (log.IsEmpty)
+            Say(LmbService.IsInstalled
+                ? "Ready. Launch Game starts the selected console."
+                : "Not installed yet. Press Install to download Larp More Better.");
     }
 
     private static string SeriesFile => Path.Combine(
@@ -93,13 +95,7 @@ public partial class LmbPanel : UserControl
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private void Say(string line) => Dispatcher.BeginInvoke(new Action(() => LogBox.AppendLines(new[] { line })));
-
-    /// <summary>Raised when the Export (copy or save the log) button is pressed; the window owns that dialog.</summary>
-    public event Action? ExportRequested;
-
-    /// <summary>The log box, for the export dialog.</summary>
-    public AnsiLogBox Output => LogBox;
+    private void Say(string line) => _log.Write(line);
 
     private void ShowState()
     {
@@ -291,26 +287,6 @@ public partial class LmbPanel : UserControl
     }
 
     private void Github_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(LmbService.PageUrl);
-
-    private void LogInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        if (e.Key != System.Windows.Input.Key.Enter) return;
-        e.Handled = true;
-        SendLogInput();
-    }
-
-    private void LogInputSend_Click(object sender, RoutedEventArgs e) => SendLogInput();
-
-    private void SendLogInput()
-    {
-        var text = LogInputBox.Text;
-        LogInputBox.Clear();
-        if (string.IsNullOrWhiteSpace(text)) return;
-        Say("> " + text);
-        if (!LmbProcess.SendLine(text)) Say("(Nothing is running that can receive this.)");
-    }
-
-    private void LogExport_Click(object sender, RoutedEventArgs e) => ExportRequested?.Invoke();
 
     /// <summary>Raised when Game Settings is pressed; the window owns the settings dialog.</summary>
 

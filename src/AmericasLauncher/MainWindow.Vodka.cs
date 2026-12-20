@@ -79,7 +79,7 @@ public partial class MainWindow
     /// </summary>
     private void ApplyActionButtons(RunnerProfile? profile)
     {
-        DarnerActionDock.Visibility = profile != null && IsNvidiaProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
+        DarnerActionDock.Visibility = profile != null && IsDarnerProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         VodkaConsolePanel.Visibility = IsVodka(profile) || IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
@@ -203,6 +203,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (Selected is not { } profile) return;
+        var log = _runnerLogs.WriterFor(profile.Id);
         IReadOnlyList<VodkaSource.ReleaseTag> tags;
         try
         {
@@ -210,13 +211,13 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log("[!!] Could not read the releases from GitHub: " + ex.Message);
+            log("[!!] Could not read the releases from GitHub: " + ex.Message);
             return;
         }
         if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
         if (tags.Count == 0)
         {
-            Log($"[!!] {profile.Name} has no published release yet.");
+            log("[!!] No release has been published yet.");
             return;
         }
         var picked = PickVodkaVersion(tags, VodkaSource.ReadState(RunnerService.SourceDir(profile)).Tag);
@@ -292,22 +293,23 @@ public partial class MainWindow
     private async Task RunVodkaSourceAsync(RunnerProfile profile, string channel, string? version)
     {
         if (Selected != profile || !RunnerService.IsChannelRunner(profile) || Progress.IsIndeterminate || _launchCts != null) return;
+        var log = _runnerLogs.WriterFor(profile.Id);
         var state = VodkaSource.ReadState(RunnerService.SourceDir(profile));
         if (channel == VodkaSource.Version && RunnerService.HasSource(profile)
             && state.Channel == VodkaSource.Version
             && string.Equals(state.Tag, version, StringComparison.OrdinalIgnoreCase))
         {
             // Same release already on disk: nothing to download. A newer release still shows up as an update.
-            Log($"No update: {version} is already the selected version.");
+            log($"No update: {version} is already the selected version.");
             return;
         }
         SetBusy(true);
         try
         {
-            var ok = await _runners.UpdateVodkaSourceAsync(profile, channel, Log, version: version);
+            var ok = await _runners.UpdateVodkaSourceAsync(profile, channel, log, version: version);
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
-            if (!ok) Log("Source update did not finish. Check the messages above.");
+            if (!ok) log("Source update did not finish. Check the messages above.");
 
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
@@ -315,7 +317,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log("ERROR: " + ex.Message);
+            log("ERROR: " + ex.Message);
         }
         finally
         {
@@ -427,10 +429,11 @@ public partial class MainWindow
     /// <summary>Writes (or, when turning PS5 Pro off, clears) the PS5 Pro settings in VODKA's settings.ini.</summary>
     private void ApplyVodkaProSettings(RunnerProfile profile, bool on)
     {
+        var log = _runnerLogs.WriterFor(profile.Id);
         var path = VodkaSettingsFile(profile);
         if (path == null || !File.Exists(path))
         {
-            Log("PS5 Pro: VODKA's settings.ini is not there yet. Start the game once with VODKA, then choose PS5 Pro again.");
+            log("PS5 Pro: settings.ini is missing. Start the game once, then choose PS5 Pro again.");
             return;
         }
         var text = File.ReadAllText(path);
@@ -439,30 +442,32 @@ public partial class MainWindow
             if (on) WriteGameValue(path, key, pro);
             else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, "default");
         }
-        Log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
+        log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
     }
 
     /// <summary>Series S / Series X / PS5 Pro for VODKA. PS5 Pro is saved as "pro" and starts with --console series-x.</summary>
     private void VodkaConsole3_Click(object sender, RoutedEventArgs e)
     {
+        if (Selected is not { } profile) return;
         var mode = (sender as FrameworkElement)?.Tag as string ?? "s";
-        var previous = SavedVodkaConsole(Selected);
-        _config.ConsoleMode[VodkaKey(Selected)] = mode;
+        var previous = SavedVodkaConsole(profile);
+        _config.ConsoleMode[VodkaKey(profile)] = mode;
         _configService.Save(_config);
         ApplyVodkaConsole3(mode);
-        if (previous == "pro" && mode != "pro") ApplyVodkaProSettings(Selected, on: false);
-        Log($"Vodka console: {(mode == "pro" ? "PS5 Pro (Series X with the PS5 Pro settings)" : mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
+        if (previous == "pro" && mode != "pro") ApplyVodkaProSettings(profile, on: false);
+        _runnerLogs.Get(profile.Id).Write($"Console: {(mode == "pro" ? "PS5 Pro (Series X with the PS5 Pro settings)" : mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>
     private void VodkaConsole_Click(object sender, RoutedEventArgs e)
     {
+        if (Selected is not { } profile) return;
         var mode = ReferenceEquals(sender, VodkaSeriesXButton) ? "x" : "s";
-        _config.ConsoleMode[VodkaKey(Selected)] = mode;
+        _config.ConsoleMode[VodkaKey(profile)] = mode;
         _configService.Save(_config);
         ApplyVodkaConsoleThumb(mode == "s");
-        if (IsBogdy(Selected)) BogdyPackage.SaveConsole(BogdyPackage.PictureMode(mode == "s"));
-        Log($"Vodka console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
+        if (IsBogdy(profile)) BogdyPackage.SaveConsole(BogdyPackage.PictureMode(mode == "s"));
+        _runnerLogs.Get(profile.Id).Write($"Console: {(mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 
     /// <summary>Gold while no runtime file is downloaded yet, the normal grey once at least one is.</summary>
@@ -567,7 +572,7 @@ public partial class MainWindow
         if (!ConfirmVodkaProfile(owner, exe, false, profile.Name)) return "Cancelled.";
         var dir = Path.GetDirectoryName(exe)!;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        var code = await ProcessRunner.RunAsync(exe, "nvprofile", dir, Log, timeout.Token);
+        var code = await ProcessRunner.RunAsync(exe, "nvprofile", dir, _runnerLogs.WriterFor(profile.Id), timeout.Token);
         if (code == 2 && ConfirmVodkaProfile(owner, exe, true, profile.Name) && VodkaProfileExe(profile) == exe)
         {
             var start = new ProcessStartInfo(exe, "nvprofile") { WorkingDirectory = dir, UseShellExecute = true, Verb = "runas" };
@@ -602,6 +607,7 @@ public partial class MainWindow
 
     private void ShowVodkaRuntimeDialog(RunnerProfile profile)
     {
+        var log = _runnerLogs.WriterFor(profile.Id);
         var win = NewDialog("Runtime - " + profile.Name, 700, 600);
         var exeName = Path.GetFileName(RunnerService.ExePath(profile));
         var rows = new StackPanel();
@@ -655,12 +661,12 @@ public partial class MainWindow
                 var dest = IsBogdy(profile) ? VodkaOutputDir(profile) : null;
                 var scriptProfile = IsBogdy(profile) ? (RuntimeVodkaProfile() ?? profile) : profile;
                 var ok = await DownloadVodkaRuntimesAsync(scriptProfile, keys, line =>
-                    win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)), dest);
+                    win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)), dest, profile.Id);
                 status.Text = ok ? $"Done. The runtime files are next to {exeName}." : "Did not finish. Check the log.";
             }
             catch (Exception ex)
             {
-                Log("ERROR: " + ex.Message);
+                log("ERROR: " + ex.Message);
                 status.Text = ex.Message;
             }
             finally
@@ -736,7 +742,7 @@ public partial class MainWindow
 
             // The same pack the install step copies (RunnerService): target\shader-replace -> beside vodka.exe
             var dir = RunnerService.SourceDir(profile);
-            var ok = VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, Log);
+            var ok = VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log);
             status.Text = ok ? $"Shader Replace: the pack is installed next to {exeName}." : "Shader Replace did not finish. Check the log.";
         };
 
@@ -782,7 +788,8 @@ public partial class MainWindow
         if (dir != null && File.Exists(Path.Combine(dir, d3d12.Marker))) return true;
         if (_vodkaD3D12Downloading) return false;   // a second click while it downloads
 
-        Log($"Vodka needs the {d3d12.Label} next to vodka.exe, and it is missing. Downloading it before the game starts...");
+        var log = _runnerLogs.WriterFor(profile.Id);
+        log($"The {d3d12.Label} is missing next to vodka.exe. Downloading it before the game starts...");
         _vodkaD3D12Downloading = true;
         try
         {
@@ -791,7 +798,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log("ERROR: " + ex.Message);
+            log("ERROR: " + ex.Message);
         }
         finally
         {
@@ -799,15 +806,22 @@ public partial class MainWindow
             UpdateRuntimeButtonColor(profile);
         }
 
-        Log($"Vodka was not started: it cannot run without the {d3d12.Label}. Click 'Runtime' and install it.");
+        log($"Launch failed. Install the {d3d12.Label} in 'Runtime' before starting the game.");
         return false;
     }
 
     /// <summary>Runs the repository's get-runtimes.ps1 for the given components, into the folder of vodka.exe.</summary>
-    private async Task<bool> DownloadVodkaRuntimesAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination = null)
+    private async Task<bool> DownloadVodkaRuntimesAsync(RunnerProfile profile, string[] keys, Action<string> show, string? destination = null, string? targetId = null)
     {
+        // The script can come from Vodka even when the files belong to another runner.
+        var write = _runnerLogs.WriterFor(targetId ?? profile.Id);
+        void Report(string line)
+        {
+            write(line);
+            show(line);
+        }
         _runtimeDownloads++;
-        try { return await RunVodkaRuntimeDownloadAsync(profile, keys, log, destination); }
+        try { return await RunVodkaRuntimeDownloadAsync(profile, keys, Report, destination); }
         finally { _runtimeDownloads--; }
     }
 
@@ -824,7 +838,7 @@ public partial class MainWindow
             var vodka = _profiles.FirstOrDefault(p => p.Id == "vodka");
             if (vodka == null || !File.Exists(Path.Combine(RunnerService.SourceDir(vodka), "scripts", "get-runtimes.ps1")))
             {
-                log("[!!] VIctory - Bogdy: DLSS, Streamline and MFG need their download script, which is not in the VIctory - Bogdy package yet.");
+                log("[!!] DLSS, Streamline and MFG require Vodka's scripts/get-runtimes.ps1. Download the Vodka source first.");
                 return false;
             }
             return await RunVodkaRuntimeDownloadAsync(vodka, nvidia, log, BogdyPackage.Root) && ok;
@@ -836,7 +850,7 @@ public partial class MainWindow
             var nrDir = destination ?? VodkaOutputDir(profile);
             if (nrDir == null)
             {
-                log(IsBogdy(profile) ? "[!!] VIctory - Bogdy is not installed. Click Install / Update first." : "[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+                log(MissingRuntimeSource);
                 return false;
             }
             log($"=== Runtime: {DlssNeuralRendering.Key} into {nrDir} ===");
@@ -852,8 +866,7 @@ public partial class MainWindow
         {
             var output = destination ?? VodkaOutputDir(profile);
             if (output == null) return false;
-            return await VodkaShaderPack.InstallRdnaAsync(source, output,
-                line => { Log(line); log(line); }, CancellationToken.None);
+            return await VodkaShaderPack.InstallRdnaAsync(source, output, log, CancellationToken.None);
         }
 
         var script = Path.Combine(source, "scripts", "get-runtimes.ps1");
@@ -863,7 +876,7 @@ public partial class MainWindow
         // Only Vodka itself has no destination, and it needs its source anyway.
         if (destination == null && !File.Exists(script))
         {
-            log(IsBogdy(profile) ? "[!!] VIctory - Bogdy is not installed. Click Install / Update first." : "[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+            log(MissingRuntimeSource);
             return false;
         }
         var folder = Path.Combine(Path.GetTempPath(), "AmericasLauncher-runtime-script-" + Guid.NewGuid().ToString("N"));
@@ -890,10 +903,10 @@ public partial class MainWindow
             var ok = known.Length == 0 || await RunRuntimeScriptAsync(profile, script, folder, known, log, destination);
             if (IsVodkaOnly(profile) || RuntimeVodkaProfile() is not { } vodka || (destination ?? VodkaOutputDir(profile)) is not { } target)
             {
-                log($"[!!] {profile.Name} has no download for {string.Join(", ", unknown)}.");
+                log($"[!!] No download available for {string.Join(", ", unknown)}.");
                 return false;
             }
-            log($"{profile.Name} has no download for {string.Join(", ", unknown)}. Using Vodka's...");
+            log($"Using Vodka's script to download {string.Join(", ", unknown)}...");
             return await RunVodkaRuntimeDownloadAsync(vodka, unknown, log, target) && ok;
         }
         finally
@@ -911,18 +924,20 @@ public partial class MainWindow
         return RuntimeScript.Unknown(text, keys).Length > 0;
     }
 
+    private const string MissingRuntimeSource =
+        "[!!] Download the source first. Pick 'Install Stable' in the 'Install Source' menu.";
+
     private async Task<bool> RunRuntimeScriptAsync(RunnerProfile profile, string script, string workingDirectory, string[] keys,
         Action<string> log, string? destination)
     {
         var dir = destination ?? VodkaOutputDir(profile);
         if (dir == null)
         {
-            log(IsBogdy(profile) ? "[!!] VIctory - Bogdy is not installed. Click Install / Update first." : "[!!] Vodka's source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.");
+            log(MissingRuntimeSource);
             return false;
         }
 
-        if (!await RuntimeScript.RunAsync(script, workingDirectory, dir, keys,
-                line => { Log(line); log(line); }, CancellationToken.None))
+        if (!await RuntimeScript.RunAsync(script, workingDirectory, dir, keys, log, CancellationToken.None))
             return false;
 
         log(destination == null ? "[ok] Runtime files are next to vodka.exe." : "[ok] Downloaded and verified.");

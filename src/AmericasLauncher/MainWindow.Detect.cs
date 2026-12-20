@@ -47,7 +47,7 @@ public partial class MainWindow
             }
             catch { /* a folder or release record that cannot be read: that runner is not watched */ }
         }
-        Add("nvidia", "Darner", () => NvidiaExe);
+        Add("darner", "Darner", () => DarnerExe);
         Add("revictory", "ReVIctory", () => ReVIctoryExe);
         foreach (var cnf in Enum.GetValues<CnfRunner>())
             Add(PlayKey(cnf), CnfDisplayName(cnf), () => Path.Combine(CnfFolderFor(cnf), "bin", "larp.exe"));

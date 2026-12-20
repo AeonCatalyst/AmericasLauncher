@@ -71,24 +71,23 @@ public partial class MainWindow
         if (_lmbPanel == null) return true;
         if (_lmbPanel.IsBusy) { LmbBusyNotice(); return false; }
         _lmbPanel = null;
-        if (CnfLmbHost != null) { CnfLmbHost.Content = null; CnfLmbHost.Visibility = Visibility.Collapsed; }
-        if (CnfDetailScroll != null) CnfDetailScroll.Visibility = Visibility.Visible;
+        CnfLmbHost.Content = null;
+        UpdateRunnerView();
         RefreshLmbCard();
         return true;
     }
 
     private void ShowLmbPanel()
     {
-        if (CnfLmbHost == null || CnfDetailScroll == null) return;
-        var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion);
+        if (CnfLmbHost == null) return;
+        var log = _runnerLogs.Get("lmb");
+        var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion, log);
         panel.StateChanged += RefreshLmbCard;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
         panel.ShortcutRequested += LmbShortcut_Requested;
-        panel.ExportRequested += () => ExportLog_Click(new System.Windows.Controls.Button { Tag = panel.Output }, new RoutedEventArgs());
         _lmbPanel = panel;
-        CnfDetailScroll.Visibility = Visibility.Collapsed;
         CnfLmbHost.Content = panel;
-        CnfLmbHost.Visibility = Visibility.Visible;
+        UpdateRunnerView();
         RefreshLmbCard();
     }
 
@@ -229,7 +228,11 @@ public partial class MainWindow
             var command = $"& {Q(script)} -Destination {Q(destination)} -Components {list}";
             return await ProcessRunner.RunAsync("powershell.exe",
                 $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"",
-                LmbService.Root, line => win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)));
+                LmbService.Root, line =>
+                {
+                    _runnerLogs.Get("lmb").Write(line);
+                    win.Dispatcher.BeginInvoke(new Action(() => status.Text = line));
+                });
         }
 
         // The MFG-Unlocker is fetched by the same script into a staging folder, and only its DLL is kept, in mods.
@@ -338,7 +341,7 @@ public partial class MainWindow
         CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: false);   // the script waits for the game: no "running" moment
     }
 
-    /// <summary>--play lmb [--console s|x|ps5p|hepc]: runs LMB's script for that console, or the console the panel last chose.</summary>
+    /// <summary>--play lmb starts larp-launcher.exe with the requested preset or the last selection on the LMB card.</summary>
     private async Task PlayLmbFromCommandLineAsync()
     {
         var selection = _argConsole switch { "x" => "X", "s" => "S", "ps5p" => "PS5P", "low8" => "LOW8", "hepc" => "HEPC", _ => LmbPanel.LmbSelection() };
@@ -348,9 +351,10 @@ public partial class MainWindow
             return;
         }
         _argGameStarted = true;
-        Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
-        var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), Log, "The game has closed.");
-        Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
+        var lmbLog = _runnerLogs.WriterFor("lmb");
+        lmbLog($"Launching {LmbPanel.LabelFor(selection)}...");
+        var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), lmbLog, "The game has closed.");
+        lmbLog(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
         CommandLineGameEnded();
     }
 
@@ -364,8 +368,9 @@ public partial class MainWindow
         }
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
         var selection = LmbPanel.LmbSelection();
-        Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
-        var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), Log, "The game has closed.");
-        Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
+        var lmbLog = _runnerLogs.WriterFor("lmb");
+        lmbLog($"Launching {LmbPanel.LabelFor(selection)}...");
+        var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), lmbLog, "The game has closed.");
+        lmbLog(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     }
 }

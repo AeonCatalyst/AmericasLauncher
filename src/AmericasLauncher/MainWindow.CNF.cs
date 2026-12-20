@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-2.0-only
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -65,7 +64,6 @@ public partial class MainWindow
     private string? _cnfLatestUpdateUrl;
     private Action<string>? _cnfSend;
     private CancellationTokenSource? _cnfCts;
-    private readonly ConcurrentQueue<string> _cnfLogQueue = new();
 
     /// <summary>The folder the user chose or moved CNF to. Empty means the default folder.</summary>
     internal static string CnfFolderOverride = "";
@@ -195,8 +193,6 @@ public partial class MainWindow
         }
         return !a.Value.Pre && b.Value.Pre;
     }
-
-    private void CnfLog(string msg) => _cnfLogQueue.Enqueue(msg);
 
     private void UpdateCnfState()
     {
@@ -355,7 +351,7 @@ public partial class MainWindow
 
     private void CnfCardOriginal_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
 
-    /// <summary>Vodka is listed on this page (not in Launch). Its panel is the Launch detail, moved here while shown.</summary>
+    /// <summary>True when a Vodka family card on Larp Based uses the shared profile actions and log.</summary>
     private bool _vodkaOnCnf;
 
     private void CnfCardVodka_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka", sender, e);
@@ -390,13 +386,10 @@ public partial class MainWindow
         VersionOpened();
     }
 
-    /// <summary>
-    /// Moves the Launch detail panel (banner, actions, log) into the Larp Based Runners page and back. Vodka is in the
-    /// runner list only while it is shown here, so the Launch list stays without it.
-    /// </summary>
+    /// <summary>Include the selected Vodka family profile in the shared list while its Larp Based card is open.</summary>
     private void SetVodkaOnCnf(bool on)
     {
-        if (CnfVodkaHost == null || CnfDetailScroll == null || LaunchView == null || LaunchDetailPanel == null) return;
+        if (RunnerView == null || LaunchSummary == null) return;
         if (on == _vodkaOnCnf)
         {
             if (on) _ = RefreshVersionAsync();
@@ -408,25 +401,12 @@ public partial class MainWindow
             UpdateVodkaNoticeVisibility();
             VodkaNoteBorder.Visibility = Visibility.Collapsed;
             ApplyVodkaFamilyTexts();
-            LaunchView.Children.Remove(LaunchDetailPanel);
-            CnfVodkaHost.Content = LaunchDetailPanel;
-            CnfVodkaHost.Visibility = Visibility.Visible;
-            CnfDetailScroll.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            CnfVodkaHost.Content = null;
-            CnfVodkaHost.Visibility = Visibility.Collapsed;
-            CnfDetailScroll.Visibility = Visibility.Visible;
-            LaunchView.Children.Add(LaunchDetailPanel);
-            Grid.SetColumn(LaunchDetailPanel, 2);
         }
         LaunchSummary.ScrollToTop();
         // Vodka replaces the shown CNF version: none is selected then, so clicking one of them selects it again.
         if (on) _cnfExpanded = false;
         RebuildLaunchList(on ? _vodkaFamilyId : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
-        // The rebuild changes the selected runner without the selection handler: the panel still has the buttons of
-        // the card that was selected before (ReVIctory's options and console, a page runner's Install ...).
+        // Rebuilding the list skips SelectionChanged, so refresh the card actions here.
         // While a game runs the primary button stays Stop Game (UpdatePageRunnerUi sees to that).
         UpdateRunnerLegendAndButtons(Selected);
         UpdateCnfCards();
@@ -587,23 +567,16 @@ public partial class MainWindow
 
     private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
 
-    /// <summary>As on Launch: the notices scroll, so the input and at least two log lines stay visible.</summary>
-    private void CnfDetail_SizeChanged(object sender, SizeChangedEventArgs e) =>
-        CnfSummary.MaxHeight = Math.Max(0, e.NewSize.Height - 116);
-
-    /// <summary>The version the CNF page showed last; Community when none was chosen yet.</summary>
-    private CnfRunner SavedCnfRunner =>
-        Enum.TryParse<CnfRunner>(_config.CnfSelected, out var saved) && Enum.IsDefined(saved) ? saved : CnfRunner.Community;
-
     /// <summary>
     /// Shows the given version on the right: its state, actions, notices, settings and log all work on its folder from now on.
-    /// The choice is remembered, so the page opens on it next time.
+    /// Save the selected CNF version independently of the default card on Larp Based.
     /// </summary>
     private void ShowCnfRunner(CnfRunner runner, bool clearUpdateUrl = true)
     {
         if (!_cnfExpanded || CnfActive != runner) RevealBannerText(CnfBannerText);
         SetVodkaOnCnf(false);   // a CNF version replaces Vodka's panel
         CnfActive = runner;
+        UpdateRunnerView();
         _cnfExpanded = true;
         _cnfNote = null;
         VersionOpened();
@@ -611,7 +584,6 @@ public partial class MainWindow
         _cnfLatestTag = null;
         _cnfLatestUrl = null;
         if (clearUpdateUrl) _cnfLatestUpdateUrl = null;
-        CnfDetailPanel.Visibility = Visibility.Visible;
         CnfBannerName.Text = Localizer.T(CnfDisplayName(runner));
         CnfHeaderDescription.Text = Localizer.T(runner switch
         {
@@ -630,21 +602,25 @@ public partial class MainWindow
         UpdateCnfState();
     }
 
-    /// <summary>Opening the CNF page always shows one version: the one shown last, else Community (while CNF works, the
-    /// version it works on). False when that version is already shown.</summary>
-    private bool EnsureCnfShown()
+    /// <summary>Keep LMB or an active CNF operation visible. Otherwise open Larp Based on Vodka.</summary>
+    private void OpenLarpPage()
     {
-        // A CNF version that is still working stays on the page. Otherwise the page opens on its top card, Vodka.
-        if (CnfHoldsPage)
+        if (_lmbPanel != null) return;
+
+        if (CnfHoldsPage && !_cnfExpanded)
         {
-            if (_cnfExpanded) return false;
             ShowCnfRunner(CnfActive);
-            return true;
+            return;
         }
-        if (_vodkaOnCnf) return false;
-        _vodkaFamilyId = "vodka";
-        SetVodkaOnCnf(true);
-        return true;
+        if (!CnfHoldsPage && !_vodkaOnCnf)
+        {
+            _vodkaFamilyId = "vodka";
+            SetVodkaOnCnf(true);
+            return;
+        }
+
+        UpdateCnfState();
+        LoadCnfSettings();
     }
 
     /// <summary>
@@ -665,11 +641,12 @@ public partial class MainWindow
     /// shown as it is: its note and its release are not reset under the work in progress.</remarks>
     private bool OpenCnfSection(CnfRunner runner)
     {
+        if (!HideLmbPanel()) return false;
         var working = CnfHoldsPage;
-        if (working) CnfNavButton.IsChecked = true;   // the page keeps the version CNF is busy with
+        // Navigation can select the default card. Apply the requested runner afterwards.
+        CnfNavButton.IsChecked = true;
         if (!CnfCanWorkOn(runner)) return false;
         if (!working) ShowCnfRunner(runner, clearUpdateUrl: false);
-        CnfNavButton.IsChecked = true;
         return true;
     }
 
@@ -1003,6 +980,7 @@ public partial class MainWindow
     {
         CnfInstallMenu.IsOpen = false;
         if (_cnfBusy || _cnfRunning) return;
+        var log = _runnerLogs.WriterFor(PlayKey(CnfActive));
         if (_cnfLatestTag == null || _cnfLatestUrl == null)
         {
             // Busy while the release is looked up: no other version can be shown until the answer is back, so the
@@ -1026,12 +1004,12 @@ public partial class MainWindow
         var fullUrl = _cnfLatestUrl!;
         if (CnfActive == CnfRunner.Community && _cnfLatestUpdateUrl != null && CommunityCanUpdate(CnfFolderPath, SelectedCommunityPlatform))
         {
-            CnfLog($"Updating to {tag} with the UPDATE zip. The files it does not carry are kept.");
+            log($"Updating to {tag} with the UPDATE zip. The files it does not carry are kept.");
             var setup = _quickSetupCnf;
             if (await CnfInstallAsync(tag, _cnfLatestUpdateUrl)) return;
             if (_cnfBusy || _cnfRunning || _cnfRecoveryRequired || _cnfKeptFiles) return;
             _quickSetupCnf = setup;
-            CnfLog($"The UPDATE zip could not be installed ({_cnfNote}). Installing the FULL zip instead.");
+            log($"The UPDATE zip could not be installed ({_cnfNote}). Installing the FULL zip instead.");
         }
         await CnfInstallAsync(tag, fullUrl);
     }
@@ -1173,6 +1151,7 @@ public partial class MainWindow
         var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + ".zip");
         var gimzzy = CnfActive == CnfRunner.Gimzzy;
         var dir = CnfFolderPath;
+        var log = _runnerLogs.WriterFor(PlayKey(CnfActive));
         _cnfBusy = true;
         _cnfNote = "Downloading larp.zip...";
         UpdateCnfState();
@@ -1181,9 +1160,9 @@ public partial class MainWindow
             // Progress<T> brings the text back to the window's thread; the download itself runs outside it.
             IProgress<string> shown = new Progress<string>(ShowCnfDownload);
             var progress = new DownloadProgress(shown.Report);
-            await Task.Run(() => ReleaseDownload.DownloadAsync(NvidiaHttp, url, zipPath, progress.Report));
+            await Task.Run(() => ReleaseDownload.DownloadAsync(DownloadHttp, url, zipPath, progress.Report));
             ShowCnfNote(Localizer.T("Checking the download..."));
-            await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zipPath);
+            await DownloadCheck.EnsureFileAsync(DownloadHttp, url, zipPath);
             // A linked runner folder is updated where it leads.
             var realDir = RunnerPackage.ResolveLinks(dir);
             ShowCnfNote(Localizer.T("Unpacking..."));
@@ -1193,7 +1172,7 @@ public partial class MainWindow
             _configService.Save(_config);
             _cnfNote = null;
             installed = true;
-            CnfLog($"Installed CNF {tag} into {dir}.");
+            log($"Installed release {tag} into {dir}.");
             QuickSetupCnfConfiguring();
             EndQuickSetupCnf(await CnfConfigureAsync());
         }
@@ -1336,10 +1315,14 @@ public partial class MainWindow
 
     private async Task<bool> CnfRunConfigureAsync()
     {
+        var source = _runnerLogs.Get(PlayKey(CnfActive));
+        Action<string> log = source.Write;
+        void SetCnfPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
+
         var ps1 = Path.Combine(CnfFolderPath, "bin", "configure.ps1");
         if (!File.Exists(ps1))
         {
-            CnfLog("bin\\configure.ps1 is not in the CNF folder, so nothing was configured.");
+            log("bin\\configure.ps1 is not in the install folder, so nothing was configured.");
             return true;
         }
         if (string.IsNullOrWhiteSpace(_config.GameFolder) || !Directory.Exists(_config.GameFolder))
@@ -1371,7 +1354,7 @@ public partial class MainWindow
         _cnfConfiguring = true;
         _cnfNote = null;
         UpdateCnfState();
-        CnfLog("> configure.cmd");
+        log("> configure.cmd");
         string? lastShown = null;
         var configured = false;
         try
@@ -1380,7 +1363,7 @@ public partial class MainWindow
             // the yellow line above the input box, so it is never logged twice.
             void Line(string line)
             {
-                CnfLog(line);
+                log(line);
                 SetCnfPrompt("");
             }
             void Partial(string text)
@@ -1392,17 +1375,17 @@ public partial class MainWindow
             }
             var code = await ProcessRunner.RunInteractiveAsync("powershell.exe", args, CnfFolderPath, Line,
                 send => { _cnfSend = send; }, cts.Token, partial: Partial);
-            CnfLog($"configure finished with code {code}.");
+            log($"configure finished with code {code}.");
             if (code == 0 && CnfActive == CnfRunner.Gimzzy) await GimzzyChooseCacheAsync();
             configured = code == 0;
         }
         catch (OperationCanceledException)
         {
-            CnfLog("configure stopped.");
+            log("configure stopped.");
         }
         catch (Exception ex)
         {
-            CnfLog("ERROR: " + ex.Message);
+            log("ERROR: " + ex.Message);
         }
         finally
         {
@@ -1417,14 +1400,6 @@ public partial class MainWindow
         }
         return configured;
     }
-
-    /// <summary>Shows the question the script is waiting on (empty hides it). Called from the reading thread.</summary>
-    private void SetCnfPrompt(string text) => Dispatcher.BeginInvoke(() =>
-    {
-        if (CnfPromptText == null) return;
-        CnfPromptText.Text = text;
-        CnfPromptText.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-    });
 
     /// <summary>Runs one of the .cmd files in the CNF folder; its output goes to the log below.</summary>
     private async Task CnfRunAsync(string script)
@@ -1447,8 +1422,9 @@ public partial class MainWindow
         UpdateCnfState();
         DiscordRpcService.SetBuild(DiscordBuildName(CnfActive));
         var playKey = PlayKey(CnfActive);
+        var log = _runnerLogs.WriterFor(playKey);
         PlayTimeStart(playKey, CnfDisplayName(CnfActive));
-        CnfLog($"> {script}");
+        log($"> {script}");
         HideRunProblem();
         // The launcher does not know which exe configure.cmd was given; the Game Exe of Settings is the same dump.
         var diagnosis = new RunDiagnosis(_config.GameExe);
@@ -1461,7 +1437,7 @@ public partial class MainWindow
             // break, so ProcessRunner does not emit it as a line: the "exit N" line is what stops the cmd window.
             void Line(string line)
             {
-                CnfLog(line);
+                log(line);
                 var plain = TerminalText.StripControlSequences(line).Trim();
                 diagnosis.Watch(plain);
                 var exit = System.Text.RegularExpressions.Regex.Match(plain, @"^exit\s+(-?\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
@@ -1477,23 +1453,23 @@ public partial class MainWindow
             var displays = hdr == null ? [] : LarpCityDisplay.Connected();
             var selection = LarpCityDisplay.Select(displays, hdr);
             var display = selection.Effective;
-            if (selection.FallbackNotice is { } fallback) CnfLog(fallback);
-            if (hdr?.Enable == true && selection.HdrNotice is { } notice) CnfLog(notice);
+            if (selection.FallbackNotice is { } fallback) log(fallback);
+            if (hdr?.Enable == true && selection.HdrNotice is { } notice) log(notice);
             if (CnfIsCommunity)
                 WatchCnfGameExit(CnfFolderPath, watch.Token, selection.Target);
             var code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
                 send => { _cnfSend = send; }, cts.Token,
                 environment: hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits));
-            CnfLog(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
+            log(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
             gameCode ??= code;
         }
         catch (OperationCanceledException)
         {
-            CnfLog(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} stopped.");
+            log(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} stopped.");
         }
         catch (Exception ex)
         {
-            CnfLog("ERROR: " + ex.Message);
+            log("ERROR: " + ex.Message);
         }
         finally
         {
@@ -1505,9 +1481,9 @@ public partial class MainWindow
             _cnfPlaying = null;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
-            if (PlayTimeStop(playKey) is { } played) CnfLog(played);
+            if (PlayTimeStop(playKey) is { } played) log(played);
             // No exit code: the player pressed Stop.
-            if (gameCode is { } ended) ShowRunProblem(diagnosis.Finish(ended), CnfLog);
+            if (gameCode is { } ended) ShowRunProblem(diagnosis.Finish(ended), log);
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now
             CommandLineGameEnded();
         }
@@ -1571,25 +1547,5 @@ public partial class MainWindow
     private void CnfModsOpen_Click(object sender, RoutedEventArgs e)
     {
         if (Directory.Exists(CnfModsPath)) OpenFolder(CnfModsPath);
-    }
-
-
-    private void CnfInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        if (e.Key != System.Windows.Input.Key.Enter) return;
-        e.Handled = true;
-        SendCnfInput();
-    }
-
-    private void CnfSend_Click(object sender, RoutedEventArgs e) => SendCnfInput();
-
-    /// <summary>The input line works at any time; it reaches the script only while one is running.</summary>
-    private void SendCnfInput()
-    {
-        var text = CnfInputBox.Text;
-        CnfInputBox.Clear();
-        CnfLog($"> {text}");
-        if (_cnfSend != null) _cnfSend(text);
-        else CnfLog("(No script is running, so nothing received this.)");
     }
 }

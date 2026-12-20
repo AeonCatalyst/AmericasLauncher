@@ -36,7 +36,7 @@ public partial class MainWindow
         new("Original CNF", () => CnfOriginalFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new("Gimzzy", () => CnfGimzzyFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new("MiniXS", () => MiniXsService.Dir, "MiniXS.exe"),
-        new("Darner", () => _config.NvidiaFolder, "darner.exe"),
+        new("Darner", () => _config.DarnerFolder, "darner.exe"),
         new("ReVIctory", () => _config.ReVIctoryFolder, "victory.exe"),
     ];
 
@@ -192,7 +192,6 @@ public partial class MainWindow
         _menyooBusy = true;
         MenyooStatusText.Text = status;
         RefreshMenyooPanel();
-        Log($"[Menyoo] {title} (log: {log})");
         Process proc;
         try { proc = Process.Start(psi)!; }
         catch (Exception ex)

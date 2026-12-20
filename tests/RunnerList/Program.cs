@@ -5,6 +5,14 @@ var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
 try
 {
     var path = Path.Combine(root.FullName, "runners.json");
+    var darner = ConfigService.ParseRunners("""[{"id":"nvidia","name":"My Darner"}]""")?.Single();
+    if (darner is not { Id: "darner", Name: "My Darner", IsPageRunner: true })
+        throw new Exception("The old Darner profile lost its identity or edits.");
+    var optionsPath = Path.Combine(root.FullName, "launch-options.json");
+    File.WriteAllText(optionsPath, """{"runners":{"nvidia":{"extraArgs":"--test"}}}""");
+    if (LaunchOptionsStore.Load(optionsPath).Get("darner")?.ExtraArgs != "--test")
+        throw new Exception("Legacy Darner launch options were lost.");
+
     const string bundled = """[{"id":"custom2","exe":"victory.exe"}]""";
     const string edited = """[{"id":"custom2","exe":"larp.exe","launchArgs":"--personal"},{"id":"extra"}]""";
     const string next = """[{"id":"custom2","exe":"next.exe"}]""";

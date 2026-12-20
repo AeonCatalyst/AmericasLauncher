@@ -247,7 +247,7 @@ public partial class MainWindow
             }
             else
             {
-                using var resp = await NvidiaHttp.GetAsync(save.Url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+                using var resp = await DownloadHttp.GetAsync(save.Url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
                 resp.EnsureSuccessStatusCode();
                 await using var file = File.Create(zipPath);
                 await resp.Content.CopyToAsync(file);

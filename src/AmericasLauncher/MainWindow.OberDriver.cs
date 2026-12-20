@@ -204,7 +204,7 @@ public partial class MainWindow
                 var target = Path.Combine(dir, "scripts");
                 OberCopyTree(scripts, target);
                 File.WriteAllText(Path.Combine(target, OberMarker), tag + Environment.NewLine);
-                Log($"[Ober Driver] installed {tag} into {target}");
+                ModLog(t.Name).Write($"[Ober Driver] installed {tag} into {target}");
                 results.Add($"{t.Name}: installed {tag}.");
             }
         }
@@ -257,7 +257,7 @@ public partial class MainWindow
             try
             {
                 OberRemoveFiles(r.Dir);
-                Log($"[Ober Driver] removed from {r.Dir}");
+                ModLog(r.T.Name).Write($"[Ober Driver] removed from {r.Dir}");
                 results.Add($"{r.T.Name}: removed.");
             }
             catch (Exception ex)

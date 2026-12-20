@@ -50,11 +50,14 @@ public sealed class ConfigService
         return TryRead(BackupFile) ?? new AppConfig();
     }
 
-    private static AppConfig? TryRead(string path)
+    internal static AppConfig? TryRead(string path)
     {
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(path)) : null;
+            if (!File.Exists(path)) return null;
+            var config = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(path));
+            if (config != null) DarnerMigration.Apply(config);
+            return config;
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -173,8 +176,14 @@ public sealed class ConfigService
         {
             var list = JsonSerializer.Deserialize<List<RunnerProfile>>(json);
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            return list is { Count: > 0 } && list.All(p => p != null && !string.IsNullOrWhiteSpace(p.Id) && ids.Add(p.Id))
-                ? list : null;
+            if (list is not { Count: > 0 }) return null;
+            foreach (var profile in list)
+            {
+                if (profile == null || string.IsNullOrWhiteSpace(profile.Id)) return null;
+                profile.Id = DarnerMigration.NormalizeId(profile.Id);
+                if (!ids.Add(profile.Id)) return null;
+            }
+            return list;
         }
         catch (JsonException) { return null; }
     }

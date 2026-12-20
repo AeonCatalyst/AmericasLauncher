@@ -30,7 +30,7 @@ public static class InstallFinder
 
     private static readonly (string Exe, string Id)[] NamedExes =
     {
-        ("vodka.exe", "vodka"), ("darner.exe", "nvidia"), ("foxhound.exe", "foxhound"), ("MiniXS.exe", "minixs"),
+        ("vodka.exe", "vodka"), ("darner.exe", "darner"), ("foxhound.exe", "foxhound"), ("MiniXS.exe", "minixs"),
     };
 
     // Folders that never hold a runner, or that would make the search take minutes.

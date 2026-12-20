@@ -90,7 +90,7 @@
     "notes": "Custom GitHub Repository"
   },
   {
-    "id": "nvidia",
+    "id": "darner",
     "name": "Darner (Old Nvidia-VIctory)",
     "gitUrl": "https://git.gtahub.st/TrustNo1/Darner.git",
     "dependencies": [

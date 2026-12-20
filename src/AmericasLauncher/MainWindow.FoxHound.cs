@@ -161,8 +161,8 @@ public partial class MainWindow
             if (url.Length == 0)
                 throw new InvalidOperationException($"the latest release has no {FoxHoundZipName}. Use the Releases page.");
 
-            await ReleaseDownload.DownloadAsync(NvidiaHttp, url, part);
-            await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, part);
+            await ReleaseDownload.DownloadAsync(DownloadHttp, url, part);
+            await DownloadCheck.EnsureFileAsync(DownloadHttp, url, part);
 
             SetFoxHoundProgress("Unpacking...");
             if (target != FoxHoundRoot) throw new IOException("FoxHound's folder changed. Start the install again.");

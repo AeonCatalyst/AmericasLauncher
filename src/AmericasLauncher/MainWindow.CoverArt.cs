@@ -23,13 +23,12 @@ public partial class MainWindow
         _keyArtApplied = true;
         _keyArtCover = cover;
 
-        foreach (var view in new FrameworkElement[] { LaunchView, CnfView, NvidiaView })
+        foreach (var view in new FrameworkElement[] { RunnerView, DarnerView })
             view.Resources["Surface.BannerContent"] = Brushes.Transparent;
         AddKeyArt(LaunchBanner, LaunchBannerText, cover);
         AddKeyArt(CnfBanner, CnfBannerText, cover);
-        AddKeyArt(NvidiaBanner, NvidiaBannerText, cover);
-        LaunchRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
-        CnfRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
+        AddKeyArt(DarnerBanner, DarnerBannerText, cover);
+        RunnerRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
 
         AddPortrait(CnfCardVodkaIcon, CnfCardVodkaTint, "vodka");
         AddPortrait(CnfCardVodkaRdnaIcon, CnfCardVodkaRdnaTint, "vodka-rdna");
@@ -144,7 +143,7 @@ public static class CoverPortraits
 
     private static readonly Dictionary<string, int> Known = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["custom"] = 0, ["custom2"] = 1, ["custom3"] = 9, ["nvidia"] = 2, ["sandbar"] = 3, ["victory-bogdy"] = 7,
+        ["custom"] = 0, ["custom2"] = 1, ["custom3"] = 9, ["darner"] = 2, ["sandbar"] = 3, ["victory-bogdy"] = 7,
         ["vodka"] = 5, ["vodka-rdna"] = 9, ["foxhound"] = 4, ["revictory"] = 8,
         ["cnf-community"] = 6, ["cnf-amd"] = 9, ["cnf-gimzzy"] = 10, ["cnf-original"] = 0,
     };

@@ -65,7 +65,7 @@ public partial class MainWindow
         var vodka = redirectedVodka ?? VodkaDataHome();
         return
         [
-            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner, RunnerId: "nvidia"),
+            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner, RunnerId: "darner"),
             Runner("victory", "VIctory Based Runners", Path.Combine(VictoryBasedHome(), "data"), AutoSaveVictory),
             new("Vodka", VodkaSavesFolder(), vodka ?? "Vodka's data folder (not set)", false, AutoSaveVodka, RunnerId: "vodka", RedirectedVodka: redirectedVodka != null),
             Runner("vodka-rdna", "Vodka-RDNA", FamilyDataFolder("vodka-rdna")),

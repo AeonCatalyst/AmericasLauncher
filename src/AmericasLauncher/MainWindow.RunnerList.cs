@@ -10,16 +10,58 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// The Launch page runner list: Custom Runners that were added, favourites, and the "Add Custom Runner" card.
+// Shared runner view and the Launch library, including favourites and custom runners.
 public partial class MainWindow
 {
-    /// <summary>True while RebuildLaunchList swaps the list: selection changes then have no side effects.</summary>
+    private enum RunnerPanel { Profile, Cnf, Lmb, FoxHound }
+
+    /// <summary>Suppress the selection handler while RebuildLaunchList replaces the list.</summary>
     private bool _rebuildingLaunchList;
 
-    private void LaunchDetailPanel_SizeChanged(object sender, SizeChangedEventArgs e)
+    // Navigation and silent list rebuilds must select the same card for actions, input and export.
+    private void UpdateRunnerView()
+    {
+        var isLarpPage = CnfNavButton.IsChecked == true;
+        if (!isLarpPage && LaunchNavButton.IsChecked != true)
+        {
+            RunnerView.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        LaunchLibrary.Visibility = isLarpPage ? Visibility.Collapsed : Visibility.Visible;
+        LarpLibrary.Visibility = isLarpPage ? Visibility.Visible : Visibility.Collapsed;
+
+        var panel = GetRunnerPanel(isLarpPage);
+        ShowRunnerActions(panel);
+        BindRunnerConsole(panel);
+        RunnerView.Visibility = Visibility.Visible;
+    }
+
+    private RunnerPanel GetRunnerPanel(bool isLarpPage)
+    {
+        // Vodka, Vodka-RDNA and Bogdy use the Launch actions even on Larp Based.
+        if (isLarpPage && !_vodkaOnCnf)
+            return _lmbPanel == null ? RunnerPanel.Cnf : RunnerPanel.Lmb;
+
+        return IsFoxHound(Selected) ? RunnerPanel.FoxHound : RunnerPanel.Profile;
+    }
+
+    private void ShowRunnerActions(RunnerPanel panel)
+    {
+        var showProfileActions = panel is RunnerPanel.Profile or RunnerPanel.FoxHound;
+        LaunchSummary.Visibility = showProfileActions ? Visibility.Visible : Visibility.Collapsed;
+        Progress.Visibility = LaunchSummary.Visibility;
+        CnfSummary.Visibility = panel == RunnerPanel.Cnf ? Visibility.Visible : Visibility.Collapsed;
+        CnfLmbHost.Visibility = panel == RunnerPanel.Lmb ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RunnerDetails_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         // Keep the input and at least two log lines visible, even on Larp Based with the first-launch notice.
-        LaunchSummary.MaxHeight = Math.Max(0, e.NewSize.Height - 116);
+        var maxHeight = Math.Max(0, e.NewSize.Height - 116);
+        LaunchSummary.MaxHeight = maxHeight;
+        CnfSummary.MaxHeight = maxHeight;
+        CnfLmbHost.MaxHeight = maxHeight;
     }
 
     /// <summary>Custom runner id -> the name from Data\runners.json, restored when a Custom Runner is removed.</summary>
@@ -60,8 +102,8 @@ public partial class MainWindow
 
     /// <summary>
     /// Builds what the Launch list shows: favourites first, then the other runners (each group in its original order), then
-    /// the "Add Custom Runner" card while fewer than 3 are added. The previous selection is restored by id without any
-    /// side effects; callers that change the selection run <see cref="OnRunnerSelectionChangedAsync"/> themselves.
+    /// the "Add Custom Runner" card while fewer than 3 are added. Rebind the view without saving the selection.
+    /// Callers that change the saved selection run <see cref="OnRunnerSelectionChangedAsync"/> themselves.
     /// </summary>
     private void RebuildLaunchList(string? select = null, bool selectFirst = false)
     {
@@ -81,6 +123,7 @@ public partial class MainWindow
             ForgetSeenRunnerTags(items.OfType<RunnerProfile>());
             RunnerBox.ItemsSource = items;
             RunnerBox.SelectedItem = ordered.FirstOrDefault(p => SameId(p.Id, wanted)) ?? ordered.FirstOrDefault();
+            UpdateRunnerView();
             UpdateCustomRunnerBlocks();
             SyncPageRunnerStates();
         }
@@ -97,6 +140,7 @@ public partial class MainWindow
             _rebuildingLaunchList = true;
             try { RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => SameId(p.Id, _config.SelectedRunnerId)) ?? _launchProfiles.FirstOrDefault(); }
             finally { _rebuildingLaunchList = false; }
+            UpdateRunnerView();
             return;
         }
         if (Selected is { } profile)
@@ -104,6 +148,7 @@ public partial class MainWindow
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
         }
+        UpdateRunnerView();
         UpdateRunnerLegendAndButtons(Selected);
         await RefreshVersionAsync();
     }
@@ -155,6 +200,7 @@ public partial class MainWindow
         if (box != null) box.Text = "";
         if (status != null) status.Text = "";
         _config.AddedCustomRunners.RemoveAll(x => SameId(x, free));
+        _runnerLogs.Remove(free);
         _configService.Save(_config);
         RebuildLaunchList(previousId);
         _ = OnRunnerSelectionChangedAsync();
@@ -164,6 +210,7 @@ public partial class MainWindow
     private void RemoveCustomRunner(RunnerProfile profile)
     {
         var id = profile.Id;
+        _runnerLogs.Remove(id);
         SetCustomUrl(id, "");
         _config.InstalledVersions.Remove(id);
         profile.GitUrl = "";
@@ -190,10 +237,8 @@ public partial class MainWindow
     }
 
     // ---- Page runners: Darner, FoxHound, ReVIctory -----------------------------------------------------------------
-    // Runners that come as a release (no git, no build). Darner is also a page in the sidebar: that page installs,
-    // starts and sets it up, and the Launch panel only shows its state and calls the page's handlers. FoxHound and
-    // ReVIctory have no page: their install menu, update check, settings, options and console are all on the Launch
-    // panel, shown while their card is selected. CNF stays on its own page and is not listed.
+    // These runners install from releases. Their cards share the Launch console, except for
+    // FoxHound, which runs in its own window. CNF stays on the Larp Based page.
 
     private readonly RunnerProfile _foxHoundItem = new()
     {
@@ -219,7 +264,7 @@ public partial class MainWindow
     /// <summary>Darner (its entry in Data\runners.json), FoxHound and ReVIctory.</summary>
     private IEnumerable<RunnerProfile> PageRunners()
     {
-        if (_profiles?.FirstOrDefault(IsNvidiaProfile) is { } darner)
+        if (_profiles?.FirstOrDefault(IsDarnerProfile) is { } darner)
         {
             darner.Author = "  by TrustNo1-Coder";   // as on its page
             yield return darner;
@@ -234,18 +279,18 @@ public partial class MainWindow
         p.IsPageRunner ? PageRunnerInstalled(p) : _runners.IsInstalled(p);
 
     private bool PageRunnerInstalled(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? NvidiaInstalled : IsFoxHound(p) ? FoxHoundInstalled : IsMiniXs(p) ? MiniXsService.IsInstalled : ReVIctoryInstalled;
+        IsDarnerProfile(p) ? DarnerInstalled : IsFoxHound(p) ? FoxHoundInstalled : IsMiniXs(p) ? MiniXsService.IsInstalled : ReVIctoryInstalled;
 
     /// <summary>Downloading, checking or unpacking.</summary>
     private bool PageRunnerBusy(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? _nvidiaBusy : IsFoxHound(p) ? _foxBusy : IsMiniXs(p) ? (_mxBusy || _mxRunning) : _reviBusy;
+        IsDarnerProfile(p) ? _darnerBusy : IsFoxHound(p) ? _foxBusy : IsMiniXs(p) ? (_mxBusy || _mxRunning) : _reviBusy;
 
     /// <summary>Darner and ReVIctory run inside the launcher (with a log and an input line); FoxHound runs in its own window.</summary>
     private bool PageRunnerRunning(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? _nvidiaRunning : IsMiniXs(p) ? false : !IsFoxHound(p) && _reviRunning;   // MiniXS has no Stop
+        IsDarnerProfile(p) ? _darnerRunning : IsMiniXs(p) ? false : !IsFoxHound(p) && _reviRunning;   // MiniXS has no Stop
 
     private (string Exe, string Tag) PageRunnerFiles(RunnerProfile p) =>
-        IsNvidiaProfile(p) ? (NvidiaExe, _config.NvidiaTag)
+        IsDarnerProfile(p) ? (DarnerExe, _config.DarnerTag)
         : IsFoxHound(p) ? (FoxHoundExe, _config.FoxHoundTag)
         : IsMiniXs(p) ? (MiniXsService.Exe, MiniXsService.LoadState().Tag ?? "")
         : (ReVIctoryExe, _config.ReVIctoryTag);
@@ -267,14 +312,12 @@ public partial class MainWindow
     /// <summary>
     /// Sets the panel's actions for the selected runner. A page runner gets Launch Game (or Install when it is not
     /// installed), Install and Check for updates; Update Source, Build and GitHub belong to the git runners and are
-    /// hidden. Darner also gets Open page; FoxHound its Settings and its tip; ReVIctory its options (the gear) and
-    /// its console. Called after every other button update, so it has the last word.
+    /// hidden. Called after every other button update, so it has the last word.
     /// </summary>
     private void UpdatePageRunnerUi()
     {
         ApplyPageRunnerUi();
-        // A game that was started from another card is still running (the panel went to Larp Based and back, or a
-        // list rebuild selected another card): whichever card is shown, the primary button stops that game.
+        // Even after navigation or a list rebuild selects another card, the primary button stops the running game.
         if (_launchCts != null && LaunchButton != null)
         {
             LaunchButton.Content = "■  Stop Game";
@@ -331,8 +374,6 @@ public partial class MainWindow
                 LaunchButton.IsEnabled = LaunchButtonEnabled(Selected);   // Stop Game stays clickable while the game runs
                 LaunchButton.Style = (Style)FindResource(built ? "PlayButton" : "DockButton");
                 ApplySourceUninstallButton();
-                PageRunnerEmptyState.Visibility = Visibility.Collapsed;
-                PlacePageConsoles();
                 SyncActionDock(LaunchActionDock);
                 return;
             }
@@ -348,10 +389,8 @@ public partial class MainWindow
             PageRunnerReleasesButton.Visibility = Visibility.Collapsed;
             PageRunnerNoteText.Visibility = Visibility.Collapsed;
             System.Windows.Data.BindingOperations.ClearBinding(RunnerColorLegendText, TextBlock.TextProperty);
-            PageRunnerEmptyState.Visibility = Visibility.Collapsed;   // the normal runners' log is back
             ApplyCustomReleaseButton();
             ApplySourceUninstallButton();
-            PlacePageConsoles();
             SyncActionDock(LaunchActionDock);
             return;
         }
@@ -361,13 +400,13 @@ public partial class MainWindow
         var running = PageRunnerRunning(page);
         var (exe, tag) = PageRunnerFiles(page);
         var idle = !busy && !running && _launchCts == null;
-        var darner = IsNvidiaProfile(page);
+        var darner = IsDarnerProfile(page);
 
         UpdateSourceButton.Visibility = Visibility.Collapsed;
         RunnerGithubButton.Visibility = Visibility.Collapsed;
         PageRunnerOpenButton.Visibility = IsMiniXs(page) ? Visibility.Visible : Visibility.Collapsed;   // MiniXS has a page; Darner's buttons are on its card
         DarnerActionDock.Visibility = darner ? Visibility.Visible : Visibility.Collapsed;
-        if (darner) UpdateNvidiaButtons();
+        if (darner) UpdateDarnerButtons();
         PageRunnerCheckButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         PageRunnerCheckButton.IsEnabled = idle;
         PageRunnerReleasesButton.Visibility = Visibility.Visible;
@@ -385,7 +424,7 @@ public partial class MainWindow
             : "Install last downloads the newest victory.exe. Install old lets you pick any release.";
         InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
         InstallButton.IsEnabled = idle;
-        var removable = darner ? OwnsRunnerExecutable(NvidiaExe, _config.LauncherInstalledDarnerExe)
+        var removable = darner ? OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
             : fox ? !IsPlayerRunnerPath(FoxHoundRoot)
             : IsReVIctory(page) && OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe);
         UninstallButton.Visibility = installed && removable && RunnerService.LinkedExe(page) == null
@@ -398,7 +437,7 @@ public partial class MainWindow
             // Its page fills that line in once the page has been shown; until then a short line of our own stands in.
             RunnerColorLegendText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(TextBlock.Text))
             {
-                Source = NvidiaStatusText,
+                Source = DarnerStatusText,
                 Converter = new FallbackText(Localizer.T(installed ? "Installed" : "Not installed yet. Click Install."))
             });
         }
@@ -411,7 +450,6 @@ public partial class MainWindow
         VersionText.Text = hasVersion ? "Emulator version: " + tag : "";
         VersionText.Visibility = hasVersion ? Visibility.Visible : Visibility.Collapsed;
         PageRunnerEmptyText.Text = Localizer.T("Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).");
-        PlacePageConsoles();
         SyncActionDock(LaunchActionDock);
         if (IsMiniXs(page)) MiniXsApplyLaunchUi(installed, idle);
         else RuntimeButton.Visibility = Visibility.Collapsed;
@@ -438,11 +476,11 @@ public partial class MainWindow
         if (IsFoxHound(p)) { FoxHoundOpen_Click(this, new RoutedEventArgs()); return; }
         if (PageRunnerRunning(p))
         {
-            if (IsNvidiaProfile(p)) NvidiaStop_Click(this, new RoutedEventArgs());
+            if (IsDarnerProfile(p)) DarnerStop_Click(this, new RoutedEventArgs());
             else ReVIctoryStop_Click(this, new RoutedEventArgs());
             return;
         }
-        if (IsNvidiaProfile(p)) NvidiaFramegen_Click(this, new RoutedEventArgs());
+        if (IsDarnerProfile(p)) DarnerFramegen_Click(this, new RoutedEventArgs());
         else if (IsMiniXs(p)) MiniXsPlay_Click(this, new RoutedEventArgs());
         else ReVIctoryPlay_Click(this, new RoutedEventArgs());
     }
@@ -458,7 +496,7 @@ public partial class MainWindow
         // The menu opens under a button: wait until the page it is on is laid out.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            if (IsNvidiaProfile(p)) { NvidiaInstall_Click(this, new RoutedEventArgs()); return; }
+            if (IsDarnerProfile(p)) { DarnerInstall_Click(this, new RoutedEventArgs()); return; }
             if (!ReferenceEquals(Selected, p)) return;   // another card was picked meanwhile: its buttons are not this runner's
             var menu = IsFoxHound(p) ? FoxHoundInstallMenu : IsMiniXs(p) ? MiniXsInstallMenu : ReVIctoryInstallMenu;
             menu.PlacementTarget = IsMiniXs(p) ? MiniXsInstallButton : InstallButton.IsVisible ? InstallButton : LaunchButton;
@@ -472,7 +510,7 @@ public partial class MainWindow
     /// </summary>
     private void OpenPageRunnerSettings(RunnerProfile p)
     {
-        if (IsNvidiaProfile(p)) { NvidiaGameSettings_Click(this, new RoutedEventArgs()); return; }   // Darner has no page: its gear opens Game Settings
+        if (IsDarnerProfile(p)) { DarnerGameSettings_Click(this, new RoutedEventArgs()); return; }   // Darner has no page: its gear opens Game Settings
         if (IsFoxHound(p)) { FoxHoundSettings_Click(this, new RoutedEventArgs()); return; }
         // MiniXS has no settings of its own: the game it plays is the Game Executable in Settings.
         if (IsMiniXs(p)) { ShowGameSettings(); return; }
@@ -491,9 +529,9 @@ public partial class MainWindow
         public object ConvertBack(object value, Type t, object p, System.Globalization.CultureInfo c) => System.Windows.Data.Binding.DoNothing;
     }
 
-    private void NvidiaGameSettings_Click(object sender, RoutedEventArgs e)
+    private void DarnerGameSettings_Click(object sender, RoutedEventArgs e)
     {
-        LoadNvidiaSettings();
+        LoadDarnerSettings();
         ShowSettingsDialog(NvSettingsExpander, "Darner", "Game Settings");
     }
 
@@ -563,6 +601,7 @@ public partial class MainWindow
         if (Selected is { } bogdy && IsBogdy(bogdy)) { await BogdyCheckAsync(); return; }
         if (Selected is not { } profile || !RunnerService.IsChannelRunner(profile)
             || _checkingChannel || Progress.IsIndeterminate || _launchCts != null) return;
+        var log = _runnerLogs.WriterFor(profile.Id);
         _checkingChannel = true;
         SyncGitCheckButton();
         try
@@ -570,13 +609,13 @@ public partial class MainWindow
             var dir = RunnerService.SourceDir(profile);
             if (!RunnerService.HasSource(profile))
             {
-                Log($"{profile.Name}: install the source before checking for updates.");
+                log("Install the source before checking for updates.");
                 return;
             }
             var state = VodkaSource.ReadState(dir);
             if (state.Channel != VodkaSource.Stable)
             {
-                Log($"{profile.Name}: Check for updates looks at the Stable release only. The installed source is not Stable.");
+                log("Only Stable releases are checked for updates. The installed source is not Stable.");
                 return;
             }
             var request = ++_refreshCounter;
@@ -587,7 +626,7 @@ public partial class MainWindow
             {
                 if (RunnerInstalled(profile)) SyncCardInstallState(profile, installed: true);
                 SetStatus("Could not check for updates", "Text.StatusIdle");
-                Log($"{profile.Name}: could not check for updates.");
+                log("Could not check for updates.");
                 return;
             }
             var newer = status == UpdateStatus.UpdateAvailable;
@@ -596,12 +635,12 @@ public partial class MainWindow
             if (newer) SetStatus("New update available", "Status.WarningVivid");
             else if (VodkaBuildPending(profile)) SetStatus("Source newer than build", "Status.WarningVivid");
             else SetStatus("Up to date", "Status.SuccessVivid");
-            Log(newer ? $"{profile.Name}: a newer version is available. Use Update Source to update."
-                : $"{profile.Name}: no update.");
+            log(newer ? "A newer version is available. Use Update Source to update."
+                : "Up to date.");
             UpdateRunnerLegendAndButtons(profile);
             UpdateCnfCards();
         }
-        catch (Exception ex) { Log("ERROR: " + ex.Message); }
+        catch (Exception ex) { log("ERROR: " + ex.Message); }
         finally
         {
             _checkingChannel = false;
@@ -627,7 +666,7 @@ public partial class MainWindow
             return;
         }
         if (Selected is not { IsPageRunner: true } p) return;
-        if (IsNvidiaProfile(p)) NvidiaCheck_Click(sender, e);
+        if (IsDarnerProfile(p)) DarnerCheck_Click(sender, e);
         else if (IsFoxHound(p)) FoxHoundCheck_Click(sender, e);
         else if (IsMiniXs(p)) MiniXsCheck_Click(sender, e);
         else ReVIctoryCheck_Click(sender, e);
@@ -638,50 +677,14 @@ public partial class MainWindow
     {
         if (Selected is not { IsPageRunner: true } p) return;
         if (IsFoxHound(p)) { FoxHoundReleases_Click(sender, e); return; }
-        if (!IsNvidiaProfile(p)) { ReVIctoryReleases_Click(sender, e); return; }
-        NvidiaReleases_Click(sender, e);
+        if (!IsDarnerProfile(p)) { ReVIctoryReleases_Click(sender, e); return; }
+        DarnerReleases_Click(sender, e);
     }
 
     /// <summary>Darner's releases page.</summary>
-    private void NvidiaReleases_Click(object sender, RoutedEventArgs e)
+    private void DarnerReleases_Click(object sender, RoutedEventArgs e)
     {
-        try { AmericasLauncher.Services.ExternalLink.Open($"{NvidiaSite}/{NvidiaRepo}/releases"); } catch { }
-    }
-
-    // ---- Page runner consoles on Launch --------------------------------------------------------------------------
-
-    private Border? _nvidiaConsoleHome;
-
-    /// <summary>
-    /// What the log area of Launch shows for a page runner. Darner's console (its log and input line) lives on its
-    /// page: while Darner is selected on Launch, the same control is moved into Launch's log area, and it goes back
-    /// when the page itself is shown, so nothing about the log or the input changes, only where it is drawn.
-    /// ReVIctory's console is part of Launch and shows while ReVIctory is selected. FoxHound runs in its own window
-    /// and has no log: a line says so.
-    /// </summary>
-    private void PlacePageConsoles()
-    {
-        if (PageRunnerConsoleHost == null || NvidiaConsole == null || ReVIctoryConsoleHost == null) return;
-        _nvidiaConsoleHome ??= NvidiaConsole.Parent as Border;
-        if (_nvidiaConsoleHome == null) return;
-
-        var page = Selected is { IsPageRunner: true } sp ? sp : null;
-        var darnerOnLaunch = LaunchView.Visibility == Visibility.Visible && page != null && IsNvidiaProfile(page);
-        var moved = ReferenceEquals(NvidiaConsole.Parent, PageRunnerConsoleHost);
-        if (darnerOnLaunch && !moved)
-        {
-            _nvidiaConsoleHome.Child = null;
-            PageRunnerConsoleHost.Child = NvidiaConsole;
-        }
-        else if (!darnerOnLaunch && moved)
-        {
-            PageRunnerConsoleHost.Child = null;
-            _nvidiaConsoleHome.Child = NvidiaConsole;
-        }
-
-        PageRunnerConsoleHost.Visibility = darnerOnLaunch ? Visibility.Visible : Visibility.Collapsed;
-        ReVIctoryConsoleHost.Visibility = IsReVIctory(page) ? Visibility.Visible : Visibility.Collapsed;
-        PageRunnerEmptyState.Visibility = IsFoxHound(page) ? Visibility.Visible : Visibility.Collapsed;
+        try { AmericasLauncher.Services.ExternalLink.Open($"{DarnerSite}/{DarnerRepo}/releases"); } catch { }
     }
 
     /// <summary>Open page on Launch: Darner's own page.</summary>

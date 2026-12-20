@@ -118,7 +118,7 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     /// them. Darner is installed, started and set up by its own page (Launch > Darner) and is listed on Launch too;
     /// FoxHound and ReVIctory have no page and are handled on the Launch page alone.
     /// </summary>
-    [JsonIgnore] public bool IsPageRunner => Id.Equals("nvidia", StringComparison.OrdinalIgnoreCase)
+    [JsonIgnore] public bool IsPageRunner => Id.Equals("darner", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("foxhound", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("revictory", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("minixs", StringComparison.OrdinalIgnoreCase);

@@ -2636,5 +2636,6 @@ Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory -
 Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS ||| با این کار می‌کند: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (جامعه), Larp More Better, Larp-AMD, Gimzzy, MiniXS
 Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory ||| با این کار می‌کند: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (جامعه), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory
 Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| با این کار می‌کند: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (جامعه), Larp More Better, Larp-AMD
+Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: هیچ اجراکنندهٔ نصب‌شده‌ای برای به‌روزرسانی پیدا نشد.
 """;
 }

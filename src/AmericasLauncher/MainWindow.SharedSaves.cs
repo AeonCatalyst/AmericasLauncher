@@ -220,15 +220,12 @@ public partial class MainWindow
         {
             if (addedSession) EndSharedPlay(key);
             var message = "Could not start with shared saves. " + ex.Message;
-            if (key == "nvidia") NvidiaLog(message);
-            else if (key.StartsWith("cnf:", StringComparison.Ordinal)) CnfLog(message);
-            else if (key == "revictory")
+            _runnerLogs.Get(key).Write(message);
+            if (key == "revictory")
             {
                 _reviNote = message;
-                ReVIctoryLog(message);
                 UpdateReVIctoryState();
             }
-            else Log(message);
             return false;
         }
     }
@@ -237,7 +234,7 @@ public partial class MainWindow
     {
         if (!_sharedGames.Remove(key, out var session)) return;
         try { session.Dispose(); }
-        catch (Exception ex) { Log("Could not record the shared save's runner. " + ex.Message); }
+        catch (Exception ex) { _runnerLogs.Get(key).Write("Could not record the shared save's runner. " + ex.Message); }
         // A slot can change without changing the folder's aggregate size or newest timestamp.
         _saveBackupSeen.TryRemove(_sharedSaves.DataFolder(_sharedSaves.ReadAvailable()), out _);
         if (SaveFoldersPanel.IsVisible || SharedSavesToggle.IsVisible) RefreshSharedSaveFolder();

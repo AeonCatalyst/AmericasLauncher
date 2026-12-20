@@ -195,7 +195,7 @@ public partial class MainWindow
             {
                 if (!ready || box.SelectedItem is not string value) return;
                 try { WriteGameValue(path, key, value); }
-                catch (IOException ex) { Log($"Game settings: {ex.Message}"); }
+                catch (IOException ex) { BogdyLog($"Game settings: {ex.Message}"); }
             };
             stack.Children.Add(Txt(BogdyLabel(row.Key), 13, "Text.Body"));
             stack.Children.Add(box);

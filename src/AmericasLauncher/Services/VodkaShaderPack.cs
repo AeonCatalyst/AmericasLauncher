@@ -67,7 +67,7 @@ internal static class VodkaShaderPack
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            log("[!!] Could not install Vodka-RDNA shaders: " + ex.Message);
+            log("[!!] Could not install replacement shaders: " + ex.Message);
             return false;
         }
         finally

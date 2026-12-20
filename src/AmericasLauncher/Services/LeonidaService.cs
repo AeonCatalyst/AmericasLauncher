@@ -146,7 +146,7 @@ public static class LeonidaService
             });
         if (code != 0)
         {
-            log($"ERROR: Leonida Exchange install for {runner} failed (exit {code}).");
+            log($"ERROR: Leonida Exchange installation failed (exit {code}).");
             string last;
             lock (output) last = string.Join(Environment.NewLine, output.Where(l => l.Trim().Length > 0).TakeLast(12));
             return (false, string.IsNullOrWhiteSpace(last) ? $"The installer stopped with exit code {code}." : last);
@@ -171,7 +171,7 @@ public static class LeonidaService
             });
         }
         SaveManifest(manifest);
-        log($"Leonida Exchange {tag} installed for {runner}.");
+        log($"Leonida Exchange {tag} installed.");
         return (true, "");
     }
 
@@ -190,7 +190,7 @@ public static class LeonidaService
     public static string Delete(string runner)
     {
         var m = LoadManifest(runner);
-        if (m == null) return $"{runner}: nothing installed by the launcher.";
+        if (m == null) return "Nothing installed by the launcher.";
         var removed = 0;
         foreach (var f in m.Files)
         {
@@ -205,7 +205,7 @@ public static class LeonidaService
             }
         }
         File.Delete(ManifestPath(runner));
-        return $"{runner}: removed {removed} file(s); replaced files were restored.";
+        return $"Removed {removed} file(s). Replaced files were restored.";
     }
 
     /// <summary>The runners the launcher has installed Leonida into, with the installed tag.</summary>

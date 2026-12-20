@@ -12,7 +12,7 @@ namespace AmericasLauncher;
 //
 //   --play <runner>    cnf-original, cnf-community (larpcity), cnf-amd (larp-amd), cnf-gimzzy (gimzzy), lmb (Larp More Better), quickplay (the
 //                      runner set up in Home's Quick Play), or the id of a runner on the Launch list: vodka, sandbar,
-//                      victory-bogdy, custom, custom2, custom3, nvidia (darner), foxhound, revictory.
+//                      victory-bogdy, custom, custom2, custom3, darner (legacy alias: nvidia), foxhound, revictory.
 //   --console s|x      Series S or Series X, for CNF and Vodka. Only this start: the saved choice stays as it is.
 //   --exit-on-close    Close the launcher when the game has exited, so Steam sees the session end (CNF and the
 //                      runners on the Launch list; Darner, FoxHound and ReVIctory are started and the launcher stays).
@@ -76,11 +76,13 @@ public partial class MainWindow
         _ => null
     };
 
+    private Action<string>? _commandLineLog;
+
     private async void PlayFromCommandLine()
     {
         var id = _argPlay!;
-        Log($"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
-            + (_argUpdate ? " --update" : "") + (_argCloseOnStart ? " --close-on-start" : "") + ".");
+        var startMessage = $"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
+            + (_argUpdate ? " --update" : "") + (_argCloseOnStart ? " --close-on-start" : "") + ".";
 
         if (id == "quickplay")
         {
@@ -88,7 +90,9 @@ public partial class MainWindow
             else if (OneClickProfile is { } qp) id = qp.Id;
             else { CommandLineProblem("Quick Play is not set up yet. Set it up on Home first."); return; }
         }
-        if (id == "darner") id = "nvidia";
+        id = DarnerMigration.NormalizeId(id);
+        _commandLineLog = _runnerLogs.WriterFor(RunnerLogKey(id));
+        _commandLineLog(startMessage);
         if (id == "lmb") { await PlayLmbFromCommandLineAsync(); return; }
 
         if (CommandLineCnf(id) is { } cnf)
@@ -144,28 +148,29 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> UpdateFromCommandLineAsync(RunnerProfile profile)
     {
+        var log = _runnerLogs.WriterFor(profile.Id);
         if (RunnerService.LinkedExe(profile) != null)
         {
-            Log($"--update: {profile.Name} uses a linked exe, nothing to update.");
+            log("--update: Skipped. Using a linked executable.");
             return true;
         }
         var channel = VodkaSource.ReadState(RunnerService.SourceDir(profile)).Channel;
         if (channel == "") channel = VodkaSource.Stable;   // a source from before the channel was saved
         if (channel == VodkaSource.Version)
         {
-            Log($"--update: {profile.Name} is pinned to a selected version, it is started as it is.");
+            log("--update: Skipped. Launching the pinned version.");
             return true;
         }
         SetBusy(true);
         bool ok;
         try
         {
-            ok = await _runners.UpdateVodkaSourceAsync(profile, channel, Log);
+            ok = await _runners.UpdateVodkaSourceAsync(profile, channel, log);
             await RefreshVersionAsync();
         }
         catch (Exception ex)
         {
-            Log("ERROR: " + ex.Message);
+            log("ERROR: " + ex.Message);
             ok = false;
         }
         finally
@@ -175,7 +180,7 @@ public partial class MainWindow
         if (!ok) return false;
         if (!VodkaBuildPending(profile) && _runners.IsInstalled(profile))
         {
-            Log($"--update: {profile.Name} is up to date.");
+            log("--update: Up to date.");
             return true;
         }
         return RequireGamePaths() && await BuildRunnerAsync(profile);
@@ -187,7 +192,7 @@ public partial class MainWindow
 
     private void CommandLineProblem(string message)
     {
-        Log("[!!] " + message);
+        _commandLineLog?.Invoke("[!!] " + message);
         LocBox.Show(message, "Americas Launcher", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
@@ -196,7 +201,7 @@ public partial class MainWindow
     {
         if (!_argGameStarted || !_argCloseOnStart) return;
         _argGameStarted = false;   // nothing waits for the game's end any more
-        Log("--close-on-start: the game is running, so the launcher closes.");
+        _commandLineLog?.Invoke("--close-on-start: the game is running, so the launcher closes.");
         Dispatcher.BeginInvoke(DispatcherPriority.Background, Close);
     }
 

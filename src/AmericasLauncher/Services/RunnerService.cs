@@ -63,7 +63,7 @@ public sealed class RunnerService
     private static bool RefuseLinked(RunnerProfile p, Action<string> log)
     {
         if (LinkedExe(p) is not { } exe) return false;
-        log($"[!!] {p.Name} runs from your own copy ({exe}), which the launcher does not build or update. " +
+        log($"[!!] Using your own copy ({exe}), which the launcher does not build or update. " +
             "Choose Manage, then Stop using this copy, to install it here.");
         return true;
     }
@@ -239,7 +239,7 @@ public sealed class RunnerService
         var download = Path.Combine(Path.GetDirectoryName(root)!, $"{p.Id}-download{(zip ? ".zip" : ".exe")}");
         var size = asset.Size > 0 ? " (" + FormatBytes(asset.Size) + ")" : "";
         var old = ReadRelease(p);   // null: nothing of this repository is in the folder, so nothing of it is kept
-        log($"=== {p.Name}: downloading release {release.Tag}: {asset.Name}{size} ===");
+        log($"=== Downloading release {release.Tag}: {asset.Name}{size} ===");
         try
         {
             var lastStep = -1;
@@ -288,7 +288,7 @@ public sealed class RunnerService
                 else log("[!!] Windows 10: this release's exe has no D3D12 Agility SDK exports; it may fail with " +
                          "\"the device supports SM 0x65 only\".");
             }
-            log($"[ok] {p.Name} release {release.Tag} is installed in {root}.");
+            log($"[ok] Installed release {release.Tag} in {root}.");
             log($"     Launch Game starts {exe}. Nothing was built.");
             return true;
         }
@@ -429,7 +429,7 @@ public sealed class RunnerService
             catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
         }
 
-        // sourceOnly: runners without a built exe (Nvidia page) count as installed when the git clone exists.
+        // sourceOnly: runners without a built exe (Darner page) count as installed when the git clone exists.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
         if (await CustomSourceProblemAsync(p, ct) != null) return UpdateStatus.NotInstalled;
         try
@@ -551,7 +551,7 @@ public sealed class RunnerService
         RunnerProfile p, string channel, Action<string> log, CancellationToken ct = default, string? version = null)
     {
         if (RefuseLinked(p, log)) return false;
-        log($"=== {p.Name}: checking git ===");
+        log("=== Checking Git ===");
         foreach (var dependency in p.Dependencies.Where(d =>
                      string.Equals(d.Check, "command:git", StringComparison.OrdinalIgnoreCase)))
         {
@@ -581,11 +581,11 @@ public sealed class RunnerService
         {
             if (string.IsNullOrEmpty(latest))
             {
-                log("[!!] Vodka has no published release yet. Use Experimental instead.");
+                log("[!!] No release has been published yet. Use Experimental instead.");
                 return false;
             }
             tag = latest;
-            log($"=== Downloading {p.Name} release {tag} (Stable) ===");
+            log($"=== Downloading release {tag} (Stable) ===");
         }
         else if (channel == VodkaSource.Version)
         {
@@ -595,11 +595,11 @@ public sealed class RunnerService
                 return false;
             }
             tag = version;
-            log($"=== Downloading {p.Name} {tag} (selected version) ===");
+            log($"=== Downloading {tag} (selected version) ===");
         }
         else
         {
-            log($"=== Downloading {p.Name} main (Experimental) ===");
+            log("=== Downloading main (Experimental) ===");
         }
 
         var before = HasSource(p) ? await GetHeadAsync(dir, ct, full: true) : "";
@@ -630,8 +630,8 @@ public sealed class RunnerService
 
         var shortAfter = after.Length > 7 ? after[..7] : after;
         log(string.Equals(before, after, StringComparison.OrdinalIgnoreCase)
-            ? $"[ok] Vodka source is already at {shortAfter}. Nothing new was downloaded."
-            : $"[ok] Vodka source is at {shortAfter} ({(channel is VodkaSource.Stable or VodkaSource.Version ? "release " + tag : "Experimental")}). Nothing was built. Click Build.");
+            ? $"[ok] Source is already at {shortAfter}. Nothing new was downloaded."
+            : $"[ok] Source is at {shortAfter} ({(channel is VodkaSource.Stable or VodkaSource.Version ? "release " + tag : "Experimental")}). Nothing was built. Click Build.");
         return true;
     }
 
@@ -849,7 +849,7 @@ public sealed class RunnerService
         // With Review Before Build off this is only the first half of Install / Update: say nothing about reviewing.
         var notBuilt = reviewStep ? " Nothing was built." : "";
         // Only git is needed here; the build tools are installed by BuildAsync.
-        log($"=== {p.Name}: checking git ===");
+        log("=== Checking Git ===");
         foreach (var dependency in p.Dependencies.Where(d =>
                      string.Equals(d.Check, "command:git", StringComparison.OrdinalIgnoreCase)))
         {
@@ -931,7 +931,7 @@ public sealed class RunnerService
         if (RefuseLinked(p, log)) return false;
         if (!HasSource(p))
         {
-            log($"[!!] {p.Name} has no source yet. Click 'Update Source' first.");
+            log("[!!] No source downloaded yet. Click 'Update Source' first.");
             return false;
         }
 
@@ -942,7 +942,7 @@ public sealed class RunnerService
         }
 
         // 1) Requirements (git, build tools, rust ...)
-        log($"=== {p.Name}: checking requirements ===");
+        log("=== Checking requirements ===");
         VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
@@ -954,10 +954,10 @@ public sealed class RunnerService
                 vodkaTools = await DependencyService.FindVodkaToolsetAsync(ct);
                 if (vodkaTools == null)
                 {
-                    log("[!!] Vodka needs Visual Studio 2019 16.8 or newer (MSVC 14.28+). Install or update the x64 C++ build tools in Visual Studio Installer, then click Build again.");
+                    log("[!!] This build requires Visual Studio 2019 16.8 or newer (MSVC 14.28+). Install or update the x64 C++ build tools in Visual Studio Installer, then click Build again.");
                     return false;
                 }
-                log($"[ok] Vodka will use MSVC {vodkaTools.Version}.");
+                log($"[ok] Using MSVC {vodkaTools.Version}.");
                 continue;
             }
             if (!await _dependencies.EnsureAsync(dependency, log, ct)) return false;
@@ -1115,8 +1115,8 @@ public sealed class RunnerService
         config.InstalledVersions[p.Id] = after;
         UseSourceBuild(p, log);
         log(p.IsCustom
-            ? $"[ok] {p.Name} compiled ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
-            : $"[ok] {p.Name} is ready ({after}).");
+            ? $"[ok] Build complete ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
+            : $"[ok] Ready ({after}).");
         return true;
     }
 

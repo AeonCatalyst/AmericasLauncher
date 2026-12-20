@@ -537,7 +537,7 @@ public partial class MainWindow
 
     private IEnumerable<ContentControl> SidebarNavItems() => new ContentControl[]
     {
-        HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, NvidiaNavButton,
+        HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, DarnerNavButton,
         SaveNavButton, ModsNavButton, RuntimeNavButton, DownloadGameNavButton, PortStatusNavButton,
         SettingsNavButton
     };

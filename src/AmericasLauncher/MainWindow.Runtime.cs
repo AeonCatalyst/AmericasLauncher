@@ -203,7 +203,11 @@ public partial class MainWindow
             var lmbCommand = $"& {Q(lmbScript)} -Destination {Q(LmbService.BinDir)} -Components {Q(component)}";
             var lmbCode = await ProcessRunner.RunAsync("powershell.exe",
                 $"-NoProfile -ExecutionPolicy Bypass -Command \"{lmbCommand}\"",
-                LmbService.Root, show);
+                LmbService.Root, line =>
+                {
+                    _runnerLogs.Get(runner.Id).Write(line);
+                    show(line);
+                });
             _runtimeNotice = lmbCode == 0 ? $"{component}: installed into {LmbService.BinDir}." : $"{component}: did not finish (exit code {lmbCode}). Check the log.";
             show(_runtimeNotice);
             return lmbCode == 0;
@@ -212,7 +216,7 @@ public partial class MainWindow
         {
             // Downloads straight into the MiniXS folder, at the paths MiniXS reads (as its Runtime dialog does).
             Directory.CreateDirectory(MiniXsService.Dir);
-            return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, MiniXsService.Dir);
+            return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, MiniXsService.Dir, runner.Id);
         }
         var folder = runner.Folder();
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) { show("The runner folder was not found."); return false; }
@@ -228,7 +232,7 @@ public partial class MainWindow
         try
         {
             show($"Downloading {component}...");
-            if (!await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, stage)) return false;
+            if (!await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, stage, RunnerLogKey(runner.Id))) return false;
 
             // The script verified every file it downloaded against its pinned SHA-256; they are matched here by name.
             var staged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Text.Json.Serialization;
+
 namespace AmericasLauncher.Models;
 
 /// <summary>The startup check only needs to remember the notice. Always fetch fresh download details.</summary>
@@ -12,7 +14,20 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
 public sealed class AppConfig
 {
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
-    public string NvidiaFolder { get; set; } = "";
+    public string DarnerFolder { get; set; } = "";
+
+    // Read older configs, but only write DarnerFolder and DarnerTag on the next save.
+    [JsonInclude, JsonPropertyName("NvidiaFolder")]
+    internal string? LegacyDarnerFolder
+    {
+        set { if (string.IsNullOrEmpty(DarnerFolder)) DarnerFolder = value ?? ""; }
+    }
+
+    [JsonInclude, JsonPropertyName("NvidiaTag")]
+    internal string? LegacyDarnerTag
+    {
+        set { if (string.IsNullOrEmpty(DarnerTag)) DarnerTag = value ?? ""; }
+    }
 
     /// <summary>FoxHound: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
@@ -63,7 +78,7 @@ public sealed class AppConfig
     public string LauncherInstalledReVIctoryExe { get; set; } = "";
 
     /// <summary>Darner page: the release tag of the darner.exe that was downloaded.</summary>
-    public string NvidiaTag { get; set; } = "";
+    public string DarnerTag { get; set; } = "";
 
 
 
@@ -89,7 +104,7 @@ public sealed class AppConfig
 
     /// <summary>The first-start search found the game and the player answered: it does not run by itself again.</summary>
     public bool GameSearchDone { get; set; }
-    public string SelectedRunnerId { get; set; } = "nvidia";
+    public string SelectedRunnerId { get; set; } = "darner";
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;

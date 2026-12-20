@@ -6,7 +6,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Darner's own download commands (darner get-dlss, darner get-fsr) and the settings file, from the Nvidia page.
+/// Darner's own download commands (darner get-dlss, darner get-fsr) and the settings file, from the Darner page.
 /// </summary>
 public partial class MainWindow
 {
@@ -17,17 +17,17 @@ public partial class MainWindow
     /// <summary>Runs "darner.exe &lt;command&gt;" in its own window, which stays open after it finishes.</summary>
     private void RunDarnerCommand(string command)
     {
-        if (!NvidiaInstalled)
+        if (!DarnerInstalled)
         {
             LocBox.Show("Install darner.exe first (Install last or Install old).", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/k \"\"{NvidiaExe}\" {command}\"")
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/k \"\"{DarnerExe}\" {command}\"")
             {
                 UseShellExecute = true,
-                WorkingDirectory = _config.NvidiaFolder
+                WorkingDirectory = _config.DarnerFolder
             });
         }
         catch (Exception ex)

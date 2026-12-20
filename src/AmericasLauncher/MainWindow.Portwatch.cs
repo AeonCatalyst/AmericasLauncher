@@ -124,7 +124,7 @@ public partial class MainWindow
                 folder = null;
             AddProfile(vodka, "vodka", folder);
         }
-        Add("darner", "Darner", NvidiaExe, Path.Combine(VictoryHome(), "mods"));
+        Add("darner", "Darner", DarnerExe, Path.Combine(VictoryHome(), "mods"));
         string shared = Path.Combine(VictoryBasedHome(), "mods");
         Add("revictory", "ReVIctory", ReVIctoryExe, shared);
         foreach (var p in _profiles.Where(p => p.Id is "sandbar" or "victory-bogdy"))

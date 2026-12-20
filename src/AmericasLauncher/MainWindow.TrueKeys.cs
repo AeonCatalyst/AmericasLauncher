@@ -78,7 +78,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log($"truekeys check: {ex.Message}");
             _trueKeysCheckError = "Could not check for updates: " + ex.Message;
         }
         finally
@@ -151,14 +150,14 @@ public partial class MainWindow
             // The game runs under Vodka, so VODKA's own keyboard and mouse mode is switched off for truekeys (--vodka).
             var options = install ? new[] { "--vodka" } : Array.Empty<string>();
             var (code, output) = await TrueKeysInstallerRunAsync(installer, install ? "--install" : "--uninstall", dir, options);
-            Log($"truekeys {(install ? "install" : "uninstall")} (exit {code}): {output}");
+            _runnerLogs.Get("vodka").Write($"truekeys {(install ? "install" : "uninstall")} (exit {code}): {output}");
             var bindingsNote = code == 0 ? SetVodkaBindingsEnabled(install) : null;
             if (code == 0)
             {
                 _config.TrueKeysInstalledTag = install ? tag ?? "" : "";
                 _configService.Save(_config);
             }
-            if (bindingsNote != null) Log($"truekeys: {bindingsNote}");
+            if (bindingsNote != null) _runnerLogs.Get("vodka").Write($"truekeys: {bindingsNote}");
             var text = string.IsNullOrWhiteSpace(output) ? "Done." : output;
             if (bindingsNote != null) text += "\n\n" + bindingsNote;
             LocBox.Show(text, "truekeys",
@@ -170,7 +169,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log($"truekeys: {ex.Message}");
             LocBox.Show(ex.Message, "truekeys", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
@@ -225,7 +223,7 @@ public partial class MainWindow
                 lines.Insert(0, "Enabled = 1");
             }
             File.WriteAllLines(path, lines);
-            Log($"truekeys: {(install ? "Enabled = 0" : "Enabled = 1")} written to {path}");
+            _runnerLogs.Get("vodka").Write($"truekeys: {(install ? "Enabled = 0" : "Enabled = 1")} written to {path}");
             return null;
         }
         catch (Exception ex)

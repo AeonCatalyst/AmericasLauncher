@@ -225,7 +225,6 @@ public partial class MainWindow
             }
             catch (Exception ex)
             {
-                Log($"[Radio] VISE was not removed: {ex.Message}");
                 LocBox.Show("VISE was not removed, because its installer could not be downloaded: " + ex.Message, "Custom Radio with Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
@@ -421,13 +420,13 @@ public partial class MainWindow
         if (Directory.Exists(root)) Directory.Delete(root, true);
         Directory.CreateDirectory(root);
         var zip = Path.Combine(root, RadioZip);
-        using (var resp = await NvidiaHttp.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+        using (var resp = await DownloadHttp.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
         {
             resp.EnsureSuccessStatusCode();
             await using var fs = File.Create(zip);
             await resp.Content.CopyToAsync(fs);
         }
-        await DownloadCheck.EnsureFileAsync(NvidiaHttp, url, zip);
+        await DownloadCheck.EnsureFileAsync(DownloadHttp, url, zip);
         ZipFile.ExtractToDirectory(zip, pkg);
         File.Delete(zip);
         var script = Directory.EnumerateFiles(pkg, RadioInstaller, SearchOption.AllDirectories)
@@ -468,7 +467,6 @@ public partial class MainWindow
         _radioBusy = true;
         RadioStatusText.Text = status;
         RefreshRadioPanel();
-        Log($"[Radio] {title} (log: {log})");
         Process proc;
         try { proc = Process.Start(psi)!; }
         catch (Exception ex)

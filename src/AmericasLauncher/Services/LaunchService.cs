@@ -49,7 +49,7 @@ public sealed class LaunchService
 
         // The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
         // Disabled when GPU is "off" or for Darner (manages its own settings).
-        var applyRecommended = useRecommended && gpu != "off" && !string.Equals(p.Id, "nvidia", StringComparison.OrdinalIgnoreCase);
+        var applyRecommended = useRecommended && gpu != "off" && !string.Equals(p.Id, "darner", StringComparison.OrdinalIgnoreCase);
         var preset = applyRecommended ? p.PresetFor(gpu) : null;
         var runDir = RunnerService.RunDir(p);
         var linked = RunnerService.LinkedExe(p) != null;
@@ -106,12 +106,12 @@ public sealed class LaunchService
         if ((Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot)) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = RunnerService.PipelineCacheDir;
         if (preset != null)
-            log($"Recommended settings: {p.Name} / {(gpu == "nvidia" ? "Nvidia" : gpu == "amd" ? "AMD" : "any card")} ({preset.Env.Count} variable(s)" +
+            log($"Recommended settings: {(gpu == "nvidia" ? "Nvidia" : gpu == "amd" ? "AMD" : "any card")} ({preset.Env.Count} variable(s)" +
                 (string.IsNullOrWhiteSpace(preset.Args) ? "" : $", arguments: {preset.Args}") + ")");
         else if (!useRecommended)
             log("Recommended settings are turned off (Settings).");
         if (userOptions is { IsEmpty: false })
-            log($"Your launch options for {p.Name}: {userOptions.Env.Count} environment variable(s)" +
+            log($"Your launch options: {userOptions.Env.Count} environment variable(s)" +
                 (string.IsNullOrWhiteSpace(userOptions.ExtraArgs) ? "" : $", extra arguments: {userOptions.ExtraArgs.Trim()}"));
 
         // Start the game itself.
@@ -249,7 +249,7 @@ public sealed class LaunchService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            log("Could not check Vodka's replacement shaders: " + ex.Message);
+            log("Could not check replacement shaders: " + ex.Message);
         }
     }
 

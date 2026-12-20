@@ -3,7 +3,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Media;
 using AmericasLauncher.Controls;
 using AmericasLauncher.Services;
@@ -13,11 +12,17 @@ namespace AmericasLauncher;
 
 public partial class MainWindow
 {
-    private void ExportLog_Click(object sender, RoutedEventArgs e)
+    private string LogRunnerName(string key) => key switch
     {
-        if (sender is not Button { Tag: AnsiLogBox log }) return;
-        // Snapshot the displayed text without changing the current selection, scroll position or timer.
-        var snapshot = new TextRange(log.Document.ContentStart, log.Document.ContentEnd).Text;
+        "lmb" => "Larp More Better",
+        _ => SessionCnf(key) is { } cnf ? CnfDisplayName(cnf) : InstallName(key)
+    };
+
+    private void ExportLog(AnsiLogBox log)
+    {
+        if (log.RunnerKey is not { } key) return;
+        // The session may belong to a different runner than the selected card.
+        var snapshot = LogExport.WithHeader(log.Snapshot(), LauncherUpdateService.CurrentVersionString, LogRunnerName(key));
         var text = LogExport.Preview(snapshot, _config.GameFolder, Paths.Root,
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 

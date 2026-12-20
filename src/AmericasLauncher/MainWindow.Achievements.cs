@@ -318,7 +318,7 @@ public partial class MainWindow
         var errors = new List<string>();
         try
         {
-            using var dll = await ModPackage.DownloadAsync(NvidiaHttp, url);
+            using var dll = await ModPackage.DownloadAsync(DownloadHttp, url);
             foreach (var key in chosen)
             {
                 var folder = AchievementsModsFolder(key);

@@ -37,7 +37,7 @@ try
     Check(InstallFinder.Find("vodka", Dir("games", "vodka-src", "target", "release"), repositories)?.Folder
           == Dir("games", "vodka-src"), "picking target\\release means the checkout");
     Check(InstallFinder.Find("vodka", Dir("games"), repositories) != null, "picking the parent folder");
-    Check(InstallFinder.Find("nvidia", Dir("games", "vodka-src"), repositories) == null, "another runner's folder");
+    Check(InstallFinder.Find("darner", Dir("games", "vodka-src"), repositories) == null, "another runner's folder");
     // Vodka-RDNA: a checkout is identified as vodka-rdna (not vodka), and picking a prebuilt release binds to vodka-rdna.
     Put("rdna-src", "target", "release", "vodka.exe");
     File.WriteAllText(Put("rdna-src", ".git", "config"), "url = https://github.com/VGLALALA/vodka-rdna.git");
@@ -113,11 +113,11 @@ try
     var found = new List<FoundInstall>();
     InstallFinder.Search(new[] { root.FullName }, repositories, found.Add, null, CancellationToken.None);
     Check(found.Count(f => f.RunnerId == "vodka") == 2, "both Vodka copies, not the one under Windows");
-    Check(found.All(f => f.RunnerId != "nvidia"), "below the depth limit");
+    Check(found.All(f => f.RunnerId != "darner"), "below the depth limit");
     // A folder listed as a root of its own is searched from there, and only once.
     found.Clear();
     InstallFinder.Search(new[] { Dir("a", "b", "c"), root.FullName }, repositories, found.Add, null, CancellationToken.None);
-    Check(found.Count(f => f.RunnerId == "nvidia") == 1 && found.Count(f => f.RunnerId == "vodka") == 2, "a root below a root");
+    Check(found.Count(f => f.RunnerId == "darner") == 1 && found.Count(f => f.RunnerId == "vodka") == 2, "a root below a root");
     using var cancelled = new CancellationTokenSource();
     cancelled.Cancel();
     found.Clear();

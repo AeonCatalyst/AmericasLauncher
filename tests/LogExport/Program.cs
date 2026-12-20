@@ -12,6 +12,13 @@ const string launcher = user + @"\AppData\Local\AmericasLauncher";
 const string game = user + @"\games\test";
 string Preview(string text) => LogExport.Preview(text, game, launcher, user);
 
+var report = Preview(LogExport.WithHeader("[ok] Up to date.", "3.4.5", "VIctory - Bogdy"));
+Check(report == string.Join(Environment.NewLine, "Americas Launcher v3.4.5", "Runner: VIctory - Bogdy",
+    "----------------------------------------", "", "[ok] Up to date."), "version and runner precede the log");
+Check(LogExport.WithHeader(" \r\n", "3.4.5", "Vodka") == "", "empty logs have no header");
+var custom = Preview(LogExport.WithHeader("Started.", "3.4.5", "Custom\r\n" + game));
+Check(custom.Contains("Runner: Custom <game>") && !custom.Contains(user), "custom names stay on one line and paths are hidden");
+
 var log = Preview("""
     C:\Users\Alex Sample\games\test\game.exe failed 0x80000003
     c:/USERS/alex Sample/AppData/Local/AmericasLauncher/logs/game.log

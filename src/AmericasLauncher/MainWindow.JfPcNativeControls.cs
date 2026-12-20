@@ -94,7 +94,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log($"JF PC Native Controls check: {ex.Message}");
             _jfCheckError = "Could not check for updates: " + ex.Message;
         }
         finally
@@ -178,10 +177,10 @@ public partial class MainWindow
             foreach (var t in targets)
             {
                 JfPcNativeControlsService.CopyDll(dll, t.ModsFolder);
-                var line = $"{t.Name}: mods\\native_input.dll copied";
+                var line = "mods\\native_input.dll copied";
                 if (t.UsesEnv) line += "; " + JfPcNativeControlsService.ApplyEnv(t.RunnerFolder);
-                lines.Add(line);
-                Log("JF PC Native Controls: " + line);
+                lines.Add($"{t.Name}: {line}");
+                ModLog(t.Name).Write("JF PC Native Controls: " + line);
             }
             _config.JfPcInstalledTag = release.Tag;
             _configService.Save(_config);
@@ -192,7 +191,6 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log($"JF PC Native Controls install: {ex.Message}");
             _jfCheckError = "Install failed: " + ex.Message;
             LocBox.Show(ex.Message, "JF PC Native Controls", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -244,20 +242,19 @@ public partial class MainWindow
             foreach (var t in targets)
             {
                 JfPcNativeControlsService.DeleteDll(t.ModsFolder);
-                var line = $"{t.Name}: native_input.dll removed";
+                var line = "native_input.dll removed";
                 if (t.UsesEnv)
                 {
                     var env = JfPcNativeControlsService.RevertEnv(t.RunnerFolder);
                     if (env != null) line += "; " + env;
                 }
-                Log("JF PC Native Controls: " + line);
+                ModLog(t.Name).Write("JF PC Native Controls: " + line);
             }
             _config.JfPcInstalledTag = "";
             _configService.Save(_config);
         }
         catch (Exception ex)
         {
-            Log($"JF PC Native Controls remove: {ex.Message}");
             LocBox.Show(ex.Message, "JF PC Native Controls", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         RefreshJfPanel();

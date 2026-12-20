@@ -44,6 +44,8 @@ try
         var p = new RunnerProfile { Id = id, GitUrl = old, Name = "Fixture", Exe = "runner.exe", Branch = "main" };
         var dir = RunnerService.SourceDir(p);
         Check(await runners.UpdateSourceAsync(p, log.Enqueue), "New slot did not clone");
+        Check(log.Any(line => line == "=== Checking Git ===") && !log.Any(line => line.Contains($"{p.Name}:")),
+            "Update headings should not repeat the runner name");
         Check(await runners.UpdateSourceAsync(p, log.Enqueue), "Matching origin was rejected");
         var source = Path.Combine(dir, "runner.txt");
         var marker = Path.Combine(dir, ".al-exe.txt");
@@ -56,7 +58,8 @@ try
             "Updating the reused slot fetched the old origin or lost changes");
         Check(log.Any(line => line.Contains("origin") && line.Contains(dir)), "No recovery instructions for this slot");
         Check(!await runners.BuildAsync(p, new AppConfig(), log.Enqueue) &&
-            !log.Any(line => line.Contains("checking requirements")), "Build did not stop before the prerequisites");
+            !log.Any(line => line.Contains("checking requirements", StringComparison.OrdinalIgnoreCase)),
+            "Build did not stop before the prerequisites");
         Check(!await runners.InstallOrUpdateAsync(p, new AppConfig(), log.Enqueue), "Install reused the old origin");
         Check(await runners.GetSourceVersionAsync(p) == "" && await runners.GetInstalledVersionAsync(p) == "",
             "The previous checkout is still displayed as the new runner");

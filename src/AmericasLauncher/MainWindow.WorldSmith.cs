@@ -346,7 +346,7 @@ public partial class MainWindow
         try
         {
             var targets = chosen.ToDictionary(key => key, WorldSmithModsFolder);
-            using var dll = await ModPackage.DownloadAsync(NvidiaHttp, url);
+            using var dll = await ModPackage.DownloadAsync(DownloadHttp, url);
             foreach (var (key, folder) in targets)
             {
                 try

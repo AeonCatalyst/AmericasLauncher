@@ -77,7 +77,7 @@ public partial class MainWindow
                       + (choice.HasConsole ? $" --console {(_config.SteamConsole == "s" ? "s" : "x")}" : "")
                       + (choice.CloseOnStart && _config.SteamCloseOnStart ? " --close-on-start" : _config.SteamExitOnClose ? " --exit-on-close" : "")
                       + (_config.SteamTray ? " --tray" : "");
-            icon = ShortcutIcon() ?? "";
+            icon = ShortcutIcon(_runnerLogs.WriterFor(RunnerLogKey(choice.Id))) ?? "";
         }
         var result = SteamShortcuts.AddShortcut(steam, "\"" + exe + "\"", "\"" + dir + "\"", name, options, icon);
 
@@ -88,7 +88,7 @@ public partial class MainWindow
         lines.AddRange(result.Errors);
         if (choice is { Id.Length: > 0 } && result.ConfigDirs.Count > 0)
         {
-            var art = WriteSteamArt(result.AppId, result.ConfigDirs);
+            var art = WriteSteamArt(result.AppId, result.ConfigDirs, _runnerLogs.WriterFor(RunnerLogKey(choice.Id)));
             if (art != null) lines.Add(art);
         }
         if (result.Added > 0 || result.Updated > 0) lines.Add("Start Steam again to see it in your library.");
@@ -100,12 +100,12 @@ public partial class MainWindow
     /// Steam's library images for the shortcut, cut from the game's splash: cover (600x900), wide capsule (920x430) and
     /// hero (1920x620), in each account's config\grid named by the shortcut's app id. A problem line, or null when done.
     /// </summary>
-    private string? WriteSteamArt(uint appId, List<string> configDirs)
+    private string? WriteSteamArt(uint appId, List<string> configDirs, Action<string> log)
     {
         var splash = ShortcutService.FindGameSplash(GameImageFolders());
         if (splash == null)
         {
-            Log("Steam: the game's xbs_splash.png was not found; no library art.");
+            log("Steam: the game's xbs_splash.png was not found; no library art.");
             return "The game's splash image was not found, so Steam shows its own library art.";
         }
         var made = 0;
@@ -118,11 +118,11 @@ public partial class MainWindow
                 ShortcutService.WriteCover(splash, Path.Combine(grid, $"{appId}.png"), 920, 430);
                 ShortcutService.WriteCover(splash, Path.Combine(grid, $"{appId}_hero.png"), 1920, 620);
                 made++;
-                Log($"Steam: library art written to {grid} ({appId}).");
+                log($"Steam: library art written to {grid} ({appId}).");
             }
             catch (Exception ex)
             {
-                Log($"[!!] Steam: library art not written to {grid}: {ex.Message}");
+                log($"[!!] Steam: library art not written to {grid}: {ex.Message}");
             }
         }
         return made == configDirs.Count ? null : "The library art could not be written for every account (see the log).";

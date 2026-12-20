@@ -45,8 +45,8 @@ public partial class MainWindow
     private bool OverlapsDarnerFiles(string folder)
     {
         var original = DarnerFolders.DefaultHome;
-        var live = DarnerFolders.Read(_config.NvidiaFolder);
-        var picked = DarnerFolders.Read(original, _config.NvidiaFolder, _ => null);
+        var live = DarnerFolders.Read(_config.DarnerFolder);
+        var picked = DarnerFolders.Read(original, _config.DarnerFolder, _ => null);
         if (picked.ChosenHome == null || live.ChosenHome == null) return true;
         bool Overlaps(string path) => AtOrUnder(path, folder) || AtOrUnder(folder, path);
         foreach (var path in new[] { live.ChosenHome, live.PreviousHome, picked.ChosenHome, picked.PreviousHome })
@@ -87,7 +87,7 @@ public partial class MainWindow
                 && AtOrUnder(root, path)) return true;
         }
         foreach (var path in new[] { _config.GameFolder, _config.GameExe, AppContext.BaseDirectory, Paths.Root,
-                     _config.NvidiaFolder, _config.ReVIctoryFolder, LocalSavesRoot,
+                     _config.DarnerFolder, _config.ReVIctoryFolder, LocalSavesRoot,
                      Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
                      Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                      Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),

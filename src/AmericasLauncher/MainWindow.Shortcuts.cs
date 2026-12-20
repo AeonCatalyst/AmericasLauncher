@@ -136,7 +136,8 @@ public partial class MainWindow
                    + (console != null ? $" --console {console}" : "")
                    + (closeOnStart ? " --close-on-start" : closeApplies && closeBox.IsChecked == true ? " --exit-on-close" : "")
                    + (tray ? " --tray" : "");
-        var icon = ShortcutIcon();
+        var log = _runnerLogs.WriterFor(RunnerLogKey(id));
+        var icon = ShortcutIcon(log);
         var fileName = SafeFileName(name) + ".lnk";
 
         var folders = new List<string>();
@@ -153,12 +154,12 @@ public partial class MainWindow
                 ShortcutService.CreateLink(path, exe, args, Path.GetDirectoryName(exe) ?? "", icon,
                     $"Starts {game} with {runnerName} through Americas Launcher.", minimized);
                 made.Add(path);
-                Log($"Shortcut: {path} -> \"{exe}\" {args}");
+                log($"Shortcut: {path} -> \"{exe}\" {args}");
             }
             catch (Exception ex)
             {
                 errors.Add($"{path}: {ex.Message}");
-                Log($"[!!] Shortcut not written: {path}: {ex.Message}");
+                log($"[!!] Shortcut not written: {path}: {ex.Message}");
             }
         }
 
@@ -173,12 +174,12 @@ public partial class MainWindow
     /// The game's Xbox logo as an .ico in the launcher's data folder (made again each time, so a game update's logo is
     /// used). Null when the logo is not found or cannot be read: the shortcut then shows the launcher's own icon.
     /// </summary>
-    private string? ShortcutIcon()
+    private string? ShortcutIcon(Action<string> log)
     {
         var logo = ShortcutService.FindGameLogo(GameImageFolders());
         if (logo == null)
         {
-            Log("Shortcut: the game's xbs_logo_*.png was not found; the launcher's icon is used.");
+            log("Shortcut: the game's xbs_logo_*.png was not found; the launcher's icon is used.");
             return null;
         }
         var ico = Path.Combine(Paths.Root, "shortcuts", "game.ico");
@@ -189,7 +190,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log($"[!!] Shortcut icon not made from {logo}: {ex.Message}");
+            log($"[!!] Shortcut icon not made from {logo}: {ex.Message}");
             return File.Exists(ico) ? ico : null;
         }
     }

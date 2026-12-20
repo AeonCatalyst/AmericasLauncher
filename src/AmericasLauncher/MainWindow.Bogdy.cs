@@ -11,6 +11,7 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private bool _bogdyBusy;
+    private void BogdyLog(string message) => _runnerLogs.Get("victory-bogdy").Write(message);
 
     /// <summary>Install / Update: downloads the newest v-release and unpacks it into the VIctoryBogdy folder.</summary>
     private async void BogdyInstallLast_Click(object sender, RoutedEventArgs e)
@@ -27,7 +28,7 @@ public partial class MainWindow
         try { releases = await BogdyPackage.ListAsync(); }
         catch (Exception ex)
         {
-            Log("VIctory - Bogdy: could not read the releases: " + ex.Message);
+            BogdyLog("Could not load releases: " + ex.Message);
             return;
         }
         if (releases.Count == 0)
@@ -74,16 +75,16 @@ public partial class MainWindow
             var release = chosen ?? (await BogdyPackage.ListAsync()).FirstOrDefault();
             if (release == null)
             {
-                Log("[!!] VIctory - Bogdy: no release with a zip was found on the release page.");
+                BogdyLog("[!!] No release with a zip was found.");
                 return;
             }
-            Log($"=== VIctory - Bogdy {release.Tag}: installing ===");
-            await BogdyPackage.InstallAsync(release, _config.GameFolder, Log);
-            Log($"[ok] VIctory - Bogdy {release.Tag} is installed in {BogdyPackage.Root}.");
+            BogdyLog($"=== Installing release {release.Tag} ===");
+            await BogdyPackage.InstallAsync(release, _config.GameFolder, BogdyLog);
+            BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.Root}.");
         }
         catch (Exception ex)
         {
-            Log("[!!] VIctory - Bogdy install failed: " + ex.Message);
+            BogdyLog("[!!] Installation failed: " + ex.Message);
         }
         finally
         {
@@ -102,14 +103,14 @@ public partial class MainWindow
         {
             var latest = (await BogdyPackage.ListAsync()).FirstOrDefault();
             var installed = BogdyPackage.InstalledTag;
-            if (latest == null) Log("VIctory - Bogdy: no release with a zip was found.");
-            else if (installed == null) Log($"VIctory - Bogdy: latest release {latest.Tag}. Click Install to download it.");
-            else if (installed == latest.Tag) Log($"VIctory - Bogdy: up to date ({installed}).");
-            else Log($"VIctory - Bogdy: a new release is available ({installed} -> {latest.Tag}). Click Install / Update.");
+            if (latest == null) BogdyLog("No release with a zip was found.");
+            else if (installed == null) BogdyLog($"Latest release: {latest.Tag}. Click Install to download it.");
+            else if (installed == latest.Tag) BogdyLog($"Up to date ({installed}).");
+            else BogdyLog($"A new release is available ({installed} -> {latest.Tag}). Click Install / Update.");
         }
         catch (Exception ex)
         {
-            Log("VIctory - Bogdy: could not check for updates: " + ex.Message);
+            BogdyLog("Could not check for updates: " + ex.Message);
         }
         finally
         {
@@ -144,15 +145,15 @@ public partial class MainWindow
         var play = Path.Combine(BogdyPackage.Root, BogdyPackage.Play);
         if (!File.Exists(play))
         {
-            Log($"[!!] {BogdyPackage.Play} is not in {BogdyPackage.Root}. Click Install / Update again.");
+            BogdyLog($"[!!] {BogdyPackage.Play} is not in {BogdyPackage.Root}. Click Install / Update again.");
             return;
         }
         var mode = BogdyPackage.PictureMode(ConsoleModeFor(profile) != "x");
         BogdyPackage.SaveConsole(mode);
-        Log($"=== Running {BogdyPackage.Play} ({mode}) ===");
+        BogdyLog($"=== Running {BogdyPackage.Play} ({mode}) ===");
         var environment = new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
-        var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, Log, ct, environment);
-        Log($"{BogdyPackage.Play} exited with code {code}.");
+        var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, BogdyLog, ct, environment);
+        BogdyLog($"{BogdyPackage.Play} exited with code {code}.");
     }
 
     private void BogdyAddMod_Click(object sender, RoutedEventArgs e)
@@ -166,11 +167,11 @@ public partial class MainWindow
         try
         {
             var written = BogdyMods.Install(dialog.FileName);
-            Log($"[ok] VIctory - Bogdy mod installed: {string.Join(", ", written)}");
+            BogdyLog($"[ok] Mod installed: {string.Join(", ", written)}");
         }
         catch (Exception ex)
         {
-            Log("[!!] VIctory - Bogdy mod was not installed: " + ex.Message);
+            BogdyLog("[!!] Mod was not installed: " + ex.Message);
         }
     }
 
@@ -185,7 +186,7 @@ public partial class MainWindow
         var script = Path.Combine(BogdyPackage.Root, "scripts", "CHECK_DEPS_AMD.ps1");
         if (!File.Exists(script))
         {
-            log("[!!] scripts\\CHECK_DEPS_AMD.ps1 is not in the VIctory - Bogdy folder. Click Install / Update again.");
+            log("[!!] scripts\\CHECK_DEPS_AMD.ps1 is not in the install folder. Click Install / Update again.");
             return false;
         }
         log("=== Runtime: checking the files, downloading the missing pinned ones ===");

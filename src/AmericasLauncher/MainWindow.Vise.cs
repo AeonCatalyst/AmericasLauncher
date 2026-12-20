@@ -39,7 +39,7 @@ public partial class MainWindow
             new("Larp-AMD", ViseJoin(CnfAmdFolder, "bin", "larp.exe")),
             new("MiniXS", string.IsNullOrWhiteSpace(MiniXsService.Exe) ? null : MiniXsService.Exe),
             new("Gimzzy", ViseJoin(CnfGimzzyFolder, "bin", "larp.exe")),
-            new("Darner", ViseJoin(_config.NvidiaFolder, "darner.exe")),
+            new("Darner", ViseJoin(_config.DarnerFolder, "darner.exe")),
             new("ReVIctory", ViseJoin(_config.ReVIctoryFolder, "victory.exe")),
             new("VIctory - Bogdy", BogdyPackage.ExePath),
         ];
@@ -224,7 +224,7 @@ public partial class MainWindow
             {
                 var dir = ViseRunnerDir(t)!;
                 var code = await ViseRunScriptAsync(script, new[] { "/install", dir }, "vise-install");
-                Log($"[VISE] install into {dir}: exit {code}");
+                ModLog(t.Name).Write($"[VISE] install into {dir}: exit {code}");
                 results.Add($"{t.Name}: {ViseCodeText(code)}");
             }
         }
@@ -263,7 +263,7 @@ public partial class MainWindow
             foreach (var r in rows)
             {
                 var code = await ViseRunScriptAsync(script, new[] { "/uninstall", r.Dir }, "vise-uninstall");
-                Log($"[VISE] uninstall from {r.Dir}: exit {code}");
+                ModLog(r.T.Name).Write($"[VISE] uninstall from {r.Dir}: exit {code}");
                 results.Add($"{r.T.Name}: " + (code == 0 || code == 4 ? "removed" : ViseCodeText(code)));
             }
         }

@@ -68,22 +68,23 @@ public partial class MainWindow
         }
 
         _x3GpsBusy = true;
+        var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
         X3GpsStatusText.Text = $"Installing for {target.Name}...";
         try
         {
             var releases = await X3GpsService.ListAsync(ApiHttp);
             if (releases.Count == 0) throw new InvalidOperationException("No x3GPS release with a vX.Y.Z tag was found.");
             var release = releases[0];
-            var dll = await X3GpsService.DownloadDllAsync(ApiHttp, release, Log, CancellationToken.None);
+            var dll = await X3GpsService.DownloadDllAsync(ApiHttp, release, log, CancellationToken.None);
             Directory.CreateDirectory(target.ModsFolder);
             File.Copy(dll, Path.Combine(target.ModsFolder, X3GpsService.Dll), overwrite: true);
             X3GpsService.SetInstalled(target.Key, release.Tag);
             X3GpsStatusText.Text = $"Installed for {target.Name}: {release.Tag}.";
-            Log($"[ok] x3GPS {release.Tag} installed for {target.Name} in {target.ModsFolder}.");
+            log($"[ok] x3GPS {release.Tag} installed in {target.ModsFolder}.");
         }
         catch (Exception ex)
         {
-            Log("[!!] x3GPS: " + ex.Message);
+            log("[!!] x3GPS: " + ex.Message);
             X3GpsStatusText.Text = "Install did not finish. Check the log.";
         }
         finally
@@ -111,8 +112,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log("[!!] x3GPS: " + ex.Message);
-            X3GpsStatusText.Text = "Could not check for updates. See the log.";
+            X3GpsStatusText.Text = "Could not check for updates: " + ex.Message;
         }
         finally { _x3GpsBusy = false; }
     }
@@ -133,8 +133,9 @@ public partial class MainWindow
 
         foreach (var target in targets)
         {
-            try { X3GpsService.RemoveFrom(target.Key, target.ModsFolder, Log); }
-            catch (Exception ex) { Log($"[!!] x3GPS {target.Name}: {ex.Message}"); }
+            var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
+            try { X3GpsService.RemoveFrom(target.Key, target.ModsFolder, log); }
+            catch (Exception ex) { log($"[!!] x3GPS: {ex.Message}"); }
         }
         X3GpsStatusText.Text = "Removed x3GPS.";
         RefreshX3GpsPanel();

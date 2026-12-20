@@ -68,21 +68,22 @@ public partial class MainWindow
         }
 
         _viceXBusy = true;
+        var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
         ViceXStatusText.Text = $"Installing for {target.Name}...";
         try
         {
             var releases = await ViceXService.ListAsync(ApiHttp);
             if (releases.Count == 0) throw new InvalidOperationException("No ViceX release with a vX.Y.Z tag was found.");
             var release = releases[0];
-            var mods = await ViceXService.DownloadModsAsync(ApiHttp, release, Log, CancellationToken.None);
-            var copied = ViceXService.CopyInto(mods, target.ModsFolder, Log);
+            var mods = await ViceXService.DownloadModsAsync(ApiHttp, release, log, CancellationToken.None);
+            var copied = ViceXService.CopyInto(mods, target.ModsFolder, log);
             ViceXService.SetInstalled(target.Key, release.Tag, copied);
             ViceXStatusText.Text = $"Installed for {target.Name}: {release.Tag} ({copied.Count} files).";
-            Log($"[ok] ViceX {release.Tag} installed for {target.Name} in {target.ModsFolder}.");
+            log($"[ok] ViceX {release.Tag} installed in {target.ModsFolder}.");
         }
         catch (Exception ex)
         {
-            Log("[!!] ViceX: " + ex.Message);
+            log("[!!] ViceX: " + ex.Message);
             ViceXStatusText.Text = "Install did not finish. Check the log.";
         }
         finally
@@ -110,8 +111,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log("[!!] ViceX: " + ex.Message);
-            ViceXStatusText.Text = "Could not check for updates. See the log.";
+            ViceXStatusText.Text = "Could not check for updates: " + ex.Message;
         }
         finally { _viceXBusy = false; }
     }
@@ -132,12 +132,13 @@ public partial class MainWindow
 
         foreach (var target in targets)
         {
+            var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
             try
             {
-                var removed = ViceXService.RemoveFrom(target.Key, target.ModsFolder, Log);
-                Log($"[ok] ViceX removed from {target.Name}: {removed} files.");
+                var removed = ViceXService.RemoveFrom(target.Key, target.ModsFolder, log);
+                log($"[ok] ViceX removed {removed} files.");
             }
-            catch (Exception ex) { Log($"[!!] ViceX {target.Name}: {ex.Message}"); }
+            catch (Exception ex) { log($"[!!] ViceX: {ex.Message}"); }
         }
         ViceXStatusText.Text = "Removed the ViceX files.";
         RefreshViceXPanel();
