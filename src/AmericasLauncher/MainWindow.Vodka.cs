@@ -623,11 +623,14 @@ public partial class MainWindow
         };
         ownedDurables.Click += (_, _) => AddVodkaOwnedDurables(profile);
 
+        var isRdna = profile.Id == "vodka-rdna";
         var shaderReplace = new Button
         {
             Content = "Shader Replace", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
-            ToolTip = "Installs the shader replacements the build made (target\\shader-replace) next to vodka.exe, each one checked against its hash."
+            ToolTip = isRdna
+                ? "Installs the replacement shaders for this version of Vodka-RDNA next to vodka.exe."
+                : "Installs the shader replacements the build made (target\\shader-replace) next to vodka.exe, each one checked against its hash."
         };
 
         var downloadAll = new Button
@@ -646,7 +649,7 @@ public partial class MainWindow
         {
             busy = true;
             Refresh();
-            status.Text = "Downloading...";
+            status.Text = keys is ["Shaders"] ? "Installing replacement shaders..." : "Downloading...";
             try
             {
                 var dest = IsBogdy(profile) ? VodkaOutputDir(profile) : null;
@@ -670,7 +673,6 @@ public partial class MainWindow
         void Refresh()
         {
             driver.IsEnabled = !busy && _launchCts == null && !Progress.IsIndeterminate && VodkaProfileExe(profile) != null;
-            shaderReplace.IsEnabled = !busy && _launchCts == null;
             close.IsEnabled = !applyingProfile;
             rows.Children.Clear();
             var dir = VodkaOutputDir(profile);
@@ -680,6 +682,7 @@ public partial class MainWindow
                 ? dir != null
                 : File.Exists(Path.Combine(RunnerService.RunDir(profile), "scripts", "get-runtimes.ps1"));
             downloadAll.IsEnabled = !busy && hasSource;
+            shaderReplace.IsEnabled = !busy && _launchCts == null && (!isRdna || hasSource);
             if (!hasSource)
             {
                 status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first." : $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
@@ -723,8 +726,14 @@ public partial class MainWindow
             }
         }
 
-        shaderReplace.Click += (_, _) =>
+        shaderReplace.Click += async (_, _) =>
         {
+            if (isRdna)
+            {
+                await RunAsync(["Shaders"]);
+                return;
+            }
+
             // The same pack the install step copies (RunnerService): target\shader-replace -> beside vodka.exe
             var dir = RunnerService.SourceDir(profile);
             var ok = VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, Log);
@@ -838,6 +847,15 @@ public partial class MainWindow
         }
 
         var source = RunnerService.RunDir(profile);
+        // The oldest RDNA release builds its own pack. A newer runtime script would install a different one.
+        if (profile.Id == "vodka-rdna" && keys is ["Shaders"])
+        {
+            var output = destination ?? VodkaOutputDir(profile);
+            if (output == null) return false;
+            return await VodkaShaderPack.InstallRdnaAsync(source, output,
+                line => { Log(line); log(line); }, CancellationToken.None);
+        }
+
         var script = Path.Combine(source, "scripts", "get-runtimes.ps1");
         if (File.Exists(script) && !RuntimeScriptLacks(script, keys))
             return await RunRuntimeScriptAsync(profile, script, source, keys, log, destination);
@@ -903,31 +921,9 @@ public partial class MainWindow
             return false;
         }
 
-        log($"=== Runtime: {string.Join(", ", keys)} into {dir} ===");
-        // -Command gives a real PowerShell array for -Components ('A','B'); -File does not split values.
-        static string Q(string s) => "'" + s.Replace("'", "''") + "'";
-        var components = string.Join(",", keys.Select(Q));
-        var command = $"& {Q(script)} -Destination {Q(dir)} -Components {components}";
-        var args = $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"";
-        // Windows' curl (schannel) fails on PCs that cannot reach the certificate revocation servers
-        // ("the revocation function was unable to check revocation"). Approved for these downloads only:
-        // revocation checking is off for this one curl run, via a config file in CURL_HOME. Every file
-        // is still checked against its pinned SHA-256 by the script, and nothing else is changed.
-        var curlHome = Path.Combine(Path.GetTempPath(), "AmericasLauncher-curl");
-        Directory.CreateDirectory(curlHome);
-        await File.WriteAllTextAsync(Path.Combine(curlHome, "_curlrc"), "ssl-no-revoke\n", CancellationToken.None);
-        // PSModulePath is removed: one inherited from PowerShell 7 (a pwsh or VS Code terminal) lists PS7's module
-        // folders first, and Windows PowerShell 5.1 then cannot find Get-FileHash, which the script uses to check
-        // every file. Without it, powershell.exe uses its own default module folders.
-        var env = new Dictionary<string, string?> { ["CURL_HOME"] = curlHome, ["PSModulePath"] = null };
-
-        var code = await ProcessRunner.RunAsync("powershell.exe", args, workingDirectory,
-            line => { Log(line); log(line); }, CancellationToken.None, env);
-        if (code != 0)
-        {
-            log($"[!!] The runtime download did not finish (exit code {code}). Check the messages above.");
+        if (!await RuntimeScript.RunAsync(script, workingDirectory, dir, keys,
+                line => { Log(line); log(line); }, CancellationToken.None))
             return false;
-        }
 
         log(destination == null ? "[ok] Runtime files are next to vodka.exe." : "[ok] Downloaded and verified.");
         return true;

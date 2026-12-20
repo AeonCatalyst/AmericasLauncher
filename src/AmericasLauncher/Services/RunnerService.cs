@@ -980,11 +980,9 @@ public sealed class RunnerService
             log($"Already built from this source ({after}).");
             // (A failed download is said in the log; the launch tries again.)
             await AgilityService.EnsureRuntimeAsync(SourceExePath(p), log, ct);
-            // The shader pack is checked on every update too: a build that stopped before this step, or a pack that
-            // went missing, is put right here, as after a fresh build below.
-            if (p.Id is "vodka" or "vodka-rdna" && Directory.Exists(Path.Combine(dir, "target", "shader-replace")) &&
-                !VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log))
-                return false;
+            // Check the shader pack even when Cargo can be skipped. This repairs a missing pack
+            // or completes a build that stopped before the shaders were installed.
+            if (!await InstallBuildShadersAsync(p, alreadyBuilt: true, log, ct)) return false;
             UseSourceBuild(p, log);
             return true;
         }
@@ -1076,13 +1074,6 @@ public sealed class RunnerService
             }
         }
 
-        if (p.Id is "vodka" or "vodka-rdna")
-        {
-            // The runners.json build no longer copies the pack: install it here, checked against its hashes.
-            if (!VodkaShaderPack.Install(Path.Combine(dir, "target", "shader-replace"), Path.Combine(dir, "target", "release"), dir, log))
-                return false;
-        }
-
         if (p.Id == "victory-bogdy")
         {
             if (BogdyBuild.RelativeExe(dir, bogdyOutput) is not { } relative)
@@ -1108,6 +1099,10 @@ public sealed class RunnerService
             return false;
         }
 
+        // The build commands in Data/runners.json leave shader installation to the launcher.
+        // Use the detected exe directory for RDNA so get-runtimes.ps1 writes beside the new build.
+        if (!await InstallBuildShadersAsync(p, alreadyBuilt: false, log, ct)) return false;
+
         if (AgilityService.Needed)
         {
             if (AgilityService.HasExports(SourceExePath(p)))
@@ -1123,6 +1118,23 @@ public sealed class RunnerService
             ? $"[ok] {p.Name} compiled ({after}). Check the project's instructions for additional files such as replacement shaders and runtime libraries."
             : $"[ok] {p.Name} is ready ({after}).");
         return true;
+    }
+
+    private static async Task<bool> InstallBuildShadersAsync(
+        RunnerProfile p, bool alreadyBuilt, Action<string> log, CancellationToken ct)
+    {
+        if (p.Id is not ("vodka" or "vodka-rdna")) return true;
+
+        var source = SourceDir(p);
+        if (p.Id == "vodka-rdna")
+        {
+            var output = Path.GetDirectoryName(SourceExePath(p))!;
+            return await VodkaShaderPack.InstallRdnaAsync(source, output, log, ct);
+        }
+
+        var pack = Path.Combine(source, "target", "shader-replace");
+        if (alreadyBuilt && !Directory.Exists(pack)) return true;
+        return VodkaShaderPack.Install(pack, Path.Combine(source, "target", "release"), source, log);
     }
 
     /// <summary>After a build from source, Launch Game starts the build instead of an installed release (which stays).</summary>
