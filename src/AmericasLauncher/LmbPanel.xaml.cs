@@ -159,9 +159,19 @@ public partial class LmbPanel : UserControl
     /// <summary>Installs one release, then opens the LMB configure script with the Game Folder.</summary>
     private async Task Install(LmbService.Release release)
     {
+        var firstInstall = !LmbService.IsInstalled;
         Say($"Installing v{release.Version}...");
         await LmbService.InstallAsync(_http, release, Say);
         Say($"Installed v{release.Version}. Pick a preset, then Launch Game.");
+
+        // The Runtime window opens after a first install, and once for 0.8.0 (new or updated), never on later updates.
+        var oneTime = Path.Combine(LmbService.Root, "runtime-opened-0.8.0.txt");
+        var openOnce = release.Version == "0.8.0" && !File.Exists(oneTime);
+        if (firstInstall || openOnce)
+        {
+            if (openOnce) File.WriteAllText(oneTime, release.Version);
+            RuntimeRequested?.Invoke();
+        }
     }
 
     private void SeriesS_Click(object sender, RoutedEventArgs e) => SetSelection("S");
@@ -288,7 +298,5 @@ public partial class LmbPanel : UserControl
     private void LogExport_Click(object sender, RoutedEventArgs e) => ExportRequested?.Invoke();
 
     /// <summary>Raised when Game Settings is pressed; the window owns the settings dialog.</summary>
-    public event Action? GameSettingsRequested;
 
-    private void GameSettings_Click(object sender, RoutedEventArgs e) => GameSettingsRequested?.Invoke();
 }

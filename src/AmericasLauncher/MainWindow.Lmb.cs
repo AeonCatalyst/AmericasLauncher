@@ -82,7 +82,6 @@ public partial class MainWindow
         if (CnfLmbHost == null || CnfDetailScroll == null) return;
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion);
         panel.StateChanged += RefreshLmbCard;
-        panel.GameSettingsRequested += ShowLmbGameSettings;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
         panel.ShortcutRequested += LmbShortcut_Requested;
         panel.ExportRequested += () => ExportLog_Click(new System.Windows.Controls.Button { Tag = panel.Output }, new RoutedEventArgs());
@@ -110,96 +109,6 @@ public partial class MainWindow
         return win.ShowDialog() == true && list.SelectedIndex >= 0 ? releases[list.SelectedIndex] : null;
     }
 
-    /// <summary>The game's settings.ini: one row per key, with its own values and the description from the file.</summary>
-    private void ShowLmbGameSettings()
-    {
-        var path = LmbSettingsFile.Path;
-        if (!File.Exists(path))
-        {
-            LocBox.Show("The game's settings file is not there yet. Start the game once with Launch Game.",
-                "Game settings", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        List<LmbSetting> settings;
-        try { settings = LmbSettingsFile.Read(path); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            LocBox.Show("The settings file could not be read: " + ex.Message, "Game settings", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
-        }
-
-        var win = NewDialog("Game settings", 680, 620);
-        win.ResizeMode = ResizeMode.CanResize;
-        var rows = new System.Windows.Controls.StackPanel { Margin = new Thickness(0, 0, 12, 0) };
-        var editors = new List<(LmbSetting Setting, Func<string> Read)>();
-        var section = (string?)null;
-        foreach (var s in settings)
-        {
-            if (s.Section != section)
-            {
-                section = s.Section;
-                rows.Children.Add(Txt(section, 14, "Text.Heading"));
-            }
-            var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 6, 0, 10) };
-            grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(210) });
-            var text = new System.Windows.Controls.StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
-            text.Children.Add(Txt(s.Key, 13, "Text.Heading"));
-            if (!string.IsNullOrWhiteSpace(s.Description))
-            {
-                var d = Txt(s.Description, 11.5, "Text.BodyMuted");
-                d.TextWrapping = TextWrapping.Wrap;
-                text.Children.Add(d);
-            }
-            grid.Children.Add(text);
-
-            Func<string> read;
-            if (s.Values.Length > 0)
-            {
-                var items = s.Values.ToList();
-                if (!items.Contains(s.Value)) items.Insert(0, s.Value);
-                var combo = new System.Windows.Controls.ComboBox { ItemsSource = items, SelectedItem = s.Value, VerticalAlignment = VerticalAlignment.Center };
-                read = () => combo.SelectedItem as string ?? s.Value;
-                System.Windows.Controls.Grid.SetColumn(combo, 1);
-                grid.Children.Add(combo);
-            }
-            else
-            {
-                var box = new System.Windows.Controls.TextBox { Text = s.Value, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(6, 4, 6, 4) };
-                read = () => box.Text.Trim();
-                System.Windows.Controls.Grid.SetColumn(box, 1);
-                grid.Children.Add(box);
-            }
-            rows.Children.Add(grid);
-            editors.Add((s, read));
-        }
-
-        var status = Txt("", 12, "Text.BodyMuted");
-        var save = new System.Windows.Controls.Button { Content = "Save", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
-        var close = new System.Windows.Controls.Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        save.Click += (_, _) =>
-        {
-            var changes = editors.Select(e => (e.Setting, e.Read())).Where(c => c.Item2 != c.Setting.Value).ToList();
-            try
-            {
-                LmbSettingsFile.Write(path, changes);
-                status.Text = changes.Count == 0 ? "Nothing changed." : $"Saved {changes.Count} setting(s). They apply the next time the game starts.";
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                status.Text = "Could not save: " + ex.Message;
-            }
-        };
-        var scroll = new System.Windows.Controls.ScrollViewer { Content = rows, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
-        var body = new System.Windows.Controls.Grid();
-        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = GridLength.Auto });
-        body.Children.Add(scroll);
-        System.Windows.Controls.Grid.SetRow(status, 1);
-        body.Children.Add(status);
-        win.Content = DialogLayout(body, save, close);
-        win.ShowDialog();
-    }
 
     /// <summary>
     /// The runtime files for LMB, like Vodka's dialog: one row per file with Install or Reinstall, and "Download all" on top.
@@ -213,16 +122,75 @@ public partial class MainWindow
             return;
         }
         var script = Path.Combine(AppContext.BaseDirectory, "assets", "lmb", "get-runtimes.ps1");
-        var win = NewDialog("Runtime - Larp More Better", 580, 600);
+        var win = NewDialog("Runtime - Larp More Better", 640, 640);
         var rows = new System.Windows.Controls.StackPanel();
         var status = Txt("", 12, "Text.BodyMuted");
         var busy = false;
         var downloadAll = new System.Windows.Controls.Button
         {
             Content = "Download all", Style = (Style)FindResource("PatriotBlueButton"),
-            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 0, 12), HorizontalAlignment = HorizontalAlignment.Left
+            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 8, 8)
         };
         var close = new System.Windows.Controls.Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+
+        var heap = new System.Windows.Controls.Button
+        {
+            Content = "NVIDIA shader heap", Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 8, 8),
+            ToolTip = "Sets the NVIDIA shader heap to 2048 MB. Windows asks for administrator permission."
+        };
+        var ultimate = new System.Windows.Controls.CheckBox
+        {
+            Content = "DLC: Ultimate Edition", IsChecked = LmbToml.Read(LmbToml.UltimateEdition),
+            Foreground = Themed("Text.Body"), Margin = new Thickness(0, 0, 14, 8), VerticalAlignment = VerticalAlignment.Center
+        };
+        var vice = new System.Windows.Controls.CheckBox
+        {
+            Content = "DLC: Vice City", IsChecked = LmbToml.Read(LmbToml.ViceCityPack),
+            Foreground = Themed("Text.Body"), Margin = new Thickness(0, 0, 14, 8), VerticalAlignment = VerticalAlignment.Center
+        };
+
+        async System.Threading.Tasks.Task HeapAsync()
+        {
+            busy = true;
+            Refresh();
+            status.Text = "Reading the NVIDIA shader heap...";
+            try
+            {
+                var current = await NvHeapService.ReadAsync(LmbService.Root, LmbService.BinDir);
+                if (current == null)
+                {
+                    status.Text = "The NVIDIA shader heap cannot be read here. It needs an NVIDIA GPU and the game files.";
+                    return;
+                }
+                if (current >= NvHeapService.TargetMb)
+                {
+                    status.Text = $"The NVIDIA shader heap is already {current} MB.";
+                    return;
+                }
+                if (LocBox.Show($"Set the NVIDIA shader heap to {NvHeapService.TargetMb} MB now? Windows will ask for administrator permission.",
+                        "NVIDIA shader heap", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                {
+                    status.Text = "";
+                    return;
+                }
+                status.Text = "Waiting for administrator permission...";
+                var accepted = await NvHeapService.SetAsync(LmbService.Root, LmbService.BinDir);
+                var after = await NvHeapService.ReadAsync(LmbService.Root, LmbService.BinDir);
+                status.Text = accepted && after >= NvHeapService.TargetMb
+                    ? $"The NVIDIA shader heap is set to {after} MB."
+                    : "The shader heap was not set. Accept the administrator prompt and try again.";
+            }
+            catch (Exception ex)
+            {
+                status.Text = ex.Message;
+            }
+            finally
+            {
+                busy = false;
+                Refresh();
+            }
+        }
 
         async System.Threading.Tasks.Task RunAsync(string[] keys)
         {
@@ -254,6 +222,7 @@ public partial class MainWindow
         void Refresh()
         {
             downloadAll.IsEnabled = !busy;
+            heap.IsEnabled = !busy;
             rows.Children.Clear();
             foreach (var runtime in VodkaRuntimes)
             {
@@ -286,14 +255,44 @@ public partial class MainWindow
         }
 
         downloadAll.Click += async (_, _) => await RunAsync(VodkaRuntimes.Select(r => r.Key).Where(k => k != DlssNeuralRendering.Key).ToArray());
-        Refresh();
-        win.Content = DialogLayout(new UIElement[]
+        heap.Click += async (_, _) => await HeapAsync();
+        ultimate.Click += (_, _) =>
         {
-            Txt("Download the runtime files for Larp More Better. \"Download all\" puts every file in its bin folder, next to larp.exe.", 13, "Text.Heading"),
-            downloadAll,
-            new System.Windows.Controls.ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto },
-            status
-        }, close);
+            LmbToml.Write(LmbToml.UltimateEdition, ultimate.IsChecked == true);
+            status.Text = "Restart the game for the DLC change to take effect.";
+        };
+        vice.Click += (_, _) =>
+        {
+            LmbToml.Write(LmbToml.ViceCityPack, vice.IsChecked == true);
+            status.Text = "Restart the game for the DLC change to take effect.";
+        };
+        Refresh();
+        var note = Txt("Game settings change with F10 in the game.", 13, "Accent.Gold");
+        note.FontWeight = FontWeights.SemiBold;
+        note.Margin = new Thickness(0, 0, 0, 8);
+        var intro = Txt("Download the runtime files for Larp More Better. \"Download all\" puts every file in its bin folder, next to larp.exe.", 13, "Text.Heading");
+        intro.Margin = new Thickness(0, 0, 0, 12);
+        var tools = new System.Windows.Controls.WrapPanel();
+        tools.Children.Add(downloadAll);
+        tools.Children.Add(heap);
+        tools.Children.Add(ultimate);
+        tools.Children.Add(vice);
+        var top = new System.Windows.Controls.StackPanel();
+        top.Children.Add(note);
+        top.Children.Add(intro);
+        top.Children.Add(tools);
+        var list = new System.Windows.Controls.ScrollViewer { Content = rows, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto };
+        var body = new System.Windows.Controls.Grid();
+        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = GridLength.Auto });
+        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        body.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = GridLength.Auto });
+        System.Windows.Controls.Grid.SetRow(top, 0);
+        System.Windows.Controls.Grid.SetRow(list, 1);
+        System.Windows.Controls.Grid.SetRow(status, 2);
+        body.Children.Add(top);
+        body.Children.Add(list);
+        body.Children.Add(status);
+        win.Content = DialogLayout(body, close);
         win.ShowDialog();
     }
 
