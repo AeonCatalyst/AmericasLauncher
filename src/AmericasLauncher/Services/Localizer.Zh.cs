@@ -38,7 +38,7 @@ changes ||| 项更改
 areas ||| 个方面
 fix ||| 项修复
 fixes ||| 项修复
-Fix ||| 修复
+Fix ||| 项修复
 Click here ||| 点击这里
 Rename this runner ||| 重命名此运行器
 Launch options for this runner ||| 此运行器的启动选项
@@ -607,7 +607,7 @@ Custom Runner 1 ||| 自定义 runner 1
 Custom Runner 2 ||| 自定义 runner 2
 Custom Runner 3 ||| 自定义 runner 3
 FRAME GENERATION ||| 帧生成
-GAME EXE (game_scarlett_master.exe) ||| 游戏可执行文件 (game_scarlett_master.exe)
+GAME EXE (game_scarlett_master.exe) ||| 游戏可执行文件（game_scarlett_master.exe）
 Prebuilt: Install last or Install old downloads leila.exe. Nothing is built. ||| 预编译文件：“安装最新版”或“安装旧版”会下载 leila.exe，不会编译任何内容。
 Could not load the FoxHound releases: {0} ||| 无法加载 FoxHound 版本列表：{0}
 (experimental) ||| （实验性）
@@ -654,7 +654,7 @@ The file must be darner.exe. ||| 文件必须是 darner.exe。
 Checking darner.exe against all releases... ||| 正在将 darner.exe 与所有版本进行比对...
 darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder. ||| darner.exe 已设置。注意：该文件夹中未找到 game_scarlett_master.exe；darner 必须位于游戏文件夹中。
 NVIDIA REFLEX ||| NVIDIA REFLEX
-On ||| 开
+On ||| 开启
 On + Boost ||| 开 + Boost
 UPSCALE ||| 超分辨率
 SERIES X INPUT (sets the DLSS mode) ||| SERIES X 输入（设置 DLSS 模式）
@@ -745,7 +745,7 @@ Download the normal runner first: 1. Get the runner. ||| 请先下载普通 runn
 Not applied yet. Click Install V. ||| 尚未应用。请点击“安装 V”。
 Puts back the normal larp.exe (larp-original.exe). Works only while the fix is applied. ||| 恢复普通的 larp.exe（larp-original.exe）。仅在已应用补丁时可用。
 GPU: AMD ||| GPU: AMD
-GPU: Nvidia ||| GPU: Nvidia
+GPU: Nvidia ||| GPU：Nvidia
 GitHub ↗ ||| GitHub ↗
 •  CNF ||| •  CNF
 Your current save was kept in a backup folder called saves.old, next to the saves folder, for: {0}. ||| 您当前的存档已保存在存档文件夹旁的备份文件夹 saves.old 中，用于：{0}。
@@ -1255,10 +1255,10 @@ Preparing the move... ||| 正在准备移动...
 Moving CNF-Larp: {0}% ({1} of {2}) ||| 正在移动 CNF-Larp：{0}%（{1} / {2}）
 Found automatically in the CNF-Larp folder: data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| 自动查找于 CNF-Larp 文件夹中：data\<TITLE_ID>\saves。每台电脑的标题 ID 不同，因此启动器会自动为你查找。此处无法更改该文件夹。
 The mods folder inside the CNF-Larp folder. The launcher creates it if it is missing. The folder cannot be changed here. ||| CNF-Larp 文件夹内的模组文件夹。如果缺失，启动器会创建它。此处无法更改该文件夹。
-  by ReTerryDavis |||   作者：ReTerryDavis
+  by ReTerryDavis ||| 作者：ReTerryDavis
   by TrustNo1-Coder |||   作者：TrustNo1-Coder
-  by readmet3xt-lab |||   作者：readmet3xt-lab
-  by recklessfish |||   作者：recklessfish
+  by readmet3xt-lab ||| 作者：readmet3xt-lab
+  by recklessfish ||| 作者：recklessfish
 %LocalAppData%\darner\cache ||| %LocalAppData%\darner\cache
 Add local folder ||| 添加本地文件夹
 CNF-Larp was copied to  ||| CNF-Larp 已复制到 
@@ -1349,7 +1349,7 @@ The folder must be named \ ||| 文件夹必须命名为 \
 This deletes darner.exe and the whole folder  ||| 这将删除 darner.exe 以及整个文件夹： 
 This deletes victory.exe and the whole folder  ||| 这将删除 victory.exe 以及整个文件夹： 
 This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd. ||| 此文件夹看起来不是 CNF-Larp。请选择包含 bin\\larp.exe、series-s.cmd 或 series-x.cmd 的文件夹。
-Top 10 of The race, from  ||| 赛事前十名，来自 
+Top 10 of The race, from  ||| The race 前 10，来自
 Wait until the CNF runner has finished, then delete it. ||| 请等待 CNF 运行器结束后再删除它。
 Your current save was kept in a backup folder called saves.old, next to the saves folder, for:  ||| 您当前的存档已保留在与 saves 文件夹相邻的 saves.old 备份文件夹中，用于： 
 Your own extra arguments and environment variables for each runner. ||| 每个运行器的额外参数和环境变量。
@@ -1694,10 +1694,10 @@ Search saves ||| 搜索存档
 Pick a save from the list ||| 从列表中选择一个存档
 Data is fetched live from ||| 数据实时获取自
 A new release is available ({0} -> {1}). Click Install to update. ||| 有新版本可用（{0} -> {1}）。点击“安装”以更新。
-by ReTerryDavis ||| by ReTerryDavis
-by TrustNo1-Coder ||| by TrustNo1-Coder
-by recklessfish ||| by recklessfish
-by readmet3xt-lab ||| by readmet3xt-lab
+by ReTerryDavis ||| 作者 ReTerryDavis
+by TrustNo1-Coder ||| 作者 TrustNo1-Coder
+by recklessfish ||| 作者 recklessfish
+by readmet3xt-lab ||| 作者 readmet3xt-lab
 %LocalAppData%\CNF-Larp\cache ||| %LocalAppData%\CNF-Larp\cache
 A folder named {0} already exists in {1}. Pick another place. ||| {1} 中已存在名为 {0} 的文件夹。请选择其他位置。
 Could not rename the folder to CNF-Larp: {0} ||| 无法将文件夹重命名为 CNF-Larp：{0}
@@ -2115,7 +2115,7 @@ Save Backup ||| 存档备份
 Resolution and the game's graphics settings. ||| 分辨率和游戏的画面设置。
 Install Release ▾ ||| 安装发行版 ▾
 Choose a release ||| 选择一个发行版
-Vodka - Nvidia Only ||| Vodka - Nvidia Only
+Vodka - Nvidia Only ||| Vodka - 仅 Nvidia
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| 适用于 DirectX 12 运行器的 Trainer 和在线合作菜单。安装时会询问用于哪个运行器。
 Custom Radio with Vise Mod ||| Custom Radio with Vise Mod
 Adds your own station to the radio wheel: local music, YouTube, Plex or Spotify. Install runs the author's installer for each chosen runner (VISE is installed too if it is missing). Delete keeps your music, settings and VISE. ||| 在电台轮盘中添加你自己的电台：本地音乐、YouTube、Plex 或 Spotify。安装时会为每个所选运行器运行作者提供的安装程序（如果缺少 VISE，也会一并安装）。删除会保留你的音乐、设置和 VISE。
@@ -2356,5 +2356,280 @@ Larp More Better is not installed. Install it on the Larp Based page first. ||| 
 Put the runner's name in the shortcut's name ||| 在快捷方式名称中加入运行器名称
 Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it. ||| 关闭：快捷方式只以游戏命名。为其他运行器创建的快捷方式将使用相同名称并替换它。
 Create a Desktop or Start menu shortcut that starts Larp More Better with this console. ||| 创建桌面或开始菜单快捷方式，用此主机启动 Larp More Better。
+Pipeline cache ||| 管线缓存
+%LocalAppData%\larp\cache ||| %LocalAppData%\larp\cache
+(on a controller, hold ||| （在手柄上，按住
+, then press ||| ，然后按
+. Install asks which runners to put it in. Only runners that are already installed can be picked. The installer is VISE's own Install-VISE.cmd, from the newest VISE release, and it keeps your vise.ini and settings. ||| 。安装时会询问要放入哪些 runner。只能选择已安装的 runner。安装程序使用 VISE 自带的 Install-VISE.cmd（来自最新的 VISE 版本），并会保留你的 vise.ini 和设置。
+; if F7 clashes with another mod, change open_key in menyooStuff\menyooConfig.ini. ||| ；如果 F7 与其他模组冲突，请修改 menyooStuff\menyooConfig.ini 中的 open_key。
+Americas Launcher ||| Americas Launcher
+Build commit ||| 构建提交
+CNF ||| CNF
+Català ||| Català
+Character editor: change your character's looks in the game, such as body, face and outfit. Install asks which runner it is for. Open the editor in the game with ||| 角色编辑器：在游戏中更改角色外观，例如身体、脸部和服装。安装时会询问适用于哪个 runner。在游戏中按下以下按键打开编辑器：
+Checks whether a newer release is available. ||| 检查是否有更新的版本。
+Console ||| 主机模式
+Copy ||| 复制
+D-pad Right ||| 方向键右
+DLSS ||| dlss
+Darner ||| Darner
+Delete removes VISE files from the runners. Mods that use VISE (Custom Radio, Leonida Exchange, Ober Driver, Portwatch mods) stop working until VISE is installed again. ||| 删除会从 runner 中移除 VISE 文件。使用 VISE 的模组（Custom Radio、Leonida Exchange、Ober Driver、Portwatch 模组）在重新安装 VISE 之前将无法使用。
+Deutsch ||| Deutsch
+Do not use it together with another keyboard and mouse mod (for example Truekeys). They change the same controls and fight. ||| 请勿与其他键鼠模组（例如 Truekeys）同时使用。它们会修改相同的控制并互相冲突。
+Download the runtime files next to the game exe. ||| 将运行时文件下载到游戏 exe 旁边。
+English ||| English
+Español ||| Español
+For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. ||| 对于 Darner，安装时如被询问，请启用模组。你也可以在 游戏设置 → 其他设置 → 工具 中更改“加载模组”。
+Français ||| Français
+Galego ||| Galego
+Game Extension ||| 游戏扩展
+Game folder ||| 游戏文件夹
+Game settings ||| 游戏设置
+Gimzzy ||| gimzzy
+High-End-PC ||| High-End-PC
+In-game GPS routing and minimap zoom ||| 游戏内 GPS 路线和小地图缩放
+Insert ||| Insert
+Italiano ||| Italiano
+JF PC Native Controls ||| JF PC Native Controls
+Kerosene ||| Kerosene
+Kerosene is a gameplay mod that adds an in-game menu of gameplay tools to the runners it supports. Install asks which runner it is for, and Update moves installed copies to the newest release. Open its menu in the game with ||| Kerosene 是一个玩法模组，为其支持的 runner 添加游戏内玩法工具菜单。安装时会询问适用于哪个 runner，更新会把已安装的副本升级到最新版本。在游戏中按下以下按键打开其菜单：
+Keybind settings ||| 按键设置
+LMB ||| LMB
+Larp Based ||| 基于 Larp
+Larp More Better ||| Larp More Better
+Larp More Better Mods Folder ||| Larp More Better 模组文件夹
+Larpcity ||| Larpcity
+Launch with Series S or Series X, get the runtime files, install or update. ||| 使用 Series S 或 Series X 启动，获取运行时文件，安装或更新。
+Leonida Exchange ||| Leonida Exchange
+Leonida Exchange is a trading mod for the game. Install adds it to the runner you choose, Update moves installed copies to the newest release, and Delete removes it again. GitHub opens the project page with its source, release notes and bug reports. ||| Leonida Exchange 是一个用于游戏的交易模组。安装会将其添加到你选择的 runner，更新会把已安装的副本升级到最新版本，删除则会将其移除。GitHub 会打开项目页面，其中包含源代码、发行说明和错误报告。
+Linux ||| Linux
+Menyoo DX12 ||| Menyoo DX12
+MiniXS ||| minixs
+Mods for VIctory and the larp runners ||| VIctory 和 larp runner 的模组
+Native keyboard and mouse ||| 原生键盘和鼠标
+Native keyboard and mouse for the game. Keys and mouse buttons go to the game's own actions, so each action can have its own key, the on-screen prompts show that key, and the mouse turns the camera 1:1. Also: steering with the mouse in vehicles, a touchscreen phone you tap with the mouse, and mouse minigames such as the gym, pool and fishing. ||| 为游戏提供原生键盘和鼠标支持。按键和鼠标按钮直接对应游戏自身的操作，因此每个操作都可以绑定自己的按键，屏幕提示也会显示该按键，鼠标以 1:1 比例控制镜头。另外还支持：在车辆中用鼠标转向、用鼠标点击触屏手机，以及健身房、台球和钓鱼等鼠标小游戏。
+Nederlands ||| Nederlands
+Ober Driver ||| Ober Driver
+Ober Driver is a VISE script. Vise Mod must be installed in the runner first. ||| Ober Driver 是一个 VISE 脚本。必须先在 runner 中安装 Vise Mod。
+Ober Driver is a ride-hailing job on the phone. Start a shift in its Ober Driver app, take or decline ride offers with a pickup and a destination, and drive fares in almost any vehicle. Fares wait outside or come out of the door, find their way to your car, and react to how you drive. Pay and tips go to your BuckMe account or in cash, and stats are kept per save. Install copies the scripts into each runner you choose. Check for updates compares with the newest release, and Delete removes only the Ober Driver files. ||| Ober Driver 是手机上的网约车工作。在其 Ober Driver 应用中开始轮班，接受或拒绝带有上车点和目的地的订单，并驾驶几乎任何车辆完成行程。乘客会在外面等候或从门里走出来，找到你的车，并对你的驾驶方式做出反应。车费和小费会计入你的 BuckMe 账户或以现金支付，数据按存档单独保存。安装会将脚本复制到你选择的每个 runner 中。检查更新会与最新版本比较，删除只会移除 Ober Driver 文件。
+Open settings ||| 打开设置
+Open the Larp More Better GitHub page in your browser. ||| 在浏览器中打开 Larp More Better 的 GitHub 页面。
+Other Runners ||| 其他 runner
+PS5 Pro ||| PS5 Pro
+PandaMart ||| PandaMart
+PandaMart adds a shop to VODKA's story mode. Its phone app sells cars, homes, businesses, boats and furniture from the Pandakea catalog. Open the phone in the game to browse and buy. It works offline, in story mode only. Install copies the mod into Vodka. The first install downloads the full package; later installs and updates download only the DLL. ||| PandaMart 为 VODKA 的剧情模式添加了一家商店。其手机应用销售 Pandakea 目录中的汽车、房屋、商业场所、船只和家具。在游戏中打开手机即可浏览和购买。仅在剧情模式下离线运行。安装会将模组复制到 Vodka 中。首次安装会下载完整包；之后的安装和更新只下载 DLL。
+Phone Apps ||| Phone Apps
+Pick a release from the list. ||| 从列表中选择一个版本。
+Polski ||| Polski
+Português (BR) ||| Português (BR)
+Press ||| 按下
+Remove JF PC Native Controls ||| 移除 JF PC Native Controls
+Remove Ober Driver from the runners ||| 从 runner 中移除 Ober Driver
+Remove VISE from the runners ||| 从 runner 中移除 VISE
+Remove the ViceX files (only the ones ViceX added) ||| 移除 ViceX 文件（仅移除 ViceX 添加的文件）
+Remove x3GPS.dll (only the copy the launcher made) ||| 移除 x3GPS.dll（仅移除启动器生成的副本）
+Ride-hailing job ||| 网约车工作
+Runner ||| 运行器
+Shop mod ||| 商店模组
+Steam ||| Steam
+SumoNoir Achievements ||| SumoNoir Achievements
+The game's graphics options (resolution, frame rate, upscaler and more). ||| 游戏的图形选项（分辨率、帧率、升频器等）。
+The mods folder of Larp More Better (%LOCALAPPDATA%\larp-more-better\mods). Shown once Larp More Better is installed. The folder cannot be changed here. ||| Larp More Better 的模组文件夹（%LOCALAPPDATA%\larp-more-better\mods）。安装 Larp More Better 后显示。此处无法更改该文件夹。
+The newest release. ||| 最新版本。
+Trainer and Online Co-Op menu for DirectX 12 runners. Spawn vehicles and characters, change player and world options, and play together online in co-op sessions. Install asks which runner it is for. Open it in the game with ||| 适用于 DirectX 12 runner 的修改器和在线合作菜单。可生成车辆和角色，更改玩家和世界选项，并在合作会话中在线一起游戏。安装时会询问适用于哪个 runner。在游戏中按下以下按键打开：
+Trainer menu and script loader ||| 修改器菜单和脚本加载器
+Trainers ||| 修改器
+Update now ||| 立即更新
+VIctory - Bogdy ||| VIctory - Bogdy
+Version: - ||| 版本：-
+ViceX ||| ViceX
+ViceX is a mod pack from the DracoZs/ViceX project that adds its own mods to the game. Install copies its mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity, Larp More Better or Darner. Check for updates compares your copy with the newest vX.Y.Z release, and the trash button removes only the files the launcher copied. Key: ||| ViceX 是来自 DracoZs/ViceX 项目的模组包，会向游戏添加其自带的模组。安装会将其 mods 文件夹复制到你选择的 runner 中：Vodka、Vodka-RDNA、Larpcity、Larp More Better 或 Darner。检查更新会将你的副本与最新的 vX.Y.Z 版本进行比较，垃圾桶按钮只会移除启动器复制的文件。按键：
+Vise Mod ||| Vise Mod
+Vise Mod is the script extender that the trainer menu, Luau scripts and many mods run on. Open the trainer menu in the game with ||| Vise Mod 是修改器菜单、Luau 脚本和许多模组运行所依赖的脚本扩展器。在游戏中按下以下按键打开修改器菜单：
+Vodka ||| vodka
+Windows-AMD ||| Windows-AMD
+Windows-Arc ||| Windows-Arc
+Windows-Nvidia ||| Windows-Nvidia
+World Smith Trainer VI adds a trainer menu you open from inside the game, with options you switch on while you play. Install downloads worldsmith.dll and copies it into each runner you choose. Only runners that are installed are offered. Restart the game, then press ||| World Smith Trainer VI 添加一个可在游戏内打开的修改器菜单，其中的选项可在游玩时开启。安装会下载 worldsmith.dll 并将其复制到你选择的每个 runner 中。仅提供已安装的 runner。重启游戏，然后按下
+for Darner, and ||| 对于 Darner，以及
+for ReVIctory. ||| 对于 ReVIctory。
+for Vodka, Larpcity, Larp More Better, Larp-AMD, MiniXS, Gimzzy and Original CNF, ||| 对于 Vodka、Larpcity、Larp More Better、Larp-AMD、MiniXS、Gimzzy 和 Original CNF，
+opens and closes its menu. Works on game build 1.0.2.1 only. ||| 打开和关闭其菜单。仅适用于游戏版本 1.0.2.1。
+while you play to open the key menu. Click a key, then press the new one. Keybind settings opens native-bindings.ini, where the keys are kept. ||| 游玩时打开按键菜单。点击一个按键，然后按下新的按键。“按键设置”会打开保存按键的 native-bindings.ini。
+x3GPS ||| x3GPS
+x3GPS improves the in-game GPS. Its route takes sensible roads, including wrong-way roads, and heads for the better side of the pin. It plans by shortest distance rather than quickest, and lets you set the minimap zoom. Key: ||| x3GPS 改进了游戏内 GPS。其路线会选择合理的道路（包括逆行道路），并朝向标记点的较优一侧前进。路线按最短距离而非最快时间规划，并允许你设置小地图缩放。按键：
+Add JF PC Native Controls to which runner? ||| 要将 JF PC Native Controls 添加到哪个 runner？
+Adds the Ultimate Edition and Vice City Pack store ids to the launch options ( ||| 将 Ultimate Edition 和 Vice City Pack 的商店 ID 添加到启动选项中（
+Auto Save cannot replace a shared saves folder. ||| 自动保存无法替换共享存档文件夹。
+Automatic backup: ||| 自动备份：
+CNF-Larp was copied to ||| CNF-Larp 已复制到
+Check failed: ||| 检查失败：
+Check the Custom Runner URL and source folder ||| 检查自定义 Runner 网址和源文件夹
+Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded. ||| 将最新的 VIctory - Bogdy 版本与已安装版本进行比较。不会下载任何内容。
+Choose a VIctory - Bogdy mod ||| 选择一个 VIctory - Bogdy 模组
+Choose a VIctory - Bogdy release to install: ||| 选择要安装的 VIctory - Bogdy 版本：
+Choose a release to install. ||| 选择要安装的版本。
+Choose a release: ||| 选择版本：
+Choose the saves folder ||| 选择存档文件夹
+Choose your graphics card. The runtime files, launch options and game settings are set for it. ||| 选择你的显卡。运行时文件、启动选项和游戏设置将据此进行配置。
+Close any running game and wait for save or folder operations to finish before restoring. ||| 还原前请关闭所有正在运行的游戏，并等待存档或文件夹操作完成。
+Close any running game and wait for save or folder operations to finish first. ||| 请先关闭所有正在运行的游戏，并等待存档或文件夹操作完成。
+Close the game first, then install JF PC Native Controls. ||| 请先关闭游戏，然后安装 JF PC Native Controls。
+Close the game first, then install PandaMart. ||| 请先关闭游戏，然后安装 PandaMart。
+Close the game first, then remove JF PC Native Controls. ||| 请先关闭游戏，然后移除 JF PC Native Controls。
+Close the game first, then remove PandaMart. ||| 请先关闭游戏，然后移除 PandaMart。
+Cool Start failed: ||| Cool Start 失败：
+Could not check for updates. See the log. ||| 无法检查更新。请查看日志。
+Could not check the release page: ||| 无法检查发布页面：
+Could not delete darner.exe: ||| 无法删除 darner.exe：
+Could not delete everything about ReVIctory: ||| 无法删除 ReVIctory 的全部内容：
+Could not delete everything about darner: ||| 无法删除 darner 的全部内容：
+Could not delete everything: ||| 无法删除全部内容：
+Could not delete victory.exe: ||| 无法删除 victory.exe：
+Could not determine the Vodka data folder. Check LARP_DATA_DIR in Launch Options. ||| 无法确定 Vodka 数据文件夹。请检查启动选项中的 LARP_DATA_DIR。
+Could not download Custom Radio with Vise Mod: ||| 无法下载 Custom Radio with Vise Mod：
+Could not download Kerosene: ||| 无法下载 Kerosene：
+Could not download Menyoo DX12: ||| 无法下载 Menyoo DX12：
+Could not find the Vodka data folder. Check LARP_DATA_DIR in Launch Options. ||| 找不到 Vodka 数据文件夹。请检查启动选项中的 LARP_DATA_DIR。
+Could not get the Custom Radio with Vise Mod installer to remove it: ||| 无法获取 Custom Radio with Vise Mod 的安装程序以进行移除：
+Could not install SumoNoir Achievements: ||| 无法安装 SumoNoir Achievements：
+Could not install World Smith Trainer VI: ||| 无法安装 World Smith Trainer VI：
+Could not load the other releases from the release page: ||| 无法从发布页面加载其他版本：
+Could not load the saves list: ||| 无法加载存档列表：
+Could not move CNF-Larp: ||| 无法移动 CNF-Larp：
+Could not move everything: ||| 无法移动全部内容：
+Could not move the MiniXS folder: ||| 无法移动 MiniXS 文件夹：
+Could not move the Vodka folder: ||| 无法移动 Vodka 文件夹：
+Could not move the file: ||| 无法移动文件：
+Could not open browser: ||| 无法打开浏览器：
+Could not open native-bindings.ini: ||| 无法打开 native-bindings.ini：
+Could not open the file: ||| 无法打开文件：
+Could not open the folder: ||| 无法打开文件夹：
+Could not open the music folder: ||| 无法打开音乐文件夹：
+Could not open truekeys.ini: ||| 无法打开 truekeys.ini：
+Could not read local saves: ||| 无法读取本地存档：
+Could not read settings: ||| 无法读取设置：
+Could not read the Custom Radio with Vise Mod release page: ||| 无法读取 Custom Radio with Vise Mod 发布页面：
+Could not read the Custom Radio with Vise Mod releases: ||| 无法读取 Custom Radio with Vise Mod 版本：
+Could not read the Ober Driver release page: ||| 无法读取 Ober Driver 发布页面：
+Could not read the SumoNoir Achievements release page: ||| 无法读取 SumoNoir Achievements 发布页面：
+Could not read the SumoNoir Achievements releases: ||| 无法读取 SumoNoir Achievements 版本：
+Could not read the VISE release page: ||| 无法读取 VISE 发布页面：
+Could not read the World Smith Trainer VI release page: ||| 无法读取 World Smith Trainer VI 发布页面：
+Could not read the World Smith Trainer VI releases: ||| 无法读取 World Smith Trainer VI 版本：
+Could not rename the folder to CNF-Larp: ||| 无法将文件夹重命名为 CNF-Larp：
+Could not start darner.exe: ||| 无法启动 darner.exe：
+Could not start the Custom Radio with Vise Mod installer: ||| 无法启动 Custom Radio with Vise Mod 安装程序：
+Could not start the Kerosene script: ||| 无法启动 Kerosene 脚本：
+Could not start the Menyoo installer: ||| 无法启动 Menyoo 安装程序：
+Delete Achievements.dll from: ||| 从以下位置删除 Achievements.dll：
+Delete everything in the mods folder of ||| 删除以下模组文件夹中的全部内容：
+Delete failed: ||| 删除失败：
+Delete worldsmith.dll from: ||| 从以下位置删除 worldsmith.dll：
+Download ||| 下载
+Download the newest Stable or Experimental source and build it. ||| 下载最新的 Stable 或 Experimental 源代码并进行构建。
+Download the runtime files for Larp More Better. "Download all" puts every file in its bin folder, next to larp.exe. ||| 下载 Larp More Better 的运行时文件。“全部下载”会将每个文件放入其 bin 文件夹中，与 larp.exe 放在一起。
+Downloads the newest VIctory - Bogdy release and unpacks it into ||| 下载最新的 VIctory - Bogdy 版本并解压到
+ERROR: ||| 错误：
+Failed to delete FoxHound: ||| 无法删除 FoxHound：
+First launch only: Vodka-RDNA compiles shaders on your AMD card. It can take about 10 to 25 minutes, and loads are slow, so don't close it. ||| 仅首次启动：Vodka-RDNA 会在您的 AMD 显卡上编译 shader。可能需要约 10 到 25 分钟，加载较慢，请勿关闭。
+GitHub gave no SHA-256 digest for this PandaMart download, so it cannot be checked. Install it anyway? ||| GitHub 未为此 PandaMart 下载提供 SHA-256 摘要，因此无法校验。仍要安装吗？
+Input: ||| 输入：
+Install " ||| 安装“
+Install Larp More Better first. ||| 请先安装 Larp More Better。
+Install VISE into the runners you pick. Runners that are not installed cannot be picked. ||| 将 VISE 安装到你选择的 runner 中。未安装的 runner 无法选择。
+Install VIctory - Bogdy first (Install / Update). ||| 请先安装 VIctory - Bogdy（安装 / 更新）。
+Install ViceX ||| 安装 ViceX
+Install Vodka first. PandaMart goes into the mods folder beside vodka.exe. ||| 请先安装 Vodka。PandaMart 将放入 vodka.exe 旁边的 mods 文件夹中。
+Install cancelled because a game, backup, or folder operation started while downloading. ||| 安装已取消，因为下载期间开始了游戏、备份或文件夹操作。
+Install cancelled. ||| 安装已取消。
+Install did not finish. Check the log. ||| 安装未完成。请查看日志。
+Install failed: ||| 安装失败：
+Install the Ober Driver script into the runners you pick. Runners without VISE 0.9.0 or newer cannot be picked. ||| 将 Ober Driver 脚本安装到你选择的 runner 中。未安装 VISE 0.9.0 或更高版本的 runner 无法选择。
+Install x3GPS ||| 安装 x3GPS
+Installed (manual install). ||| 已安装（手动安装）。
+LARP_DATA_DIR ||| LARP_DATA_DIR
+LarpCity · ||| LarpCity ·
+Leonida Exchange could not be installed: ||| 无法安装 Leonida Exchange：
+May not work for all runners. Known to work on Vodka, Larpcity, Larp More Better, and Original Larp. ||| 可能并非对所有 runner 都有效。已知可在 Vodka、Larpcity、Larp More Better 和 Original Larp 上运行。
+NV-Profile ||| NV-Profile
+NV-Profile did not start: ||| NV-Profile 未能启动：
+NVIDIA driver profile ||| NVIDIA 驱动配置文件
+NVIDIA profile command timed out. ||| NVIDIA 配置文件命令超时。
+NVIDIA profile query timed out. ||| NVIDIA 配置文件查询超时。
+NVIDIA profile… ||| NVIDIA 配置文件…
+NVIDIA shader heap unavailable. ||| NVIDIA shader 堆不可用。
+New Setup: MiniXS ||| 新设置：MiniXS
+No Custom Radio with Vise Mod release with ||| 没有包含以下内容的 Custom Radio with Vise Mod 版本：
+No ViceX release with a vX.Y.Z tag was found. ||| 未找到带有 vX.Y.Z 标签的 ViceX 版本。
+No release with a zip was found on the release page. ||| 发布页面上未找到包含 zip 文件的版本。
+No runner has VISE 0.9.0 or newer installed. Install VISE first (Vise Mod card). ||| 没有任何 runner 安装了 VISE 0.9.0 或更高版本。请先安装 VISE（Vise Mod 卡片）。
+No saves folder yet: ||| 尚无存档文件夹：
+No supported runner is installed yet. Install Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy first. ||| 尚未安装任何受支持的 runner。请先安装 Vodka、Vodka-RDNA、Larpcity、Larp More Better 或 VIctory - Bogdy。
+No supported runner was found on this computer. ||| 在此电脑上未找到受支持的 runner。
+No verified saves folder is available for the selected runners. ||| 所选 runner 没有可用的已验证存档文件夹。
+No x3GPS release with a vX.Y.Z tag was found. ||| 未找到带有 vX.Y.Z 标签的 x3GPS 版本。
+Not saved: ||| 未保存：
+Other mods in these runners still use VISE: ||| 这些 runner 中的其他模组仍在使用 VISE：
+Output: ||| 输出：
+Pre-Settings did not finish: ||| 预设置未完成：
+PresentMon ||| PresentMon
+Re-Save failed: ||| 重新保存失败：
+Re-Saved: ||| 已重新保存：
+Remove Leonida Exchange from: ||| 从以下位置移除 Leonida Exchange：
+Remove PandaMart from VODKA's mods folder? Its DLL and catalog are deleted. pandamart.ini (your settings) and your saves are kept. ||| 要从 VODKA 的 mods 文件夹中移除 PandaMart 吗？其 DLL 和目录将被删除。pandamart.ini（你的设置）和存档将被保留。
+Removed the ViceX files. ||| 已移除 ViceX 文件。
+Removed x3GPS. ||| 已移除 x3GPS。
+Restore " ||| 还原“
+Runtime - ||| 运行时 -
+Runtime - Larp More Better ||| 运行时 - Larp More Better
+SHA-256 ||| SHA-256
+Select ||| 选择
+Select Modmee Version ||| 选择 Modmee 版本
+Select Version - VIctory - Bogdy ||| 选择版本 - VIctory - Bogdy
+Select version ||| 选择版本
+Set your Game Folder in the launcher settings first. ||| 请先在启动器设置中设置游戏文件夹。
+Setting up Pre-Settings. Applying the NVIDIA profile… ||| 正在设置预设置。正在应用 NVIDIA 配置文件…
+Setting up Pre-Settings. Downloading: ||| 正在设置预设置。正在下载：
+Setting up Pre-Settings. Writing launch options… ||| 正在设置预设置。正在写入启动选项…
+Setup complete. Start the game once: its graphics settings are written as soon as the game creates its settings file. ||| 设置完成。请先启动一次游戏：游戏创建设置文件后会立即写入其图形设置。
+Setup complete. You can start the game now. ||| 设置完成。你现在可以启动游戏了。
+Shader Replace ||| Shader 替换
+Skipped ||| 已跳过
+Something is still running for this runner. Wait until it has finished, or stop the game on its page. ||| 此 runner 仍在运行某项任务。请等待其完成，或在其页面中停止游戏。
+That runner no longer has a saves folder. ||| 该 runner 已没有存档文件夹。
+The Vodka folder was moved to: ||| Vodka 文件夹已移动到：
+The game's settings file is not there yet. Run Configure and start the game once. ||| 游戏设置文件尚不存在。请运行“配置”并启动游戏一次。
+The previous shared saves were kept at ||| 之前的共享存档保留在
+The runtime download did not finish. Nothing else was changed. Check the log, then try again. ||| 运行时下载未完成。其他内容未作更改。请查看日志，然后重试。
+The same choices as the game's F10 menu. Changes are saved at once; the game reads them when it starts. ||| 与游戏 F10 菜单中的选项相同。更改会立即保存；游戏会在启动时读取它们。
+The save folder is gone. Start the game once, then press Refresh. ||| 存档文件夹已不存在。请先启动一次游戏，然后按“刷新”。
+The settings file could not be read: ||| 无法读取设置文件：
+The update is ready. It installs when the running install or game has finished. ||| 更新已就绪。将在正在进行的安装或游戏结束后安装。
+This JF PC Native Controls release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| 此 JF PC Native Controls 版本没有 SHA-256 列表，因此无法校验其下载。仍要安装吗？
+Ultimate Edition ||| Ultimate Edition
+Use Pre-Settings - ||| 使用预设置 -
+Use Pre-Settings for AMD ||| 为 AMD 使用预设置
+Use Pre-Settings for Nvidia ||| 为 Nvidia 使用预设置
+VISE was not removed, because its installer could not be downloaded: ||| VISE 未被移除，因为其安装程序无法下载：
+ViceX is not installed for any runner. ||| ViceX 未安装到任何 runner 中。
+Vodka now uses ||| Vodka 现在使用
+Wait until LMB has finished. ||| 请等待 LMB 完成。
+Which runner is ViceX for? ||| ViceX 适用于哪个 runner？
+Which runner is x3GPS for? ||| x3GPS 适用于哪个 runner？
+darner.exe must be downloaded into the folder where your game files and the game's exe are ||| darner.exe 必须下载到存放游戏文件和游戏 exe 的文件夹中
+native-bindings.ini is made the first time the game starts with the mod. Start the game once, close it, then press this again. ||| native-bindings.ini 会在游戏首次带模组启动时生成。请启动一次游戏，关闭后再按此按钮。
+x3GPS is not installed for any runner. ||| x3GPS 未安装到任何 runner 中。
+Works with: Darner, Larpcity (Community), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, VIctory - Bogdy ||| 兼容: Darner, Larpcity (社区), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, VIctory - Bogdy
+Works with: Vodka ||| 兼容: Vodka
+Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS ||| 兼容: Vodka, Larpcity (社区), Larp More Better, Larp-AMD, MiniXS
+Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy ||| 兼容: Vodka, Larpcity (社区), Larp More Better, Larp-AMD, Original CNF, Gimzzy
+Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory ||| 兼容: Vodka, Larpcity (社区), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Darner ||| 兼容: Vodka, Vodka-RDNA, Larpcity (社区), Larp More Better, Darner
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy ||| 兼容: Vodka, Vodka-RDNA, Larpcity (社区), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Install adds it to each of these that is installed. Larpcity, Larp More Better and VIctory - Bogdy get their env.ini changed; your own env.ini is kept as env-old.ini and put back by Delete. ||| 兼容: Vodka, Vodka-RDNA, Larpcity (社区), Larp More Better, VIctory - Bogdy. 安装会将其添加到已安装的每个运行器中。 Larpcity、Larp More Better 和 VIctory - Bogdy 的 env.ini 会被更改；你自己的 env.ini 会保存为 env-old.ini，并通过删除恢复。
+Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS ||| 兼容: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (社区), Larp More Better, Larp-AMD, Gimzzy, MiniXS
+Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory ||| 兼容: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (社区), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory
+Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| 兼容: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (社区), Larp More Better, Larp-AMD
 """;
 }
