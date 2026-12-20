@@ -79,6 +79,11 @@ public sealed class AppConfig
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
+    /// <summary>Mods > Servers: the runner Join starts (its name, as the Mods page lists it).</summary>
+    public string VimpRunner { get; set; } = "";
+    /// <summary>Mods > Servers: the name over the player's head on VI:MP servers ("" = VI:MP's own default).</summary>
+    public string VimpPlayerName { get; set; } = "";
+
     public string GameFolder { get; set; } = "";
     public string GameExe { get; set; } = "";
 

@@ -44,6 +44,8 @@
     <!-- Optional cover art (assets\covers\README.md): shown behind the runners instead of the game's splash. -->
     <EmbeddedResource Include="assets\covers\cover.*" LogicalName="covers/%(Filename)%(Extension)" />
     <Resource Include="assets\logo.png" />
+    <!-- VI:MP's small app icon, from its brand kit (github.com/VI-MP/brand, icon/vimp-icon-small): the VI:MP mod tiles. -->
+    <Resource Include="assets\vimp-icon.png" />
     <Resource Include="assets\background.jpg" />
     <Resource Include="assets\americas-logo.ico" />
   </ItemGroup>
