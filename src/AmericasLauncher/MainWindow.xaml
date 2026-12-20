@@ -3332,17 +3332,35 @@
                                         </DockPanel>
                                     </RadioButton>
                                     </WrapPanel>
-                                    <TextBlock Text="Multiplayer" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    <TextBlock Text="Phone Apps" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
                                     <WrapPanel ItemWidth="280">
-                                    <RadioButton x:Name="ModPickSixm" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                    <RadioButton x:Name="ModPickLeonida" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Right" Tag="new:sixm" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE8F1;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Leonida Exchange" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Text, ElementName=LeonidaRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModPickPandaMart" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Tag="new:pandamart" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                             </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="FasterMP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="PandaMart" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="Vodka" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ModPickOberDriver" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE707;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Ober Driver" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=OberDriverRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
@@ -3419,26 +3437,17 @@
                                         </DockPanel>
                                     </RadioButton>
                                     </WrapPanel>
-                                    <TextBlock Text="Phone apps" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    <TextBlock Text="Multiplayer" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
                                     <WrapPanel ItemWidth="280">
-                                    <RadioButton x:Name="ModPickLeonida" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                    <RadioButton x:Name="ModPickSixm" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE8F1;" Style="{StaticResource ModTileGlyph}"/></Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Leonida Exchange" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Text, ElementName=LeonidaRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                        </DockPanel>
-                                    </RadioButton>
-                                    <RadioButton x:Name="ModPickPandaMart" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
-                                        <DockPanel>
-                                            <Border DockPanel.Dock="Right" Tag="new:pandamart" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Border DockPanel.Dock="Right" Tag="new:sixm" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                             </Border>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Sixm}"><TextBlock Text="&#xE716;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="PandaMart" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="Vodka" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="FasterMP" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=SixmRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
@@ -3499,6 +3508,36 @@
                                                 
                                                 <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Darner, Larpcity (Community), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                                                                <Border x:Name="ModDetailOberDriver" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" x:Name="OberDriverInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="OberDriverInstall_Click"/>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE707;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="Ober Driver" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="Ride-hailing job" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <Border Background="{DynamicResource Surface.Inset}" CornerRadius="12" Padding="16,14" Margin="0,18,0,0">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
+                                                                   Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                        <TextBlock x:Name="OberDriverStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
+                                                    </DockPanel>
+                                                </Border>
+                                                <TextBlock x:Name="OberDriverRunnersText" Visibility="Collapsed"/>
+                                                <WrapPanel Margin="-6,10,0,0">
+                                                    <Button x:Name="OberDriverCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="OberDriverCheck_Click"/>
+                                                    <Button x:Name="OberDriverGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/armaku-mods/OberDriver" Margin="4,2,0,2" Click="OberDriverGitHub_Click"/>
+                                                    <Button x:Name="OberDriverDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Ober Driver from the runners" Margin="4,2,0,2" Click="OberDriverDelete_Click"/>
+                                                </WrapPanel>
+                                                <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
+                                                <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
+                                                <TextBlock Text="Ober Driver is a ride-hailing job on the phone. Start a shift in its Ober Driver app, take or decline ride offers with a pickup and a destination, and drive fares in almost any vehicle. Fares wait outside or come out of the door, find their way to your car, and react to how you drive. Pay and tips go to your BuckMe account or in cash, and stats are kept per save. Install copies the scripts into each runner you choose. Check for updates compares with the newest release, and Delete removes only the Ober Driver files." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Ober Driver is a VISE script. Vise Mod must be installed in the runner first." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailLeonida" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3688,7 +3727,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>Vise Mod is the script extender that the trainer menu, Luau scripts and many mods run on. Open the trainer menu in the game with </Run><Run Foreground="#FFD60A">F4</Run><Run> or </Run><Run Foreground="#FFD60A">Insert</Run><Run>. Install asks which runners to put it in. Only runners that are already installed can be picked. The installer is VISE's own Install-VISE.cmd, from the newest VISE release, and it keeps your vise.ini and settings.</Run></TextBlock>
-                                                <TextBlock Text="Delete removes VISE files from the runners. Mods that use VISE (Custom Radio, Leonida Exchange, Portwatch mods) stop working until VISE is installed again." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Delete removes VISE files from the runners. Mods that use VISE (Custom Radio, Leonida Exchange, Ober Driver, Portwatch mods) stop working until VISE is installed again." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
