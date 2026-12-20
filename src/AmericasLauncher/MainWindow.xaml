@@ -3351,7 +3351,7 @@
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.PhoneApps}"><TextBlock Text="&#xE719;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="PandaMart" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="Vodka" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=PandaMartRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
@@ -3393,7 +3393,7 @@
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE7FC;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Text="JF PC Native Controls" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="Keyboard and mouse" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Text, ElementName=JfPcRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
@@ -3594,6 +3594,7 @@
                                                         <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
                                                                    Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
                                                         <TextBlock x:Name="JfPcStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
+                                                        <TextBlock x:Name="JfPcRunnersText" Visibility="Collapsed"/>
                                                     </DockPanel>
                                                 </Border>
                                                 <WrapPanel Margin="-6,10,0,0">
@@ -3625,6 +3626,7 @@
                                                         <TextBlock DockPanel.Dock="Left" Text="&#xE7B8;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="13"
                                                                    Foreground="{DynamicResource Text.Tertiary}" Margin="0,2,10,0" VerticalAlignment="Top"/>
                                                         <TextBlock x:Name="PandaMartStatusText" Style="{StaticResource PanelStatus}" Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap"/>
+                                                        <TextBlock x:Name="PandaMartRunnersText" Visibility="Collapsed"/>
                                                     </DockPanel>
                                                 </Border>
                                                 <WrapPanel Margin="-6,10,0,0">

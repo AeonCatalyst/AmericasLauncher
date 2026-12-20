@@ -71,6 +71,7 @@ public partial class MainWindow
         }
         if (_jfCheckError != null) text = _jfCheckError;
         JfPcStatusText.Text = text;
+        JfPcRunnersText.Text = installed.Count == 0 ? "Not installed for any runner." : "Installed for: " + string.Join(", ", installed);
         JfPcInstallButton.IsEnabled = !_jfBusy && targets.Count > 0;
         JfPcCheckButton.IsEnabled = !_jfBusy;
         JfPcDeleteButton.IsEnabled = !_jfBusy && installed.Count > 0;

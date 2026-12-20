@@ -48,6 +48,7 @@ public partial class MainWindow
         }
         if (_pandaCheckError != null) text = _pandaCheckError;
         PandaMartStatusText.Text = text;
+        PandaMartRunnersText.Text = installed ? "Installed for: Vodka" : "Not installed for any runner.";
         PandaMartInstallButton.IsEnabled = !_pandaBusy && folder != null;
         PandaMartCheckButton.IsEnabled = !_pandaBusy;
         PandaMartDeleteButton.IsEnabled = !_pandaBusy && installed;
