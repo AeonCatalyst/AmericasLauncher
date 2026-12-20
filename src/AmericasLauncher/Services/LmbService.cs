@@ -22,17 +22,17 @@ public static class LmbService
     public const string PageUrl = "https://github.com/larp-more-better/larp-more-better";
     public const string ReleasesUrl = PageUrl + "/releases";
 
-    private static readonly Regex ZipName = new(@"^larp-more-better-v(\d+\.\d+\.\d+)-universal\.zip$", RegexOptions.CultureInvariant);
+    // LarpMoreBetter-0.8.0.zip (current) and larp-more-better-v0.6.3-universal.zip (older releases)
+    private static readonly Regex ZipName = new(@"^(?:LarpMoreBetter-|larp-more-better-v)(\d+\.\d+\.\d+)(?:-universal)?\.zip$", RegexOptions.CultureInvariant);
 
     public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
     public static string BinDir => Path.Combine(Root, "bin");
+    public static string LauncherExe => Path.Combine(Root, "larp-launcher.exe");
     public static string ConfigureScript => Path.Combine(Root, "configure.cmd");
-    public static string SeriesSScript => Path.Combine(Root, "series-s.cmd");
-    public static string SeriesXScript => Path.Combine(Root, "series-x.cmd");
     private static string VersionFile => Path.Combine(Root, "installed-version.txt");
 
-    /// <summary>True when the files of a release are in place (the launcher and the game exe in bin).</summary>
-    public static bool IsInstalled => File.Exists(SeriesSScript) && File.Exists(Path.Combine(BinDir, "larp.exe"));
+    /// <summary>True when the files of a release are in place: larp-launcher.exe and the game exe in bin.</summary>
+    public static bool IsInstalled => File.Exists(LauncherExe) && File.Exists(Path.Combine(BinDir, "larp.exe"));
 
     /// <summary>The newest release seen by the last <see cref="ListAsync"/>, or null before any check.</summary>
     public static string? LatestVersion { get; private set; }
