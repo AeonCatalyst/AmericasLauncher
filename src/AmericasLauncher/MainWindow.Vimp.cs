@@ -20,7 +20,6 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private const string VimpSite = "https://vimp.app";
     private const string VimpRepoPage = "https://github.com/VI-MP/VI-MP";
     private const string VimpHostingGuide = "https://vimp.app/host";
     private const string VimpLatestApi = "https://api.github.com/repos/VI-MP/VI-MP/releases/latest";
@@ -113,8 +112,6 @@ public partial class MainWindow
         RefreshVimpServersRunners();
     }
 
-    private void VimpSite_Click(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(VimpSite) { UseShellExecute = true });
 
     private void VimpGitHub_Click(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo(VimpRepoPage) { UseShellExecute = true });

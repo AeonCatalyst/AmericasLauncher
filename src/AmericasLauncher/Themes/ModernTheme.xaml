@@ -2864,7 +2864,5 @@
     <LinearGradientBrush x:Key="Mod.Achievements" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#C79225" Offset="0"/><GradientStop Color="#5F430C" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.VarIable" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7A8A99" Offset="0"/><GradientStop Color="#3A4550" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Mod.Sixm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3FA37A" Offset="0"/><GradientStop Color="#1B4D3A" Offset="1"/></LinearGradientBrush>
-    <!-- VI:MP's own icon (assets\vimp-icon.png) fills its tiles, so they carry no glyph -->
-    <ImageBrush x:Key="Mod.Vimp" ImageSource="pack://application:,,,/assets/vimp-icon.png" Stretch="UniformToFill"/>
     <LinearGradientBrush x:Key="Mod.Kerosene" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D2622A" Offset="0"/><GradientStop Color="#672B0E" Offset="1"/></LinearGradientBrush>
 </ResourceDictionary>
