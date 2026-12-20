@@ -121,7 +121,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             _viseLatestTag = null;
-            LocBox.Show("Could not read the VISE release page: " + ex.Message, "VISE", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Could not read the VISE release page: " + ex.Message, "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally { _viseBusy = false; }
         RefreshVisePanel();
@@ -151,19 +151,19 @@ public partial class MainWindow
         if (!rows.Any(r => r.T.ExePath != null && ViseRunnerInstalled(r.T)))
         {
             LocBox.Show("No runner with its game exe was found. Set the runner's folder first (under its Play button).",
-                "VISE", MessageBoxButton.OK, MessageBoxImage.Information);
+                "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
             return null;
         }
 
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("VISE", 520, 240 + rows.Count * 36);
+        var win = NewDialog("Vise Mod", 520, 240 + rows.Count * 36);
         var picked = false;
         ok.Click += (_, _) =>
         {
             if (rows.All(r => r.Box.IsChecked != true))
             {
-                LocBox.Show(win, "Choose at least one installed runner.", "VISE", MessageBoxButton.OK, MessageBoxImage.Information);
+                LocBox.Show(win, "Choose at least one installed runner.", "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             picked = true;
@@ -237,7 +237,7 @@ public partial class MainWindow
             _viseBusy = false;
             RefreshVisePanel();
         }
-        LocBox.Show(string.Join(Environment.NewLine, results), "VISE", MessageBoxButton.OK, MessageBoxImage.Information);
+        LocBox.Show(string.Join(Environment.NewLine, results), "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private async void ViseDelete_Click(object sender, RoutedEventArgs e)
@@ -252,7 +252,7 @@ public partial class MainWindow
         if (others.Count > 0)
             text += Environment.NewLine + Environment.NewLine + "Other mods in these runners use VISE and may stop working:" +
                     Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.Name}: " + string.Join(", ", o.Others)));
-        if (LocBox.Show(text, "VISE", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (LocBox.Show(text, "Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _viseBusy = true;
         RefreshVisePanel();
@@ -276,6 +276,6 @@ public partial class MainWindow
             _viseBusy = false;
             RefreshVisePanel();
         }
-        LocBox.Show(string.Join(Environment.NewLine, results), "VISE", MessageBoxButton.OK, MessageBoxImage.Information);
+        LocBox.Show(string.Join(Environment.NewLine, results), "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }

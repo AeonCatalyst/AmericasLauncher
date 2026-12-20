@@ -3304,15 +3304,6 @@
                                         </StackPanel>
                                         </DockPanel>
                                     </RadioButton>
-                                    <RadioButton x:Name="ModPickModmee" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
-                                        <DockPanel>
-                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}"/></Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Modmee Character Editor" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Text, ElementName=ModmeeRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                        </DockPanel>
-                                    </RadioButton>
                                     <RadioButton x:Name="ModPickKerosene" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE945;" Style="{StaticResource ModTileGlyph}"/></Border>
@@ -3335,7 +3326,7 @@
                                         <DockPanel>
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE9D9;" Style="{StaticResource ModTileGlyph}"/></Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="VISE" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="Vise Mod" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Text, ElementName=ViseRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </DockPanel>
@@ -3358,6 +3349,15 @@
                                     </WrapPanel>
                                     <TextBlock Text="Game Extension" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
                                     <WrapPanel ItemWidth="280">
+                                    <RadioButton x:Name="ModPickModmee" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}"/></Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Modmee Character Editor" FontSize="{StaticResource Type.Body}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Text, ElementName=ModmeeRunnersText}" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        </DockPanel>
+                                    </RadioButton>
                                     <RadioButton x:Name="ModPickRadio" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
                                             <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE8D6;" Style="{StaticResource ModTileGlyph}"/></Border>
@@ -3495,9 +3495,10 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="World Smith Trainer VI adds a trainer menu with options you switch on from inside the game. Installs worldsmith.dll" TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>World Smith Trainer VI adds a trainer menu you open from inside the game, with options you switch on while you play. Install downloads worldsmith.dll and copies it into each runner you choose. Only runners that are installed are offered. Restart the game, then press </Run><Run Foreground="#FFD60A">F8</Run><Run>.</Run></TextBlock>
+                                                
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Darner, Larpcity (Community), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                                                <TextBlock Text="For Darner, enable mods when asked during install. You can also change Load mods under Game Settings → Other settings → Tools. Restart the game, then press F8." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailLeonida" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3565,7 +3566,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Native keyboard and mouse for the game. Keys and mouse buttons go to the game's own actions, so each action can have its own key, the on-screen prompts show that key, and the mouse turns the camera 1:1. Also: steering with the mouse in vehicles, a touchscreen phone you tap with the mouse, and mouse minigames such as the gym, pool and fishing." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Press F2 while you play to open the key menu. Click a key, then press the new one. Keybind settings opens native-bindings.ini, where the keys are kept." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>Press </Run><Run Foreground="#FFD60A">F2</Run><Run> while you play to open the key menu. Click a key, then press the new one. Keybind settings opens native-bindings.ini, where the keys are kept.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Install adds it to each of these that is installed. Larpcity, Larp More Better and VIctory - Bogdy get their env.ini changed; your own env.ini is kept as env-old.ini and put back by Delete." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                                 <TextBlock Text="Do not use it together with another keyboard and mouse mod (for example Truekeys). They change the same controls and fight." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
@@ -3594,7 +3595,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="PandaMart adds a shop to VODKA's story mode. Its phone app sells cars, homes, businesses, boats and furniture from the Pandakea catalog. It works offline, in story mode only." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" Margin="0,6,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" Margin="0,6,0,0"><Run>PandaMart adds a shop to VODKA's story mode. Its phone app sells cars, homes, businesses, boats and furniture from the Pandakea catalog. Open the phone in the game to browse and buy. It works offline, in story mode only. Install copies the mod into Vodka. The first install downloads the full package; later installs and updates download only the DLL.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3656,7 +3657,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Trainer and Online Co-Op menu for DirectX 12 runners. Spawn vehicles and characters, change player and world options, and play together online in co-op sessions. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>Trainer and Online Co-Op menu for DirectX 12 runners. Spawn vehicles and characters, change player and world options, and play together online in co-op sessions. Install asks which runner it is for. Open it in the game with </Run><Run Foreground="#FFD60A">F7</Run><Run>; if F7 clashes with another mod, change open_key in menyooStuff\menyooConfig.ini.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                                 <TextBlock Text="Menyoo may trigger a virus warning as a false positive. If you cannot download it, try another mod. Mod makers are working on this issue." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Status.Attention}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                                             </StackPanel>
@@ -3667,7 +3668,7 @@
                                                     <Button DockPanel.Dock="Right" x:Name="ViseInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install" Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ViseInstall_Click"/>
                                                     <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE9D9;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
-                                                        <TextBlock Text="VISE" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="Vise Mod" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Trainer menu and script loader" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
                                                     </StackPanel>
                                                 </DockPanel>
@@ -3686,8 +3687,9 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="VISE is the script extender that the Trainer menu (F4 or Insert), Luau scripts and many mods run on. Install asks which runners to put it in. Only runners that are already installed can be picked. The installer is VISE's own Install-VISE.cmd, from the newest VISE release, and it keeps your vise.ini and settings." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>Vise Mod is the script extender that the trainer menu, Luau scripts and many mods run on. Open the trainer menu in the game with </Run><Run Foreground="#FFD60A">F4</Run><Run> or </Run><Run Foreground="#FFD60A">Insert</Run><Run>. Install asks which runners to put it in. Only runners that are already installed can be picked. The installer is VISE's own Install-VISE.cmd, from the newest VISE release, and it keeps your vise.ini and settings.</Run></TextBlock>
                                                 <TextBlock Text="Delete removes VISE files from the runners. Mods that use VISE (Custom Radio, Leonida Exchange, Portwatch mods) stop working until VISE is installed again." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="#FFD60A" FontWeight="SemiBold" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailRadio" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -3736,7 +3738,7 @@
                                                 <DockPanel>
                                                     <Button DockPanel.Dock="Right" x:Name="ModmeeInstallButton" Style="{StaticResource CompactPrimaryButton}" Content="Install ▾" ContentTemplate="{StaticResource MenuLabelContent}"
                                                         Height="40" MinWidth="132" Margin="16,0,0,0" VerticalAlignment="Center" Click="ModmeeInstallMenu_Click"/>
-                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Trainer}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource ModTile}" Width="56" Height="56" CornerRadius="14" Margin="0,0,16,0" Background="{StaticResource Mod.Extension}"><TextBlock Text="&#xE77B;" Style="{StaticResource ModTileGlyph}" FontSize="24"/></Border>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock Text="Modmee Character Editor" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                                                         <TextBlock Text="Character editor" Style="{StaticResource StatLabel}" Margin="0,2,0,0"/>
@@ -3768,7 +3770,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Character editor: change your character's looks in the game, such as body, face and outfit. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>Character editor: change your character's looks in the game, such as body, face and outfit. Install asks which runner it is for. Open the editor in the game with </Run><Run Foreground="#FFD60A">F5</Run><Run> (on a controller, hold </Run><Run Foreground="#FFD60A">RB</Run><Run>, then press </Run><Run Foreground="#FFD60A">D-pad Right</Run><Run>).</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3911,7 +3913,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="ViceX is a mod pack from the DracoZs/ViceX project. Install copies its mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity or Darner. Check for updates compares your copy with the newest vX.Y.Z release, and the trash button removes only the files the launcher copied. Key: F4." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"><Run>ViceX is a mod pack from the DracoZs/ViceX project that adds its own mods to the game. Install copies its mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity, Larp More Better or Darner. Check for updates compares your copy with the newest vX.Y.Z release, and the trash button removes only the files the launcher copied. Key: </Run><Run Foreground="#FFD60A">F4</Run><Run>.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Darner" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3938,7 +3940,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="x3GPS improves the in-game GPS. Its route takes sensible roads, including wrong-way roads, and heads for the better side of the pin. It plans by shortest distance rather than quickest, and lets you set the minimap zoom. Key: Home opens and closes its menu. Works on game build 1.0.2.1 only." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" Margin="0,4,0,0"><Run>x3GPS improves the in-game GPS. Its route takes sensible roads, including wrong-way roads, and heads for the better side of the pin. It plans by shortest distance rather than quickest, and lets you set the minimap zoom. Key: </Run><Run Foreground="#FFD60A">Home</Run><Run> opens and closes its menu. Works on game build 1.0.2.1 only.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, Darner" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
@@ -3969,7 +3971,7 @@
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
-                                                <TextBlock Text="Gameplay mod for VIctory, darner and the larp runners: it changes how the game plays. Install asks which runner it is for." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                                <TextBlock TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"><Run>Kerosene is a gameplay mod that adds an in-game menu of gameplay tools to the runners it supports. Install asks which runner it is for, and Update moves installed copies to the newest release. Open its menu in the game with </Run><Run Foreground="#FFD60A">F4</Run><Run> for Vodka, Larpcity, Larp More Better, Larp-AMD, MiniXS, Gimzzy and Original CNF, </Run><Run Foreground="#FFD60A">F6</Run><Run> for Darner, and </Run><Run Foreground="#FFD60A">F7</Run><Run> for ReVIctory.</Run></TextBlock>
                                                 <TextBlock Text="Works with: Vodka, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>

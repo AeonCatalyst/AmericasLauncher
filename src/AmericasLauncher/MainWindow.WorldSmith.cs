@@ -177,12 +177,20 @@ public partial class MainWindow
     }
 
     /// <summary>Asks which runner(s) to install into. Installed runners start checked. Null when cancelled.</summary>
+    /// <summary>A runner counts as installed when its mods folder's parent (the runner folder) exists.</summary>
+    private bool WorldSmithRunnerReady(string key)
+    {
+        var parent = Path.GetDirectoryName(WorldSmithModsFolder(key));
+        return !string.IsNullOrEmpty(parent) && Directory.Exists(parent);
+    }
+
     private List<string>? WorldSmithAskRunners(List<string> preselected)
     {
         CheckBox RunnerBox(string label, string key) => new()
         {
             Content = label,
-            IsChecked = preselected.Contains(key),
+            IsChecked = preselected.Contains(key) && WorldSmithRunnerReady(key),
+            IsEnabled = WorldSmithRunnerReady(key),
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
             Foreground = ThemeBrushes.Get("Text.Primary")
