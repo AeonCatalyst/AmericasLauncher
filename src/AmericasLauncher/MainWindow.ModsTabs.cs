@@ -20,7 +20,7 @@ public partial class MainWindow
         (FrameworkElement Pick, FrameworkElement Detail)[] mods =
         [
             (ModPickWorldSmith, ModDetailWorldSmith), (ModPickTrueKeys, ModDetailTrueKeys), (ModPickMenyoo, ModDetailMenyoo),
-            (ModPickRadio, ModDetailRadio), (ModPickModmee, ModDetailModmee), (ModPickAchievements, ModDetailAchievements), (ModPickKerosene, ModDetailKerosene),
+            (ModPickRadio, ModDetailRadio), (ModPickModmee, ModDetailModmee), (ModPickAchievements, ModDetailAchievements), (ModPickKerosene, ModDetailKerosene), (ModPickVise, ModDetailVise),
             (ModPickVarIable, ModDetailVarIable), (ModPickSixm, ModDetailSixm), (ModPickLeonida, ModDetailLeonida),
             (ModPickPandaMart, ModDetailPandaMart), (ModPickJfPcNativeControls, ModDetailJfPcNativeControls), (ModPickViceX, ModDetailViceX), (ModPickX3Gps, ModDetailX3Gps),
         ];
