@@ -233,21 +233,25 @@ public partial class MainWindow
     }
 
     /// <summary>Vodka: downloads the newest stable release's Windows zip and unpacks it into %LOCALAPPDATA%\vodka.</summary>
-    private async Task InstallVodkaReleaseAsync(RunnerProfile profile)
+    private async Task InstallVodkaReleaseAsync(RunnerProfile profile, GitHubReleases.Release? chosen = null)
     {
         if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
         var log = _runnerLogs.WriterFor(profile.Id);
-        IReadOnlyList<GitHubReleases.Release> list;
-        try
+        var release = chosen;
+        if (release == null)
         {
-            list = await GitHubReleases.ListAsync(profile.GitUrl);
+            IReadOnlyList<GitHubReleases.Release> list;
+            try
+            {
+                list = await GitHubReleases.ListAsync(profile.GitUrl);
+            }
+            catch (Exception ex)
+            {
+                log("[!!] Could not read the releases from GitHub: " + ex.Message);
+                return;
+            }
+            release = list.FirstOrDefault(r => !r.Prerelease && r.Usable != null);
         }
-        catch (Exception ex)
-        {
-            log("[!!] Could not read the releases from GitHub: " + ex.Message);
-            return;
-        }
-        var release = list.FirstOrDefault(r => !r.Prerelease && r.Usable != null);
         if (release == null)
         {
             log("[!!] No stable Vodka release with a Windows zip was found.");
@@ -299,6 +303,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (Selected is not { } profile) return;
+        if (IsVodkaPlain(profile)) { await InstallVodkaReleaseAsync(profile); return; }   // the newest stable release
         await RunVodkaSourceAsync(profile, VodkaSource.Stable, null);
     }
 
@@ -307,6 +312,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (Selected is not { } profile) return;
+        if (IsVodkaPlain(profile)) { await PickVodkaReleaseAsync(profile); return; }
         var log = _runnerLogs.WriterFor(profile.Id);
         IReadOnlyList<VodkaSource.ReleaseTag> tags;
         try
@@ -327,6 +333,93 @@ public partial class MainWindow
         var picked = PickVodkaVersion(tags, VodkaSource.ReadState(RunnerService.SourceDir(profile)).Tag);
         if (picked is null) return;
         await RunVodkaSourceAsync(profile, VodkaSource.Version, picked);
+    }
+
+    /// <summary>Check for updates on Vodka: the newest stable release against the installed one. Pre-releases are not checked.</summary>
+    private async Task CheckVodkaReleaseAsync(RunnerProfile profile)
+    {
+        var log = _runnerLogs.WriterFor(profile.Id);
+        if (RunnerService.ReadRelease(profile) is not { } installed)
+        {
+            log("Install Vodka first, then check for updates.");
+            return;
+        }
+        SetStatus("Checking for updates...", "Text.StatusIdle");
+        var status = await _runners.CheckForUpdateAsync(profile);
+        SyncCardInstallState(profile, installed: true,
+            updateAvailable: status == UpdateStatus.UpdateAvailable,
+            checkedUpstream: status != UpdateStatus.Unknown);
+        switch (status)
+        {
+            case UpdateStatus.UpToDate:
+                SetStatus("Up to date", "Status.SuccessVivid");
+                log($"Up to date: {installed.Tag} is the newest stable release.");
+                break;
+            case UpdateStatus.UpdateAvailable:
+                SetStatus("New release available", "Status.WarningVivid");
+                log("A newer stable release is available. Use Install / Update to get it.");
+                break;
+            case UpdateStatus.NotChecked:
+                SetStatus("Pre-release installed", "Text.StatusIdle");
+                log("A pre-release is installed, so it is not compared with the stable releases.");
+                break;
+            default:
+                SetStatus("Could not check for updates", "Text.StatusIdle");
+                log("Could not check for updates.");
+                break;
+        }
+    }
+
+    /// <summary>Vodka's Select Version: every release with a Windows zip, pre-releases included; the one picked is installed.</summary>
+    private async Task PickVodkaReleaseAsync(RunnerProfile profile)
+    {
+        var log = _runnerLogs.WriterFor(profile.Id);
+        IReadOnlyList<GitHubReleases.Release> releases;
+        try
+        {
+            releases = await GitHubReleases.ListAsync(profile.GitUrl);
+        }
+        catch (Exception ex)
+        {
+            log("[!!] Could not read the releases from GitHub: " + ex.Message);
+            return;
+        }
+        if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
+        var usable = releases.Where(r => r.Usable != null).ToList();
+        if (usable.Count == 0)
+        {
+            LocBox.Show("No releases with a Windows zip were found.", "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var installedTag = RunnerService.ReadRelease(profile)?.Tag;
+        var win = NewDialog("Select version", 560, 560);
+        var list = new StackPanel();
+        foreach (var release in usable)
+        {
+            var installed = string.Equals(release.Tag, installedTag, StringComparison.OrdinalIgnoreCase);
+            var label = release.Tag + (release.Prerelease ? "   (pre-release)" : "   (release)")
+                                    + (installed ? "   • installed" : "");
+            var button = new Button
+            {
+                Content = label,
+                Style = (Style)FindResource("SecondaryButton"),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(14, 8, 14, 8),
+                Margin = new Thickness(0, 0, 0, 6),
+                ToolTip = release.Usable!.Name,
+            };
+            button.Click += async (_, _) =>
+            {
+                win.Close();
+                await InstallVodkaReleaseAsync(profile, release);
+            };
+            list.Children.Add(button);
+        }
+        var scroll = new ScrollViewer { Content = list, Height = 410, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        win.Content = DialogLayout(new UIElement[] { Txt("Choose a Vodka release to download:", 14, "Text.Heading"), scroll }, close);
+        win.ShowDialog();
     }
 
     /// <summary>Small list window: the releases, newest first. Returns the picked tag, or null when cancelled.</summary>

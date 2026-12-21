@@ -645,6 +645,12 @@ public partial class MainWindow
     private async void VodkaCheck_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is { } bogdy && IsBogdy(bogdy)) { await BogdyCheckAsync(); return; }
+        if (Selected is { } vodka && IsVodkaPlain(vodka))
+        {
+            if (Progress.IsIndeterminate || _launchCts != null) return;
+            await CheckVodkaReleaseAsync(vodka);
+            return;
+        }
         if (Selected is not { } profile || !RunnerService.IsChannelRunner(profile)
             || _checkingChannel || Progress.IsIndeterminate || _launchCts != null) return;
         var log = _runnerLogs.WriterFor(profile.Id);

@@ -347,7 +347,18 @@ public sealed class RunnerService
         if (ReadRelease(p) is not { } installed) return UpdateStatus.NotInstalled;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
-        var latest = GitHubReleases.Latest(await GitHubReleases.ListAsync(p.GitUrl, cts.Token), installed.Prerelease);
+        var releases = await GitHubReleases.ListAsync(p.GitUrl, cts.Token);
+        // Vodka: only the newest stable release is checked, and a pre-release installed is not compared with it.
+        if (p.Id == "vodka")
+        {
+            if (installed.Prerelease) return UpdateStatus.NotChecked;
+            var stable = releases.FirstOrDefault(r => !r.Prerelease && r.Usable != null);
+            if (stable == null) return UpdateStatus.Unknown;
+            return string.Equals(stable.Tag, installed.Tag, StringComparison.OrdinalIgnoreCase)
+                ? UpdateStatus.UpToDate
+                : UpdateStatus.UpdateAvailable;
+        }
+        var latest = GitHubReleases.Latest(releases, installed.Prerelease);
         if (latest == null) return UpdateStatus.Unknown;
         return string.Equals(latest.Tag, installed.Tag, StringComparison.OrdinalIgnoreCase)
             ? UpdateStatus.UpToDate
@@ -432,7 +443,8 @@ public sealed class RunnerService
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
         if (LinkedExe(p) != null) return IsInstalled(p) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
-        if (IsChannelRunner(p))
+        // Vodka installed from a release is checked against the releases, not the source channel.
+        if (IsChannelRunner(p) && !(p.Id == "vodka" && UsesRelease(p)))
         {
             try { return await CheckVodkaAsync(p, ct); }
             catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
