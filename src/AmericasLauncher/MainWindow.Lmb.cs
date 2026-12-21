@@ -258,12 +258,12 @@ public partial class MainWindow
         heap.Click += async (_, _) => await HeapAsync();
         ultimate.Click += (_, _) =>
         {
-            LmbToml.Write(LmbToml.UltimateEdition, ultimate.IsChecked == true);
+            LmbToml.WriteAddon(LmbToml.UltimateEdition, ultimate.IsChecked == true);
             status.Text = "Restart the game for the DLC change to take effect.";
         };
         vice.Click += (_, _) =>
         {
-            LmbToml.Write(LmbToml.ViceCityPack, vice.IsChecked == true);
+            LmbToml.WriteAddon(LmbToml.ViceCityPack, vice.IsChecked == true);
             status.Text = "Restart the game for the DLC change to take effect.";
         };
         Refresh();

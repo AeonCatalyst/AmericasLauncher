@@ -156,12 +156,13 @@ public partial class LmbPanel : UserControl
         }
     }
 
-    /// <summary>Installs one release, then opens the LMB configure script with the Game Folder.</summary>
+    /// <summary>Installs one release, then writes the game folder into lmb.toml for Launch Game.</summary>
     private async Task Install(LmbService.Release release)
     {
         var firstInstall = !LmbService.IsInstalled;
         Say($"Installing v{release.Version}...");
         await LmbService.InstallAsync(_http, release, Say);
+        SyncGameDir();
         Say($"Installed v{release.Version}. Pick a preset, then Launch Game.");
 
         // The Runtime window opens after a first install, and once for 0.8.0 (new or updated), never on later updates.
@@ -172,6 +173,21 @@ public partial class LmbPanel : UserControl
             if (openOnce) File.WriteAllText(oneTime, release.Version);
             RuntimeRequested?.Invoke();
         }
+    }
+
+    /// <summary>
+    /// Writes the launcher's game_dir into lmb.toml from Americas Launcher's Game Folder, so Launch Game finds the game
+    /// after a fresh install and after every update. Nothing is written when the Game Folder is not set yet.
+    /// </summary>
+    private void SyncGameDir()
+    {
+        var folder = (_gameFolder() ?? "").Trim();
+        if (folder.Length == 0 || !Directory.Exists(folder))
+        {
+            Say("Set the game folder in Settings, then install again so Launch Game can find the game.");
+            return;
+        }
+        LmbToml.WriteGameDir(folder);
     }
 
     private void SeriesS_Click(object sender, RoutedEventArgs e) => SetSelection("S");
