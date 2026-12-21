@@ -253,6 +253,7 @@ public partial class MainWindow
             log("[!!] No stable Vodka release with a Windows zip was found.");
             return;
         }
+        var firstInstall = !_runners.IsInstalled(profile);
         // Once, on the first download after this update: the cache and data move from the old %LOCALAPPDATA%\larp folder.
         if (!_config.VodkaLegacyFolderMoved)
         {
@@ -278,6 +279,11 @@ public partial class MainWindow
             _configService.Save(_config);
             ShowVodkaRuntimeDialog(profile);
         }
+
+        // A first download opens Use Pre-Settings by itself, as a first build always did.
+        if (firstInstall && RunnerService.UsesRelease(profile) && profile.Id == "vodka")
+            _ = Dispatcher.BeginInvoke(new Action(() => ShowVodkaPreSettings(profile)),
+                System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
     /// <summary>True when the downloaded Vodka source has not been built yet.</summary>

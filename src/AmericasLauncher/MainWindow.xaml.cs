@@ -1593,13 +1593,7 @@ public partial class MainWindow : Window
     {
         if (Selected is not { } profile) return;
         // Vodka family: the gear offers Use Pre-Settings and Launch options
-        if (IsVodka(profile))
-        {
-            // Vodka's release install does not use Pre-Settings, so the entry is not offered for it.
-            RunnerGearPreSettingsButton.Visibility = IsVodkaPlain(profile) ? Visibility.Collapsed : Visibility.Visible;
-            RunnerGearMenu.IsOpen = true;
-            return;
-        }
+        if (IsVodka(profile)) { RunnerGearMenu.IsOpen = true; return; }
         OpenRunnerSettings(profile);
     }
 
