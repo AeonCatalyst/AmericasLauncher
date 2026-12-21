@@ -174,8 +174,13 @@ public sealed class RunnerService
     /// <summary>Where a runner's release is unpacked: beside the source folder, under "releases".</summary>
     public static string ReleaseDir(RunnerProfile p) => p.Id == "vodka" ? VodkaReleaseDir : Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
 
+    /// <summary>Where Vodka's runner folder was moved to (Move runner folder). Empty: the default folder below.</summary>
+    public static string VodkaInstallDir { get; set; } = "";
+
     /// <summary>Vodka's release folder: the release zip is unpacked here, and vodka.exe is started from here.</summary>
-    public static string VodkaReleaseDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka");
+    public static string VodkaReleaseDir => string.IsNullOrWhiteSpace(VodkaInstallDir)
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka")
+        : VodkaInstallDir;
 
     private const string ReleaseStateFile = ".al-release.txt";
 

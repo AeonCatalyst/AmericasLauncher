@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -35,6 +36,71 @@ public partial class MainWindow
     };
 
     private const string VodkaSkipIntroArg = "-skipToIIS";
+    private const string VodkaCardBudgetArg = "--card-budget";
+    private const string VodkaStreamBudgetArg = "--stream-budget";
+    private const int VodkaDefaultCardBudget = 3400;
+
+    /// <summary>
+    /// The streaming budget field for Vodka: --card-budget N in its start arguments. A value not set yet shows the
+    /// default (3400) and is written, so the launch uses what the field shows. Blank writes no argument.
+    /// </summary>
+    private void AddVodkaStreamingBudget(StackPanel panel, RunnerProfile profile)
+    {
+        if (profile.Id != "vodka") return;
+        var args = VodkaArgs(_launchStore.Get(profile.Id)?.ExtraArgs ?? "");
+        var stored = VodkaArgValue(args, VodkaCardBudgetArg);
+        if (stored == null)
+        {
+            SetVodkaCardBudget(profile, VodkaDefaultCardBudget.ToString(CultureInfo.InvariantCulture));
+            stored = VodkaDefaultCardBudget.ToString(CultureInfo.InvariantCulture);
+        }
+        AddField(panel, "Streaming budget (MB)", "Vodka's --card-budget. Blank: no argument, the game's own default.", stored,
+            input => SetVodkaCardBudget(profile, input.Trim()));
+    }
+
+    private void SetVodkaCardBudget(RunnerProfile profile, string text)
+    {
+        if (text.Length > 0 && (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var mb) || mb < 1))
+        {
+            LocBox.Show("Enter a whole number of MB, or leave it blank.", "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var options = _launchStore.Get(profile.Id);
+        var args = WithoutBudgetArgs(VodkaArgs(options?.ExtraArgs ?? ""));
+        if (text.Length > 0)
+        {
+            // Before "--": Vodka reads its own options there; the game's arguments come after it
+            var at = args.IndexOf("--");
+            var pair = new[] { VodkaCardBudgetArg, mb.ToString(CultureInfo.InvariantCulture) };
+            if (at < 0) args.AddRange(pair);
+            else args.InsertRange(at, pair);
+        }
+        SaveVodkaOptions(profile, new Dictionary<string, string>(options?.Env ?? new(), StringComparer.OrdinalIgnoreCase), string.Join(' ', args));
+    }
+
+    /// <summary>The value after an argument; "" when it has none, null when the argument is not there.</summary>
+    private static string? VodkaArgValue(List<string> args, string name)
+    {
+        var at = args.IndexOf(name);
+        if (at < 0) return null;
+        return at + 1 < args.Count && args[at + 1].All(char.IsDigit) ? args[at + 1] : "";
+    }
+
+    /// <summary>Drops --card-budget and the old --stream-budget, with their values.</summary>
+    private static List<string> WithoutBudgetArgs(List<string> args)
+    {
+        var kept = new List<string>();
+        for (var i = 0; i < args.Count; i++)
+        {
+            if (args[i] is VodkaCardBudgetArg or VodkaStreamBudgetArg)
+            {
+                if (i + 1 < args.Count && args[i + 1].All(char.IsDigit)) i++;
+                continue;
+            }
+            kept.Add(args[i]);
+        }
+        return kept;
+    }
 
     /// <summary>Adds the Vodka launch option checkboxes to the Game Settings dialog (2x3 grid + Skip intro below).</summary>
     private void AddVodkaToggles(StackPanel panel, RunnerProfile profile)

@@ -185,7 +185,7 @@ public partial class MainWindow
         {
             ("Open saves and mods folder", () => Reveal(RunnerService.VodkaRootDirectory)),
             ("Use another saves folder…", AddVodkaFolder),
-            ("Move saves, cache and mods…", MoveVodkaFolder),
+            ("Move runner folder…", MoveVodkaFolder),
         };
         if (!string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) more.Add(("Reset saves folder", ResetVodkaFolder));
         return more;
