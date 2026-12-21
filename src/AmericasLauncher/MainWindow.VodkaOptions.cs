@@ -67,7 +67,8 @@ public partial class MainWindow
 
     private void SetVodkaBudget(RunnerProfile profile, string flag, string text)
     {
-        if (text.Length > 0 && (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var mb) || mb < 1))
+        int mb = 0;
+        if (text.Length > 0 && (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out mb) || mb < 1))
         {
             LocBox.Show("Enter a whole number of MB, or leave it blank.", "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
