@@ -19,6 +19,12 @@ public sealed class AppConfig
     /// <summary>Set once the Vodka runtime window has been shown after the first release install.</summary>
     public bool VodkaRuntimePromptShown { get; set; }
 
+    /// <summary>Set once the old %LOCALAPPDATA%\larp folder has been moved into the Vodka folder.</summary>
+    public bool VodkaLegacyFolderMoved { get; set; }
+
+    /// <summary>Set once the one-time notice about the removed mods has been shown after the first release install.</summary>
+    public bool VodkaReleaseNoticeShown { get; set; }
+
     // Read older configs, but only write DarnerFolder and DarnerTag on the next save.
     [JsonInclude, JsonPropertyName("NvidiaFolder")]
     internal string? LegacyDarnerFolder

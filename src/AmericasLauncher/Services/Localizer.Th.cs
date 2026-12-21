@@ -2623,5 +2623,6 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory ||| ทำงานร่วมกับ: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (ชุมชน), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory
 Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| ทำงานร่วมกับ: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (ชุมชน), Larp More Better, Larp-AMD
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: ไม่พบตัวรันที่ติดตั้งไว้สำหรับอัปเดต
+Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Vodka ไม่ทำงานจากการ build อีกต่อไป มอดของคุณจึงถูกลบแล้ว กรุณาดาวน์โหลดมอดอีกครั้งจากหน้า Mods
 """;
 }

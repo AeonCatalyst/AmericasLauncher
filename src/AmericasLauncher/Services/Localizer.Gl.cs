@@ -2622,5 +2622,6 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory ||| Funciona con: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Comunidade), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory
 Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| Funciona con: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Comunidade), Larp More Better, Larp-AMD
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: non se atopou ningún runner instalado para actualizar.
+Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Como Vodka xa non funciona con compilacións, os teus mods foron eliminados. Descarga de novo os mods desde a páxina de Mods.
 """;
 }

@@ -253,9 +253,23 @@ public partial class MainWindow
             log("[!!] No stable Vodka release with a Windows zip was found.");
             return;
         }
-        // The first install moves everything from the old %LOCALAPPDATA%\larp folder (saves, cache, mods) into the Vodka folder.
-        MigrateLegacyVodkaFolder(log);
+        // Once, on the first download after this update: the cache and data move from the old %LOCALAPPDATA%\larp folder.
+        if (!_config.VodkaLegacyFolderMoved)
+        {
+            MigrateLegacyVodkaFolder(log);
+            _config.VodkaLegacyFolderMoved = true;
+            _configService.Save(_config);
+        }
         await InstallCustomReleaseAsync(profile, release);
+
+        // Once: the notice that the build-based mods were removed.
+        if (!_config.VodkaReleaseNoticeShown && RunnerService.UsesRelease(profile))
+        {
+            _config.VodkaReleaseNoticeShown = true;
+            _configService.Save(_config);
+            LocBox.Show("Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page.",
+                "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
 
         // Once: the first install shows the runtime window, since the DLSS, FSR and other runtimes are not in the release.
         if (!_config.VodkaRuntimePromptShown && RunnerService.UsesRelease(profile))
@@ -723,6 +737,8 @@ public partial class MainWindow
                 ? "Installs the replacement shaders for this version of Vodka-RDNA next to vodka.exe."
                 : "Installs the shader replacements the build made (target\\shader-replace) next to vodka.exe, each one checked against its hash."
         };
+        // The release zip already ships shader-replace beside vodka.exe, so the button is not needed for Vodka.
+        shaderReplace.Visibility = IsVodkaPlain(profile) ? Visibility.Collapsed : Visibility.Visible;
 
         var downloadAll = new Button
         {
