@@ -97,7 +97,9 @@ public partial class MainWindow : Window
         RunnerService.VodkaInstallDir = _config.VodkaInstallDir;
 
         MigrateAddedCustomRunners();
-        RebuildLaunchList();   // fills the Launch list and selects the saved runner
+        // Fills the Launch list and selects its top runner (favourites first), the one Launch Game starts.
+        RebuildLaunchList(selectFirst: true);
+        _ = OnRunnerSelectionChangedAsync();
         GameFolderBox.Text = _config.GameFolder;
         GameExeBox.Text = _config.GameExe;
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;

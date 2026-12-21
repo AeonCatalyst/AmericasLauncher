@@ -789,7 +789,9 @@ public partial class MainWindow
         if (nowFavorite) _config.FavoriteRunnerIds.Add(profile.Id);
         _configService.Save(_config);
 
-        RebuildLaunchList();   // keeps the selection
+        // The top runner of the list is the one Launch Game starts, so the selection follows the new order.
+        RebuildLaunchList(selectFirst: true);
+        _ = OnRunnerSelectionChangedAsync();
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
             if (RunnerBox.ItemContainerGenerator.ContainerFromItem(profile) is not DependencyObject container) return;
