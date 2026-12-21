@@ -195,16 +195,33 @@ public partial class MainWindow
         string? password = null;
         if (server.Locked && (password = AskVimpPassword(server)) == null) return;
 
+        // A server lets in its own version or newer unless its owner said otherwise: ask before the game loads for nothing.
+        string? switchTo = null;
+        if (VimpVersionOf(server.Version) is { } wanted && VimpInstalledVersion() is { } have && CompareVimpVersions(have, wanted) < 0)
+        {
+            var answer = LocBox.Show($"{server.Name} runs VI:MP {wanted} and you have {have}. Switch to {wanted} and join?\n\nNo joins with {have}: most servers refuse an older version.",
+                "Join server", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            if (answer is not (MessageBoxResult.Yes or MessageBoxResult.No)) return;
+            if (answer == MessageBoxResult.Yes) switchTo = wanted;
+        }
+        if (_vimpBusy || _vimpJoining) return;
+
         var args = new List<string> { "play", server.Address, "--larp", target.Program };
         if (_config.GameExe is { Length: > 0 } game && File.Exists(game)) args.AddRange(new[] { "--game", game });
         var name = ServersNameBox.Text.Trim();
         if (name.Length > 0) args.AddRange(new[] { "--name", name });
         if (password != null) args.AddRange(new[] { "--password", password });
 
-        _vimpJoining = true;
-        ServersJoinStatus.Text = $"Starting {target.Name} on {server.Name}...";
+        _vimpJoining = _vimpBusy = true;
         try
         {
+            if (switchTo != null)
+            {
+                ServersJoinStatus.Text = $"Installing VI:MP {switchTo}...";
+                var (updated, said) = await RunVimpAsync(exe, TimeSpan.FromMinutes(10), "update", "--to", await VimpPickForAsync(switchTo));
+                if (updated != 0) { ServersJoinStatus.Text = "Could not switch the version: " + LastLines(said, 2); return; }
+            }
+            ServersJoinStatus.Text = $"Starting {target.Name} on {server.Name}...";
             // vimp play brings the client up to date, starts the game and returns; a minute is plenty for that.
             var (code, output) = await RunVimpAsync(exe, TimeSpan.FromSeconds(90), args.ToArray());
             ServersJoinStatus.Text = code == 0
@@ -217,7 +234,8 @@ public partial class MainWindow
         }
         finally
         {
-            _vimpJoining = false;
+            _vimpJoining = _vimpBusy = false;
+            RefreshVimpState();
         }
     }
 

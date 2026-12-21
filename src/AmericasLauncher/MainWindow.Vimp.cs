@@ -71,6 +71,68 @@ public partial class MainWindow
         return Version.TryParse(core, out var parsed) && parsed >= VimpOldestPick ? v : null;
     }
 
+    /// <summary>The version of the vimp.exe on this PC ("0.3.6-beta.5"), or null when it does not say.</summary>
+    private static string? VimpInstalledVersion()
+    {
+        if (VimpExe() is not { } exe) return null;
+        try { return FileVersionInfo.GetVersionInfo(exe).ProductVersion is { } v ? VimpVersionOf(v) : null; }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>Orders two VI:MP versions: by number, a release above its betas, the betas by number (beta.10 after beta.2).</summary>
+    internal static int CompareVimpVersions(string a, string b)
+    {
+        static (Version Core, string[] Pre) Split(string v)
+        {
+            var parts = v.Trim().TrimStart('v', 'V').Split('+')[0].Split('-', 2);
+            return (Version.TryParse(parts[0], out var core) ? core : new Version(0, 0, 0), parts.Length > 1 ? parts[1].Split('.') : []);
+        }
+        var (x, y) = (Split(a), Split(b));
+        if (x.Core.CompareTo(y.Core) is not 0 and var core) return core;
+        if (x.Pre.Length == 0 || y.Pre.Length == 0) return y.Pre.Length.CompareTo(x.Pre.Length);
+        foreach (var (p, q) in x.Pre.Zip(y.Pre))
+        {
+            var order = int.TryParse(p, out var m) && int.TryParse(q, out var n) ? m.CompareTo(n) : string.CompareOrdinal(p, q);
+            if (order != 0) return order;
+        }
+        return x.Pre.Length.CompareTo(y.Pre.Length);
+    }
+
+    /// <summary>VI:MP's releases that can be installed, betas too, the newest version first.</summary>
+    private static async Task<List<JsonElement>> VimpReleasesAsync()
+    {
+        using var client = ModHttpClient();
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(VimpReleasesApi));
+        var releases = doc.RootElement.EnumerateArray()
+            .Where(r => !(r.TryGetProperty("draft", out var d) && d.GetBoolean()))
+            .Where(r => FindAssetUrl(r, IsVimpZip) != null && VimpVersionOf(TagOfRelease(r)) != null)
+            .Select(r => r.Clone()).ToList();
+        releases.Sort((a, b) => CompareVimpVersions(TagOfRelease(b), TagOfRelease(a)));
+        return releases;
+    }
+
+    /// <summary>The newest release of a channel in a list from VimpReleasesAsync: staging is the newest of all, as in VI:MP.</summary>
+    private static JsonElement? NewestVimp(List<JsonElement> releases, string channel)
+    {
+        foreach (var r in releases)
+            if (channel == "staging" || !(r.TryGetProperty("prerelease", out var p) && p.ValueKind == JsonValueKind.True)) return r;
+        return null;
+    }
+
+    /// <summary>How to pick a server's version: by its channel when it is the newest there, so VI:MP keeps updating, else
+    /// that version alone (VI:MP then stays on it).</summary>
+    private static async Task<string> VimpPickForAsync(string version)
+    {
+        try
+        {
+            var releases = await VimpReleasesAsync();
+            foreach (var channel in new[] { "stable", "staging" })
+                if (NewestVimp(releases, channel) is { } r && CompareVimpVersions(TagOfRelease(r), version) == 0) return channel;
+        }
+        catch (Exception) { }   // GitHub did not answer: vimp.exe asks it itself, and says so when it cannot
+        return version;
+    }
+
     /// <summary>Where VI:MP may have put its client for a runner: the runner's mods folder, or one beside its exe.</summary>
     private IEnumerable<string> VimpModsCandidates(MenyooRunner runner, string exeDir)
     {
@@ -97,6 +159,7 @@ public partial class MainWindow
         VimpRunnersText.Text = installed.Count == 0
             ? "Not installed for any runner."
             : "Installed for: " + string.Join(", ", installed.Select(row => row.Runner.Name));
+        if (VimpInstalledVersion() is { } version) VimpRunnersText.Text += $" Version {version}.";
 
         // "Servers for VI:MP" is always shown, so players see what the mod brings, but it opens (and the mod's Servers
         // button shows) only once VI:MP is installed for a runner: without it, Join has nothing to start. When the last
@@ -167,7 +230,13 @@ public partial class MainWindow
         }
     }
 
-    private async void VimpInstallLatest_Click(object sender, RoutedEventArgs e)
+    private async void VimpInstallStable_Click(object sender, RoutedEventArgs e) => await InstallVimpChannelAsync("stable");
+
+    private async void VimpInstallStaging_Click(object sender, RoutedEventArgs e) => await InstallVimpChannelAsync("staging");
+
+    /// <summary>Puts the newest release of a channel ("stable" or "staging", VI:MP's betas) on this PC, older than the
+    /// one there or not, and its client in a runner. VI:MP then keeps following that channel.</summary>
+    private async Task InstallVimpChannelAsync(string channel)
     {
         VimpInstallMenu.IsOpen = false;
         if (_vimpBusy || ModBusy()) return;
@@ -178,20 +247,18 @@ public partial class MainWindow
         _vimpBusy = true;
         try
         {
-            if (VimpExe() is { } exe)
+            if (VimpExe() == null)
             {
-                // Already on this PC: bring it up to date with its own updater, then put the client in this runner.
-                VimpStatusText.Text = "Updating VI:MP...";
-                var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(10), "update");
-                if (code != 0) VimpStatusText.Text = "Update skipped: " + LastLines(output, 1);
+                VimpStatusText.Text = "Fetching releases...";
+                var releases = await VimpReleasesAsync();
+                if (NewestVimp(releases, channel) is not { } newest) { VimpStatusText.Text = $"No {channel} release found."; return; }
+                if (!await DownloadVimpAsync(newest)) return;
             }
-            else
-            {
-                VimpStatusText.Text = "Fetching latest release...";
-                using var client = ModHttpClient();
-                using var doc = JsonDocument.Parse(await client.GetStringAsync(VimpLatestApi));
-                if (!await DownloadVimpAsync(doc.RootElement)) return;
-            }
+            // Its own updater installs the release over the one there, and sets the channel VI:MP follows.
+            if (VimpExe() is not { } exe) { VimpStatusText.Text = "vimp.exe is missing."; return; }
+            VimpStatusText.Text = $"Switching VI:MP to {channel}...";
+            var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(10), "update", "--to", channel);
+            if (code != 0) { VimpStatusText.Text = "Install failed: " + LastLines(output, 2); return; }
             await InstallVimpClientAsync(picked.Runner, picked.Dir);
         }
         catch (Exception ex)
@@ -217,12 +284,7 @@ public partial class MainWindow
         VimpStatusText.Text = "Fetching releases...";
         try
         {
-            using var client = ModHttpClient();
-            using var doc = JsonDocument.Parse(await client.GetStringAsync(VimpReleasesApi));
-            var releases = doc.RootElement.EnumerateArray()
-                .Where(r => !(r.TryGetProperty("draft", out var d) && d.GetBoolean()))
-                .Where(r => FindAssetUrl(r, IsVimpZip) != null && VimpVersionOf(TagOfRelease(r)) != null)
-                .ToList();
+            var releases = await VimpReleasesAsync();
             if (releases.Count == 0) { VimpStatusText.Text = "No releases found."; return; }
             if (PickRelease("Select VI:MP Version", releases, "VimpVer") is not { } sel) { VimpStatusText.Text = ""; return; }
 
