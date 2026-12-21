@@ -311,7 +311,6 @@ public partial class MainWindow
 
     // ---- Victory based runners: %LOCALAPPDATA%\victory\data\<TITLE_ID>\saves and %LOCALAPPDATA%\victory\mods ----
 
-    private string? _vicSavesFolder;
 
     // Match LaunchService's precedence without evaluating unrelated options or reading file
     // placeholders just because the player opened Save. Null and an empty value are distinct.
@@ -495,30 +494,59 @@ public partial class MainWindow
         else LocBox.Show("The save folder is gone. Start the game once, then press Refresh.", "Open save folder", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    private void RefreshVictorySavePage()
+    private string? _bogdySavesFolder;
+    private string? _rdnaSavesFolder;
+
+    private void RefreshBogdySavePage()
     {
-        if (SaveVicPathBox == null) return;
-        var data = Path.Combine(VictoryBasedHome(), "data");
-        _vicSavesFolder = FindSavesFolderIn(data);
-        SaveVicOpenButton.IsEnabled = _vicSavesFolder != null;
-        if (_vicSavesFolder == null)
+        if (SaveBogdyPathBox == null) return;
+        var data = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == "victory-bogdy")?.Hint ?? Path.Combine(BogdyPackage.Root, "data");
+        _bogdySavesFolder = FindSavesFolderIn(data);
+        SaveBogdyOpenButton.IsEnabled = _bogdySavesFolder != null;
+        if (_bogdySavesFolder == null)
         {
-            SaveVicPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");
-            SaveVicInfoText.Text = "No save folder yet. Run a Victory-based runner once; the folder is created automatically.";
-            SaveVicInfoText.Visibility = Visibility.Visible;
+            SaveBogdyPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");
+            SaveBogdyInfoText.Text = "No save folder yet. Start VIctory - Bogdy once; the folder is created automatically.";
+            SaveBogdyInfoText.Visibility = Visibility.Visible;
             return;
         }
-        SaveVicPathBox.Text = _vicSavesFolder;
-        SaveVicInfoText.Visibility = Visibility.Collapsed;
+        SaveBogdyPathBox.Text = _bogdySavesFolder;
+        SaveBogdyInfoText.Visibility = Visibility.Collapsed;
     }
 
-    private void SaveVicRefresh_Click(object sender, RoutedEventArgs e) => RefreshVictorySavePage();
+    private void SaveBogdyRefresh_Click(object sender, RoutedEventArgs e) => RefreshBogdySavePage();
 
-    private void SaveVicOpen_Click(object sender, RoutedEventArgs e)
+    private void SaveBogdyOpen_Click(object sender, RoutedEventArgs e)
     {
-        RefreshVictorySavePage();
-        if (_vicSavesFolder != null && Directory.Exists(_vicSavesFolder)) OpenFolder(_vicSavesFolder);
-        else LocBox.Show("The save folder is gone. Start a Victory based runner once, then press Refresh.", "Open save folder", MessageBoxButton.OK, MessageBoxImage.Information);
+        RefreshBogdySavePage();
+        if (_bogdySavesFolder != null && Directory.Exists(_bogdySavesFolder)) OpenFolder(_bogdySavesFolder);
+        else LocBox.Show("The save folder is gone. Start VIctory - Bogdy once, then press Refresh.", "Open save folder", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void RefreshRdnaSavePage()
+    {
+        if (SaveRdnaPathBox == null) return;
+        var data = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == "vodka-rdna")?.Hint ?? FamilyDataFolder("vodka-rdna");
+        _rdnaSavesFolder = FindSavesFolderIn(data);
+        SaveRdnaOpenButton.IsEnabled = _rdnaSavesFolder != null;
+        if (_rdnaSavesFolder == null)
+        {
+            SaveRdnaPathBox.Text = Path.Combine(data, "<TITLE_ID>", "saves");
+            SaveRdnaInfoText.Text = "No save folder yet. Start Vodka-RDNA once; the folder is created automatically.";
+            SaveRdnaInfoText.Visibility = Visibility.Visible;
+            return;
+        }
+        SaveRdnaPathBox.Text = _rdnaSavesFolder;
+        SaveRdnaInfoText.Visibility = Visibility.Collapsed;
+    }
+
+    private void SaveRdnaRefresh_Click(object sender, RoutedEventArgs e) => RefreshRdnaSavePage();
+
+    private void SaveRdnaOpen_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshRdnaSavePage();
+        if (_rdnaSavesFolder != null && Directory.Exists(_rdnaSavesFolder)) OpenFolder(_rdnaSavesFolder);
+        else LocBox.Show("The save folder is gone. Start Vodka-RDNA once, then press Refresh.", "Open save folder", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private string? _vicModsFolder;

@@ -71,6 +71,7 @@ public partial class MainWindow
         var before = panel.Children.Count;
         AddField(panel, label, hint, value, save, placeholder: "Default");
         if (panel.Children[before] is not StackPanel row) return;
+        row.HorizontalAlignment = HorizontalAlignment.Left;
         foreach (var line in row.Children.OfType<DockPanel>())
         {
             line.Width = 200;

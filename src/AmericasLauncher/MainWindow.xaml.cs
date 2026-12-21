@@ -1468,7 +1468,7 @@ public partial class MainWindow : Window
         ReleaseNotesView.Visibility = ReleaseNotesNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ReleaseNotesNavButton.IsChecked == true) { LoadReleaseNotes(); _ = FetchAvailableReleaseAsync(); }
         SaveView.Visibility = SaveNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshVictorySavePage(); RefreshVodkaSavePage(); RefreshLmbSavePage(); _ = RefreshAutoSaveListAsync(); }
+        if (SaveNavButton.IsChecked == true) { RefreshSavePage(); RefreshBogdySavePage(); RefreshRdnaSavePage(); RefreshVodkaSavePage(); RefreshLmbSavePage(); _ = RefreshAutoSaveListAsync(); }
         ModsView.Visibility = ModsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (SaveNavButton.IsChecked == true && SaveBackupsTab.IsChecked == true) _ = RefreshSaveBackupPageAsync();
         if (ModsNavButton.IsChecked != true && PortwatchHost?.Content is Controls.PortwatchBrowser browser) browser.Close();

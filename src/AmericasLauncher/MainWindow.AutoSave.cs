@@ -33,7 +33,17 @@ public partial class MainWindow
         _ => label
     };
 
-    private static readonly string[] AutoSaveAllLabels = { AutoSaveDarner, AutoSaveVictory, AutoSaveVodka, AutoSaveCnf, AutoSaveCommunity, AutoSaveAmd, AutoSaveGimzzy };
+    private const string AutoSaveBogdy = "VIctory - Bogdy";
+    private const string AutoSaveVodkaRdna = "Vodka-RDNA";
+    private const string AutoSaveLmb = "Larp More Better";
+    /// <summary>The runners whose saves come from the Save page's runner list (RunnerSaveSources), by label.</summary>
+    private static readonly Dictionary<string, string> AutoSaveRunnerIds = new()
+    {
+        [AutoSaveBogdy] = "victory-bogdy",
+        [AutoSaveVodkaRdna] = "vodka-rdna",
+        [AutoSaveLmb] = "lmb",
+    };
+    private static readonly string[] AutoSaveAllLabels = { AutoSaveDarner, AutoSaveVictory, AutoSaveVodka, AutoSaveVodkaRdna, AutoSaveLmb, AutoSaveBogdy, AutoSaveCnf, AutoSaveCommunity, AutoSaveAmd, AutoSaveGimzzy };
     private const string AutoSaveBackupName = "saves.old";
     /// <summary>Install and Re-Save move the saves folder they replace to saves.replaced, so nothing is deleted at once.</summary>
     private const string AutoSaveReplacedSuffix = ".replaced";
@@ -56,6 +66,7 @@ public partial class MainWindow
         if (label == AutoSaveCommunity) return FindSavesFolderIn(Path.Combine(CnfCommunityFolder, "data"));
         if (label == AutoSaveGimzzy) return FindSavesFolderIn(Path.Combine(GimzzyDataRoot, "data"));
         if (label == AutoSaveAmd) return FindSavesFolderIn(Path.Combine(CnfAmdFolder, "data"));
+        if (AutoSaveRunnerIds.TryGetValue(label, out var runnerId)) return RunnerSaveSources().FirstOrDefault(s => s.RunnerId == runnerId)?.Saves;
         return FindSavesFolderIn(Path.Combine(VictoryBasedHome(), "data"));
     }
 
@@ -155,6 +166,9 @@ public partial class MainWindow
             if (installed.TryGetValue(AutoSaveCommunity, out var cc) && cc == save.Name) runners.Add(AutoSaveCommunity);
             if (installed.TryGetValue(AutoSaveGimzzy, out var g) && g == save.Name) runners.Add(AutoSaveGimzzy);
             if (installed.TryGetValue(AutoSaveAmd, out var ca) && ca == save.Name) runners.Add(AutoSaveAmd);
+            if (installed.TryGetValue(AutoSaveVodkaRdna, out var vr) && vr == save.Name) runners.Add(AutoSaveVodkaRdna);
+            if (installed.TryGetValue(AutoSaveLmb, out var lm) && lm == save.Name) runners.Add(AutoSaveLmb);
+            if (installed.TryGetValue(AutoSaveBogdy, out var bg) && bg == save.Name) runners.Add(AutoSaveBogdy);
             return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners.Select(AutoSaveRunnerName)));
         }).ToList();
         FilterSaves();
@@ -181,20 +195,33 @@ public partial class MainWindow
             return;
         }
 
-        var darnerBox = new CheckBox { Content = AutoSaveRunnerName(AutoSaveDarner), IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var cnfBox = new CheckBox { Content = AutoSaveRunnerName(AutoSaveCnf), IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var communityBox = new CheckBox { Content = AutoSaveRunnerName(AutoSaveCommunity), IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var gimzzyBox = new CheckBox { Content = AutoSaveGimzzy, IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var amdBox = new CheckBox { Content = "Larp-AMD", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var vodkaBox = new CheckBox { Content = "Vodka", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var win = NewDialog("Install save", 460, 470);
+        // Runner targets in picker order. Each label is also the key stored in AutoSaveInstalled.
+        (string Label, CheckBox Box)[] choices =
+        [
+            (AutoSaveDarner, new CheckBox { IsChecked = true }),
+            (AutoSaveVodka, new CheckBox()),
+            (AutoSaveVodkaRdna, new CheckBox()),
+            (AutoSaveCnf, new CheckBox()),
+            (AutoSaveCommunity, new CheckBox()),
+            (AutoSaveAmd, new CheckBox()),
+            (AutoSaveGimzzy, new CheckBox()),
+            (AutoSaveBogdy, new CheckBox()),
+            (AutoSaveLmb, new CheckBox()),
+        ];
+        foreach (var (label, box) in choices)
+        {
+            box.Content = AutoSaveRunnerName(label);
+            box.Margin = new Thickness(0, 0, 0, 8);
+            box.FontSize = 13;
+            box.Foreground = ThemeBrushes.Get("Text.Primary");
+        }
+        var win = NewDialog("Install save", 460, 620);
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && cnfBox.IsChecked != true
-                && communityBox.IsChecked != true && amdBox.IsChecked != true && vodkaBox.IsChecked != true && gimzzyBox.IsChecked != true)
+            if (choices.All(c => c.Box.IsChecked != true))
             {
                 LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -202,26 +229,12 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
-        win.Content = DialogLayout(new UIElement[]
-        {
-            Txt("Install \"" + save.Name + "\" into:", 14, "Text.Heading"),
-            darnerBox,
-            cnfBox,
-            vodkaBox,
-            communityBox,
-            amdBox,
-            gimzzyBox
-        }, ok, cancel);
+        var header = Txt("Install \"" + save.Name + "\" into:", 14, "Text.Heading");
+        win.Content = DialogLayout([header, .. choices.Select(c => (UIElement)c.Box)], ok, cancel);
         win.ShowDialog();
         if (!picked) return;
 
-        var targets = new List<string>();
-        if (darnerBox.IsChecked == true) targets.Add(AutoSaveDarner);
-        if (vodkaBox.IsChecked == true) targets.Add(AutoSaveVodka);
-        if (cnfBox.IsChecked == true) targets.Add(AutoSaveCnf);
-        if (communityBox.IsChecked == true) targets.Add(AutoSaveCommunity);
-        if (amdBox.IsChecked == true) targets.Add(AutoSaveAmd);
-        if (gimzzyBox.IsChecked == true) targets.Add(AutoSaveGimzzy);
+        var targets = choices.Where(c => c.Box.IsChecked == true).Select(c => c.Label).ToList();
         var isShared = _sharedSaves.Protection();
         var destinations = targets.Select(label => (Label: label, Saves: AutoSaveSavesFolder(label, forWrite: true),
             Redirected: IsRedirectedSaveTarget(label))).ToList();
