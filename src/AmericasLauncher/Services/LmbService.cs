@@ -27,6 +27,30 @@ public static class LmbService
 
     public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
     public static string BinDir => Path.Combine(Root, "bin");
+
+    /// <summary>The preset the launcher applied last. Its --profile overwrites lmb.toml, so it is passed only when it changes.</summary>
+    private static string AppliedProfileFile => Path.Combine(Root, "al-applied-profile.txt");
+
+    /// <summary>
+    /// The arguments that start LMB with a preset. --profile is left out when that preset was applied last, so the
+    /// settings changed in the game (F10) are kept. A different preset, or a first start, applies it again.
+    /// </summary>
+    public static string PlayArguments(string profile)
+    {
+        string? applied = null;
+        try { applied = File.Exists(AppliedProfileFile) ? File.ReadAllText(AppliedProfileFile).Trim() : null; }
+        catch (IOException) { }
+        return string.Equals(applied, profile, StringComparison.Ordinal)
+            ? "--play"
+            : $"--play --profile \"{profile}\"";
+    }
+
+    /// <summary>Remembers the preset after a launch that finished, so later starts keep the game's settings.</summary>
+    public static void MarkProfileApplied(string profile)
+    {
+        try { File.WriteAllText(AppliedProfileFile, profile); }
+        catch (IOException) { }
+    }
     public static string LauncherExe => Path.Combine(Root, "larp-launcher.exe");
     private static string VersionFile => Path.Combine(Root, "installed-version.txt");
 
