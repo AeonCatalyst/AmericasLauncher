@@ -351,7 +351,7 @@ public partial class MainWindow
     {
         // Match the data directory passed to this runner by LaunchService.
         var profile = family ?? _profiles.FirstOrDefault(IsVodkaOnly);
-        var normal = Path.Combine(RunnerService.VodkaRootFor(profile), "data");
+        var normal = RunnerService.VodkaDataRootFor(profile);
         if (profile == null) return normal;
         if (IsKovak(profile))
             return VodkaOption(profile, "KOVAK_DATA_DIR") is { Length: > 0 } kovakData ? VodkaOptionPath(profile, kovakData) : normal;
@@ -399,18 +399,19 @@ public partial class MainWindow
     private string? GuardedVodkaRoot(RunnerProfile profile) =>
         IsVodkaOnly(profile) && !Paths.IsPortable && string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)
             && VodkaOption(profile, "LARP_DATA_DIR") == null
-            ? Path.Combine(RunnerService.VodkaRootFor(profile), "data") : null;
+            ? RunnerService.VodkaDataRootFor(profile) : null;
 
     private string? RedirectedVodkaRoot(RunnerProfile? profile)
     {
         if (!IsVodkaOnly(profile)) return null;
         return VodkaDefaultSaves.RedirectedRoot(Paths.IsPortable, RunnerService.VodkaRoot,
-            VodkaOption(profile!, "LARP_DATA_DIR"), Path.Combine(RunnerService.VodkaRootFor(profile), "data"),
+            VodkaOption(profile!, "LARP_DATA_DIR"), RunnerService.VodkaDataRootFor(profile),
             () => VodkaDataHome(profile));
     }
 
     private string? VodkaSavesFolder(bool forWrite = false)
     {
+        if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir)) return null;
         if (RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)) is not { } root)
             return FindSavesFolderIn(VodkaDataHome());
         if (VodkaDefaultSaves.TitleFolder(root, _config.GameExe) is not { } title) return null;
@@ -420,6 +421,7 @@ public partial class MainWindow
 
     private string? VodkaSettingsFile(RunnerProfile? profile, bool pending = false)
     {
+        if ((profile == null || IsVodkaOnly(profile)) && VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir)) return null;
         profile ??= _profiles.FirstOrDefault(IsVodkaOnly);
         if (RedirectedVodkaRoot(profile) is not { } root)
             return VodkaDataHome(profile) is { } data ? Path.Combine(data, "7952987A", "settings.ini") : null;

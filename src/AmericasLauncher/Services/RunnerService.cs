@@ -42,6 +42,15 @@ public sealed class RunnerService
     public static string KovakRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.kovak");
 
     /// <summary>The mods folder of a Vodka family runner (LARP_MODS_DIR).</summary>
+    internal static string VodkaDataRootFor(RunnerProfile? profile)
+    {
+        var normal = Path.Combine(VodkaRootFor(profile), "data");
+        var legacy = Path.Combine(LegacyVodkaRoot, "data");
+        return (profile == null || profile.Id == "vodka") && string.IsNullOrWhiteSpace(VodkaRoot)
+            ? VodkaFolderMigration.EffectiveDataRoot(legacy, normal)
+            : normal;
+    }
+
     public static string VodkaModsFor(RunnerProfile? p) => p?.Id == "vodka" ? VodkaModsDirectory : Path.Combine(VodkaRootFor(p), "mods");
 
     public static string EffectiveRunnersRoot =>
@@ -217,7 +226,10 @@ public sealed class RunnerService
     }
 
     private static void WriteRelease(RunnerProfile p, ReleaseState s) =>
-        File.WriteAllLines(Path.Combine(ReleaseDir(p), ReleaseStateFile), new[]
+        WriteRelease(ReleaseDir(p), s);
+
+    private static void WriteRelease(string root, ReleaseState s) =>
+        File.WriteAllLines(Path.Combine(root, ReleaseStateFile), new[]
         {
             $"tag={s.Tag}", $"exe={s.Exe}", $"asset={s.Asset}",
             $"prerelease={(s.Prerelease ? 1 : 0)}", $"active={(s.Active ? 1 : 0)}", $"url={s.Url}",
@@ -233,8 +245,9 @@ public sealed class RunnerService
     /// (its cache, data, logs ...) are kept. Afterwards Launch Game starts this release. Nothing is built.
     /// Returns true when the runner is ready to launch.
     /// </summary>
-    public async Task<bool> InstallReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
-        System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default)
+    internal async Task<bool> InstallReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
+        System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default,
+        SharedSaves.PrivateMutation? vodkaLease = null)
     {
         if (RefuseLinked(p, log)) return false;
         if (release.Usable is not { } asset)
@@ -244,13 +257,13 @@ public sealed class RunnerService
         }
 
         var root = ReleaseDir(p);
+        if (p.Id == "vodka")
+            VodkaReleaseSwap.Recover(root, vodkaLease ?? throw new IOException("Vodka installation requires the save lease."));
         Directory.CreateDirectory(Path.GetDirectoryName(root)!);
         var zip = asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
         // Downloaded beside the release folder (same drive), so a large zip does not fill the system drive's temp folder.
-        // Vodka's download goes into its own folder (%LOCALAPPDATA%\vodka); it is deleted after the install.
-        if (p.Id == "vodka") Directory.CreateDirectory(root);
         var download = p.Id == "vodka"
-            ? Path.Combine(root, $"vodka-download{(zip ? ".zip" : ".exe")}")
+            ? root + ".download." + Guid.NewGuid().ToString("N")
             : Path.Combine(Path.GetDirectoryName(root)!, $"{p.Id}-download{(zip ? ".zip" : ".exe")}");
         var size = asset.Size > 0 ? " (" + FormatBytes(asset.Size) + ")" : "";
         var old = ReadRelease(p);   // null: nothing of this repository is in the folder, so nothing of it is kept
@@ -268,8 +281,18 @@ public sealed class RunnerService
             }, ct);
             await DownloadCheck.EnsureFileAsync(http, asset.Url, download, ct);
 
-            string exe;
-            if (zip)
+            string exe = asset.Name;
+            if (p.Id == "vodka")
+            {
+                await Task.Run(() => VodkaReleaseSwap.Install(download, zip, asset.Name, root, vodkaLease!, stage =>
+                {
+                    exe = zip ? FindReleaseExe(p, stage)
+                        ?? throw new InvalidOperationException("The release ZIP has no Vodka executable.") : asset.Name;
+                    WriteRelease(stage, new ReleaseState(release.Tag, exe, asset.Name, release.Prerelease, true, p.GitUrl));
+                    return ReleaseStateFile;
+                }), ct);
+            }
+            else if (zip)
             {
                 log("Unpacking...");
                 // A zip that holds only one folder (Larp\...) is unpacked one level down.
@@ -277,8 +300,7 @@ public sealed class RunnerService
                     dir => !(Directory.GetFileSystemEntries(dir) is [var only] && Directory.Exists(only)),
                     "The zip is empty.",
                     // The player's files are carried over; programs come only from the new release.
-                    // Vodka's folder holds the player's saves, cache and mods even before any release state exists.
-                    keepFromOld: old == null && p.Id != "vodka" ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
+                    keepFromOld: old == null ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
                                                               && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)), ct);
                 exe = FindReleaseExe(p, root)
                       ?? throw new InvalidOperationException("the release zip has no .exe in it.");
@@ -297,7 +319,8 @@ public sealed class RunnerService
                 exe = asset.Name;
             }
 
-            WriteRelease(p, new ReleaseState(release.Tag, exe, asset.Name, release.Prerelease, Active: true, p.GitUrl));
+            if (p.Id != "vodka")
+                WriteRelease(p, new ReleaseState(release.Tag, exe, asset.Name, release.Prerelease, Active: true, p.GitUrl));
             if (AgilityService.Needed)
             {
                 if (AgilityService.HasExports(ExePath(p))) await AgilityService.EnsureRuntimeAsync(ExePath(p), log, ct);

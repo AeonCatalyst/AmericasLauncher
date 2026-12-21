@@ -202,7 +202,8 @@ public partial class MainWindow
             if (_switchingSaves) throw new IOException("Wait for the shared saves switch to finish.");
             var id = SaveRunnerId(key);
             var session = defaultRoot == null
-                ? _sharedSaves.BeginPlay(id, name, () => SaveRunners().FirstOrDefault(r => r.Id == id)?.Folder, key)
+                ? _sharedSaves.BeginPlay(id, name, () => SaveRunners().FirstOrDefault(r => r.Id == id)?.Folder, key,
+                    requireLease: key == "vodka")
                 : _sharedSaves.BeginVerifiedPlay(id, name,
                     VodkaDefaultSaves.TitleFolder(defaultRoot, gameExe!) is { } title ? Path.Combine(title, "saves") : null);
             if (session != null && !_sharedGames.TryAdd(key, session))
@@ -211,6 +212,13 @@ public partial class MainWindow
                 throw new IOException("A game is already running with this runner.");
             }
             addedSession = session != null;
+            if (key == "vodka")
+            {
+                if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
+                    throw new IOException("Finish the interrupted Vodka update from Install / Update before playing.");
+                if (defaultRoot != null && !string.Equals(defaultRoot, RunnerService.VodkaDataRootFor(null), StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("The Vodka data folder changed. Start Play again.");
+            }
             // Counts a start for the first-launch notices (hidden after three starts, MainWindow.FirstLaunchNotice.cs).
             _config.GameStarts[key] = _config.GameStarts.GetValueOrDefault(key) + 1;
             _configService.Save(_config);

@@ -94,7 +94,7 @@ public sealed class LaunchService
         {
             var prefix = p.Id == "kovak" ? "KOVAK_" : "LARP_";
             if (!env.ContainsKey(prefix + "CACHE_DIR")) env[prefix + "CACHE_DIR"] = Path.Combine(RunnerService.VodkaRootFor(p), "cache");
-            if (!env.ContainsKey(prefix + "DATA_DIR")) env[prefix + "DATA_DIR"] = Path.Combine(RunnerService.VodkaRootFor(p), "data");
+            if (!env.ContainsKey(prefix + "DATA_DIR")) env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(p);
         }
         if (p.Id is "vodka" or "vodka-rdna") UseLocalVodkaShaders(workDir, env, log);
         // Vodka: by itself it reads mods only from a mods folder beside vodka.exe (inside the build output). The

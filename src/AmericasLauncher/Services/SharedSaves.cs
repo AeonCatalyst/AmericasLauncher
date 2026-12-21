@@ -155,6 +155,13 @@ internal sealed partial class SharedSaves(string root)
 
     internal sealed class PrivateMutation(SharedSaves store, FileStream gate) : IDisposable
     {
+        internal void VerifyVodkaMigration()
+        {
+            ObjectDisposedException.ThrowIf(!gate.CanRead, this);
+            if (store.Read() is { } state && (state.Enabled || state.Busy))
+                throw new IOException("Turn Shared Saves off and finish any pending recovery before moving Vodka saves.");
+        }
+
         internal void VerifyTarget(string target)
         {
             ObjectDisposedException.ThrowIf(!gate.CanRead, this);
@@ -409,8 +416,32 @@ internal sealed partial class SharedSaves(string root)
 
     // Record only writes from a known launcher session. Merely starting a runner must not
     // claim the other runners' slots, or changes made while the launcher was closed.
-    internal IDisposable? BeginPlay(string id, string name, Func<string?> currentFolder, string? playId = null)
+    internal IDisposable? BeginPlay(string id, string name, Func<string?> currentFolder, string? playId = null, bool requireLease = false)
     {
+        if (requireLease)
+        {
+            var required = Lock();
+            try
+            {
+                var state = Read();
+                if (state == null || !state.Enabled) return required;
+                if (state.Busy) throw new IOException("Finish shared saves recovery before playing.");
+                var endpoint = currentFolder();
+                var leasedMember = state.Runners.FirstOrDefault(r => r.Id == id)
+                    ?? state.Runners.FirstOrDefault(r => PathsEqual.Equals(r.Folder, endpoint));
+                if (leasedMember != null) return StartMemberPlay(state, leasedMember.Id, name, endpoint, playId ?? id, required);
+                if (endpoint == null || ProtectionFor(state)(endpoint)
+                    || ProtectionFor(state)(RunnerCleanup.ResolveFolderAliases(endpoint)))
+                    throw new IOException("Cannot verify the Vodka saves folder while using shared saves.");
+                return required;
+            }
+            catch
+            {
+                required.Dispose();
+                throw;
+            }
+        }
+
         var saved = ReadAvailable();
         if (saved == null)
         {

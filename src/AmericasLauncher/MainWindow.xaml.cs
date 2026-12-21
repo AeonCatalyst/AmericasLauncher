@@ -3258,7 +3258,7 @@ public partial class MainWindow : Window
             return;
         }
         if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile), guardedRoot, exe)) return;
-        var guarded = _guardedGame = guardedRoot == null ? null : new GuardedGameJob();
+        var guarded = _guardedGame = IsVodkaPlain(profile) ? new GuardedGameJob() : null;
 
         var cts = new CancellationTokenSource();
         _launchCts = cts;
