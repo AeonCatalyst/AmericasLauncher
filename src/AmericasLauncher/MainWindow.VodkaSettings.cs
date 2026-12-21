@@ -122,7 +122,7 @@ public partial class MainWindow
 
         if (Selected is { } vodkaProfile && IsVodka(vodkaProfile))
         {
-            AddVodkaStreamingBudget(stack, vodkaProfile);
+            AddVodkaBudgetFields(stack, vodkaProfile);
             AddVodkaToggles(stack, vodkaProfile);
         }
 

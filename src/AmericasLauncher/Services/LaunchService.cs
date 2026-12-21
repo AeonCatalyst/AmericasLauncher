@@ -136,8 +136,6 @@ public sealed class LaunchService
             // Project-Kovak takes the skip only as a game argument after "--" (its CLI has no environment switch).
             if (p.Id != "kovak") env["LARP_SKIP_INTRO"] = "1";
         }
-        // --stream-budget is replaced by --card-budget (Vodka 0.7.3+); an old template or old options may still carry it.
-        if (p.Id == "vodka") args = Regex.Replace(args, @"(^|\s)--stream-budget\s+\d+(?=\s|$)", " ").Trim();
         log($"> {args}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);

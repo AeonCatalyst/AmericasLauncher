@@ -38,27 +38,34 @@ public partial class MainWindow
     private const string VodkaSkipIntroArg = "-skipToIIS";
     private const string VodkaCardBudgetArg = "--card-budget";
     private const string VodkaStreamBudgetArg = "--stream-budget";
-    private const int VodkaDefaultCardBudget = 3400;
+    private const int VodkaDefaultStreamBudget = 3400;
 
     /// <summary>
-    /// The streaming budget field for Vodka: --card-budget N in its start arguments. A value not set yet shows the
-    /// default (3400) and is written, so the launch uses what the field shows. Blank writes no argument.
+    /// The two Vodka budget fields, written as start arguments before "--". Stream budget starts at 3400 when not set
+    /// yet. VRAM limit (--card-budget) starts blank and writes nothing. A blank field writes no argument, so the game's
+    /// own default applies, and the box shows "Default".
     /// </summary>
-    private void AddVodkaStreamingBudget(StackPanel panel, RunnerProfile profile)
+    private void AddVodkaBudgetFields(StackPanel panel, RunnerProfile profile)
     {
         if (profile.Id != "vodka") return;
         var args = VodkaArgs(_launchStore.Get(profile.Id)?.ExtraArgs ?? "");
-        var stored = VodkaArgValue(args, VodkaCardBudgetArg);
-        if (stored == null)
+
+        var defaultStream = VodkaDefaultStreamBudget.ToString(CultureInfo.InvariantCulture);
+        var stream = VodkaArgValue(args, VodkaStreamBudgetArg);
+        if (stream == null)
         {
-            SetVodkaCardBudget(profile, VodkaDefaultCardBudget.ToString(CultureInfo.InvariantCulture));
-            stored = VodkaDefaultCardBudget.ToString(CultureInfo.InvariantCulture);
+            SetVodkaBudget(profile, VodkaStreamBudgetArg, defaultStream);
+            stream = defaultStream;
         }
-        AddField(panel, "Streaming budget (MB)", "Vodka's --card-budget. Blank: no argument, the game's own default.", stored,
-            input => SetVodkaCardBudget(profile, input.Trim()));
+        AddField(panel, "Stream budget (MB)", "Vodka's --stream-budget. Blank: no argument, the game's own default.", stream,
+            input => SetVodkaBudget(profile, VodkaStreamBudgetArg, input.Trim()), placeholder: "Default");
+
+        var card = VodkaArgValue(args, VodkaCardBudgetArg) ?? "";
+        AddField(panel, "VRAM limit (MB)", "Vodka's --card-budget. Blank: no argument, the game's own default.", card,
+            input => SetVodkaBudget(profile, VodkaCardBudgetArg, input.Trim()), placeholder: "Default");
     }
 
-    private void SetVodkaCardBudget(RunnerProfile profile, string text)
+    private void SetVodkaBudget(RunnerProfile profile, string flag, string text)
     {
         if (text.Length > 0 && (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var mb) || mb < 1))
         {
@@ -66,12 +73,12 @@ public partial class MainWindow
             return;
         }
         var options = _launchStore.Get(profile.Id);
-        var args = WithoutBudgetArgs(VodkaArgs(options?.ExtraArgs ?? ""));
+        var args = WithoutArg(VodkaArgs(options?.ExtraArgs ?? ""), flag);
         if (text.Length > 0)
         {
             // Before "--": Vodka reads its own options there; the game's arguments come after it
             var at = args.IndexOf("--");
-            var pair = new[] { VodkaCardBudgetArg, mb.ToString(CultureInfo.InvariantCulture) };
+            var pair = new[] { flag, mb.ToString(CultureInfo.InvariantCulture) };
             if (at < 0) args.AddRange(pair);
             else args.InsertRange(at, pair);
         }
@@ -86,13 +93,13 @@ public partial class MainWindow
         return at + 1 < args.Count && args[at + 1].All(char.IsDigit) ? args[at + 1] : "";
     }
 
-    /// <summary>Drops --card-budget and the old --stream-budget, with their values.</summary>
-    private static List<string> WithoutBudgetArgs(List<string> args)
+    /// <summary>Drops one argument and its value.</summary>
+    private static List<string> WithoutArg(List<string> args, string name)
     {
         var kept = new List<string>();
         for (var i = 0; i < args.Count; i++)
         {
-            if (args[i] is VodkaCardBudgetArg or VodkaStreamBudgetArg)
+            if (args[i] == name)
             {
                 if (i + 1 < args.Count && args[i + 1].All(char.IsDigit)) i++;
                 continue;

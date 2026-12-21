@@ -458,7 +458,7 @@ public partial class MainWindow
         return combo;
     }
 
-    private void AddField(Panel parent, string label, string hint, string value, Action<string> save, string[]? presets = null)
+    private void AddField(Panel parent, string label, string hint, string value, Action<string> save, string[]? presets = null, string? placeholder = null)
     {
         var (row, caption) = CnfLabel(parent, label, hint);
         var line = new DockPanel();
@@ -470,7 +470,26 @@ public partial class MainWindow
         {
             var box = new TextBox { Text = value };
             LabelCnfInput(box, caption);
-            line.Children.Add(box);
+            UIElement input = box;
+            if (placeholder != null)
+            {
+                // Shown inside the empty box, so a blank field reads as "Default"
+                var hintText = new TextBlock
+                {
+                    Text = placeholder,
+                    Foreground = Themed("Text.Secondary"),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(7, 0, 0, 0),
+                    IsHitTestVisible = false,
+                    Visibility = string.IsNullOrEmpty(value) ? Visibility.Visible : Visibility.Collapsed,
+                };
+                box.TextChanged += (_, _) => hintText.Visibility = string.IsNullOrEmpty(box.Text) ? Visibility.Visible : Visibility.Collapsed;
+                var grid = new Grid();
+                grid.Children.Add(box);
+                grid.Children.Add(hintText);
+                input = grid;
+            }
+            line.Children.Add(input);
             button.Click += (_, _) => TryCnfSave(() => save(box.Text.Trim()));
         }
         else
