@@ -10,14 +10,16 @@ public static class VodkaFolderMigration
     /// Moves every entry of <paramref name="from"/> into <paramref name="to"/>. An entry that already exists in the target
     /// is left where it is. The old folder is removed when it ends up empty. Returns how many entries were moved.
     /// </summary>
-    public static int MoveAll(string from, string to, Action<string> log)
+    public static int MoveAll(string from, string to, Action<string> log, IReadOnlyCollection<string>? onlyNames = null)
     {
         if (!Directory.Exists(from)) return 0;
         Directory.CreateDirectory(to);
         var moved = 0;
         foreach (var entry in Directory.GetFileSystemEntries(from))
         {
-            var target = Path.Combine(to, Path.GetFileName(entry));
+            var name = Path.GetFileName(entry);
+            if (onlyNames != null && !onlyNames.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
+            var target = Path.Combine(to, name);
             if (File.Exists(target) || Directory.Exists(target))
             {
                 log($"Left {entry} in place: {target} already exists.");

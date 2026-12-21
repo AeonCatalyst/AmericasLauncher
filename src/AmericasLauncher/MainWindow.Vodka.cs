@@ -220,8 +220,9 @@ public partial class MainWindow
         }
         else
         {
-            var moved = VodkaFolderMigration.MoveAll(legacy, RunnerService.VodkaReleaseDir, log);
-            log($"Moved {moved} item(s) from {legacy} to {RunnerService.VodkaReleaseDir}.");
+            // Only cache and data for now; anything else (mods, settings) stays in the old folder.
+            var moved = VodkaFolderMigration.MoveAll(legacy, RunnerService.VodkaReleaseDir, log, new[] { "cache", "data" });
+            log($"Moved {moved} item(s) (cache, data) from {legacy} to {RunnerService.VodkaReleaseDir}.");
         }
         if (!string.IsNullOrWhiteSpace(chosen))
         {
