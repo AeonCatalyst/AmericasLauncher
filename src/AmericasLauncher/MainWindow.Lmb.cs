@@ -114,6 +114,8 @@ public partial class MainWindow
     /// The runtime files for LMB, like Vodka's dialog: one row per file with Install or Reinstall, and "Download all" on top.
     /// The files come from LMB's own get-runtimes.ps1 and go into its bin folder, next to larp.exe.
     /// </summary>
+    private const string MfgKey = "MFG";
+
     private void ShowLmbRuntimeDialog()
     {
         if (!LmbService.IsInstalled || !Directory.Exists(LmbService.BinDir))
@@ -199,13 +201,13 @@ public partial class MainWindow
             status.Text = "Downloading...";
             try
             {
-                // -Command gives the script a real array for -Components (-File would pass one string)
-                string Q(string v) => "'" + v.Replace("'", "''") + "'";
-                var components = string.Join(",", keys.Select(Q));
-                var command = $"& {Q(script)} -Destination {Q(LmbService.BinDir)} -Components {components}";
-                var code = await ProcessRunner.RunAsync("powershell.exe",
-                    $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"",
-                    LmbService.Root, line => win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)));
+                // The MFG-Unlocker's DLL is LMB's own: it goes into the mods folder (see InstallMfgToModsAsync).
+                var scriptKeys = keys.Where(k => k != MfgKey).ToArray();
+                var code = 0;
+                if (scriptKeys.Length > 0)
+                    code = await ScriptAsync(scriptKeys, LmbService.BinDir);
+                if (code == 0 && keys.Contains(MfgKey))
+                    code = await InstallMfgToModsAsync();
                 status.Text = code == 0 ? $"Done. The runtime files are in {LmbService.BinDir}." : $"Did not finish (exit code {code}). Check the log.";
             }
             catch (Exception ex)
@@ -219,6 +221,39 @@ public partial class MainWindow
             }
         }
 
+        async System.Threading.Tasks.Task<int> ScriptAsync(string[] components, string destination)
+        {
+            // -Command gives the script a real array for -Components (-File would pass one string)
+            string Q(string v) => "'" + v.Replace("'", "''") + "'";
+            var list = string.Join(",", components.Select(Q));
+            var command = $"& {Q(script)} -Destination {Q(destination)} -Components {list}";
+            return await ProcessRunner.RunAsync("powershell.exe",
+                $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"",
+                LmbService.Root, line => win.Dispatcher.BeginInvoke(new Action(() => status.Text = line)));
+        }
+
+        // The MFG-Unlocker is fetched by the same script into a staging folder, and only its DLL is kept, in mods.
+        async System.Threading.Tasks.Task<int> InstallMfgToModsAsync()
+        {
+            var stage = Path.Combine(Path.GetTempPath(), "lmb-mfg-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(stage);
+                var code = await ScriptAsync(new[] { MfgKey }, stage);
+                if (code != 0) return code;
+                var dll = Path.Combine(stage, "mfg", "MFGUnlocker.dll");
+                if (!File.Exists(dll)) return 1;
+                Directory.CreateDirectory(LmbService.ModsDir);
+                File.Copy(dll, LmbService.MfgPath, true);
+                return 0;
+            }
+            finally
+            {
+                try { Directory.Delete(stage, true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+        }
+
         void Refresh()
         {
             downloadAll.IsEnabled = !busy;
@@ -227,7 +262,7 @@ public partial class MainWindow
             foreach (var runtime in VodkaRuntimes)
             {
                 if (runtime.Key == DlssNeuralRendering.Key) continue;
-                var installed = RuntimeInstalled(LmbService.BinDir, runtime);
+                var installed = runtime.Key == MfgKey ? File.Exists(LmbService.MfgPath) : RuntimeInstalled(LmbService.BinDir, runtime);
                 var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });

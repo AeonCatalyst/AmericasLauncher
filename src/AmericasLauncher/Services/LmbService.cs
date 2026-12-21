@@ -28,6 +28,12 @@ public static class LmbService
     public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
     public static string BinDir => Path.Combine(Root, "bin");
 
+    /// <summary>LMB's mods folder. The Universal MFG-Unlocker's DLL goes here, not into bin.</summary>
+    public static string ModsDir => Path.Combine(Root, "mods");
+
+    /// <summary>Where LMB finds the Universal MFG-Unlocker: MFGUnlocker.dll in its mods folder.</summary>
+    public static string MfgPath => Path.Combine(ModsDir, "MFGUnlocker.dll");
+
     /// <summary>The preset the launcher applied last. Its --profile overwrites lmb.toml, so it is passed only when it changes.</summary>
     private static string AppliedProfileFile => Path.Combine(Root, "al-applied-profile.txt");
 
