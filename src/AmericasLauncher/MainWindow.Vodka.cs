@@ -227,6 +227,14 @@ public partial class MainWindow
             if (moved > 0) log($"Moved {moved} item(s) from {RunnerService.LegacyVodkaRoot} to {RunnerService.VodkaReleaseDir}.");
         }
         await InstallCustomReleaseAsync(profile, release);
+
+        // Once: the first install shows the runtime window, since the DLSS, FSR and other runtimes are not in the release.
+        if (!_config.VodkaRuntimePromptShown && RunnerService.UsesRelease(profile))
+        {
+            _config.VodkaRuntimePromptShown = true;
+            _configService.Save(_config);
+            ShowVodkaRuntimeDialog(profile);
+        }
     }
 
     /// <summary>True when the downloaded Vodka source has not been built yet.</summary>

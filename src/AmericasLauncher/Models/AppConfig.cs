@@ -16,6 +16,9 @@ public sealed class AppConfig
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string DarnerFolder { get; set; } = "";
 
+    /// <summary>Set once the Vodka runtime window has been shown after the first release install.</summary>
+    public bool VodkaRuntimePromptShown { get; set; }
+
     // Read older configs, but only write DarnerFolder and DarnerTag on the next save.
     [JsonInclude, JsonPropertyName("NvidiaFolder")]
     internal string? LegacyDarnerFolder
