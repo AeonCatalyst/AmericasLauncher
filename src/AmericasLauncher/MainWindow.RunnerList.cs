@@ -748,7 +748,8 @@ public partial class MainWindow
             return;
         }
         if (Selected is not { IsPageRunner: true } p) return;
-        if (IsCnfCard(p)) { OpenCnfRunner(p); return; }
+        // Check for updates runs when the card is picked: the Larp Based page must not open for that.
+        if (IsCnfCard(p)) return;
         if (IsDarnerProfile(p)) DarnerCheck_Click(sender, e);
         else if (IsFoxHound(p)) FoxHoundCheck_Click(sender, e);
         else if (IsMiniXs(p)) MiniXsCheck_Click(sender, e);
