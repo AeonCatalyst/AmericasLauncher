@@ -25,6 +25,14 @@ public partial class MainWindow
     private const string AutoSaveCommunity = "Community CNF-Larp";
     private const string AutoSaveAmd = "Larp-AMD";
     private const string AutoSaveGimzzy = "Gimzzy";
+    /// <summary>The name a runner shows in the Install save picker and the "Installed" text. The stored key stays the label.</summary>
+    private static string AutoSaveRunnerName(string label) => label switch
+    {
+        AutoSaveCnf => "Original CNF",
+        AutoSaveCommunity => "Larpcity",
+        _ => label
+    };
+
     private static readonly string[] AutoSaveAllLabels = { AutoSaveDarner, AutoSaveVictory, AutoSaveVodka, AutoSaveCnf, AutoSaveCommunity, AutoSaveAmd, AutoSaveGimzzy };
     private const string AutoSaveBackupName = "saves.old";
     /// <summary>Install and Re-Save move the saves folder they replace to saves.replaced, so nothing is deleted at once.</summary>
@@ -142,13 +150,12 @@ public partial class MainWindow
         {
             var runners = new List<string>();
             if (installed.TryGetValue(AutoSaveDarner, out var d) && d == save.Name) runners.Add(AutoSaveDarner);
-            if (installed.TryGetValue(AutoSaveVictory, out var v) && v == save.Name) runners.Add(AutoSaveVictory);
             if (installed.TryGetValue(AutoSaveVodka, out var vk) && vk == save.Name) runners.Add(AutoSaveVodka);
             if (installed.TryGetValue(AutoSaveCnf, out var c) && c == save.Name) runners.Add(AutoSaveCnf);
             if (installed.TryGetValue(AutoSaveCommunity, out var cc) && cc == save.Name) runners.Add(AutoSaveCommunity);
             if (installed.TryGetValue(AutoSaveGimzzy, out var g) && g == save.Name) runners.Add(AutoSaveGimzzy);
             if (installed.TryGetValue(AutoSaveAmd, out var ca) && ca == save.Name) runners.Add(AutoSaveAmd);
-            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners));
+            return new AutoSaveItem(save.Name, save.Url, runners.Count == 0 ? "" : "   Installed: " + string.Join(", ", runners.Select(AutoSaveRunnerName)));
         }).ToList();
         FilterSaves();
         if (selected != null)
@@ -174,12 +181,11 @@ public partial class MainWindow
             return;
         }
 
-        var darnerBox = new CheckBox { Content = "Darner", IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var victoryBox = new CheckBox { Content = "VIctory Based Runners", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
+        var darnerBox = new CheckBox { Content = AutoSaveRunnerName(AutoSaveDarner), IsChecked = true, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var cnfBox = new CheckBox { Content = "CNF", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
-        var communityBox = new CheckBox { Content = "Community CNF-Larp", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
+        var cnfBox = new CheckBox { Content = AutoSaveRunnerName(AutoSaveCnf), IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
+        var communityBox = new CheckBox { Content = AutoSaveRunnerName(AutoSaveCommunity), IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
         var gimzzyBox = new CheckBox { Content = AutoSaveGimzzy, IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
         var amdBox = new CheckBox { Content = "Larp-AMD", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
         var vodkaBox = new CheckBox { Content = "Vodka", IsChecked = false, Margin = new Thickness(0, 0, 0, 8), FontSize = 13, Foreground = ThemeBrushes.Get("Text.Primary") };
@@ -187,7 +193,7 @@ public partial class MainWindow
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && victoryBox.IsChecked != true && cnfBox.IsChecked != true
+            if (darnerBox.IsChecked != true && cnfBox.IsChecked != true
                 && communityBox.IsChecked != true && amdBox.IsChecked != true && vodkaBox.IsChecked != true && gimzzyBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one runner.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -200,7 +206,6 @@ public partial class MainWindow
         {
             Txt("Install \"" + save.Name + "\" into:", 14, "Text.Heading"),
             darnerBox,
-            victoryBox,
             cnfBox,
             vodkaBox,
             communityBox,
@@ -212,7 +217,6 @@ public partial class MainWindow
 
         var targets = new List<string>();
         if (darnerBox.IsChecked == true) targets.Add(AutoSaveDarner);
-        if (victoryBox.IsChecked == true) targets.Add(AutoSaveVictory);
         if (vodkaBox.IsChecked == true) targets.Add(AutoSaveVodka);
         if (cnfBox.IsChecked == true) targets.Add(AutoSaveCnf);
         if (communityBox.IsChecked == true) targets.Add(AutoSaveCommunity);
