@@ -318,4 +318,19 @@ public partial class MainWindow
         Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
         CommandLineGameEnded();
     }
+
+    /// <summary>Quick Play's Play for Larp More Better: starts it with the console its panel shows.</summary>
+    private async Task PlayQuickLmbAsync()
+    {
+        if (!LmbService.IsInstalled)
+        {
+            LocBox.Show("Install Larp More Better first, on the Larp Based page.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
+        var selection = LmbPanel.LmbSelection();
+        Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
+        var code = await LmbProcess.RunAsync(LmbService.LauncherExe, $"--play --profile \"{LmbPanel.ProfileFor(selection)}\"", LmbService.Root, Log, "The game has closed.");
+        Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
+    }
 }

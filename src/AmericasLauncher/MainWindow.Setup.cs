@@ -123,6 +123,9 @@ public partial class MainWindow
 
     private CnfRunner? OneClickCnf => QuickCnfRunner(_config.OneClickRunnerId);
 
+    /// <summary>Quick Play runs Larp More Better (its own panel, not a runner profile).</summary>
+    private bool OneClickLmb => _config.OneClickRunnerId == "lmb";
+
     /// <summary>The selected executable exists inside the selected game folder.</summary>
     private bool GameSetupDone => GamePathProblem() == null;
 
@@ -321,18 +324,21 @@ public partial class MainWindow
         if (OneClickInfoText == null) return;
         var p = OneClickProfile;
         var cnf = OneClickCnf;
-        var has = p != null || cnf != null;
+        var lmb = OneClickLmb;
+        var has = p != null || cnf != null || lmb;
         var nvidia = p != null && IsNvidiaProfile(p);
         if (QuickPlayRunnerName != null)
-            QuickPlayRunnerName.Text = !has ? "" : cnf is { } rc ? QuickCnfName(rc) : p!.Name;
+            QuickPlayRunnerName.Text = !has ? "" : cnf is { } rc ? QuickCnfName(rc) : lmb ? "Larp More Better" : p!.Name;
         OneClickInfoText.Text = has
             ? cnf is { } c
                 ? $"Runner: {QuickCnfName(c)}. Check Update, then Play Series S or Series X."
-                : $"Runner: {p!.Name}. Check Update, Build, then Play."
+                : lmb
+                    ? "Runner: Larp More Better. Check Update, then Play with the console shown on the Larp Based page."
+                    : $"Runner: {p!.Name}. Check Update, Build, then Play."
             : "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.";
         OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
         OneClickCheckButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-        OneClickBuildButton.Visibility = has && cnf == null ? Visibility.Visible : Visibility.Collapsed;
+        OneClickBuildButton.Visibility = has && cnf == null && !lmb ? Visibility.Visible : Visibility.Collapsed;
         OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check Update";
         OneClickBuildButton.IsEnabled = has && !nvidia;
         OneClickBuildButton.ToolTip = nvidia ? "Darner has nothing to build: Update downloads darner.exe." : null;
@@ -348,7 +354,7 @@ public partial class MainWindow
     private void OneClickDelete_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
-        if (OneClickProfile == null && OneClickCnf == null) return;
+        if (OneClickProfile == null && OneClickCnf == null && !OneClickLmb) return;
         if (LocBox.Show("Delete the Quick Play setup? Installed runners and their settings are kept.", "Delete Setup",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _config.OneClickRunnerId = "";
@@ -367,7 +373,7 @@ public partial class MainWindow
     private void OneClickNewSetup_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
-        if (OneClickProfile != null || OneClickCnf != null)
+        if (OneClickProfile != null || OneClickCnf != null || OneClickLmb)
         {
             if (LocBox.Show("Start a new setup? It replaces the current one.", "New Setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
                 return;
@@ -385,6 +391,7 @@ public partial class MainWindow
         {
             new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd), new CnfListItem(CnfRunner.Gimzzy),
         };
+        items.Add(new LmbListItem());
         items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
@@ -415,10 +422,29 @@ public partial class MainWindow
             else StartCnfQuickSetup(cnf.Runner);
             return;
         }
+        if (picked is LmbListItem)
+        {
+            if (!LmbService.IsInstalled)
+            {
+                LocBox.Show("Install Larp More Better first, on the Larp Based page. Then choose it here.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            _config.OneClickRunnerId = "lmb";
+            _configService.Save(_config);
+            _oneClickUpdateReady = false;
+            UpdateOneClickState();
+            return;
+        }
         if (picked is not RunnerProfile profile) return;
         if (profile.Id is "vodka" or "vodka-rdna" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
         else if (profile.Id == "minixs") ShowMiniXsQuickSetup(owner);
         else ShowRunnerSettingsPopup(profile, finishSetup: true, owner: owner);
+    }
+
+    /// <summary>Larp More Better in the New Setup list.</summary>
+    internal sealed record LmbListItem
+    {
+        public string Name => "Larp More Better";
     }
 
     /// <summary>One CNF runner in the New Setup list.</summary>
@@ -700,6 +726,13 @@ public partial class MainWindow
 
     private async void OneClickCheck_Click(object sender, RoutedEventArgs e)
     {
+        if (OneClickLmb)
+        {
+            // Larp More Better checks its update on its own panel, on the Larp Based page
+            CnfNavButton.IsChecked = true;
+            CnfCardLmb_Click(this, new RoutedEventArgs());
+            return;
+        }
         if (OneClickCnf is { } cr)
         {
             if (!OpenCnfSection(cr)) return;   // the CNF page checks for the update and shows the result there
@@ -825,6 +858,11 @@ public partial class MainWindow
 
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
     {
+        if (OneClickLmb)
+        {
+            _ = PlayQuickLmbAsync();   // MainWindow.Lmb.cs
+            return;
+        }
         if (OneClickCnf == CnfRunner.Gimzzy)
         {
             // Gimzzy keeps its own console choice and starts with play.cmd.
