@@ -62,7 +62,8 @@ public sealed class LaunchService
                 var value = e.Value;
                 // The player's own copy may be a plain release folder: its files sit beside the exe, and a
                 // recommended file or folder it does not have is left unset rather than pointed at nothing.
-                if (linked && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
+                // Vodka's runtimes (dlss, streamline, fsr, xess, mfg, SDL3) sit beside its exe in %LOCALAPPDATA%\vodka.
+                if ((linked || p.Id == "vodka") && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
                 {
                     value = value.Replace(@"{sourceDir}\target\release", workDir).Replace("{sourceDir}", runDir);
                     if (!File.Exists(value) && !Directory.Exists(value)) continue;

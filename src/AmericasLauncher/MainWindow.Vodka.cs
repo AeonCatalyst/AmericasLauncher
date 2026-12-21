@@ -581,7 +581,8 @@ public partial class MainWindow
         // Vodka's vodka.exe and Project-Kovak's kovak.exe both take "nvprofile" (Kovak's own setup check runs it too).
         var exe = RunnerService.ExePath(profile);
         return File.Exists(exe) && Path.IsPathFullyQualified(exe)
-            && exe.StartsWith(RunnerService.SourceDir(profile), StringComparison.OrdinalIgnoreCase) ? exe : null;
+            && (exe.StartsWith(RunnerService.SourceDir(profile), StringComparison.OrdinalIgnoreCase)
+                || profile.Id == "vodka" && exe.StartsWith(RunnerService.VodkaReleaseDir, StringComparison.OrdinalIgnoreCase)) ? exe : null;
     }
 
     private bool ConfirmVodkaProfile(Window owner, string exe, bool asAdmin, string name)
