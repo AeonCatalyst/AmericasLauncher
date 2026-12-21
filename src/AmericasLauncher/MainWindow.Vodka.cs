@@ -199,6 +199,38 @@ public partial class MainWindow
         InstallButton.ClearValue(Control.ForegroundProperty);
     }
 
+    /// <summary>
+    /// Moves %LOCALAPPDATA%\larp (saves, cache, mods) into %LOCALAPPDATA%\vodka. Runs when the saved Vodka folder is
+    /// empty or is the old folder itself; a folder the player chose is left alone. Every case is logged.
+    /// </summary>
+    private void MigrateLegacyVodkaFolder(Action<string> log)
+    {
+        var legacy = RunnerService.LegacyVodkaRoot;
+        var chosen = RunnerService.VodkaRoot;
+        bool isDefault = string.IsNullOrWhiteSpace(chosen)
+            || string.Equals(Path.GetFullPath(chosen).TrimEnd('\\'), Path.GetFullPath(legacy).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        if (!isDefault)
+        {
+            log($"Not moving {legacy}: the Vodka folder is set to {chosen}.");
+            return;
+        }
+        if (!Directory.Exists(legacy))
+        {
+            log($"No old folder to move: {legacy} does not exist.");
+        }
+        else
+        {
+            var moved = VodkaFolderMigration.MoveAll(legacy, RunnerService.VodkaReleaseDir, log);
+            log($"Moved {moved} item(s) from {legacy} to {RunnerService.VodkaReleaseDir}.");
+        }
+        if (!string.IsNullOrWhiteSpace(chosen))
+        {
+            RunnerService.VodkaRoot = "";
+            _config.VodkaRoot = "";
+            _configService.Save(_config);
+        }
+    }
+
     /// <summary>Vodka: downloads the newest stable release's Windows zip and unpacks it into %LOCALAPPDATA%\vodka.</summary>
     private async Task InstallVodkaReleaseAsync(RunnerProfile profile)
     {
@@ -221,11 +253,7 @@ public partial class MainWindow
             return;
         }
         // The first install moves everything from the old %LOCALAPPDATA%\larp folder (saves, cache, mods) into the Vodka folder.
-        if (string.IsNullOrWhiteSpace(RunnerService.VodkaRoot))
-        {
-            var moved = VodkaFolderMigration.MoveAll(RunnerService.LegacyVodkaRoot, RunnerService.VodkaReleaseDir, log);
-            if (moved > 0) log($"Moved {moved} item(s) from {RunnerService.LegacyVodkaRoot} to {RunnerService.VodkaReleaseDir}.");
-        }
+        MigrateLegacyVodkaFolder(log);
         await InstallCustomReleaseAsync(profile, release);
 
         // Once: the first install shows the runtime window, since the DLSS, FSR and other runtimes are not in the release.
