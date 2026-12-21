@@ -53,6 +53,10 @@ public partial class MainWindow
             Add(PlayKey(cnf), CnfDisplayName(cnf), () => Path.Combine(CnfFolderFor(cnf), "bin", "larp.exe"));
         foreach (var profile in _profiles.Where(p => !p.IsPageRunner))   // Vodka and others are not all on the Launch list
             Add(profile.Id, DiscordBuildName(profile), () => RunnerService.ExePath(profile));
+        // Larp More Better runs larp.exe, or the engine build its launcher picks from bin
+        if (LmbService.IsInstalled)
+            foreach (var exe in new[] { "larp.exe", "larp-znver5.exe", "larp-alderlake.exe" })
+                Add("lmb", "Larp More Better", () => Path.Combine(LmbService.BinDir, exe));
         return known;
     }
 

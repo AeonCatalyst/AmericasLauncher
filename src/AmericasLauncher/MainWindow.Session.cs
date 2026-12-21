@@ -98,6 +98,7 @@ public partial class MainWindow
     {
         if (key == "nvidia") return Path.GetDirectoryName(NvidiaExe) ?? "";
         if (key == "revictory") return _config.ReVIctoryFolder;
+        if (key == "lmb") return LmbService.Root;
         if (SessionCnf(key) is { } cnf) return CnfFolderFor(cnf);
         return SessionProfile(key) is { } profile ? RunnerService.RunDir(profile) : "";
     }
@@ -184,6 +185,7 @@ public partial class MainWindow
     {
         var tag = key == "nvidia" ? _config.NvidiaTag
             : key == "revictory" ? _config.ReVIctoryTag
+            : key == "lmb" ? LmbService.InstalledVersion()
             : SessionCnf(key) switch
             {
                 CnfRunner.Original => _config.CnfTag,
