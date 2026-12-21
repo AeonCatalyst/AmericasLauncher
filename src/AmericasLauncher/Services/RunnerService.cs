@@ -15,9 +15,12 @@ public sealed class RunnerService
     public static string CustomRunnersRoot { get; set; } = "";
     public static string CustomCacheRoot { get; set; } = "";
 
-    /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\larp. Its cache is root\cache, its data root\data.</summary>
+    /// <summary>Vodka's folder: the chosen one, or %LOCALAPPDATA%\vodka. Its cache is root\cache, its data root\data.</summary>
     public static string VodkaRoot { get; set; } = "";
-    public static string DefaultVodkaRoot => Path.Combine(Paths.DataHome, "larp");
+    public static string DefaultVodkaRoot => VodkaReleaseDir;
+
+    /// <summary>The folder Vodka used before the release install: %LOCALAPPDATA%\larp. Moved into the Vodka folder once.</summary>
+    public static string LegacyVodkaRoot => Path.Combine(Paths.DataHome, "larp");
     public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot) ? DefaultVodkaRoot : VodkaRoot;
 
     /// <summary>Vodka's mods folder: sources\vodka\target\release\mods, beside vodka.exe (the game loads the mods there;
@@ -269,7 +272,8 @@ public sealed class RunnerService
                     dir => !(Directory.GetFileSystemEntries(dir) is [var only] && Directory.Exists(only)),
                     "The zip is empty.",
                     // The player's files are carried over; programs come only from the new release.
-                    keepFromOld: old == null ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
+                    // Vodka's folder holds the player's saves, cache and mods even before any release state exists.
+                    keepFromOld: old == null && p.Id != "vodka" ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
                                                               && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)), ct);
                 exe = FindReleaseExe(p, root)
                       ?? throw new InvalidOperationException("the release zip has no .exe in it.");

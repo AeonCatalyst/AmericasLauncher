@@ -220,6 +220,12 @@ public partial class MainWindow
             log("[!!] No stable Vodka release with a Windows zip was found.");
             return;
         }
+        // The first install moves everything from the old %LOCALAPPDATA%\larp folder (saves, cache, mods) into the Vodka folder.
+        if (string.IsNullOrWhiteSpace(RunnerService.VodkaRoot))
+        {
+            var moved = VodkaFolderMigration.MoveAll(RunnerService.LegacyVodkaRoot, RunnerService.VodkaReleaseDir, log);
+            if (moved > 0) log($"Moved {moved} item(s) from {RunnerService.LegacyVodkaRoot} to {RunnerService.VodkaReleaseDir}.");
+        }
         await InstallCustomReleaseAsync(profile, release);
     }
 

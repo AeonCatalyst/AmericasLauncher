@@ -123,7 +123,7 @@ public partial class MainWindow
         // Runners built from source. The player's own copy is only run: never built, updated or deleted.
         var link = RunnerService.LinkedExe(p);
         var spot = new Spot(p.Id, p.Name,
-            link != null ? InstallFinder.RootOf(link) : RunnerService.SourceDir(p),
+            link != null ? InstallFinder.RootOf(link) : p.Id == "vodka" ? RunnerService.VodkaReleaseDir : RunnerService.SourceDir(p),
             link != null ? File.Exists(link) ? SpotState.Linked : SpotState.LinkBroken
                 : _runners.IsInstalled(p) ? SpotState.Installed
                 // Downloaded but not built is not installed, and must not be called that.
