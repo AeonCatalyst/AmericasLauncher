@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string GlData = """
+Actions ||| Accións
+Updates ||| Actualizacións
+Check for all updates ||| Buscar todas as actualizacións
+Checks installed runners in this list ||| Comproba os runners instalados desta lista
+No installed runners ||| Non hai runners instalados
+Not checked ||| Sen comprobar
 - New Update available ||| - Actualización dispoñible
 Minimize ||| Minimizar
 Maximize / Restore ||| Maximizar / Restaurar

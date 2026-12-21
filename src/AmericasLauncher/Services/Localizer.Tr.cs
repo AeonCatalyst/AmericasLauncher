@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+Actions ||| İşlemler
+Updates ||| Güncellemeler
+Check for all updates ||| Tüm güncellemeleri denetle
+Checks installed runners in this list ||| Bu listedeki yüklü çalıştırıcıları denetler
+No installed runners ||| Yüklü çalıştırıcı yok
+Not checked ||| Denetlenmedi
 - New Update available ||| Yeni güncelleme var
 Minimize ||| Küçült
 Maximize / Restore ||| Büyüt / Geri yükle

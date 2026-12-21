@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string CaData = """
+Actions ||| Accions
+Updates ||| Actualitzacions
+Check for all updates ||| Cerca totes les actualitzacions
+Checks installed runners in this list ||| Comprova els executors instal·lats de la llista
+No installed runners ||| Cap executor instal·lat
+Not checked ||| Sense comprovar
 - New Update available ||| - Actualització disponible
 Minimize ||| Minimitzar
 Maximize / Restore ||| Maximitzar / Restaurar

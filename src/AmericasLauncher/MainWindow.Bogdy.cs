@@ -80,6 +80,7 @@ public partial class MainWindow
             }
             BogdyLog($"=== Installing release {release.Tag} ===");
             await BogdyPackage.InstallAsync(release, _config.GameFolder, BogdyLog);
+            UpdateBogdyCard(release.Tag);
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.Root}.");
         }
         catch (Exception ex)
@@ -102,6 +103,7 @@ public partial class MainWindow
         try
         {
             var latest = (await BogdyPackage.ListAsync()).FirstOrDefault();
+            UpdateBogdyCard(latest?.Tag);
             var installed = BogdyPackage.InstalledTag;
             if (latest == null) BogdyLog("No release with a zip was found.");
             else if (installed == null) BogdyLog($"Latest release: {latest.Tag}. Click Install to download it.");

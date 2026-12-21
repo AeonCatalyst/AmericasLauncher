@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhHantData = """
+Actions ||| 操作
+Updates ||| 更新
+Check for all updates ||| 檢查所有更新
+Checks installed runners in this list ||| 檢查此清單中已安裝的執行器
+No installed runners ||| 沒有已安裝的執行器
+Not checked ||| 未檢查
 - New Update available ||| - 有新版本可用
 Minimize ||| 最小化
 Maximize / Restore ||| 最大化 / 還原

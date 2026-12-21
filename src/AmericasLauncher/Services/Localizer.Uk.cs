@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string UkData = """
+Actions ||| Дії
+Updates ||| Оновлення
+Check for all updates ||| Перевірити всі збірки
+Checks installed runners in this list ||| Перевірка встановлених збірок зі списку
+No installed runners ||| Немає встановлених збірок
+Not checked ||| Не перевірено
 - New Update available ||| - Доступне оновлення
 Minimize ||| Згорнути
 Maximize / Restore ||| Розгорнути / Відновити

@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+Actions ||| Действия
+Updates ||| Обновления
+Check for all updates ||| Проверить все сборки
+Checks installed runners in this list ||| Проверка установленных сборок из списка
+No installed runners ||| Нет установленных сборок
+Not checked ||| Не проверено
 # ---- sidebar and window
 - New Update available ||| - Доступно обновление
 Minimize ||| Свернуть

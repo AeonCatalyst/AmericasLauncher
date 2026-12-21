@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PtData = """
+Actions ||| Ações
+Updates ||| Atualizações
+Check for all updates ||| Buscar todas as atualizações
+Checks installed runners in this list ||| Verifica os runners instalados nesta lista
+No installed runners ||| Nenhum runner instalado
+Not checked ||| Não verificados
 # ---- sidebar and window
 - New Update available ||| - Nova atualização disponível
 Minimize ||| Minimizar

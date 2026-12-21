@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ArData = """
+Actions ||| الإجراءات
+Updates ||| التحديثات
+Check for all updates ||| التحقق من كل التحديثات
+Checks installed runners in this list ||| يفحص الإصدارات المثبتة في هذه القائمة
+No installed runners ||| لا توجد إصدارات مثبتة
+Not checked ||| لم يتم الفحص
 - New Update available ||| - يتوفر تحديث جديد
 Minimize ||| تصغير
 Maximize / Restore ||| تكبير / استعادة

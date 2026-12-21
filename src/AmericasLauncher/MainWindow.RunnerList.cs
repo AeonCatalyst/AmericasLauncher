@@ -278,8 +278,14 @@ public partial class MainWindow
     private bool RunnerInstalled(RunnerProfile p) =>
         p.IsPageRunner ? PageRunnerInstalled(p) : _runners.IsInstalled(p);
 
-    private bool PageRunnerInstalled(RunnerProfile p) =>
-        IsDarnerProfile(p) ? DarnerInstalled : IsFoxHound(p) ? FoxHoundInstalled : IsMiniXs(p) ? MiniXsService.IsInstalled : ReVIctoryInstalled;
+    /// <summary>Uses each page runner's own installation check to decide whether to include it in the batch.</summary>
+    private bool PageRunnerInstalled(RunnerProfile profile)
+    {
+        if (IsDarnerProfile(profile)) return DarnerInstalled;
+        if (IsFoxHound(profile)) return FoxHoundInstalled;
+        if (IsMiniXs(profile)) return MiniXsService.IsInstalled;
+        return ReVIctoryInstalled;
+    }
 
     /// <summary>Downloading, checking or unpacking.</summary>
     private bool PageRunnerBusy(RunnerProfile p) =>
@@ -289,23 +295,63 @@ public partial class MainWindow
     private bool PageRunnerRunning(RunnerProfile p) =>
         IsDarnerProfile(p) ? _darnerRunning : IsMiniXs(p) ? false : !IsFoxHound(p) && _reviRunning;   // MiniXS has no Stop
 
-    private (string Exe, string Tag) PageRunnerFiles(RunnerProfile p) =>
-        IsDarnerProfile(p) ? (DarnerExe, _config.DarnerTag)
-        : IsFoxHound(p) ? (FoxHoundExe, _config.FoxHoundTag)
-        : IsMiniXs(p) ? (MiniXsService.Exe, MiniXsService.LoadState().Tag ?? "")
-        : (ReVIctoryExe, _config.ReVIctoryTag);
+    /// <summary>Returns the executable path and installed tag used to detect a changed installation during a check.</summary>
+    private (string Exe, string Tag) PageRunnerFiles(RunnerProfile profile)
+    {
+        if (IsDarnerProfile(profile)) return (DarnerExe, _config.DarnerTag);
+        if (IsFoxHound(profile)) return (FoxHoundExe, _config.FoxHoundTag);
+        if (IsMiniXs(profile)) return (MiniXsService.Exe, MiniXsService.LoadState().Tag ?? "");
+        return (ReVIctoryExe, _config.ReVIctoryTag);
+    }
+
+    // Keep an update badge only while the same executable and version are installed.
+    private readonly Dictionary<RunnerProfile, (string Exe, string Tag)> _pageUpdates = new();
+
+    /// <summary>Reflects a single runner's release check on its card using the same tag comparison as the batch.</summary>
+    private void UpdatePageRelease(RunnerProfile profile, string latestTag)
+    {
+        var status = RunnerUpdateCheck.CompareTags(PageRunnerFiles(profile).Tag, latestTag);
+        SetPageUpdate(profile, status == UpdateStatus.UpdateAvailable);
+    }
+
+    /// <summary>Records or clears the pending update for this installation and refreshes the badge immediately.</summary>
+    private void SetPageUpdate(RunnerProfile profile, bool available)
+    {
+        if (available) _pageUpdates[profile] = PageRunnerFiles(profile);
+        else _pageUpdates.Remove(profile);
+        RefreshPageCardState(profile);
+    }
+
+    /// <summary>Keeps the update badge across redraws until the installation disappears or its path or tag changes.</summary>
+    private void RefreshPageCardState(RunnerProfile profile)
+    {
+        if (!PageRunnerInstalled(profile))
+        {
+            _pageUpdates.Remove(profile);
+            profile.HealthState = RunnerHealthState.NotInstalled;
+            return;
+        }
+
+        if (_pageUpdates.TryGetValue(profile, out var files) && files == PageRunnerFiles(profile))
+        {
+            profile.HealthState = RunnerHealthState.UpdateAvailable;
+            return;
+        }
+
+        _pageUpdates.Remove(profile);
+        profile.HealthState = RunnerHealthState.UpToDate;
+    }
 
     /// <summary>
-    /// The page runners' cards follow their own installed check (green = installed, dark = not). Called when the list is
-    /// built, when the Launch page is shown, and whenever one of them changes state (after an install, a delete, a
-    /// start or a stop).
+    /// Refreshes page runner badges after navigation or a change to an installation.
+    /// A pending update stays visible when the list is rebuilt or the selected card changes.
     /// </summary>
     private void SyncPageRunnerStates()
     {
         if (_config == null || _profiles == null) return;   // a page updated its state before the list exists
         _ = RefreshMiniXsPageAsync();   // MiniXS: its runtime check (the card's Play and yellow dot) is read again
-        foreach (var p in PageRunners())
-            p.HealthState = PageRunnerInstalled(p) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+        foreach (var profile in PageRunners())
+            RefreshPageCardState(profile);
         if (Selected is { IsPageRunner: true }) UpdatePageRunnerUi();
     }
 

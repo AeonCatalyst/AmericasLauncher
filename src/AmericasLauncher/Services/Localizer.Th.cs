@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ThData = """
+Actions ||| การดำเนินการ
+Updates ||| การอัปเดต
+Check for all updates ||| ตรวจสอบการอัปเดตทั้งหมด
+Checks installed runners in this list ||| ตรวจสอบตัวรันที่ติดตั้งในรายการนี้
+No installed runners ||| ไม่มีตัวรันที่ติดตั้ง
+Not checked ||| ไม่ได้ตรวจสอบ
 - New Update available ||| - มีอัปเดตใหม่
 Minimize ||| ย่อหน้าต่าง
 Maximize / Restore ||| ขยาย / คืนขนาด

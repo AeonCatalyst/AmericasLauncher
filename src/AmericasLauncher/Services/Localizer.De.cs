@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string DeData = """
+Actions ||| Aktionen
+Updates ||| Updates
+Check for all updates ||| Alle auf Updates prüfen
+Checks installed runners in this list ||| Prüft die installierten Runner dieser Liste
+No installed runners ||| Keine Runner installiert
+Not checked ||| Nicht geprüft
 - New Update available ||| - Neues Update verfügbar
 Minimize ||| Minimieren
 Maximize / Restore ||| Maximieren / Wiederherstellen
