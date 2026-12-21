@@ -22,7 +22,7 @@ public sealed class RunnerService
 
     /// <summary>Vodka's mods folder: sources\vodka\target\release\mods, beside vodka.exe (the game loads the mods there;
     /// LaunchService sets LARP_MODS_DIR to it).</summary>
-    public static string VodkaModsDirectory => Path.Combine(EffectiveRunnersRoot, "sources", "vodka", "target", "release", "mods");
+    public static string VodkaModsDirectory => Path.Combine(VodkaReleaseDir, "mods");
 
     /// <summary>Vodka-RDNA keeps its saves, cache and mods in its own folder, as its launcher does (the fork's README).</summary>
     public static string VodkaRdnaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.vglalala.vodka-rdna");
@@ -169,7 +169,10 @@ public sealed class RunnerService
     // ---- Installed from a GitHub release (Custom Runners) ----------------------------------------------------------
 
     /// <summary>Where a runner's release is unpacked: beside the source folder, under "releases".</summary>
-    public static string ReleaseDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
+    public static string ReleaseDir(RunnerProfile p) => p.Id == "vodka" ? VodkaReleaseDir : Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
+
+    /// <summary>Vodka's release folder: the release zip is unpacked here, and vodka.exe is started from here.</summary>
+    public static string VodkaReleaseDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka");
 
     private const string ReleaseStateFile = ".al-release.txt";
 
@@ -236,7 +239,11 @@ public sealed class RunnerService
         Directory.CreateDirectory(Path.GetDirectoryName(root)!);
         var zip = asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
         // Downloaded beside the release folder (same drive), so a large zip does not fill the system drive's temp folder.
-        var download = Path.Combine(Path.GetDirectoryName(root)!, $"{p.Id}-download{(zip ? ".zip" : ".exe")}");
+        // Vodka's download goes into its own folder (%LOCALAPPDATA%\vodka); it is deleted after the install.
+        if (p.Id == "vodka") Directory.CreateDirectory(root);
+        var download = p.Id == "vodka"
+            ? Path.Combine(root, $"vodka-download{(zip ? ".zip" : ".exe")}")
+            : Path.Combine(Path.GetDirectoryName(root)!, $"{p.Id}-download{(zip ? ".zip" : ".exe")}");
         var size = asset.Size > 0 ? " (" + FormatBytes(asset.Size) + ")" : "";
         var old = ReadRelease(p);   // null: nothing of this repository is in the folder, so nothing of it is kept
         log($"=== Downloading release {release.Tag}: {asset.Name}{size} ===");

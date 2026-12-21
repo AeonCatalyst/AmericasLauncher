@@ -130,6 +130,7 @@ public partial class MainWindow
     /// </summary>
     private void ApplyVodkaSourceButtons(RunnerProfile profile)
     {
+        if (IsVodkaPlain(profile)) { ApplyVodkaReleaseButtons(profile); return; }
         var dir = RunnerService.SourceDir(profile);
         var has = RunnerService.HasSource(profile);
         var state = VodkaSource.ReadState(dir);
@@ -180,6 +181,46 @@ public partial class MainWindow
             InstallButton.ClearValue(Control.BackgroundProperty);
             InstallButton.ClearValue(Control.ForegroundProperty);
         }
+    }
+
+    /// <summary>
+    /// Vodka (runner "vodka") runs the published release, not a build: one Install / Update button downloads the
+    /// newest stable Windows zip into %LOCALAPPDATA%\vodka. Source and Build are not used for it.
+    /// </summary>
+    private void ApplyVodkaReleaseButtons(RunnerProfile profile)
+    {
+        UpdateSourceButton.Visibility = Visibility.Collapsed;
+        VodkaBuildDot.Visibility = Visibility.Collapsed;
+        InstallButton.Content = RunnerService.UsesRelease(profile) ? "Update" : "Install";
+        InstallButton.Tag = "\uE896";   // the download icon
+        InstallButton.ToolTip = $"Download the newest stable Vodka release (its Windows zip) into {RunnerService.VodkaReleaseDir}. Nothing is built.";
+        InstallButton.Opacity = 1;
+        InstallButton.ClearValue(Control.BackgroundProperty);
+        InstallButton.ClearValue(Control.ForegroundProperty);
+    }
+
+    /// <summary>Vodka: downloads the newest stable release's Windows zip and unpacks it into %LOCALAPPDATA%\vodka.</summary>
+    private async Task InstallVodkaReleaseAsync(RunnerProfile profile)
+    {
+        if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
+        var log = _runnerLogs.WriterFor(profile.Id);
+        IReadOnlyList<GitHubReleases.Release> list;
+        try
+        {
+            list = await GitHubReleases.ListAsync(profile.GitUrl);
+        }
+        catch (Exception ex)
+        {
+            log("[!!] Could not read the releases from GitHub: " + ex.Message);
+            return;
+        }
+        var release = list.FirstOrDefault(r => !r.Prerelease && r.Usable != null);
+        if (release == null)
+        {
+            log("[!!] No stable Vodka release with a Windows zip was found.");
+            return;
+        }
+        await InstallCustomReleaseAsync(profile, release);
     }
 
     /// <summary>True when the downloaded Vodka source has not been built yet.</summary>

@@ -3100,6 +3100,7 @@ public partial class MainWindow : Window
             return;
         }
         if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
+        if (IsVodkaPlain(profile)) { await InstallVodkaReleaseAsync(profile); return; }   // the published release, nothing built
         if (RunnerService.IsChannelRunner(profile) && !_config.ReviewBeforeBuild && !_vodkaBuildingAfterDownload)
         {
             // Review Before Build off: Install / Update opens the Stable / Select Version menu; the build follows the download.
