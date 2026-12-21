@@ -3745,8 +3745,9 @@
                                                 <Popup x:Name="VimpInstallMenu" PlacementTarget="{Binding ElementName=VimpInstallButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
                                                     <Border Style="{StaticResource MenuSurface}">
                                                         <StackPanel MinWidth="170">
-                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install" ToolTip="Installs the newest release, or updates VI:MP to it." Click="VimpInstallLatest_Click"/>
-                                                            <Button Style="{StaticResource MenuItemButton}" Content="Install old" ToolTip="Pick any release, to join a server that runs an older one." Click="VimpInstallOld_Click"/>
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Stable" ToolTip="Installs the newest stable release and keeps following Stable." Click="VimpInstallStable_Click"/>
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Staging (beta)" ToolTip="Installs the newest beta and keeps following Staging, to play on servers that run it." Click="VimpInstallStaging_Click"/>
+                                                            <Button Style="{StaticResource MenuItemButton}" Content="Another version" ToolTip="Pick any release and stay on it, to join a server that runs it." Click="VimpInstallOld_Click"/>
                                                         </StackPanel>
                                                     </Border>
                                                 </Popup>
