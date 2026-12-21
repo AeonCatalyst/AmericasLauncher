@@ -371,7 +371,6 @@ public partial class MainWindow
     private bool _cnfChecking;
     private Action? _cnfAfterCheck;
 
-    private void CnfCardOriginal_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Original);
 
     /// <summary>True when a Vodka family card on Larp Based uses the shared profile actions and log.</summary>
     private bool _vodkaOnCnf;
@@ -475,7 +474,6 @@ public partial class MainWindow
 
     private void CnfCardAmd_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Amd);
 
-    private void CnfCardGimzzy_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Gimzzy);
 
     /// <summary>A runner chip on the Home page: opens the Larp Based page with that runner's card open.</summary>
     private void HomeRunnerChip_Click(object sender, RoutedEventArgs e)
@@ -536,12 +534,11 @@ public partial class MainWindow
     /// <summary>Refreshes a CNF card from its local files and the last release check for that variant.</summary>
     private void UpdateCnfCard(CnfRunner runner)
     {
+        if (runner is CnfRunner.Gimzzy or CnfRunner.Original) return;   // their cards are on Other Runners
         var (card, tint, icon) = runner switch
         {
             CnfRunner.Community => (CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
             CnfRunner.Amd => (CnfCardAmd, CnfCardAmdTint, CnfCardAmdIcon),
-            CnfRunner.Gimzzy => (CnfCardGimzzy, CnfCardGimzzyTint, CnfCardGimzzyIcon),
-            CnfRunner.Original => (CnfCardOriginal, CnfCardOriginalTint, CnfCardOriginalIcon),
             _ => throw new ArgumentOutOfRangeException(nameof(runner))
         };
         card.Tag = _cnfExpanded && CnfActive == runner ? "Selected" : null;

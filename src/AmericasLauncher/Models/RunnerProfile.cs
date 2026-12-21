@@ -121,7 +121,9 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore] public bool IsPageRunner => Id.Equals("darner", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("foxhound", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("revictory", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("minixs", StringComparison.OrdinalIgnoreCase);
+        || Id.Equals("minixs", StringComparison.OrdinalIgnoreCase)
+        || Id.Equals("cnf-original", StringComparison.OrdinalIgnoreCase)
+        || Id.Equals("cnf-gimzzy", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Who made it, shown after the name on the Launch page ("  by ..."). Empty for most runners.</summary>
     [JsonIgnore] public string Author { get; set; } = "";

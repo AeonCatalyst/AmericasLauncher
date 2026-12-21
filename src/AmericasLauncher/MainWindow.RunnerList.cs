@@ -257,6 +257,29 @@ public partial class MainWindow
         Notes = "Runs MiniXS.exe from %LocalAppData%\\minixs. Install downloads a MiniXS release; Play starts the Game Executable from Settings in Series S or Series X mode. Runtime downloads the files it needs."
     };
 
+    // Original CNF and Gimzzy: their cards are here. Their buttons open the same CNF page, where install, launch,
+    // settings and checks are done.
+    private readonly RunnerProfile _cnfOriginalItem = new()
+    {
+        Id = "cnf-original", Name = "Original CNF",
+        Notes = "The original Larp CNF build. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card."
+    };
+    private readonly RunnerProfile _cnfGimzzyItem = new()
+    {
+        Id = "cnf-gimzzy", Name = "Gimzzy",
+        Notes = "Gimzzy - Based Larp-CNF runner. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card."
+    };
+
+    private static bool IsCnfCard(RunnerProfile? p) => SameId(p?.Id, "cnf-original") || SameId(p?.Id, "cnf-gimzzy");
+    private static CnfRunner CnfCardRunner(RunnerProfile p) => SameId(p.Id, "cnf-gimzzy") ? CnfRunner.Gimzzy : CnfRunner.Original;
+
+    /// <summary>Opens the Larp Based page on this CNF runner.</summary>
+    private void OpenCnfRunner(RunnerProfile p)
+    {
+        CnfNavButton.IsChecked = true;
+        CnfSelectRunner(CnfCardRunner(p));
+    }
+
     private static bool IsMiniXs(RunnerProfile? p) => SameId(p?.Id, "minixs");
     private static bool IsFoxHound(RunnerProfile? p) => SameId(p?.Id, "foxhound");
     private static bool IsReVIctory(RunnerProfile? p) => SameId(p?.Id, "revictory");
@@ -272,6 +295,8 @@ public partial class MainWindow
         yield return _foxHoundItem;
         yield return _reVIctoryItem;
         yield return _miniXsItem;
+        yield return _cnfOriginalItem;
+        yield return _cnfGimzzyItem;
     }
 
     /// <summary>Installed: Darner / FoxHound / ReVIctory by their own check (the file is there), every other runner by the git check.</summary>
@@ -284,16 +309,17 @@ public partial class MainWindow
         if (IsDarnerProfile(profile)) return DarnerInstalled;
         if (IsFoxHound(profile)) return FoxHoundInstalled;
         if (IsMiniXs(profile)) return MiniXsService.IsInstalled;
+        if (IsCnfCard(profile)) return CnfFilesPresentIn(CnfFolderFor(CnfCardRunner(profile)));
         return ReVIctoryInstalled;
     }
 
     /// <summary>Downloading, checking or unpacking.</summary>
     private bool PageRunnerBusy(RunnerProfile p) =>
-        IsDarnerProfile(p) ? _darnerBusy : IsFoxHound(p) ? _foxBusy : IsMiniXs(p) ? (_mxBusy || _mxRunning) : _reviBusy;
+        IsCnfCard(p) ? false : IsDarnerProfile(p) ? _darnerBusy : IsFoxHound(p) ? _foxBusy : IsMiniXs(p) ? (_mxBusy || _mxRunning) : _reviBusy;
 
     /// <summary>Darner and ReVIctory run inside the launcher (with a log and an input line); FoxHound runs in its own window.</summary>
     private bool PageRunnerRunning(RunnerProfile p) =>
-        IsDarnerProfile(p) ? _darnerRunning : IsMiniXs(p) ? false : !IsFoxHound(p) && _reviRunning;   // MiniXS has no Stop
+        IsCnfCard(p) ? false : IsDarnerProfile(p) ? _darnerRunning : IsMiniXs(p) ? false : !IsFoxHound(p) && _reviRunning;   // MiniXS has no Stop
 
     /// <summary>Returns the executable path and installed tag used to detect a changed installation during a check.</summary>
     private (string Exe, string Tag) PageRunnerFiles(RunnerProfile profile)
@@ -301,6 +327,7 @@ public partial class MainWindow
         if (IsDarnerProfile(profile)) return (DarnerExe, _config.DarnerTag);
         if (IsFoxHound(profile)) return (FoxHoundExe, _config.FoxHoundTag);
         if (IsMiniXs(profile)) return (MiniXsService.Exe, MiniXsService.LoadState().Tag ?? "");
+        if (IsCnfCard(profile)) return ("", "");
         return (ReVIctoryExe, _config.ReVIctoryTag);
     }
 
@@ -518,6 +545,7 @@ public partial class MainWindow
     /// </summary>
     private void PageRunnerPrimary(RunnerProfile p)
     {
+        if (IsCnfCard(p)) { OpenCnfRunner(p); return; }
         if (!PageRunnerInstalled(p)) { PageRunnerInstall(p); return; }
         if (IsFoxHound(p)) { FoxHoundOpen_Click(this, new RoutedEventArgs()); return; }
         if (PageRunnerRunning(p))
@@ -538,6 +566,7 @@ public partial class MainWindow
     /// </summary>
     private void PageRunnerInstall(RunnerProfile p)
     {
+        if (IsCnfCard(p)) { OpenCnfRunner(p); return; }
         if (!RequireGamePaths()) return;
         // The menu opens under a button: wait until the page it is on is laid out.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
@@ -556,6 +585,7 @@ public partial class MainWindow
     /// </summary>
     private void OpenPageRunnerSettings(RunnerProfile p)
     {
+        if (IsCnfCard(p)) { OpenCnfRunner(p); return; }
         if (IsDarnerProfile(p)) { DarnerGameSettings_Click(this, new RoutedEventArgs()); return; }   // Darner has no page: its gear opens Game Settings
         if (IsFoxHound(p)) { FoxHoundSettings_Click(this, new RoutedEventArgs()); return; }
         // MiniXS has no settings of its own: the game it plays is the Game Executable in Settings.
@@ -718,6 +748,7 @@ public partial class MainWindow
             return;
         }
         if (Selected is not { IsPageRunner: true } p) return;
+        if (IsCnfCard(p)) { OpenCnfRunner(p); return; }
         if (IsDarnerProfile(p)) DarnerCheck_Click(sender, e);
         else if (IsFoxHound(p)) FoxHoundCheck_Click(sender, e);
         else if (IsMiniXs(p)) MiniXsCheck_Click(sender, e);
