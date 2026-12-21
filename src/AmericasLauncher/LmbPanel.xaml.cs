@@ -215,10 +215,7 @@ public partial class LmbPanel : UserControl
             return;
         }
         Say("Launching " + LabelFor(_selection) + "...");
-        var profile = ProfileFor(_selection);
-        var code = await LmbProcess.RunAsync(LmbService.LauncherExe, LmbService.PlayArguments(profile),
-            LmbService.Root, Say, "The game has closed.");
-        if (code == 0) LmbService.MarkProfileApplied(profile);
+        var code = await LmbService.PlayAsync(ProfileFor(_selection), Say, "The game has closed.");
         Say(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
     });
 

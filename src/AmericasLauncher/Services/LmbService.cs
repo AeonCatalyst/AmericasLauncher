@@ -32,17 +32,65 @@ public static class LmbService
     private static string AppliedProfileFile => Path.Combine(Root, "al-applied-profile.txt");
 
     /// <summary>
-    /// The arguments that start LMB with a preset. --profile is left out when that preset was applied last, so the
-    /// settings changed in the game (F10) are kept. A different preset, or a first start, applies it again.
+    /// Starts LMB like its own window does: the hardware is read first and passed as --hardware (the window passes its
+    /// own reading, and without it frame generation is not offered), and --profile is passed only when the preset
+    /// differs from the one applied last, so the settings changed in the game (F10) are kept.
     /// </summary>
-    public static string PlayArguments(string profile)
+    public static async Task<int> PlayAsync(string profile, Action<string> log, string pauseMessage)
     {
-        string? applied = null;
-        try { applied = File.Exists(AppliedProfileFile) ? File.ReadAllText(AppliedProfileFile).Trim() : null; }
-        catch (IOException) { }
-        return string.Equals(applied, profile, StringComparison.Ordinal)
-            ? "--play"
-            : $"--play --profile \"{profile}\"";
+        var args = new List<string> { "--play" };
+        if (await HardwareFactsAsync(log) is { } facts)
+        {
+            args.Add("--hardware");
+            args.Add(facts);
+        }
+        if (!string.Equals(AppliedProfile(), profile, StringComparison.Ordinal))
+        {
+            args.Add("--profile");
+            args.Add(profile);
+        }
+        var code = await LmbProcess.RunExeAsync(LauncherExe, args, Root, log, pauseMessage);
+        if (code == 0) MarkProfileApplied(profile);
+        return code;
+    }
+
+    /// <summary>The hardware reading of larp-launcher.exe --hardware-json, or null when it cannot be read.</summary>
+    private static async Task<string?> HardwareFactsAsync(Action<string> log)
+    {
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo(LauncherExe)
+            {
+                WorkingDirectory = Root,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            psi.ArgumentList.Add("--hardware-json");
+            using var proc = System.Diagnostics.Process.Start(psi);
+            if (proc == null) return null;
+            var output = proc.StandardOutput.ReadToEndAsync();
+            _ = proc.StandardError.ReadToEndAsync();
+            if (!await Task.Run(() => proc.WaitForExit(60000)))
+            {
+                try { proc.Kill(true); } catch (InvalidOperationException) { }
+                return null;
+            }
+            var text = (await output).Trim();
+            return proc.ExitCode == 0 && text.StartsWith('{') ? text : null;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            log("Hardware check skipped: " + ex.Message);
+            return null;
+        }
+    }
+
+    private static string? AppliedProfile()
+    {
+        try { return File.Exists(AppliedProfileFile) ? File.ReadAllText(AppliedProfileFile).Trim() : null; }
+        catch (IOException) { return null; }
     }
 
     /// <summary>Remembers the preset after a launch that finished, so later starts keep the game's settings.</summary>

@@ -314,9 +314,7 @@ public partial class MainWindow
         }
         _argGameStarted = true;
         Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
-        var profile = LmbPanel.ProfileFor(selection);
-        var code = await LmbProcess.RunAsync(LmbService.LauncherExe, LmbService.PlayArguments(profile), LmbService.Root, Log, "The game has closed.");
-        if (code == 0) LmbService.MarkProfileApplied(profile);
+        var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), Log, "The game has closed.");
         Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
         CommandLineGameEnded();
     }
@@ -332,9 +330,7 @@ public partial class MainWindow
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
         var selection = LmbPanel.LmbSelection();
         Log($"Launching Larp More Better ({LmbPanel.LabelFor(selection)}).");
-        var profile = LmbPanel.ProfileFor(selection);
-        var code = await LmbProcess.RunAsync(LmbService.LauncherExe, LmbService.PlayArguments(profile), LmbService.Root, Log, "The game has closed.");
-        if (code == 0) LmbService.MarkProfileApplied(profile);
+        var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), Log, "The game has closed.");
         Log(code == 0 ? "Larp More Better: launch finished." : $"Larp More Better: launch ended with exit code {code}.");
     }
 }
