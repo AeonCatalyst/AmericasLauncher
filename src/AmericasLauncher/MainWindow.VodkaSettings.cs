@@ -122,8 +122,9 @@ public partial class MainWindow
 
         if (Selected is { } vodkaProfile && IsVodka(vodkaProfile))
         {
-            AddVodkaBudgetFields(stack, vodkaProfile);
+            // Skip intro is the last toggle; the two budget fields follow it, and Resolution comes after them.
             AddVodkaToggles(stack, vodkaProfile);
+            AddVodkaBudgetFields(stack, vodkaProfile);
         }
 
         // The resolution sits right after Window mode.

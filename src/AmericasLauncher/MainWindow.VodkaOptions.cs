@@ -57,12 +57,40 @@ public partial class MainWindow
             SetVodkaBudget(profile, VodkaStreamBudgetArg, defaultStream);
             stream = defaultStream;
         }
-        AddField(panel, "Stream budget (MB)", "Vodka's --stream-budget. Blank: no argument, the game's own default.", stream,
-            input => SetVodkaBudget(profile, VodkaStreamBudgetArg, input.Trim()), placeholder: "Default");
+        AddBudgetField(panel, "Stream budget (MB)", "Vodka's --stream-budget. Blank: no argument, the game's own default.", stream,
+            input => SetVodkaBudget(profile, VodkaStreamBudgetArg, input.Trim()));
 
         var card = VodkaArgValue(args, VodkaCardBudgetArg) ?? "";
-        AddField(panel, "VRAM limit (MB)", "Vodka's --card-budget. Blank: no argument, the game's own default.", card,
-            input => SetVodkaBudget(profile, VodkaCardBudgetArg, input.Trim()), placeholder: "Default");
+        AddBudgetField(panel, "VRAM limit (MB)", "Vodka's --card-budget. Blank: no argument, the game's own default.", card,
+            input => SetVodkaBudget(profile, VodkaCardBudgetArg, input.Trim()));
+    }
+
+    /// <summary>One budget field: left-aligned, narrower, with a smaller box and Apply button (the numbers stay readable).</summary>
+    private void AddBudgetField(StackPanel panel, string label, string hint, string value, Action<string> save)
+    {
+        var before = panel.Children.Count;
+        AddField(panel, label, hint, value, save, placeholder: "Default");
+        if (panel.Children[before] is not StackPanel row) return;
+        foreach (var line in row.Children.OfType<DockPanel>())
+        {
+            line.Width = 200;
+            line.HorizontalAlignment = HorizontalAlignment.Left;
+            foreach (var child in line.Children.OfType<Button>())
+            {
+                child.FontSize = 12;
+                child.Padding = new Thickness(8, 1, 8, 1);
+                child.Height = 26;
+            }
+            var boxes = line.Children.OfType<TextBox>().Concat(line.Children.OfType<Grid>().SelectMany(g => g.Children.OfType<TextBox>()));
+            foreach (var box in boxes)
+            {
+                box.FontSize = 12;
+                box.Padding = new Thickness(6, 0, 6, 0);
+                box.Height = 26;
+            }
+            foreach (var hintText in line.Children.OfType<Grid>().SelectMany(g => g.Children.OfType<TextBlock>()))
+                hintText.FontSize = 12;
+        }
     }
 
     private void SetVodkaBudget(RunnerProfile profile, string flag, string text)
