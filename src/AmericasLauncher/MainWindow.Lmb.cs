@@ -91,20 +91,25 @@ public partial class MainWindow
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>
-    private LmbService.Release? LmbPickVersion(List<LmbService.Release> releases)
+    private LmbService.Package? LmbPickVersion(List<LmbService.Release> releases)
     {
-        var win = NewDialog("Select version", 300, 380);
+        // Full installs first, then the drop-in updates, each newest first.
+        var entries = new List<(string Label, LmbService.Package Pick)>();
+        foreach (var r in releases) entries.Add(("v" + r.Version + "  (full install)", LmbService.Package.Full(r)));
+        foreach (var r in releases)
+            foreach (var d in r.Dropins) entries.Add(("v" + d.Version + "  (update from v" + d.From + ")", LmbService.Package.Of(d)));
+        var win = NewDialog("Select version", 340, 380);
         win.SizeToContent = SizeToContent.Height;
         win.ResizeMode = ResizeMode.NoResize;
         var list = new System.Windows.Controls.ListBox { Height = 220, Margin = new Thickness(0, 0, 0, 4) };
-        foreach (var r in releases) list.Items.Add("v" + r.Version);
+        foreach (var e in entries) list.Items.Add(e.Label);
         list.SelectedIndex = 0;
         var ok = new System.Windows.Controls.Button { Content = "Install", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
         var cancel = new System.Windows.Controls.Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         ok.Click += (_, _) => win.DialogResult = true;
         list.MouseDoubleClick += (_, _) => win.DialogResult = true;
         win.Content = DialogLayout(new UIElement[] { Txt("Choose a release to install.", 13, "Text.BodyMuted"), list }, ok, cancel);
-        return win.ShowDialog() == true && list.SelectedIndex >= 0 ? releases[list.SelectedIndex] : null;
+        return win.ShowDialog() == true && list.SelectedIndex >= 0 ? entries[list.SelectedIndex].Pick : null;
     }
 
 
@@ -245,7 +250,7 @@ public partial class MainWindow
                 if (code != 0) return code;
                 var dll = Path.Combine(stage, "mfg", "MFGUnlocker.dll");
                 if (!File.Exists(dll)) return 1;
-                Directory.CreateDirectory(LmbService.ModsDir);
+                Directory.CreateDirectory(Path.GetDirectoryName(LmbService.MfgPath)!);
                 File.Copy(dll, LmbService.MfgPath, true);
                 return 0;
             }

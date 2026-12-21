@@ -200,9 +200,10 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> RefreshReleaseVersionAsync(RunnerProfile profile, int ticket)
     {
-        if (!profile.IsCustom || !RunnerService.UsesRelease(profile) || RunnerService.ReadRelease(profile) is not { } rel)
+        var vodka = IsVodkaPlain(profile);
+        if ((!profile.IsCustom && !vodka) || !RunnerService.UsesRelease(profile) || RunnerService.ReadRelease(profile) is not { } rel)
             return false;
-        VersionText.Text = $"Release: {rel.Tag}" + (rel.Prerelease ? " (pre-release)" : "");
+        VersionText.Text = vodka ? $"Version: {rel.Tag}" : ($"Release: {rel.Tag}" + (rel.Prerelease ? " (pre-release)" : ""));
         SetStatus("Checking for updates...", "Text.StatusIdle");
         var status = await _runners.CheckForUpdateAsync(profile);
         if (ticket != _refreshCounter) return true;

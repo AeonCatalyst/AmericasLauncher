@@ -2659,6 +2659,13 @@ public partial class MainWindow : Window
         // git takes a moment to answer: the card shown before must not leave its pill and version line on this one.
         VersionText.Text = "";
         SetStatus("", "Text.StatusNone");
+        if (IsVodkaPlain(profile) && !RunnerService.UsesRelease(profile))
+        {
+            VersionText.Text = "Version: not installed";
+            SetStatus("Not installed", "Text.StatusIdle");
+            SyncCardInstallState(profile, installed: false);
+            return;
+        }
         if (profile.IsCustom) _ = LoadCustomReleasesAsync(profile);   // shows Install Release when the repository has releases
 
         try

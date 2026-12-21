@@ -17,7 +17,7 @@ public partial class LmbPanel : UserControl
 {
     private readonly Func<string> _gameFolder;
     private readonly HttpClient _http;
-    private readonly Func<List<LmbService.Release>, LmbService.Release?> _pickVersion;
+    private readonly Func<List<LmbService.Release>, LmbService.Package?> _pickVersion;
     private readonly RunnerLog _log;
     private bool _busy;
     /// <summary>The selected console: "S", "X", "PS5P" or "HEPC" (the file lmb-series.txt).</summary>
@@ -29,7 +29,7 @@ public partial class LmbPanel : UserControl
     public bool IsBusy => _busy;
 
     internal LmbPanel(ImageSource? cover, Func<string> gameFolder, HttpClient http,
-        Func<List<LmbService.Release>, LmbService.Release?> pickVersion, RunnerLog log)
+        Func<List<LmbService.Release>, LmbService.Package?> pickVersion, RunnerLog log)
     {
         InitializeComponent();
         _log = log;
@@ -153,10 +153,10 @@ public partial class LmbPanel : UserControl
     }
 
     /// <summary>Installs one release, then writes the game folder into lmb.toml for Launch Game.</summary>
-    private async Task Install(LmbService.Release release)
+    private async Task Install(LmbService.Package release)
     {
         var firstInstall = !LmbService.IsInstalled;
-        Say($"Installing v{release.Version}...");
+        Say(release.From == null ? $"Installing v{release.Version}..." : $"Updating to v{release.Version} with the drop-in from v{release.From}...");
         await LmbService.InstallAsync(_http, release, Say);
         SyncGameDir();
         Say($"Installed v{release.Version}. Pick a preset, then Launch Game.");
@@ -225,6 +225,13 @@ public partial class LmbPanel : UserControl
 
     private void Runtime_Click(object sender, RoutedEventArgs e) => RuntimeRequested?.Invoke();
 
+    /// <summary>The newest release: the drop-in over the installed version when there is one, else the full zip.</summary>
+    private Task InstallLatest(LmbService.Release release)
+    {
+        var drop = LmbService.DropinFor(release, LmbService.InstalledVersion());
+        return Install(drop != null ? LmbService.Package.Of(drop) : LmbService.Package.Full(release));
+    }
+
     private void Install_Click(object sender, RoutedEventArgs e)
     {
         InstallMenu.PlacementTarget = InstallButton;
@@ -238,7 +245,7 @@ public partial class LmbPanel : UserControl
         {
             var releases = await LmbService.ListAsync(_http);
             if (releases.Count == 0) throw new InvalidOperationException("No release was found.");
-            await Install(releases[0]);
+            await InstallLatest(releases[0]);
         });
     }
 
@@ -269,7 +276,7 @@ public partial class LmbPanel : UserControl
             ? $"Larp More Better is not installed. Install v{latest.Version} now?"
             : $"A newer version is available: v{latest.Version} (installed: v{installed}). Install it now?";
         if (LocBox.Show(question, "Larp More Better", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-            await Install(latest);
+            await InstallLatest(latest);
         else Say($"Latest is v{latest.Version}.");
     });
 
