@@ -1830,10 +1830,9 @@
                                                 <TextBlock Text="NVIDIA" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                             </StackPanel>
                                             <WrapPanel Grid.Column="1">
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="lmb" Content="Larp More Better" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" Tag="vodka" Content="Vodka" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="gimzzy" Content="Gimzzy" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="minixs" Content="MiniXS" Click="HomeRunnerChip_Click"/>
                                             </WrapPanel>
                                         </Grid>
                                         <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,8,0,0"/>
@@ -1847,11 +1846,10 @@
                                                 <TextBlock Text="AMD" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                             </StackPanel>
                                             <WrapPanel Grid.Column="1">
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="amd" Content="Larp-AMD" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="vodka-rdna" Content="Vodka-RDNA" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" Tag="victory-bogdy" Content="VIctory - Bogdy" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="vodka-rdna" Content="Vodka-RDNA" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="amd" Content="Larp-AMD" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="minixs" Content="MiniXS" Click="HomeRunnerChip_Click"/>
                                             </WrapPanel>
                                         </Grid>
                                     </StackPanel>

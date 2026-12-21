@@ -497,6 +497,7 @@ public partial class MainWindow
             case "amd": CnfSelectRunner(CnfRunner.Amd); break;
             case "gimzzy": CnfSelectRunner(CnfRunner.Gimzzy); break;
             case "victory-bogdy": CnfCardBogdy_Click(sender, e); break;
+            case "lmb": CnfCardLmb_Click(sender, e); break;
         }
     }
 
