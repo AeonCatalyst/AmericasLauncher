@@ -133,16 +133,18 @@ public partial class MainWindow
     /// <summary>The folder name of the runner that is shown: CNF-Larp, CNF-Larp-Community or CNF-Larp-AMD.</summary>
     private static string CnfActiveFolderName => Path.GetFileName(CnfActiveDefaultFolder);
 
-    /// <summary>The installed tag of the runner that is shown.</summary>
+    /// <summary>Reads the saved installation tag for any CNF variant without changing the selected card.</summary>
+    private string CnfInstalledTag(CnfRunner runner) => runner switch
+    {
+        CnfRunner.Community => _config.CnfCommunityTag,
+        CnfRunner.Amd => _config.CnfAmdTag,
+        CnfRunner.Gimzzy => _config.CnfGimzzyTag,
+        _ => _config.CnfTag,
+    };
+
     private string CnfActiveTag
     {
-        get => CnfActive switch
-        {
-            CnfRunner.Community => _config.CnfCommunityTag,
-            CnfRunner.Amd => _config.CnfAmdTag,
-            CnfRunner.Gimzzy => _config.CnfGimzzyTag,
-            _ => _config.CnfTag,
-        };
+        get => CnfInstalledTag(CnfActive);
         set
         {
             if (CnfActive == CnfRunner.Community) _config.CnfCommunityTag = value;
@@ -197,6 +199,13 @@ public partial class MainWindow
     private void UpdateCnfState()
     {
         if (CnfStatusText == null) return;
+        UpdateCnfDetails();
+        UpdateCnfCards();
+    }
+
+    /// <summary>Refreshes the selected runner's panel independently of the cards in the list.</summary>
+    private void UpdateCnfDetails()
+    {
         SyncCnfPlatformBox();   // the platform choice is only for Larpcity
         if (CnfConfigureHintText != null)
         {
@@ -257,7 +266,6 @@ public partial class MainWindow
         CnfFirstLaunchCard.Visibility = FirstLaunchNoticeShown(PlayKey(CnfActive)) ? Visibility.Visible : Visibility.Collapsed;
         ApplyCnfConsoleThumb(animate: false);
         CnfStopButton.IsEnabled = runsHere;
-        UpdateCnfCards(hasUpdate);
         RefreshCnfLocationBar();
         // The error guide is for LarpCity only (the Community runner).
         CnfPhotosButton.Visibility = CnfActive == CnfRunner.Community ? Visibility.Visible : Visibility.Collapsed;
@@ -296,25 +304,39 @@ public partial class MainWindow
         return fallback;
     }
 
+    /// <summary>Reads the release tag and download links without changing the active CNF panel.</summary>
+    private static async Task<(string Tag, string Url, string? UpdateUrl)> ReadCnfReleaseAsync(CnfRunner runner, string platform)
+    {
+        if (runner != CnfRunner.Original) return await ReadCommunityReleaseAsync(runner, platform);
+        var release = await GetCnfApiAsync("releases/latest");
+        var tag = JsonText(release, "tag_name");
+        var url = CnfAssetUrl(release);
+        if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfZipName}.");
+        return (tag, url, null);
+    }
+
+    private readonly Dictionary<CnfRunner, (string Platform, string Tag)> _cnfReleases = new();
+    /// <summary>Identifies the platform used for release selection. Only Larpcity has a selectable platform.</summary>
+    private string CnfPlatformFor(CnfRunner runner) => runner == CnfRunner.Community ? SelectedCommunityPlatform : "";
+
+    /// <summary>Loads the active runner's release for installation and records its tag for later card refreshes.</summary>
     private async Task<bool> CnfFetchLatestAsync()
     {
         try
         {
-            var release = await GetCnfApiAsync("releases/latest");
-            var tag = JsonText(release, "tag_name");
-            var url = CnfAssetUrl(release);
-            if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfZipName}.");
-            _cnfLatestTag = tag;
-            _cnfLatestUrl = url;
+            var platform = CnfPlatformFor(CnfActive);
+            (_cnfLatestTag, _cnfLatestUrl, _cnfLatestUpdateUrl) = await ReadCnfReleaseAsync(CnfActive, platform);
+            _cnfReleases[CnfActive] = (platform, _cnfLatestTag);
             _cnfUnreachable = false;
             return true;
         }
         catch (Exception ex)
         {
-            _cnfLatestTag = null;
-            _cnfLatestUrl = null;
+            _cnfLatestTag = _cnfLatestUrl = _cnfLatestUpdateUrl = null;
             _cnfUnreachable = IsNetworkError(ex);
-            _cnfNote = CnfReadError("Could not read the CNF release page", ex);
+            _cnfNote = CnfIsCommunity
+                ? CnfReadError("Could not read the community releases", ex, CommunityApiFor(CnfActive))
+                : CnfReadError("Could not read the CNF release page", ex);
             return false;
         }
     }
@@ -327,7 +349,7 @@ public partial class MainWindow
         UpdateCnfState();
         try
         {
-            if (await (CnfIsCommunity ? CommunityFetchLatestAsync() : CnfFetchLatestAsync()))
+            if (await CnfFetchLatestAsync())
                 _cnfNote = CommunityPlatformWarning() != null ? null
                     : string.IsNullOrEmpty(CnfActiveTag) ? $"Latest release: {_cnfLatestTag}. Click Install to download it."
                     : string.Equals(_cnfLatestTag, CnfActiveTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date ({_cnfLatestTag})."
@@ -481,88 +503,81 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>
-    /// The version list on the left, styled like the Launch runner list: the shown version is the selected row, and each
-    /// row's status tile says whether that version is installed (a check), has a newer release (the shown one, after a check)
-    /// or is not installed yet (a download arrow).
-    /// </summary>
-    private void UpdateCnfCards(bool activeHasUpdate = false)
+    /// <summary>Refreshes selection and installation badges across Launch Game, including runners outside the active panel.</summary>
+    private void UpdateCnfCards()
     {
         ApplyCnfFavorites();
         RefreshLmbCard();
-        if (CnfCardVodka != null)
+
+        UpdateProfileCard("vodka");
+        UpdateProfileCard("vodka-rdna");
+        UpdateProfileCard("victory-bogdy");
+
+        foreach (var runner in Enum.GetValues<CnfRunner>())
+            UpdateCnfCard(runner);
+    }
+
+    /// <summary>Uses the profile's latest health state for the Vodka, Vodka-RDNA and Bogdy badges.</summary>
+    private void UpdateProfileCard(string id)
+    {
+        var (profile, card, tint, icon) = id switch
         {
-            CnfCardVodka.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka" ? "Selected" : null;
-            if (CnfCardBogdy != null) CnfCardBogdy.Tag = _vodkaOnCnf && _vodkaFamilyId == "victory-bogdy" ? "Selected" : null;
-            var vodkaProfile = _profiles.FirstOrDefault(IsVodkaOnly) ?? _launchProfiles.FirstOrDefault(IsVodkaOnly);
-            var vodkaInstalled = vodkaProfile != null && _runners.IsInstalled(vodkaProfile);
-            var vodkaUpdate = vodkaInstalled && vodkaProfile?.HealthState == RunnerHealthState.UpdateAvailable;
-            if (CnfCardVodkaTint != null)
-            {
-                if (vodkaInstalled) CnfCardVodkaTint.SetResourceReference(Border.BackgroundProperty, vodkaUpdate ? "Status.Warning" : "Status.Success");
-                else CnfCardVodkaTint.Background = System.Windows.Media.Brushes.Transparent;
-            }
-            if (CnfCardVodkaTint != null) DimPortrait(CnfCardVodkaTint, vodkaInstalled);
-            if (CnfCardVodkaIcon != null)
-            {
-                CnfCardVodkaIcon.Text = vodkaUpdate ? "\uE895" : vodkaInstalled ? "\uE73E" : "\uE896";
-                CnfCardVodkaIcon.SetResourceReference(TextBlock.ForegroundProperty, vodkaInstalled ? "Text.Heading" : "Text.Muted");
-            }
-        }
-        if (CnfCardVodkaRdna != null)
-        {
-            CnfCardVodkaRdna.Tag = _vodkaOnCnf && _vodkaFamilyId == "vodka-rdna" ? "Selected" : null;
-            var rdna = RuntimeRdnaProfile();
-            var rdnaInstalled = rdna != null && _runners.IsInstalled(rdna);
-            var rdnaUpdate = rdnaInstalled && rdna?.HealthState == RunnerHealthState.UpdateAvailable;
-            if (CnfCardVodkaRdnaTint != null)
-            {
-                if (rdnaInstalled) CnfCardVodkaRdnaTint.SetResourceReference(Border.BackgroundProperty, rdnaUpdate ? "Status.Warning" : "Status.Success");
-                else CnfCardVodkaRdnaTint.Background = System.Windows.Media.Brushes.Transparent;
-                DimPortrait(CnfCardVodkaRdnaTint, rdnaInstalled);
-            }
-            if (CnfCardVodkaRdnaIcon != null)
-            {
-                CnfCardVodkaRdnaIcon.Text = rdnaUpdate ? "\uE895" : rdnaInstalled ? "\uE73E" : "\uE896";
-                CnfCardVodkaRdnaIcon.SetResourceReference(TextBlock.ForegroundProperty, rdnaInstalled ? "Text.Heading" : "Text.Muted");
-            }
-        }
-        if (CnfCardBogdy != null)
-        {
-            CnfCardBogdy.Tag = _vodkaOnCnf && _vodkaFamilyId == "victory-bogdy" ? "Selected" : null;
-            var bogdy = RuntimeBogdyProfile();
-            var bogdyInstalled = bogdy != null && _runners.IsInstalled(bogdy);
-            var bogdyUpdate = bogdyInstalled && bogdy?.HealthState == RunnerHealthState.UpdateAvailable;
-            if (CnfCardBogdyTint != null)
-            {
-                if (bogdyInstalled) CnfCardBogdyTint.SetResourceReference(Border.BackgroundProperty, bogdyUpdate ? "Status.Warning" : "Status.Success");
-                else CnfCardBogdyTint.Background = System.Windows.Media.Brushes.Transparent;
-                DimPortrait(CnfCardBogdyTint, bogdyInstalled);
-            }
-            if (CnfCardBogdyIcon != null)
-            {
-                CnfCardBogdyIcon.Text = bogdyUpdate ? "\uE895" : bogdyInstalled ? "\uE73E" : "\uE896";
-                CnfCardBogdyIcon.SetResourceReference(TextBlock.ForegroundProperty, bogdyInstalled ? "Text.Heading" : "Text.Muted");
-            }
-        }
-        var rows = new (CnfRunner Runner, Button Card, Border Tint, TextBlock Icon)[]
-        {
-            (CnfRunner.Community, CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
-            (CnfRunner.Amd, CnfCardAmd, CnfCardAmdTint, CnfCardAmdIcon),
-            (CnfRunner.Gimzzy, CnfCardGimzzy, CnfCardGimzzyTint, CnfCardGimzzyIcon),
-            (CnfRunner.Original, CnfCardOriginal, CnfCardOriginalTint, CnfCardOriginalIcon),
+            "vodka" => (RuntimeVodkaProfile(), CnfCardVodka, CnfCardVodkaTint, CnfCardVodkaIcon),
+            "vodka-rdna" => (RuntimeRdnaProfile(), CnfCardVodkaRdna, CnfCardVodkaRdnaTint, CnfCardVodkaRdnaIcon),
+            "victory-bogdy" => (RuntimeBogdyProfile(), CnfCardBogdy, CnfCardBogdyTint, CnfCardBogdyIcon),
+            _ => (null, null, null, null)
         };
-        foreach (var (runner, card, tint, icon) in rows)
+        if (card == null) return;
+        card.Tag = _vodkaOnCnf && _vodkaFamilyId == profile?.Id ? "Selected" : null;
+        var installed = profile != null && _runners.IsInstalled(profile);
+        SetCnfBadge(tint, icon, installed, profile?.HealthState == RunnerHealthState.UpdateAvailable);
+    }
+
+    /// <summary>Refreshes a CNF card from its local files and the last release check for that variant.</summary>
+    private void UpdateCnfCard(CnfRunner runner)
+    {
+        var (card, tint, icon) = runner switch
         {
-            card.Tag = _cnfExpanded && CnfActive == runner ? "Selected" : null;
-            var installed = CnfFilesPresentIn(CnfFolderFor(runner));
-            var update = installed && activeHasUpdate && CnfActive == runner;
-            if (installed) tint.SetResourceReference(Border.BackgroundProperty, update ? "Status.Warning" : "Status.Success");
-            else tint.Background = System.Windows.Media.Brushes.Transparent;
-            DimPortrait(tint, installed);
-            icon.Text = update ? "\uE895" : installed ? "\uE73E" : "\uE896";
-            icon.SetResourceReference(TextBlock.ForegroundProperty, installed ? "Text.Heading" : "Text.Muted");
+            CnfRunner.Community => (CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
+            CnfRunner.Amd => (CnfCardAmd, CnfCardAmdTint, CnfCardAmdIcon),
+            CnfRunner.Gimzzy => (CnfCardGimzzy, CnfCardGimzzyTint, CnfCardGimzzyIcon),
+            CnfRunner.Original => (CnfCardOriginal, CnfCardOriginalTint, CnfCardOriginalIcon),
+            _ => throw new ArgumentOutOfRangeException(nameof(runner))
+        };
+        card.Tag = _cnfExpanded && CnfActive == runner ? "Selected" : null;
+        var installed = CnfFilesPresentIn(CnfFolderFor(runner));
+        SetCnfBadge(tint, icon, installed, installed && HasCnfUpdate(runner));
+    }
+
+    /// <summary>Compares the installed tag with a cached release only when the selected platform still matches.</summary>
+    private bool HasCnfUpdate(CnfRunner runner)
+    {
+        if (!_cnfReleases.TryGetValue(runner, out var release)) return false;
+        if (release.Platform != CnfPlatformFor(runner)) return false;
+
+        var installedTag = CnfInstalledTag(runner);
+        return !string.IsNullOrEmpty(installedTag) && CnfIsNewerTag(release.Tag, installedTag);
+    }
+
+    /// <summary>
+    /// Shows a download arrow for a missing installation, a check mark for an installed runner
+    /// or refresh arrows for a pending update.
+    /// </summary>
+    private static void SetCnfBadge(Border? tint, TextBlock? icon, bool installed, bool hasUpdate)
+    {
+        if (tint == null || icon == null) return;
+        DimPortrait(tint, installed);
+        if (!installed)
+        {
+            tint.Background = System.Windows.Media.Brushes.Transparent;
+            icon.Text = "\uE896";
+            icon.SetResourceReference(TextBlock.ForegroundProperty, "Text.Muted");
+            return;
         }
+
+        tint.SetResourceReference(Border.BackgroundProperty, hasUpdate ? "Status.Warning" : "Status.Success");
+        icon.Text = hasUpdate ? "\uE895" : "\uE73E";
+        icon.SetResourceReference(TextBlock.ForegroundProperty, "Text.Heading");
     }
 
     private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
@@ -989,7 +1004,7 @@ public partial class MainWindow
             _cnfNote = "Checking for updates...";
             UpdateCnfState();
             bool found;
-            try { found = CnfIsCommunity ? await CommunityFetchLatestAsync() : await CnfFetchLatestAsync(); }
+            try { found = await CnfFetchLatestAsync(); }
             finally { _cnfBusy = false; }
             if (!found)
             {

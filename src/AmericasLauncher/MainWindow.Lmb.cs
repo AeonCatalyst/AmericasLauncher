@@ -38,10 +38,9 @@ public partial class MainWindow
         {
             var installed = LmbService.IsInstalled;
             var installedVersion = LmbService.InstalledVersion();
-            var update = installed && installedVersion != null && LmbService.LatestVersion != null && LmbService.LatestVersion != installedVersion;
-            if (installed) CnfCardLmbTint.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, update ? "Status.Warning" : "Status.Success");
-            else CnfCardLmbTint.Background = System.Windows.Media.Brushes.Transparent;
-            DimPortrait(CnfCardLmbTint, installed);
+            var latest = LmbService.LatestVersion;
+            var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
+            SetCnfBadge(CnfCardLmbTint, CnfCardLmbIcon, installed, hasUpdate);
         }
         if (CnfCardLmb != null) CnfCardLmb.Tag = _lmbPanel != null ? "Selected" : null;
         if (!_lmbLatestRequested && LmbService.LatestVersion == null)

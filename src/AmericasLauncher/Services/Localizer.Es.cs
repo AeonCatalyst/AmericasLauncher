@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string EsData = """
+Actions ||| Acciones
+Updates ||| Actualizaciones
+Check for all updates ||| Buscar todas las actualizaciones
+Checks installed runners in this list ||| Comprueba los runners instalados de esta lista
+No installed runners ||| No hay runners instalados
+Not checked ||| Sin comprobar
 # ---- sidebar and window
 - New Update available ||| - Actualización disponible
 Minimize ||| Minimizar

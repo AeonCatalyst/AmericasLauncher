@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PlData = """
+Actions ||| Działania
+Updates ||| Aktualizacje
+Check for all updates ||| Sprawdź wszystkie aktualizacje
+Checks installed runners in this list ||| Sprawdza zainstalowane wersje z tej listy
+No installed runners ||| Brak zainstalowanych wersji
+Not checked ||| Nie sprawdzono
 # ---- sidebar and window
 - New Update available ||| - Dostępna nowa aktualizacja
 Minimize ||| Minimalizuj

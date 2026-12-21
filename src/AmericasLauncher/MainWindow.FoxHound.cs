@@ -195,6 +195,7 @@ public partial class MainWindow
         try
         {
             var (tag, _) = await GetLatestFoxHoundAsync();
+            UpdatePageRelease(_foxHoundItem, tag);
             _foxNote = tag.Length == 0 ? "Could not read the latest release."
                 : string.Equals(tag, _config.FoxHoundTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date (release {tag})."
                 : string.IsNullOrEmpty(_config.FoxHoundTag) ? $"Latest release: {tag}. Click Install to download it."

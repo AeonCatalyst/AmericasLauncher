@@ -252,6 +252,7 @@ public partial class MainWindow
         {
             bool stable = state.Channel == "stable";
             var update = MiniXsService.FindUpdate(await MiniXsService.GetReleasesAsync(), state.Tag, state.Channel);
+            SetPageUpdate(_miniXsItem, update != null);
             _mxCheckNote = update == null
                 ? (stable
                     ? $"Up to date: {state.Tag} is the newest stable release."

@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FaData = """
+Actions ||| عملیات
+Updates ||| به‌روزرسانی‌ها
+Check for all updates ||| بررسی همهٔ به‌روزرسانی‌ها
+Checks installed runners in this list ||| نسخه‌های نصب‌شده در این فهرست را بررسی می‌کند
+No installed runners ||| نسخه‌ای نصب نشده است
+Not checked ||| بررسی نشده
 # Sidebar, launch and home
 - New Update available ||| - به‌روزرسانی جدید در دسترس است
 Minimize ||| کوچک‌کردن پنجره

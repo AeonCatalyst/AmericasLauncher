@@ -980,6 +980,8 @@ public partial class MainWindow : Window
         try
         {
             var latest = (await GetLatestDarnerAsync()).Tag;
+            if (_profiles.FirstOrDefault(IsDarnerProfile) is { } darner)
+                UpdatePageRelease(darner, latest);
             if (latest.Length == 0) message = "Could not read the latest release.";
             else if (string.IsNullOrEmpty(_config.DarnerTag)) message = $"Latest release: {latest}. The installed version is unknown: click Install to update.";
             else if (string.Equals(_config.DarnerTag, "unknown", StringComparison.OrdinalIgnoreCase)) message = $"The installed version is unknown. Latest release: {latest}. Click Install to get it.";

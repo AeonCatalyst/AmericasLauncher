@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Text.Json;
+using AmericasLauncher;
 using AmericasLauncher.Services;
 
 var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
@@ -46,3 +48,40 @@ try
     Console.WriteLine("Runner list startup, marker, backup and repair checks passed.");
 }
 finally { root.Delete(recursive: true); }
+
+// Keep one source pending while another fails. The other results must still appear immediately.
+var pending = new TaskCompletionSource<UpdateStatus>();
+var progress = new List<int>();
+var batch = RunnerUpdateCheck.RunAsync([
+    new("Slow", () => pending.Task),
+    new("Offline", () => throw new HttpRequestException()),
+    new("Current", () => Task.FromResult(RunnerUpdateCheck.CompareTags("v2", "V2"))),
+    new("Manual", () => Task.FromResult(RunnerUpdateCheck.CompareTags("unknown", "v2")))
+], progress.Add);
+if (batch.IsCompleted || !progress.SequenceEqual([1, 2, 3]))
+    throw new Exception("A slow runner blocked the other checks.");
+pending.SetResult(RunnerUpdateCheck.CompareTags("v1", "v2"));
+var results = await batch;
+if (!results.SequenceEqual(new[]
+    {
+        ("Slow", UpdateStatus.UpdateAvailable), ("Offline", UpdateStatus.Unknown),
+        ("Current", UpdateStatus.UpToDate), ("Manual", UpdateStatus.NotChecked)
+    }) || !progress.SequenceEqual([1, 2, 3, 4]))
+    throw new Exception("Incorrect per-runner results or progress after a failed check.");
+Console.WriteLine("Parallel runner update and partial failure checks passed.");
+
+// The newest matching prerelease is only a fallback. A stable release for another GPU cannot replace it.
+using var releases = JsonDocument.Parse("""
+    [
+      {"prerelease":true, "assets":[{"name":"new-windows-amd-FULL.zip","browser_download_url":"amd-preview"}]},
+      {"prerelease":true, "assets":[{"name":"old-windows-amd-FULL.zip","browser_download_url":"amd-old"}]},
+      {"prerelease":true, "assets":[{"name":"new-windows-FULL.zip","browser_download_url":"preview"}]},
+      {"prerelease":false,"assets":[{"name":"old-windows-FULL.zip","browser_download_url":"stable"}]}
+    ]
+    """);
+var runner = MainWindow.CnfRunner.Community;
+if (MainWindow.SelectCommunityRelease(releases.RootElement, runner, "Windows-Nvidia").Url != "stable")
+    throw new Exception("A prerelease was chosen instead of an available stable build.");
+if (MainWindow.SelectCommunityRelease(releases.RootElement, runner, "Windows-AMD").Url != "amd-preview")
+    throw new Exception("The latest prerelease for the selected GPU should be used as a fallback.");
+Console.WriteLine("Community release channel and platform checks passed.");

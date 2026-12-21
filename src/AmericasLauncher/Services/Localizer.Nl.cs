@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string NlData = """
+Actions ||| Acties
+Updates ||| Updates
+Check for all updates ||| Alles op updates controleren
+Checks installed runners in this list ||| Controleert de geïnstalleerde runners in deze lijst
+No installed runners ||| Geen runners geïnstalleerd
+Not checked ||| Niet gecontroleerd
 - New Update available ||| - Nieuwe update beschikbaar
 Minimize ||| Minimaliseren
 Maximize / Restore ||| Maximaliseren / Herstellen

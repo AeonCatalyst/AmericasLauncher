@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FrData = """
+Actions ||| Actions
+Updates ||| Mises à jour
+Check for all updates ||| Rechercher les mises à jour
+Checks installed runners in this list ||| Vérifie les runners installés de cette liste
+No installed runners ||| Aucun runner installé
+Not checked ||| Non vérifiés
 # ---- sidebar and window
 - New Update available ||| - Mise à jour disponible
 Minimize ||| Réduire

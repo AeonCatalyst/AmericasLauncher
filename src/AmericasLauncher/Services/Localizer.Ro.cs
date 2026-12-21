@@ -5,6 +5,12 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RoData = """
+Actions ||| Acțiuni
+Updates ||| Actualizări
+Check for all updates ||| Caută toate actualizările
+Checks installed runners in this list ||| Verifică versiunile instalate din această listă
+No installed runners ||| Nicio versiune instalată
+Not checked ||| Neverificate
 - New Update available ||| - Este disponibilă o actualizare nouă
 Minimize ||| Minimizează
 Maximize / Restore ||| Maximizează / Restabilește
