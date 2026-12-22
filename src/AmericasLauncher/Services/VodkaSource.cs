@@ -26,7 +26,7 @@ public static class VodkaSource
     private static HttpClient CreateClient()
     {
         // The handler turns a rate-limit answer of the GitHub API into an error that says so.
-        var client = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromSeconds(15) };
+        var client = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromSeconds(60) };   // Gitea (git.vodka.build) can answer slowly
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;
