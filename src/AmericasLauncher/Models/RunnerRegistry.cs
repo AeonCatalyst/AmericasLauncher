@@ -90,15 +90,34 @@ internal sealed class RunnerRegistry
         return FindProfile(id) is { } profile ? RunnerCard.ForProfile(profile) : null;
     }
 
-    public static bool IsProfileId(string? id)
-    {
-        if (string.IsNullOrWhiteSpace(id) || id.Equals(RunnerProfile.AddCustomItemId, StringComparison.OrdinalIgnoreCase)
-            || id.StartsWith("cnf:", StringComparison.OrdinalIgnoreCase)) return false;
+    public static bool IsProfileId(string? id) => ProfileIdConflict(id) == null;
 
-        // Only CNF links on Other Runners have a profile. A hand-edited runners.json
-        // must not create another row for a standalone Launch Game card.
+    // Startup, shortcuts and card creation share this check. A profile can
+    // own an old shortcut alias such as "Community" if the ID is free.
+    private static string? ProfileIdConflict(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return "The profile needs an ID.";
+        id = id.Trim();
+        switch (id.ToLowerInvariant())
+        {
+            case ReservedRunnerIds.QuickPlay:
+                return "This ID starts the Quick Play selection on Home.";
+            case ReservedRunnerIds.AddCustomItem:
+                return "This ID opens Add Custom Runner.";
+            case ReservedRunnerIds.CnfOwn:
+            case ReservedRunnerIds.VictoryOwn:
+                return "The launcher uses this ID to identify a runner folder with an unknown build.";
+        }
+
+        if (id.StartsWith(ReservedRunnerIds.LegacyCnfPrefix, StringComparison.OrdinalIgnoreCase))
+            return "The cnf: prefix is reserved for older CNF shortcuts and settings.";
+
+        // CNF links on Other Runners have real profiles. The standalone CNF
+        // and LMB cards on Launch Game already exist without runners.json.
         var definition = FindBuiltInDefinition(id);
-        return definition != Lmb && definition is not { Cnf: not null, Page: RunnerPage.LaunchGame };
+        return definition == Lmb || definition is { Cnf: not null, Page: RunnerPage.LaunchGame }
+            ? "This ID belongs to a built-in Launch Game card."
+            : null;
     }
 
     public static RunnerDefinition GetProfileDefinition(RunnerProfile profile)
@@ -113,16 +132,29 @@ internal sealed class RunnerRegistry
     }
 
     private readonly Dictionary<string, RunnerProfile> _profilesById = new(StringComparer.OrdinalIgnoreCase);
+    internal sealed record SkippedProfile(string Id, string Name, string Reason);
+    public IReadOnlyList<SkippedProfile> SkippedProfiles { get; }
     public IReadOnlyList<RunnerProfile> ConfiguredProfiles { get; }
     public IReadOnlyList<RunnerProfile> DedicatedProfiles { get; }
     public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
 
     public RunnerRegistry(IEnumerable<RunnerProfile> profiles)
     {
-        // Ignore reserved rows without causing ConfigService to rewrite a hand-edited file.
-        ConfiguredProfiles = profiles.Where(profile => IsProfileId(profile.Id)).ToList().AsReadOnly();
-        foreach (var profile in ConfiguredProfiles)
+        var configured = new List<RunnerProfile>();
+        var skipped = new List<SkippedProfile>();
+        foreach (var profile in profiles)
+        {
+            if (ProfileIdConflict(profile.Id) is { } reason)
+            {
+                skipped.Add(new(profile.Id, profile.Name, reason));
+                continue;
+            }
+
+            configured.Add(profile);
             _profilesById.Add(profile.Definition.Id, profile);
+        }
+        ConfiguredProfiles = configured.AsReadOnly();
+        SkippedProfiles = skipped.AsReadOnly();
 
         RegisterDedicatedProfiles();
 

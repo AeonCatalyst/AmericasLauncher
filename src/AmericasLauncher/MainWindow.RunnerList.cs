@@ -14,6 +14,21 @@ namespace AmericasLauncher;
 // Both pages use the same registry and the detail panel in MainWindow.RunnerView.cs.
 public partial class MainWindow
 {
+    private void ShowSkippedRunnerProfiles(object sender, RoutedEventArgs e)
+    {
+        Loaded -= ShowSkippedRunnerProfiles;
+        var problems = _runnerRegistry.SkippedProfiles.Select(profile =>
+        {
+            var name = string.IsNullOrWhiteSpace(profile.Name) ? "" : $" ({profile.Name})";
+            return $"• {profile.Id}{name} — {Localizer.T(profile.Reason)}";
+        });
+        var message = Localizer.T("The launcher skipped these profiles because their IDs are reserved.")
+            + "\n\n" + string.Join("\n", problems)
+            + "\n\n" + Localizer.T("Give each profile a unique ID in the file below, then restart the launcher.")
+            + "\n" + ConfigService.RunnerListPath;
+        LocBox.Show(this, message, "Reserved runner IDs", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
     // Display order, excluding the "Add Custom Runner" placeholder.
     private readonly List<RunnerProfile> _otherRunners = new();
     private bool _rebuildingOtherRunnersList;

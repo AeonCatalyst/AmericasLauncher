@@ -18,9 +18,9 @@ public static class InstallFinder
     public const string CnfCommunity = RunnerIds.CnfCommunity;
     public const string CnfAmd = RunnerIds.CnfAmd;
     /// <summary>A Larp build none of the three releases signed: the player says which runner runs it.</summary>
-    public const string CnfOwn = "cnf-own";
+    public const string CnfOwn = ReservedRunnerIds.CnfOwn;
     /// <summary>A victory.exe that does not say which runner it is: the player says.</summary>
-    public const string VictoryOwn = "victory-own";
+    public const string VictoryOwn = ReservedRunnerIds.VictoryOwn;
 
     /// <summary>The runners a <see cref="VictoryOwn"/> install can be. ReVIctory starts victory.exe from the folder
     /// itself, so a source build (target\release) cannot be it. VIctory - Bogdy is not offered: it always runs its own

@@ -87,7 +87,7 @@ public partial class MainWindow
         var startMessage = $"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
             + (_argUpdate ? " --update" : "") + (_argCloseOnStart ? " --close-on-start" : "") + ".";
 
-        if (id.Equals("quickplay", StringComparison.OrdinalIgnoreCase))
+        if (id.Equals(ReservedRunnerIds.QuickPlay, StringComparison.OrdinalIgnoreCase))
         {
             if (QuickPlayCard is not { } card)
             {

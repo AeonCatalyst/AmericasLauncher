@@ -18,6 +18,7 @@ RunnerRegistryChecks.Run(shipped);
 var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
 try
 {
+    RunnerRegistryChecks.CheckReservedIds(root.FullName, embedded);
     LeonidaChecks.Run(root.FullName);
     var path = Path.Combine(root.FullName, "runners.json");
     // The launcher keeps personal additions while the bundled list matches the

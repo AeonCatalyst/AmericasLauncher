@@ -150,13 +150,14 @@ public sealed class ConfigService
         }
     }
 
+    internal static string RunnerListPath => Path.Combine(AppContext.BaseDirectory, "Data", "runners.json");
+
     /// <summary>
     /// The runner list. It is read from Data\runners.json next to the exe; if that file is missing, unreadable or
     /// broken, the copy built into the exe is used and written back, so the launcher still starts (and repairs itself).
     /// Hand edits are kept until a build ships a different list; they are then saved as runners.json.bak.
     /// </summary>
-    public static List<RunnerProfile> LoadProfiles() =>
-        LoadRunnerList(Path.Combine(AppContext.BaseDirectory, "Data", "runners.json"), ReadEmbeddedRunners());
+    public static List<RunnerProfile> LoadProfiles() => LoadRunnerList(RunnerListPath, ReadEmbeddedRunners());
 
     internal static List<RunnerProfile> LoadRunnerList(string path, string embedded)
     {
@@ -198,7 +199,12 @@ public sealed class ConfigService
             if (list is not { Count: > 0 }) return null;
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var profile in list)
-                if (profile == null || string.IsNullOrWhiteSpace(profile.Id) || !ids.Add(profile.Id)) return null;
+            {
+                if (profile == null || string.IsNullOrWhiteSpace(profile.Id)) return null;
+                // Reserved entries are reported individually at startup. Even two
+                // such entries must not trigger repair of the entire player file.
+                if (RunnerRegistry.IsProfileId(profile.Id) && !ids.Add(profile.Id)) return null;
+            }
 
             return list;
         }

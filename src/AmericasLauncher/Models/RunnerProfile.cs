@@ -143,7 +143,7 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     }
 
     /// <summary>The "Add Custom Runner" entry at the end of the Launch list: not a runner, never selected.</summary>
-    public const string AddCustomItemId = "__add_custom";
+    public const string AddCustomItemId = ReservedRunnerIds.AddCustomItem;
 
     [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
 

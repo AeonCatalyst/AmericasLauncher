@@ -48,7 +48,9 @@ internal static partial class RunnerIdMigration
         var ids = profiles.Select(profile => profile.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var profile in profiles.ToArray())
         {
-            if (profile.Id.StartsWith("cnf:", StringComparison.OrdinalIgnoreCase)) continue;
+            // Keep the original spelling in the warning. A legacy CNF key must
+            // never turn into a live profile for the corresponding built-in card.
+            if (!RunnerRegistry.IsProfileId(profile.Id)) continue;
             var id = FromStorage(profile.Id);
             if (!id.Equals(profile.Id, StringComparison.OrdinalIgnoreCase) && !ids.Add(id))
             {
