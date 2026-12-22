@@ -55,7 +55,7 @@ try
     Put("loose", "victory.exe");
     var loose = InstallFinder.Identify(Dir("loose"), repositories);
     Check(loose is [{ RunnerId: InstallFinder.VictoryOwn }], "a lone victory.exe is listed once, not as three runners");
-    Check(InstallFinder.VictorySlots(loose[0]).SequenceEqual(new[] { "revictory", "sandbar", "victory-bogdy" }), "it can be any of them");
+    Check(InstallFinder.VictorySlots(loose[0]).SequenceEqual(new[] { "revictory", "sandbar" }), "it can be revictory or sandbar, never Bogdy");
     Check(InstallFinder.Find("sandbar", Dir("loose"), repositories)?.RunnerId == "sandbar", "picking it for one runner works");
     Put("built", "target", "release", "victory.exe");
     Check(InstallFinder.Find("revictory", Dir("built"), repositories) == null, "ReVIctory cannot use a source build");
