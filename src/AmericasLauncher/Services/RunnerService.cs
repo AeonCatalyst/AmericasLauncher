@@ -208,12 +208,23 @@ public sealed class RunnerService
             if (Get("exe").Length == 0) return null;
             var url = Get("url");
             // A Custom Runner slot that was pointed at another repository: the old repository's release is not this runner.
-            if (url.Length > 0 && !string.Equals(VodkaSource.RepoPath(url) ?? url, VodkaSource.RepoPath(p.GitUrl) ?? p.GitUrl,
-                    StringComparison.OrdinalIgnoreCase))
+            if (url.Length > 0 && !SameReleaseSource(p, url))
                 return null;
             return new ReleaseState(Get("tag"), Get("exe"), Get("asset"), Get("prerelease") == "1", Get("active") != "0", url);
         }
         catch { return null; }   // unreadable: as if no release were installed
+    }
+
+    /// <summary>
+    /// True when a release recorded with <paramref name="url"/> belongs to this runner. Vodka's release from its old
+    /// GitHub address still counts after the address moved to the runner's current GitUrl.
+    /// </summary>
+    private static bool SameReleaseSource(RunnerProfile p, string url)
+    {
+        if (p.Id == "vodka" && string.Equals(url.Trim().TrimEnd('/'), VodkaSource.LegacyGitUrl, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return string.Equals(VodkaSource.RepoPath(url) ?? url, VodkaSource.RepoPath(p.GitUrl) ?? p.GitUrl,
+            StringComparison.OrdinalIgnoreCase);
     }
 
     private static void WriteRelease(RunnerProfile p, ReleaseState s) =>

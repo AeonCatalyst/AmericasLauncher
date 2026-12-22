@@ -32,6 +32,9 @@ public static class VodkaSource
         return client;
     }
 
+    /// <summary>Vodka's address before it moved to git.vodka.build. Installs recorded with it still count as Vodka.</summary>
+    public const string LegacyGitUrl = "https://github.com/skuza-oss/vodka";
+
     /// <summary>"owner/repo" from a GitHub URL, or null.</summary>
     public static string? RepoPath(string gitUrl)
     {
