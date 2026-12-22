@@ -2922,7 +2922,7 @@
                                                                 <Button Style="{StaticResource FolderRowButton}" Tag="&#xE72C;" ToolTip="Refresh" Click="SaveRdnaRefresh_Click"/>
                                                             </StackPanel>
                                                             <Ellipse Style="{StaticResource FolderDot}" Tag="{Binding IsEnabled, ElementName=SaveRdnaOpenButton}"/>
-                                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource FolderRowInfo}" ToolTip="Found automatically: %LOCALAPPDATA%\vodka-rdna\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."/>
+                                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource FolderRowInfo}" ToolTip="Found automatically: %APPDATA%\app.vglalala.vodka-rdna\data\&lt;TITLE_ID&gt;\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here."/>
                                                             <TextBlock Text="Vodka-RDNA Save folder" Style="{StaticResource FolderRowTitle}" TextWrapping="Wrap"/>
                                                         </DockPanel>
                                                         <controls:PathChip x:Name="SaveRdnaPathBox" Margin="20,6,0,0"/>
