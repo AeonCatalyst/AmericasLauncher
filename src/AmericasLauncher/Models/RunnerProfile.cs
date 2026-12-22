@@ -74,7 +74,26 @@ public sealed class RunnerProfile : INotifyPropertyChanged
         RunnerHealthState.UpdateAvailable => "#F0C850", // Yellow: Color.Warning in the theme
         _ => "#0F172A"                                  // Black (Not Installed)
     };
-    [JsonPropertyName("id")] public string Id { get; set; } = "";
+
+    private string _id = "";
+    private RunnerDefinition? _definition;
+
+    [JsonPropertyName("id")]
+    public string Id
+    {
+        get => _id;
+        set
+        {
+            _id = value;
+            _definition = null;
+        }
+    }
+
+    // Resolve the definition again after an ID change. Loading old settings can
+    // replace "nvidia" with "darner" after the profile has been deserialized.
+    internal RunnerDefinition Definition => _definition ??= RunnerRegistry.GetProfileDefinition(this);
+    internal bool Supports(RunnerCapability capability) => Definition.Supports(capability);
+    internal bool UsesSourceChannels => Definition.DefaultInstallationMethod == InstallationKind.ChannelSource;
 
     private string _name = "";
 
@@ -114,16 +133,13 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
 
     /// <summary>
-    /// Darner, FoxHound and ReVIctory: they come as a release, so the generic runner code (git, build, launch) skips
-    /// them. Darner is installed, started and set up by its own page (Launch > Darner) and is listed on Launch too;
-    /// FoxHound and ReVIctory have no page and are handled on the Launch page alone.
+    /// Other Runners uses a separate action bar for dedicated downloads and for
+    /// rows that open a variant in the shared CNF panel.
+    /// The list also contains an Add Custom Runner row, which has no definition.
     /// </summary>
-    [JsonIgnore] public bool IsPageRunner => Id.Equals("darner", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("foxhound", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("revictory", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("minixs", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("cnf-original", StringComparison.OrdinalIgnoreCase)
-        || Id.Equals("cnf-gimzzy", StringComparison.OrdinalIgnoreCase);
+    [JsonIgnore] public bool IsPageRunner => RunnerRegistry.FindBuiltInDefinition(Id) is { } definition
+        && definition.Page == RunnerPage.OtherRunners
+        && (definition.Offers(InstallationKind.DedicatedRelease) || definition.Cnf != null);
 
     /// <summary>Who made it, shown after the name on the Launch page ("  by ..."). Empty for most runners.</summary>
     [JsonIgnore] public string Author { get; set; } = "";
