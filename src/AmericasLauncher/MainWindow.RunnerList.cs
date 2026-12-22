@@ -534,6 +534,7 @@ public partial class MainWindow
 
     private void ApplySourceUninstallButton()
     {
+        if (LostSavesButton != null) LostSavesButton.Visibility = Selected is { Id: "vodka" } ? Visibility.Visible : Visibility.Collapsed;
         UninstallButton.Visibility = Selected is { } profile && _runners.IsInstalled(profile) && HasRemovableBuild(profile)
             ? Visibility.Visible : Visibility.Collapsed;
         UninstallButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;

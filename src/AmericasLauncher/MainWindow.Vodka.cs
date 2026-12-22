@@ -200,6 +200,40 @@ public partial class MainWindow
     }
 
     /// <summary>
+    /// "Lost your saves? Click here": moves %LOCALAPPDATA%\larp\data into the Vodka folder. A data folder that is already
+    /// there is not deleted: it is renamed beside it (data.replaced-TIME) so it can still be recovered.
+    /// </summary>
+    private void LostSaves_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { Id: "vodka" } || Progress.IsIndeterminate || _launchCts != null) return;
+        var legacyData = Path.Combine(RunnerService.LegacyVodkaRoot, "data");
+        if (!Directory.Exists(legacyData) || Directory.GetFileSystemEntries(legacyData).Length == 0)
+        {
+            LocBox.Show(this, "No saves were found in the old larp folder.\n\nIf you lost your saves, ask for help on Discord: https://discord.gg/NSMRVUbHmJ",
+                "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var vodkaFolder = RunnerService.VodkaReleaseDir;
+        var targetData = Path.Combine(vodkaFolder, "data");
+        try
+        {
+            Directory.CreateDirectory(vodkaFolder);
+            if (Directory.Exists(targetData))
+                Directory.Move(targetData, targetData + ".replaced-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            Directory.Move(legacyData, targetData);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LocBox.Show(this, "Your saves could not be moved: " + ex.Message + "\n\nClose Vodka and any game windows, then try again.",
+                "Vodka", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        LocBox.Show(this, "Your saves were recovered.\n\nThey are now in " + targetData + ".",
+            "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    /// <summary>
     /// Moves %LOCALAPPDATA%\larp (saves, cache, mods) into %LOCALAPPDATA%\vodka. Runs when the saved Vodka folder is
     /// empty or is the old folder itself; a folder the player chose is left alone. Every case is logged.
     /// </summary>
