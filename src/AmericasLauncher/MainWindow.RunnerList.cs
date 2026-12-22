@@ -43,6 +43,7 @@ public partial class MainWindow
         if (isLarpPage && !_vodkaOnCnf)
             return _lmbPanel == null ? RunnerPanel.Cnf : RunnerPanel.Lmb;
 
+        if (!isLarpPage && IsCnfCard(Selected)) return RunnerPanel.Cnf;
         return IsFoxHound(Selected) ? RunnerPanel.FoxHound : RunnerPanel.Profile;
     }
 
@@ -148,6 +149,9 @@ public partial class MainWindow
             _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
         }
+        // Original CNF and Gimzzy keep their own panel under Other Runners: picking the card shows it, as on the Larp page.
+        if (Selected is { } card && IsCnfCard(card) && LaunchNavButton.IsChecked == true && CnfNavButton.IsChecked != true)
+            CnfSelectRunner(CnfCardRunner(card));
         UpdateRunnerView();
         UpdateRunnerLegendAndButtons(Selected);
         await RefreshVersionAsync();
