@@ -18,6 +18,7 @@ RunnerRegistryChecks.Run(shipped);
 var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
 try
 {
+    LeonidaChecks.Run(root.FullName);
     var path = Path.Combine(root.FullName, "runners.json");
     // The launcher keeps personal additions while the bundled list matches the
     // saved .shipped file. The old Darner label must not force a list update.

@@ -77,6 +77,7 @@ try
         "write only the new Darner fields");
     CheckRunnerIds(configPath, backupPath);
     CheckStartupMigration(configPath, backupPath);
+    CheckModRecords(root);
     Console.WriteLine("Config save, recovery, runner ID migration and mod records passed.");
 }
 finally
@@ -167,6 +168,111 @@ static void CheckRunnerIds(string path, string backup)
         var loaded = ConfigService.TryRead(file)!;
         RunnerIdMigration.Apply(loaded);
         Assert(JsonSerializer.Serialize(loaded) == saved, "non-idempotent migration on " + file);
+    }
+}
+
+static void CheckModRecords(string root)
+{
+    var tagsPath = Path.Combine(root, "vicex-installs.txt");
+    var filesPath = Path.Combine(root, "vicex-files.txt");
+    var gpsPath = Path.Combine(root, "x3gps-installs.txt");
+    var mods = Directory.CreateDirectory(Path.Combine(root, "mods")).FullName;
+    var source = Directory.CreateDirectory(Path.Combine(root, "download")).FullName;
+    var plugin = Path.Combine(mods, "plugin.dll");
+    var other = Path.Combine(mods, "other.dll");
+    var viceX = new ViceXService(root);
+    var gps = new X3GpsService(root);
+
+    // These are the tab-separated records shared by installed and portable launchers.
+    const string tags = "larpcity\tv1\nvodka\tv3\nmalformed";
+    const string files = "larpcity\tplugin.dll\nlarpcity\tsecond.dll\nvodka\tother.dll";
+    File.WriteAllText(tagsPath, tags);
+    File.WriteAllText(filesPath, files);
+    File.WriteAllText(gpsPath, tags);
+    RunnerIdMigration.Run(root, [], []);
+    foreach (var installed in new[] { viceX.Installed(), gps.Installed() })
+        Assert(installed.Count == 2 && installed["cnf-community"] == "v1" && installed["vodka"] == "v3",
+            "The Mods page must see runner IDs.");
+    Assert(File.ReadAllText(tagsPath) == tags && File.ReadAllText(filesPath) == files &&
+        File.ReadAllText(gpsPath) == tags && !File.Exists(filesPath + ".bak"), "Startup changed shared mod records.");
+
+    CheckViceX();
+    CheckViceXUninstallLists();
+    CheckX3Gps();
+
+    void CheckViceX()
+    {
+        File.WriteAllText(other, "player");
+        File.WriteAllText(plugin, "old");
+        File.WriteAllText(Path.Combine(mods, "second.dll"), "old");
+        File.WriteAllText(Path.Combine(source, "plugin.dll"), "new");
+        foreach (var locked in new[] { filesPath, tagsPath })
+        {
+            using var holder = File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.Read);
+            ExpectBlocked(() => viceX.RemoveFrom("cnf-community", mods, _ => { }));
+            ExpectBlocked(() => viceX.InstallFor("cnf-community", mods, source, "v2", _ => { }));
+            Assert(File.ReadAllText(plugin) == "old" && File.ReadAllText(tagsPath) == tags &&
+                File.ReadAllText(filesPath) == files, "A locked ViceX record allowed a partial change.");
+        }
+
+        Assert(viceX.RemoveFrom("cnf-community", mods, _ => { }) == 2 && !File.Exists(plugin)
+            && !File.Exists(Path.Combine(mods, "second.dll")) && File.ReadAllText(other) == "player",
+            "ViceX must remove exactly the files recorded under larpcity.");
+        foreach (var tag in new[] { "v1", "v2" })
+        {
+            viceX.InstallFor("cnf-community", mods, source, tag, _ => { });
+            Assert(File.ReadAllLines(tagsPath) is ["vodka\tv3", "malformed", var row] && row == "larpcity\t" + tag &&
+                File.ReadAllLines(filesPath) is ["vodka\tother.dll", "larpcity\tplugin.dll"] &&
+                viceX.Installed()["cnf-community"] == tag, "ViceX wrote incompatible keys or damaged unrelated rows.");
+        }
+        viceX.RemoveFrom("cnf-community", mods, _ => { });
+        Assert(new ViceXService(root).Installed().Single().Key == "vodka" && File.ReadAllLines(filesPath) is ["vodka\tother.dll"],
+            "A removed ViceX installation returned.");
+    }
+
+    void CheckViceXUninstallLists()
+    {
+        // The player has replaced a file from the old installation. Only the
+        // list matching the active version is safe to remove.
+        foreach (var legacyFirst in new[] { true, false })
+        {
+            File.WriteAllText(plugin, "current");
+            File.WriteAllText(tagsPath, legacyFirst ? "nvidia\tv1\ndarner\tv2" : "darner\tv2\nnvidia\tv1");
+            File.WriteAllText(filesPath, "nvidia\tother.dll\nDARNER\tplugin.dll");
+            Assert(viceX.Installed()["darner"] == "v2" && viceX.RemoveFrom("darner", mods, _ => { }) == 1
+                && !File.Exists(plugin) && File.ReadAllText(other) == "player" && viceX.Installed().Count == 0
+                && File.ReadAllText(filesPath) == "", "ViceX merged current and obsolete uninstall lists.");
+        }
+        File.WriteAllText(tagsPath, "darner\tv2");
+        File.WriteAllText(filesPath, "nvidia\tother.dll");
+        ExpectBlocked(() => viceX.RemoveFrom("darner", mods, _ => { }));
+        Assert(File.ReadAllText(other) == "player" && viceX.Installed()["darner"] == "v2", "Missing list used another build's files.");
+    }
+
+    void CheckX3Gps()
+    {
+        var installedDll = Path.Combine(mods, X3GpsService.Dll);
+        var download = Path.Combine(source, X3GpsService.Dll);
+        File.WriteAllText(installedDll, "old");
+        File.WriteAllText(download, "new");
+        using (File.Open(gpsPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            ExpectBlocked(() => gps.RemoveFrom("cnf-community", mods, _ => { }));
+            ExpectBlocked(() => gps.InstallFor("cnf-community", mods, download, "v2"));
+        }
+        Assert(File.ReadAllText(gpsPath) == tags && File.ReadAllText(installedDll) == "old", "Modified a blocked x3GPS install.");
+        gps.InstallFor("cnf-community", mods, download, "v2");
+        Assert(File.ReadAllText(installedDll) == "new" && gps.Installed()["cnf-community"] == "v2"
+            && File.ReadAllLines(gpsPath) is ["vodka\tv3", "malformed", "larpcity\tv2"], "x3GPS broke older readers on update.");
+        gps.RemoveFrom("cnf-community", mods, _ => { });
+        Assert(!File.Exists(installedDll) && new X3GpsService(root).Installed().Single().Key == "vodka", "x3GPS removal after retry.");
+    }
+
+    static void ExpectBlocked(Action action)
+    {
+        try { action(); }
+        catch (IOException) { return; }
+        throw new Exception("Allowed a change with locked or incomplete installation records.");
     }
 }
 
