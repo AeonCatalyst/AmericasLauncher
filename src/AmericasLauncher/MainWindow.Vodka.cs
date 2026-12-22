@@ -206,6 +206,12 @@ public partial class MainWindow
     private void LostSaves_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { Id: "vodka" } || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SharedSavesMayBeRecorded())
+        {
+            LocBox.Show(this, "Shared saves are on for Vodka. Moving the saves now would break the next launch.\n\nTurn shared saves off in Save > Folders first, then press this button again.",
+                "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         var legacyData = Path.Combine(RunnerService.LegacyVodkaRoot, "data");
         if (!Directory.Exists(legacyData) || Directory.GetFileSystemEntries(legacyData).Length == 0)
         {
@@ -252,6 +258,11 @@ public partial class MainWindow
         {
             log($"No old folder to move: {legacy} does not exist.");
         }
+        else if (SharedSavesMayBeRecorded())
+        {
+            // Shared saves keep the Vodka save folder's old path; moving it breaks the next launch ("Could not start with shared saves").
+            log($"Not moving {legacy}: Shared saves are on for Vodka. Turn them off in Save > Folders before moving the saves.");
+        }
         else
         {
             // Only cache and data for now; anything else (mods, settings) stays in the old folder.
@@ -264,6 +275,13 @@ public partial class MainWindow
             _config.VodkaRoot = "";
             _configService.Save(_config);
         }
+    }
+
+    /// <summary>True when a shared saves record exists, or cannot be read: the saves folder must not move then.</summary>
+    private bool SharedSavesMayBeRecorded()
+    {
+        try { return _sharedSaves.Read() != null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { return true; }
     }
 
     /// <summary>Vodka: downloads the newest stable release's Windows zip and unpacks it into %LOCALAPPDATA%\vodka.</summary>
