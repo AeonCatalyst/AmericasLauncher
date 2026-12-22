@@ -762,6 +762,13 @@ public partial class MainWindow
     {
         if (Selected is not { IsPageRunner: true } p) return;
         if (IsFoxHound(p)) { FoxHoundReleases_Click(sender, e); return; }
+        // Original CNF and Gimzzy have their own releases on the community forge, not ReVIctory's.
+        if (IsCnfCard(p))
+        {
+            var page = CnfCardRunner(p) == CnfRunner.Gimzzy ? GimzzyPage : CnfPage;
+            AmericasLauncher.Services.ExternalLink.Open(page.TrimEnd('/') + "/releases");
+            return;
+        }
         if (!IsDarnerProfile(p)) { ReVIctoryReleases_Click(sender, e); return; }
         DarnerReleases_Click(sender, e);
     }
