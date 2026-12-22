@@ -159,7 +159,7 @@ The page has a card for each runner at the top. Click a card to open its steps a
 | **Larpcity (Community)** | A separate runner in `%LOCALAPPDATA%\CNF-Larp-Community`. **Install last** selects the Windows NVIDIA package from [larpcity/larp](https://github.com/larpcity/larp) (either `-windows-nvidia-FULL.zip` or `-windows-FULL.zip`). When that build is already installed, **Install last** downloads the release's small `-UPDATE.zip` over it instead, and falls back to the FULL zip if the update cannot be applied. Use **Install old** to select an older release or its Linux or Windows AMD build; it always downloads a FULL zip. The build box picks which build Install fetches. |
 | **Larp-AMD** | A separate runner in `%LOCALAPPDATA%\CNF-Larp-AMD`. It installs the release zip from [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). Update zips are skipped. |
 | **Original CNF** | The original CNF build. Its folder is `%LOCALAPPDATA%\CNF-Larp` by default. |
-| **Vodka** | Built from source from [skuza/vodka](https://git.gtahub.st/skuza/vodka), releases at [skuza/vodka/releases](https://git.gtahub.st/skuza/vodka/releases). **Install / Update** offers **Install Stable** (the release GitHub marks as Latest) and **Select Version** (any release, pre-releases included; the launcher builds the chosen one). Pick the console and resolution it starts with. Its panel (banner, actions and log) is the same as the Launch pages. |
+| **Vodka** | Built from source from [skuza/vodka](https://git.vodka.build/skuza/vodka), releases at [skuza/vodka/releases](https://git.vodka.build/skuza/vodka/releases). **Install / Update** offers **Install Stable** (the release GitHub marks as Latest) and **Select Version** (any release, pre-releases included; the launcher builds the chosen one). Pick the console and resolution it starts with. Its panel (banner, actions and log) is the same as the Launch pages. |
 
 Each of the three Larp runners has the same steps:
 
@@ -215,7 +215,7 @@ The Home screen lists the runners recommended for each graphics card:
 | CNF (Original) | [git.gtahub.st/recklessfish/CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp) |
 | Larpcity (Community) | [github.com/larpcity/larp](https://github.com/larpcity/larp) |
 | Larp-AMD | [github.com/iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) |
-| Vodka | [git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka) |
+| Vodka | [git.vodka.build/skuza/vodka](https://git.vodka.build/skuza/vodka) |
 | VIctory - SandBar | [github.com/SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | VIctory-bogdy | [github.com/ByBogdy/victory-bogdy](https://github.com/ByBogdy/victory-bogdy) |
 | Custom Runner 1, 2, 3 | The GitHub address you enter in Settings > Custom Runners |
