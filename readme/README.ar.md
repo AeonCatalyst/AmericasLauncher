@@ -169,7 +169,7 @@
 | **Larpcity (المجتمع)** | مشغّل منفصل في <code dir="ltr">%LOCALAPPDATA%\CNF-Larp-Community</code>. زر **تثبيت الأحدث** يختار حزمة Windows NVIDIA من [larpcity/larp](https://github.com/larpcity/larp) (إما <code dir="ltr">-windows-nvidia-FULL.zip</code> أو <code dir="ltr">-windows-FULL.zip</code>). إذا كان هذا البناء مثبّتًا بالفعل، ينزّل **تثبيت الأحدث** ملف <code dir="ltr">-UPDATE.zip</code> الصغير فوقه، ويعود إلى الملف الكامل (FULL) إذا تعذّر تطبيق التحديث. استخدم **تثبيت إصدار قديم** لاختيار إصدار أقدم أو نسخة Linux أو Windows AMD منه؛ وهو ينزّل دائمًا ملفًا كاملًا. مربع البناء يحدد النسخة التي ينزّلها التثبيت. |
 | **Larp-AMD** | مشغّل منفصل في <code dir="ltr">%LOCALAPPDATA%\CNF-Larp-AMD</code>. يثبّت الإصدار المضغوط من [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd). تُتخطّى ملفات التحديث. |
 | **CNF الأصلي** | بناء CNF الأصلي. مجلده افتراضيًا <code dir="ltr">%LOCALAPPDATA%\CNF-Larp</code>. |
-| **Vodka** | يُبنى من الكود المصدري من [skuza/vodka](https://git.vodka.build/skuza/vodka). يعرض **تثبيت / تحديث** خيارين: **تثبيت الإصدار المستقر** (الإصدار المحدد في GitHub كأحدث إصدار) و**اختيار الإصدار** (أي إصدار، بما فيها الإصدارات التجريبية، ويبنيه اللانشر). اختر الكونسول والدقة التي يبدأ بهما. لوحته (البانر والأزرار والسجل) مثل صفحات التشغيل. |
+| **Vodka** | يُبنى من الكود المصدري من [skuza/vodka](https://git.gtahub.st/skuza/vodka). يعرض **تثبيت / تحديث** خيارين: **تثبيت الإصدار المستقر** (الإصدار المحدد في GitHub كأحدث إصدار) و**اختيار الإصدار** (أي إصدار، بما فيها الإصدارات التجريبية، ويبنيه اللانشر). اختر الكونسول والدقة التي يبدأ بهما. لوحته (البانر والأزرار والسجل) مثل صفحات التشغيل. |
 
 لكل من مشغّلات Larp الثلاثة (Larpcity وLarp-AMD وCNF الأصلي) الخطوات نفسها:
 
@@ -220,7 +220,7 @@
 | CNF (الأصلي) | [git.gtahub.st/recklessfish/CNF-Larp](https://git.gtahub.st/recklessfish/CNF-Larp) |
 | Larpcity (المجتمع) | [github.com/larpcity/larp](https://github.com/larpcity/larp) |
 | Larp-AMD | [github.com/iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) |
-| Vodka | [git.vodka.build/skuza/vodka](https://git.vodka.build/skuza/vodka) |
+| Vodka | [git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka) |
 | VIctory - SandBar | [github.com/SandBar-developer/VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) |
 | VIctory-bogdy | رابطه في قائمة **المشغّلات** داخل الإعدادات |
 | المشغّل المخصص 1، 2، 3 | رابط GitHub الذي تدخله في الإعدادات > المشغّلات المخصصة |

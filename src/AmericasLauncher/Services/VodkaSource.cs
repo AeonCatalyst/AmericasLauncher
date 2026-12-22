@@ -35,13 +35,27 @@ public static class VodkaSource
     /// <summary>Vodka's address before it moved to git.vodka.build. Installs recorded with it still count as Vodka.</summary>
     public const string LegacyGitUrl = "https://github.com/skuza-oss/vodka";
 
+    /// <summary>Vodka's own Gitea address: the official mirror of the author's releases.</summary>
+    public const string GitUrl = "https://git.gtahub.st/skuza/vodka";
+
+    private const string GiteaHosts = @"(git\.gtahub\.st|git\.vodka\.build)";
+
+    /// <summary>True for an address of Vodka's repository on any of its known hosts.</summary>
+    public static bool IsVodkaRepository(string url)
+    {
+        var u = (url ?? "").Trim().TrimEnd('/');
+        if (u.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) u = u[..^4];
+        return string.Equals(u, LegacyGitUrl, StringComparison.OrdinalIgnoreCase)
+            || Regex.IsMatch(u, "^https://" + GiteaHosts + "/skuza/vodka$", RegexOptions.IgnoreCase);
+    }
+
     /// <summary>
     /// The releases API of a Gitea repository (git.vodka.build/owner/repo), or null when the URL is not one. Gitea
     /// answers the same release JSON as GitHub's API, so the same parsing applies.
     /// </summary>
     public static string? GiteaReleasesUrl(string gitUrl)
     {
-        var m = Regex.Match(gitUrl ?? "", @"^https://(git\.vodka\.build)/([^/]+)/([^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase);
+        var m = Regex.Match(gitUrl ?? "", "^https://" + GiteaHosts + @"/([^/]+)/([^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase);
         return m.Success ? $"https://{m.Groups[1].Value}/api/v1/repos/{m.Groups[2].Value}/{m.Groups[3].Value}/releases?limit=50" : null;
     }
 
@@ -149,7 +163,7 @@ public static class VodkaSource
         string rawUrl;
         if (RepoPath(gitUrl) is { } repo)
             rawUrl = $"https://raw.githubusercontent.com/{repo}/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1";
-        else if (Regex.Match(gitUrl ?? "", @"^(https://git\.vodka\.build/[^/]+/[^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase) is { Success: true } g)
+        else if (Regex.Match(gitUrl ?? "", "^(https://" + GiteaHosts + @"/[^/]+/[^/\s]+?)(\.git)?/?$", RegexOptions.IgnoreCase) is { Success: true } g)
             rawUrl = $"{g.Groups[1].Value}/raw/tag/{Uri.EscapeDataString(tag)}/scripts/get-runtimes.ps1";
         else throw new IOException("Not a supported repository: " + gitUrl);
         var bytes = await Http.GetByteArrayAsync(rawUrl, ct);

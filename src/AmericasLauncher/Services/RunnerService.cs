@@ -234,8 +234,7 @@ public sealed class RunnerService
     /// </summary>
     private static bool SameReleaseSource(RunnerProfile p, string url)
     {
-        if (p.Id == "vodka" && string.Equals(url.Trim().TrimEnd('/'), VodkaSource.LegacyGitUrl, StringComparison.OrdinalIgnoreCase))
-            return true;
+        if (p.Id == "vodka" && VodkaSource.IsVodkaRepository(url)) return true;
         return string.Equals(VodkaSource.RepoPath(url) ?? url, VodkaSource.RepoPath(p.GitUrl) ?? p.GitUrl,
             StringComparison.OrdinalIgnoreCase);
     }
