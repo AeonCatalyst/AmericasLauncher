@@ -11,7 +11,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Larp More Better (LMB) supplies its own controls in the shared detail area on Launch Game.
+/// Larp More Better (LMB) supplies its own controls in the shared detail area.
 /// Leaving the page keeps the panel alive so returning to it preserves work in progress.
 /// </summary>
 public partial class MainWindow
@@ -20,15 +20,14 @@ public partial class MainWindow
 
     private void SelectLmbRunner()
     {
-        if (CnfHoldsPage) OpenCnfCard(CnfActive);
-        else if (_lmbPanel?.IsBusy == true) LaunchGameNavButton.IsChecked = true;
-        if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
         if (CnfHoldsPage)
         {
+            OpenCnfCard(CnfActive);
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        ShowLmbPanel();
+        var wasBusy = _lmbPanel?.IsBusy == true;
+        if (TryShowCard(_runnerRegistry.LmbCard) && wasBusy) LmbBusyNotice();
     }
 
     private bool _lmbLatestRequested;
@@ -39,7 +38,8 @@ public partial class MainWindow
         var installedVersion = LmbService.InstalledVersion();
         var latest = LmbService.LatestVersion;
         var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
-        SetCardStatus(RunnerIds.Lmb, LmbService.IsInstalled, hasUpdate);
+        var installed = LmbService.IsInstalled;
+        _runnerRegistry.LmbCard.SetPanelStatus(installed, hasUpdate);
         if (!_lmbLatestRequested && LmbService.LatestVersion == null)
         {
             _lmbLatestRequested = true;
@@ -62,7 +62,7 @@ public partial class MainWindow
         LocBox.Show("Wait until LMB has finished.", BuiltInRunners.Lmb.Title, MessageBoxButton.OK, MessageBoxImage.Information);
 
     /// <summary>
-    /// Release the LMB panel when switching to another Launch Game card. If LMB is still busy,
+    /// Release the LMB panel when switching to another runner. If LMB is still busy,
     /// return false so the caller leaves its controls and console accessible.
     /// </summary>
     private bool HideLmbPanel()
@@ -74,9 +74,10 @@ public partial class MainWindow
         return true;
     }
 
-    private void ShowLmbPanel()
+    // A restored list selection can open LMB without going through a click handler.
+    private void EnsureLmbPanel()
     {
-        if (CnfLmbHost == null) return;
+        if (_lmbPanel != null) return;
         var log = _runnerLogs.Get(RunnerIds.Lmb);
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion, log);
         panel.StateChanged += RefreshLmbCard;
@@ -84,7 +85,6 @@ public partial class MainWindow
         panel.ShortcutRequested += LmbShortcut_Requested;
         _lmbPanel = panel;
         CnfLmbHost.Content = panel;
-        OpenLaunchGameCard(RunnerCard.Lmb);
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>
@@ -339,7 +339,7 @@ public partial class MainWindow
     private void LmbShortcut_Requested(string selection)
     {
         var console = selection switch { "X" => "x", "PS5P" => "ps5p", "LOW8" => "low8", "HEPC" => "hepc", _ => "s" };
-        CreatePlayShortcut(RunnerCard.Lmb, console, LmbPanel.LabelFor(selection));
+        CreatePlayShortcut(_runnerRegistry.LmbCard, console, LmbPanel.LabelFor(selection));
     }
 
     /// <summary>--play lmb starts larp-launcher.exe with the requested preset or the last selection on the LMB card.</summary>

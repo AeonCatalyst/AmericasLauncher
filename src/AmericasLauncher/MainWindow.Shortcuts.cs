@@ -20,11 +20,10 @@ public partial class MainWindow
 {
     private const string ShortcutCaption = "Create shortcut";
 
-    /// <summary>Beside Launch: the runner the panel shows (Launch list or a Vodka family card).</summary>
+    /// <summary>Create a shortcut for the profile shown in the shared launch panel.</summary>
     private void LaunchShortcut_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile is not { } profile) return;
-        var card = RunnerCard.ForProfile(profile);
+        if (_selection.Current is not { Profile: { } profile } card) return;
         var console = card.AcceptsConsoleArgument ? ConsoleModeFor(profile) : null;
         CreatePlayShortcut(card, console);
     }
@@ -32,7 +31,7 @@ public partial class MainWindow
     /// <summary>Beside Play on a CNF page: the CNF version shown, with the console its switch shows.</summary>
     private void CnfShortcut_Click(object sender, RoutedEventArgs e)
     {
-        var card = RunnerCard.ForCnf(CnfActive);
+        var card = _runnerRegistry.CnfCard(CnfActive);
         CreatePlayShortcut(card, CnfSelectedIsX() ? "x" : "s");
     }
 

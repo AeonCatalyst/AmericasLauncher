@@ -10,8 +10,8 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// Other Runners builds its list from profiles, including custom slots the user has added.
-// Both pages use the same registry and the detail panel in MainWindow.RunnerView.cs.
+// The list shows the same cards used by Home and Launch Game. Only the final
+// "Add Custom Runner" button sits outside the selection and update models.
 public partial class MainWindow
 {
     private void ShowSkippedRunnerProfiles(object sender, RoutedEventArgs e)
@@ -30,11 +30,8 @@ public partial class MainWindow
     }
 
     // Display order, excluding the "Add Custom Runner" placeholder.
-    private readonly List<RunnerProfile> _otherRunners = new();
+    private readonly List<RunnerCard> _otherRunners = new();
     private bool _rebuildingOtherRunnersList;
-
-    /// <summary>The last entry of the list. It is not a runner and is never selected.</summary>
-    private readonly RunnerProfile _addCustomItem = new() { Id = RunnerProfile.AddCustomItemId, Name = "Add Custom Runner" };
 
     private static bool SameId(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
@@ -64,15 +61,13 @@ public partial class MainWindow
     {
         if (!selectFirst) preferredId ??= _selection.OtherRunnersCard?.RunnerId ?? _config.SelectedRunnerId;
 
-        var runners = _runnerRegistry.OtherRunnerProfiles(_config.AddedCustomRunners).ToList();
-        foreach (var runner in runners)
-            runner.IsFavorite = IsRunnerFavorite(runner.Id);
-
+        var cards = _runnerRegistry.OtherRunnerCards(_config.AddedCustomRunners);
         _otherRunners.Clear();
-        _otherRunners.AddRange(runners.OrderByDescending(runner => runner.IsFavorite));
-        var items = new List<RunnerProfile>(_otherRunners);
-        if (_config.AddedCustomRunners.Count < RunnerIds.CustomSlots.Count) items.Add(_addCustomItem);
-        ForgetSeenRunnerTags(items);
+        _otherRunners.AddRange(cards.OrderByDescending(card => card.IsFavorite));
+
+        var items = new List<object>(_otherRunners);
+        if (_config.AddedCustomRunners.Count < RunnerIds.CustomSlots.Count)
+            items.Add(Controls.RunnerTemplateSelector.AddItem);
 
         // Replacing ItemsSource raises SelectionChanged with an empty selection first.
         _rebuildingOtherRunnersList = true;
@@ -80,7 +75,7 @@ public partial class MainWindow
         {
             OtherRunnersBox.ItemsSource = items;
             RestoreOtherRunner(preferredId);
-            OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+            OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard;
         }
         finally { _rebuildingOtherRunnersList = false; }
 
@@ -94,36 +89,37 @@ public partial class MainWindow
     private void OtherRunnersSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_rebuildingOtherRunnersList) return;
-        if (OtherRunnersBox.SelectedItem is RunnerProfile { IsAddItem: false } profile)
-        {
-            SelectOtherRunner(profile);
-            return;
-        }
-        OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+        if (OtherRunnersBox.SelectedItem is RunnerCard card)
+            SelectOtherRunner(card);
+        else
+            OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard;
     }
-
-    // Both lists share the CNF controls. During install or configure only the
-    // owning version can use them, including after a favourite reorders the list.
-    private bool CanSelectOtherRunner(RunnerProfile profile) =>
-        profile.Definition.Cnf is not { } runner || !CnfHoldsPage || runner == CnfActive;
 
     private void RestoreOtherRunner(string? preferredId)
     {
-        var choices = CnfHoldsPage ? _otherRunners.Where(CanSelectOtherRunner).ToList() : _otherRunners;
+        var choices = CnfHoldsPage ? _otherRunners.Where(CanRestoreCard).ToList() : _otherRunners;
+        if (_selection.OtherRunnersCard is { } current && choices.Contains(current)
+            && ((CnfHoldsPage && current.Cnf == CnfActive) || (current.IsLmb && _lmbPanel?.IsBusy == true)))
+            preferredId = current.RunnerId;
         _selection.RestoreOtherRunner(choices, preferredId);
     }
 
-    private void SelectOtherRunner(RunnerProfile profile)
+    private void SelectOtherRunner(RunnerCard card)
     {
-        if (!CanSelectOtherRunner(profile))
+        if (_selection.OtherRunnersCard == card) return;
+        if (CnfHoldsPage && card.Cnf != CnfActive)
         {
-            OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+            OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard;
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (_selection.OtherRunnersRow == profile) return;
-        _selection.SelectOtherRunner(profile);
-        OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+        if (_selection.Current?.IsLmb == true && !card.IsLmb && !HideLmbPanel())
+        {
+            OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard;
+            return;
+        }
+        _selection.SelectOtherRunner(card);
+        OtherRunnersBox.SelectedItem = card;
         SaveOtherRunnerSelection();
     }
 
@@ -204,7 +200,7 @@ public partial class MainWindow
         profile.SetCustomName(null);
         _config.AddedCustomRunners.RemoveAll(x => SameId(x, id));
         _config.FavoriteRunnerIds.RemoveAll(x => SameId(x, id));
-        profile.IsFavorite = false;
+        if (_runnerRegistry.FindCard(id) is { } card) card.IsFavorite = false;
         profile.HealthState = RunnerHealthState.NotInstalled;
         if (SameId(_config.OneClickRunnerId, id))
         {
@@ -216,6 +212,24 @@ public partial class MainWindow
         RebuildOtherRunnersList(selectFirst: true);
         UpdateOneClickState();
         SaveOtherRunnerSelection();
+    }
+
+    // Removed custom slots still have profiles in runners.json. Only active slots
+    // should appear in launch options or have their files checked in the background.
+    private IEnumerable<RunnerProfile> ActiveExecutableProfiles => _runnerRegistry.ExecutableProfiles
+        .Where(profile => !profile.IsCustom || _config.AddedCustomRunners.Contains(profile.Id, StringComparer.OrdinalIgnoreCase));
+
+    private void RefreshRunnerCards()
+    {
+        foreach (var runner in Enum.GetValues<CnfRunner>()) UpdateCnfCard(runner);
+        RefreshLmbCard();
+
+        // A build can finish after the user has selected another card.
+        foreach (var profile in ActiveExecutableProfiles)
+            RunnerService.RefreshLocalHealth(profile, RunnerInstalled(profile));
+
+        foreach (var card in _launchGameCards.Values)
+            card.RefreshStatus(_selection.Current == card.Runner);
     }
 
     private static bool IsMiniXs(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.MiniXs;
@@ -271,12 +285,6 @@ public partial class MainWindow
             return;
         }
 
-        if (profile.Definition.Cnf is { } runner)
-        {
-            profile.HealthState = HasCnfUpdate(runner) ? RunnerHealthState.UpdateAvailable : RunnerHealthState.UpToDate;
-            return;
-        }
-
         if (_pageUpdates.TryGetValue(profile, out var files) && files == PageRunnerFiles(profile))
         {
             profile.HealthState = RunnerHealthState.UpdateAvailable;
@@ -295,7 +303,7 @@ public partial class MainWindow
     {
         if (_config == null || _profiles == null) return;   // a page updated its state before the list exists
         _ = RefreshMiniXsPageAsync();   // MiniXS: its runtime check (the card's Play and yellow dot) is read again
-        foreach (var profile in _runnerRegistry.DedicatedProfiles.Concat(_runnerRegistry.CnfRows))
+        foreach (var profile in _runnerRegistry.DedicatedProfiles)
             RefreshPageCardState(profile);
         if (DedicatedActionsFor(SelectedProfile) != null) UpdatePageRunnerUi();
     }
@@ -529,15 +537,15 @@ public partial class MainWindow
     private void ToggleFavorite_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;   // not a click on the card
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        if (sender is not Button { Tag: RunnerCard card }) return;
 
-        var nowFavorite = ToggleRunnerFavorite(profile.Id);
+        var nowFavorite = ToggleRunnerFavorite(card);
 
         RebuildOtherRunnersList(selectFirst: true);
         SaveOtherRunnerSelection();
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            if (OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(profile) is not DependencyObject container) return;
+            if (OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(card) is not DependencyObject container) return;
             if (FindByName<System.Windows.Controls.Button>(container, "StarButton") is not { } star) return;
             star.Focus();   // the card was rebuilt: keep keyboard and controller focus on its star
             if (nowFavorite) PopStar(star);
@@ -556,17 +564,10 @@ public partial class MainWindow
              d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
         {
             if (d is System.Windows.Controls.Primitives.ButtonBase) return;   // the star and the card's other buttons
-            if (d is System.Windows.Controls.ListBoxItem { DataContext: RunnerProfile { IsAddItem: false } profile })
+            if (d is ListBoxItem { DataContext: RunnerCard card })
             {
-                var shown = profile == _selection.OtherRunnersRow;
-                Dispatcher.BeginInvoke(() =>
-                {
-                    // Selecting a generic profile already refreshes its version. Repeated
-                    // clicks and cards with their own panel need an explicit check.
-                    var card = RunnerCard.ForProfile(profile);
-                    if (shown || card.Cnf != null || DedicatedActionsFor(profile) != null)
-                        _ = CheckSelectedRunnerAsync(card);
-                }, System.Windows.Threading.DispatcherPriority.Background);
+                var alreadySelected = card == _selection.Current;
+                Dispatcher.BeginInvoke(() => CheckClickedCard(card, alreadySelected), DispatcherPriority.Background);
                 return;
             }
         }

@@ -49,7 +49,12 @@ try
     File.WriteAllText(releaseMarker, $"exe=runner.exe\nurl={old}\nactive=1");
     Check(RunnerService.InstallationMethodForUpdate(slot) == InstallationKind.GitHubRelease &&
         RunnerService.ExePath(slot) == releaseExe, "Update and Play disagree on the active release.");
+    RunnerService.RefreshLocalHealth(slot, runners.IsInstalled(slot));
+    Check(slot.HealthState == RunnerHealthState.Installed, "A custom release required a source checkout.");
+    slot.HealthState = RunnerHealthState.NotInstalled;
     RunnerService.Linked[slot.Id] = releaseExe;
+    RunnerService.RefreshLocalHealth(slot, runners.IsInstalled(slot));
+    Check(slot.HealthState == RunnerHealthState.Installed, "A linked executable required a source checkout.");
     Check(!RunnerService.UsesRelease(slot) && await runners.CheckForUpdateAsync(slot) == UpdateStatus.NotChecked,
         "An external executable was treated as a managed release.");
     RunnerService.Linked.Remove(slot.Id);
@@ -166,7 +171,11 @@ try
         Check(!await runners.InstallOrUpdateAsync(profile, new AppConfig(), log.Enqueue), "Install reused the old origin");
         Check(await runners.GetSourceVersionAsync(profile) == "" && await runners.GetInstalledVersionAsync(profile) == "",
             "The previous checkout is still displayed as the new runner");
-        Check(await runners.CheckHealthAsync(profile) == RunnerHealthState.NotInstalled, "The old build was marked current");
+        profile.HealthState = await runners.CheckHealthAsync(profile);
+        Check(profile.HealthState == RunnerHealthState.NotInstalled, "The old build was marked current");
+        Check(runners.IsInstalled(profile), "The old executable must still be present for the card refresh.");
+        RunnerService.RefreshLocalHealth(profile, runners.IsInstalled(profile));
+        Check(profile.HealthState == RunnerHealthState.NotInstalled, "Refreshing the card accepted a build from a different origin.");
         Check(await runners.CheckForUpdateAsync(profile) == UpdateStatus.NotInstalled, "Checked the wrong repository for updates");
         try
         {
@@ -180,6 +189,9 @@ try
 
         profile.GitUrl = old;
         Check(await runners.GetInstalledVersionAsync(profile) != "", "Restoring the original URL did not work");
+        profile.HealthState = await runners.CheckHealthAsync(profile);
+        RunnerService.RefreshLocalHealth(profile, runners.IsInstalled(profile));
+        Check(profile.HealthState == RunnerHealthState.UpToDate, "The card did not recover after restoring the original URL.");
         Git(dir, "remote", "set-url", "origin", "https://github.com/Example/Repo.git");
         profile.GitUrl = "https://github.com/example/repo/";
         Check(await runners.GetInstalledVersionAsync(profile) != "", "Equivalent GitHub URL rejected");

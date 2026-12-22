@@ -185,7 +185,7 @@ public partial class MainWindow
     {
         // ReVIctory keeps its options in the card banner. A request from Home
         // must reveal the card before the gear menu has a visible anchor.
-        SelectOtherRunner(profile);
+        if (!TryShowRunnerProfile(profile)) return;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
             if (SelectedProfile == profile && RunnerGearButton.IsVisible) ReVIctoryGearMenu.IsOpen = true;

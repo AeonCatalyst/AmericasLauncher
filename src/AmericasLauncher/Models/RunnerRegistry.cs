@@ -14,15 +14,18 @@ internal sealed class RunnerRegistry
     private const RunnerCapability VodkaFamilyCapabilities = DirectRuntime | ConsolePicker | ConsoleArgument | VodkaSettings
         | RequiresD3D12 | VodkaBuildTools | NvidiaProfile;
 
-    private sealed record CnfVariant(CnfRunner Variant, BuiltInRunner Runner, string Description);
+    private sealed record CnfVariant(CnfRunner Variant, BuiltInRunner Runner, string Description, bool IsNew = false);
 
-    private static readonly Dictionary<CnfRunner, CnfVariant> CnfVariants = new CnfVariant[]
-    {
+    private static readonly CnfVariant[] CnfVariantsInSetupOrder =
+    [
         new(CnfRunner.Original, BuiltInRunners.CnfOriginal, "The original Larp CNF build."),
         new(CnfRunner.Community, BuiltInRunners.CnfCommunity, "Community CNF-Larp"),
         new(CnfRunner.Amd, BuiltInRunners.CnfAmd, "Community Larp for AMD Gpu"),
-        new(CnfRunner.Gimzzy, BuiltInRunners.CnfGimzzy, "Gimzzy - Based from Larp")
-    }.ToDictionary(variant => variant.Variant);
+        new(CnfRunner.Gimzzy, BuiltInRunners.CnfGimzzy, "Gimzzy - Based from Larp", IsNew: true)
+    ];
+
+    private static readonly Dictionary<CnfRunner, CnfVariant> CnfVariantsByRunner =
+        CnfVariantsInSetupOrder.ToDictionary(entry => entry.Variant);
 
     private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page) =>
         new(CnfId(runner), page, [CnfPackage],
@@ -89,28 +92,28 @@ internal sealed class RunnerRegistry
     public static RunnerDefinition Lmb => DefinitionsById[RunnerIds.Lmb];
 
     private static CnfVariant GetCnfVariant(CnfRunner runner) =>
-        CnfVariants.TryGetValue(runner, out var variant) ? variant : throw new ArgumentOutOfRangeException(nameof(runner));
+        CnfVariantsByRunner.TryGetValue(runner, out var variant) ? variant : throw new ArgumentOutOfRangeException(nameof(runner));
 
     public static BuiltInRunner GetCnfRunner(CnfRunner runner) => GetCnfVariant(runner).Runner;
     public static string CnfId(CnfRunner runner) => GetCnfRunner(runner).Id;
     public static RunnerDefinition GetCnfDefinition(CnfRunner runner) => DefinitionsById[CnfId(runner)];
     public static CnfRunner? CnfFromId(string? id) => FindBuiltInDefinition(id)?.Cnf;
     public static string CnfCardDescription(CnfRunner runner) => GetCnfVariant(runner).Description;
+    public static bool IsNewCnfRunner(CnfRunner runner) => GetCnfVariant(runner).IsNew;
     public static string CnfDisplayName(CnfRunner runner) =>
-        CnfVariants.TryGetValue(runner, out var variant) ? variant.Runner.Title : runner.ToString();
+        CnfVariantsByRunner.TryGetValue(runner, out var variant) ? variant.Runner.Title : runner.ToString();
 
     public static RunnerDefinition? FindBuiltInDefinition(string? id) =>
         string.IsNullOrWhiteSpace(id) ? null : DefinitionsById.GetValueOrDefault(id);
 
-    // A saved Quick Play choice may refer to a removed profile. Leave it unselected
-    // so the player can choose again instead of launching a different runner.
-    public RunnerCard? FindCard(string? id)
-    {
-        var definition = FindBuiltInDefinition(id);
-        if (definition == Lmb) return RunnerCard.Lmb;
-        if (definition?.Cnf is { } cnf) return RunnerCard.ForCnf(cnf);
-        return FindProfile(id) is { } profile ? RunnerCard.ForProfile(profile) : null;
-    }
+    // Every entry point resolves the same card. A missing saved ID leaves
+    // Quick Play unselected instead of launching a different runner.
+    private readonly Dictionary<string, RunnerCard> _cardsById = new(StringComparer.OrdinalIgnoreCase);
+    public RunnerCard? FindCard(string? id) =>
+        string.IsNullOrWhiteSpace(id) ? null : _cardsById.GetValueOrDefault(id);
+
+    public RunnerCard CnfCard(CnfRunner runner) => _cardsById[CnfId(runner)];
+    public RunnerCard LmbCard => _cardsById[RunnerIds.Lmb];
 
     public static bool IsProfileId(string? id) => ProfileIdConflict(id) == null;
 
@@ -131,12 +134,14 @@ internal sealed class RunnerRegistry
         if (id.StartsWith(ReservedRunnerIds.LegacyCnfPrefix, StringComparison.OrdinalIgnoreCase))
             return "The cnf: prefix is reserved for older CNF shortcuts and settings.";
 
-        // CNF rows on Other Runners have real profiles. The standalone CNF
-        // and LMB cards on Launch Game already exist without runners.json.
-        var definition = FindBuiltInDefinition(id);
-        return definition == Lmb || definition is { Cnf: not null, Page: RunnerPage.LaunchGame }
-            ? "This ID belongs to a built-in Launch Game card."
-            : null;
+        // Older edited lists may include Original CNF and Gimzzy. Accept those
+        // rows for compatibility, but never let them replace a built-in panel.
+        return id.ToLowerInvariant() switch
+        {
+            RunnerIds.Lmb or RunnerIds.CnfCommunity or RunnerIds.CnfAmd =>
+                "This ID belongs to a built-in runner card.",
+            _ => null
+        };
     }
 
     public static RunnerDefinition GetProfileDefinition(RunnerProfile profile)
@@ -158,30 +163,40 @@ internal sealed class RunnerRegistry
     public IReadOnlyList<SkippedProfile> SkippedProfiles { get; }
     public IReadOnlyList<RunnerProfile> ConfiguredProfiles { get; }
     public IReadOnlyList<RunnerProfile> DedicatedProfiles { get; }
-    public IReadOnlyList<RunnerProfile> CnfRows { get; }
     public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
+    public RunnerCard? DefaultLaunchGameCard => LaunchGameCards.FirstOrDefault();
+    public IEnumerable<RunnerCard> Cards => _cardsById.Values;
 
-    // List the standalone cards first, then profiles in file order. A built-in
-    // added by the launcher (such as MiniXS) is also eligible without a JSON row.
-    private IEnumerable<RunnerCard> SetupCards =>
-        CnfVariants.Keys.Select(RunnerCard.ForCnf)
-            .Append(RunnerCard.Lmb)
-            .Concat(_profilesById.Values
-                .Where(profile => profile.Definition.Cnf == null && profile.Definition.Id != RunnerIds.Kovak)
-                .Select(RunnerCard.ForProfile));
+    private IEnumerable<RunnerCard> SetupCardsInDisplayOrder()
+    {
+        foreach (var entry in CnfVariantsInSetupOrder)
+            yield return CnfCard(entry.Variant);
+        yield return LmbCard;
+
+        // Keep runners.json order, then append missing dedicated downloads in
+        // catalog order. A profile present in both keeps its position in the file.
+        var profiles = ConfiguredProfiles
+            .UnionBy(DedicatedProfiles, profile => profile.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (var profile in profiles)
+        {
+            // Legacy CNF rows already have cards above. Kovak is only available via old shortcuts.
+            if (profile.Definition.Cnf != null || profile.Definition.Id == RunnerIds.Kovak) continue;
+            yield return _cardsById[profile.Id];
+        }
+    }
 
     // Darner and MiniXS have setup dialogs. The other dedicated downloads
     // launch from their own cards and have no Home setup to save.
-    public IEnumerable<RunnerCard> QuickPlayCards => SetupCards.Where(card =>
-        card.Profile?.IsCustom != true && (!card.Definition.Offers(DedicatedRelease)
+    public IEnumerable<RunnerCard> QuickPlayCards => SetupCardsInDisplayOrder().Where(card =>
+        !card.IsCustom && (!card.Definition.Offers(DedicatedRelease)
             || card.Definition.Id is RunnerIds.Darner or RunnerIds.MiniXs));
 
     public IEnumerable<RunnerCard> SteamCards(IEnumerable<string> addedCustomIds) =>
-        SetupCards.Where(card => card.Profile?.IsCustom != true
+        SetupCardsInDisplayOrder().Where(card => !card.IsCustom
             || addedCustomIds.Contains(card.RunnerId, StringComparer.OrdinalIgnoreCase));
 
-    // These profiles run via RunnerService. A CNF row only identifies a card in
-    // the list and dedicated downloads supply their own executable paths.
+    // RunnerService manages these executables. Legacy CNF rows and dedicated
+    // downloads use their own installation paths and update checks.
     public IEnumerable<RunnerProfile> ExecutableProfiles => ConfiguredProfiles.Where(profile =>
         profile.Definition.Cnf == null && !profile.Definition.Offers(DedicatedRelease));
 
@@ -210,19 +225,20 @@ internal sealed class RunnerRegistry
         SkippedProfiles = skipped.AsReadOnly();
 
         RegisterDedicatedProfiles();
+        foreach (var profile in _profilesById.Values)
+            if (profile.Definition.Cnf == null)
+                _cardsById.Add(profile.Id, RunnerCard.ForProfile(profile));
 
-        // Missing profiles in a hand-edited runners.json have no working card.
-        // CNF and LMB are independent of that file.
-        LaunchGameCards = ListedDefinitions
-            .Where(entry => entry.Page == RunnerPage.LaunchGame)
-            .Select(entry => FindCard(entry.Id))
-            .OfType<RunnerCard>()
-            .ToList().AsReadOnly();
+        foreach (var runner in Enum.GetValues<CnfRunner>())
+            _cardsById.Add(CnfId(runner), RunnerCard.ForCnf(runner));
+        _cardsById.Add(RunnerIds.Lmb, RunnerCard.ForLmb());
+
+        // Keep the registry's display order. A profile removed from runners.json
+        // has no card, while a standalone panel is always available.
+        LaunchGameCards = ListedCards(RunnerPage.LaunchGame).ToList().AsReadOnly();
 
         // Action registration follows the installer, independently of the card's page.
         DedicatedProfiles = ListedDefinitions.Where(entry => entry.Offers(DedicatedRelease))
-            .Select(entry => FindProfile(entry.Id)).OfType<RunnerProfile>().ToList().AsReadOnly();
-        CnfRows = ListedDefinitions.Where(entry => entry.Cnf != null && entry.Page == RunnerPage.OtherRunners)
             .Select(entry => FindProfile(entry.Id)).OfType<RunnerProfile>().ToList().AsReadOnly();
     }
 
@@ -251,36 +267,25 @@ internal sealed class RunnerRegistry
             Id = RunnerIds.MiniXs, Author = "  by Androtim", IsNew = true,
             Notes = "Runs MiniXS.exe from %LocalAppData%\\minixs. Install downloads a MiniXS release; Play starts the Game Executable from Settings in Series S or Series X mode. Runtime downloads the files it needs."
         });
-        foreach (var entry in ListedDefinitions)
-        {
-            if (entry.Page != RunnerPage.OtherRunners || entry.Cnf is not { } runner) continue;
-            var variant = GetCnfVariant(runner);
-            AddDefault(new RunnerProfile
-            {
-                Id = entry.Id,
-                IsNew = runner == CnfRunner.Gimzzy,
-                Notes = variant.Description
-            });
-        }
     }
 
-    /// <summary>
-    /// List built-in source runners first, then release downloads and finally added custom slots.
-    /// Profiles already shown on Launch Game stay out of this list.
-    /// </summary>
-    public IEnumerable<RunnerProfile> OtherRunnerProfiles(IEnumerable<string> addedCustomIds)
+    private IEnumerable<RunnerCard> ListedCards(RunnerPage page) =>
+        ListedDefinitions.Where(entry => entry.Page == page)
+            .Select(entry => FindCard(entry.Id)).OfType<RunnerCard>();
+
+    // Source profiles come first in file order. A built-in profile can also
+    // appear in the catalog, so keep its first occurrence. Custom slots follow
+    // in the order the player added them.
+    public IEnumerable<RunnerCard> OtherRunnerCards(IEnumerable<string> addedCustomIds)
     {
-        foreach (var profile in ExecutableProfiles)
-            if (profile.Definition.Page == RunnerPage.OtherRunners && !profile.IsCustom)
-                yield return profile;
-        foreach (var profile in DedicatedProfiles)
-            if (profile.Definition.Page == RunnerPage.OtherRunners)
-                yield return profile;
-        foreach (var row in CnfRows)
-            yield return row;
+        var profiles = ExecutableProfiles.Where(profile => !profile.IsCustom)
+            .Select(profile => _cardsById[profile.Id])
+            .Where(card => card.Page == RunnerPage.OtherRunners);
+        foreach (var card in profiles.Union(ListedCards(RunnerPage.OtherRunners)))
+            yield return card;
         foreach (var id in addedCustomIds.Distinct(StringComparer.OrdinalIgnoreCase))
-            if (FindProfile(id) is { IsCustom: true } custom)
-                yield return custom;
+            if (FindCard(id) is { IsCustom: true } card)
+                yield return card;
     }
 
     // Discovery recognizes a build even if the player removed its profile. Only
@@ -298,9 +303,6 @@ internal sealed class RunnerRegistry
 
     public IEnumerable<RunnerDefinition> ImportTargets => ListedDefinitions.Where(entry =>
         entry.ExistingInstallation.Kind != ExistingInstallationKind.None && FindDefinition(entry.Id) != null);
-
-    public RunnerProfile? FindCnfListRow(CnfRunner runner) =>
-        FindProfile(CnfId(runner));
 
     public string DisplayName(string id) => FindProfile(id)?.DisplayName ?? BuiltInRunners.TitleFor(id);
 

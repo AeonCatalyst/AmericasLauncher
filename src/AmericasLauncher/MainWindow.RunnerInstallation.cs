@@ -243,7 +243,7 @@ public partial class MainWindow
         {
             SetBusy(false);
             if (profile.UsesSourceChannels) UpdateRunnerLegendAndButtons(SelectedProfile);
-            UpdateCnfCards();   // Refresh the Vodka-RDNA badge even if the player changed cards during the build.
+            RefreshRunnerCards();   // Refresh the Vodka-RDNA badge even if the player changed cards during the build.
         }
         return buildSucceeded;
     }

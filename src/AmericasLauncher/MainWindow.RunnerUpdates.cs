@@ -100,7 +100,6 @@ public partial class MainWindow
         var needsBuild = HasUnbuiltChannelChanges(profile);
         profile.HealthState = newer || needsBuild ? RunnerHealthState.UpdateAvailable
             : RunnerInstalled(profile) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
-        RefreshLaunchGameProfileCard(profile);
         log(newer ? "A newer version is available. Use Update Source to update." : "Up to date.");
         if (!showing) return;
         ShowRunnerUpdateStatus(newer, needsBuild);
@@ -111,7 +110,7 @@ public partial class MainWindow
         await LaunchGameUpdates.CheckAsync(InstalledUpdateChecks(LaunchGameCardsInDisplayOrder()));
 
     private async void CheckOtherRunnerUpdates_Click(object sender, RoutedEventArgs e) =>
-        await OtherRunnersUpdates.CheckAsync(InstalledUpdateChecks(_otherRunners.Select(RunnerCard.ForProfile)));
+        await OtherRunnersUpdates.CheckAsync(InstalledUpdateChecks(_otherRunners));
 
     // Switching pages or starring a runner can reorder the list during a check.
     // Take a snapshot before starting requests so the summary keeps the original order.
@@ -188,7 +187,6 @@ public partial class MainWindow
         var hasUpdate = update.Status == UpdateStatus.UpdateAvailable;
         var compared = update.Status is UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable;
         SyncCardInstallState(profile, update.Installed, hasUpdate, checkedUpstream: compared);
-        RefreshLaunchGameProfileCard(profile);
         if (SelectedProfile != profile || _launchCts != null) return;
 
         VersionText.Text = update.Installed && update.InstalledTag != null ? $"Release: {update.InstalledTag}" : "";
@@ -220,7 +218,6 @@ public partial class MainWindow
 
         var hasUpdate = status == UpdateStatus.UpdateAvailable;
         SyncCardInstallState(profile, installed: true, updateAvailable: hasUpdate || needsBuild, checkedUpstream: true);
-        RefreshLaunchGameProfileCard(profile);
         if (SelectedProfile == profile && !RunnerOperationInProgress)
             ShowRunnerUpdateStatus(hasUpdate, needsBuild);
 

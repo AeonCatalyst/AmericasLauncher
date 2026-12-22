@@ -865,7 +865,7 @@
                                             </Grid>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <DockPanel>
-                                                    <Border Tag="runnerNew" DockPanel.Dock="Right" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                    <Border DockPanel.Dock="Right" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -878,7 +878,7 @@
                                                         </Border.Style>
                                                         <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                                     </Border>
-                                                    <TextBlock Text="{Binding DisplayName}"
+                                                    <TextBlock Text="{Binding Title}"
                                                                FontSize="{StaticResource Type.BodyStrong}"
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource Text.Heading}"
@@ -911,7 +911,7 @@
                                                 </StackPanel.Style>
                                                 <Button Style="{StaticResource CardPencilButton}"
                                                         HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                        Tag="{Binding}"
+                                                        Tag="{Binding Profile}"
                                                         ToolTip="Rename this runner"
                                                         AutomationProperties.Name="Rename runner"
                                                         Click="RenameRunner_Click">

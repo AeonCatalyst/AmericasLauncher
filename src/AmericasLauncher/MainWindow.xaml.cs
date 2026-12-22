@@ -79,6 +79,11 @@ public partial class MainWindow : Window
         CnfAmdFolderOverride = _config.CnfAmdFolder;
         FoxHoundFolderOverride = _config.FoxHoundFolder;
         _runnerRegistry = new RunnerRegistry(profiles);
+        foreach (var card in _runnerRegistry.Cards)
+        {
+            card.IsFavorite = _config.FavoriteRunnerIds.Contains(card.RunnerId, StringComparer.OrdinalIgnoreCase);
+            if (_config.SeenNewTags.Contains(card.NewTagKey)) card.MarkSeen();
+        }
         _cnfReleases = new CnfReleaseChecks(CnfInstallationFor, ReadCnfReleaseAsync);
         _installationMatcher = new InstallationMatcher(_runnerRegistry);
         _profiles = _runnerRegistry.ConfiguredProfiles;
@@ -1521,9 +1526,7 @@ public partial class MainWindow : Window
         bool UsesLaunchOptionsEditor(RunnerProfile profile) =>
             profile.Definition.Cnf == null && DedicatedActionsFor(profile) == null;
 
-        var installed = _otherRunners.Concat(_profiles.Where(profile => profile.Definition.Page == RunnerPage.LaunchGame))
-            .Where(profile => UsesLaunchOptionsEditor(profile) && RunnerInstalled(profile))
-            .ToList();
+        var installed = ActiveExecutableProfiles.Where(RunnerInstalled).ToList();
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
         // Quick Play and a card's settings button can both target an uninstalled runner.
@@ -1578,12 +1581,14 @@ public partial class MainWindow : Window
             SetLaunchOptionsStatus(DescribeLaunchOptions(options), "Text.StatusIdle");
     }
 
-    /// <summary>The gear on a runner card: opens Settings with that runner's launch options (or Custom Runner settings).</summary>
+    /// <summary>Profile cards open launch options or custom settings. CNF and LMB keep settings in their own panels.</summary>
     private void OpenRunnerSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
+        if (sender is not System.Windows.Controls.Button { Tag: RunnerCard card }) return;
         e.Handled = true;
-        OpenRunnerSettings(profile);
+        if (card.Profile is { } profile) OpenRunnerSettings(profile);
+        else if (card.Cnf is { } runner && TryOpenCnfCard(runner)) CnfGear_Click(sender, e);
+        else if (card.IsLmb) SelectLmbRunner();
     }
 
     /// <summary>The gear on the Launch banner: the same as the gear on the selected runner's card.</summary>
@@ -2410,7 +2415,7 @@ public partial class MainWindow : Window
     private void OnThemeChanged()
     {
         RefreshReleaseNotesTheme();
-        UpdateCnfCards();
+        RefreshRunnerCards();
         RefreshCnfLocationBar();
         UpdateRunnerLegendAndButtons(SelectedProfile);
         _ = RefreshSaveBackupPageIfShownAsync();
@@ -2955,8 +2960,11 @@ public partial class MainWindow : Window
         SyncPageRunnerStates();   // their own installed check, no git
         var gitAvailable = await CanCheckRunnerUpdatesAsync();
 
-        var profiles = _otherRunners.Where(profile => profile.Definition.Cnf == null && DedicatedActionsFor(profile) == null);
-        if (_selection.Current is { IsLaunchGameProfile: true, Profile: { } active }) profiles = profiles.Append(active);
+        // Check Git profiles in the background. Channel builds and packaged
+        // downloads are checked when active. Dedicated downloads have already
+        // supplied their own installation status in SyncPageRunnerStates.
+        var profiles = ActiveExecutableProfiles
+            .Where(profile => profile.Definition.DefaultInstallationMethod == InstallationKind.GitSource || profile == SelectedProfile);
         var tasks = profiles.Select(async profile =>
         {
             var method = RunnerService.InstallationMethodForUpdate(profile);

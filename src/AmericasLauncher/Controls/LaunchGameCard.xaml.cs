@@ -17,12 +17,12 @@ public partial class LaunchGameCard : Button
     // A card can abbreviate a title or reuse another runner's portrait. Neither
     // changes the name announced by screen readers or the ID used for selection.
     private sealed record CardAppearance(string Description, string? PortraitKey = null,
-        string? NewBadgeKey = null, string? ShortTitle = null);
+        string? ShortTitle = null);
 
     private static readonly Dictionary<string, CardAppearance> Appearances = new(StringComparer.OrdinalIgnoreCase)
     {
-        [RunnerIds.Vodka] = new("Vodka - Nvidia Only", NewBadgeKey: "vodka"),
-        [RunnerIds.VodkaRdna] = new("Vodka - AMD Radeon", NewBadgeKey: "vodkardna"),
+        [RunnerIds.Vodka] = new("Vodka - Nvidia Only"),
+        [RunnerIds.VodkaRdna] = new("Vodka - AMD Radeon"),
         [RunnerIds.Bogdy] = new("Best with AMD", PortraitKey: RunnerIds.FoxHound),
         [RunnerIds.Lmb] = new(BuiltInRunners.Lmb.Title, PortraitKey: RunnerIds.ReVictory, ShortTitle: "LMB")
     };
@@ -35,12 +35,16 @@ public partial class LaunchGameCard : Button
         TitleText.Text = appearance.ShortTitle ?? runner.Title;
         DescriptionText.Text = appearance.Description;
         AutomationProperties.SetName(this, runner.Title);
-        if (appearance.NewBadgeKey is { } key)
+        NewBadge.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(nameof(RunnerCard.IsNew))
         {
-            NewBadge.Tag = "new:" + key;
-            NewBadge.Visibility = Visibility.Visible;
-        }
+            Source = runner,
+            Converter = new BooleanToVisibilityConverter()
+        });
         _portraitKey = appearance.PortraitKey ?? runner.Definition.Id;
+        runner.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(RunnerCard.HealthState)) UpdateStatusIcon();
+        };
     }
 
     // Without cover art the status icon fills the tile. With a portrait the same
@@ -62,10 +66,17 @@ public partial class LaunchGameCard : Button
         Icon.FontSize = 9;
     }
 
-    internal void SetStatus(bool selected, bool installed, bool hasUpdate)
+    internal void RefreshStatus(bool selected)
     {
         // CnfVariantCard and the star style both use this tag to highlight the current card.
         Tag = selected ? "Selected" : null;
+        UpdateStatusIcon();
+    }
+
+    private void UpdateStatusIcon()
+    {
+        var installed = Runner.HealthState is RunnerHealthState.Installed or RunnerHealthState.UpToDate or RunnerHealthState.UpdateAvailable;
+        var hasUpdate = Runner.HealthState == RunnerHealthState.UpdateAvailable;
         if (installed) Tint.SetResourceReference(Border.BackgroundProperty, hasUpdate ? "Status.Warning" : "Status.Success");
         else Tint.Background = Brushes.Transparent;
         TileBackground.Opacity = !installed && _hasPortrait ? 0.6 : 1;

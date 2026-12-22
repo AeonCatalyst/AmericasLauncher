@@ -4,8 +4,8 @@ using AmericasLauncher.Models;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// Tracks which card one launcher window is showing. Other Runners remembers its selection
-/// across page changes. Launch Game normally opens on Vodka, with exceptions in TryResumeLaunchGame.
+/// Tracks the card shown on each page. Other Runners restores its last selection.
+/// Launch Game reopens a pending CNF prompt or LMB before choosing its default.
 /// A build or game captures its runner ID when it starts so later card clicks cannot redirect its output.
 /// </summary>
 internal sealed class RunnerSelectionState
@@ -13,7 +13,6 @@ internal sealed class RunnerSelectionState
     private RunnerPage? _visiblePage;
     private RunnerCard? _launchGameCard;
 
-    public RunnerProfile? OtherRunnersRow { get; private set; }
     public RunnerCard? OtherRunnersCard { get; private set; }
     // Install and configure still need the same CNF folder if the user switches to Home or Settings.
     public CnfRunner LastCnf { get; private set; } = CnfRunner.Original;
@@ -32,23 +31,26 @@ internal sealed class RunnerSelectionState
     /// </summary>
     public event Action? CurrentChanged;
 
+    // Profiles have independent controls. Restoring a different CNF version
+    // or LMB would replace the panel that is waiting for input.
+    public bool CanRestoreCard(RunnerCard card, bool cnfHoldsPage) =>
+        !cnfHoldsPage || card.Profile != null || card.Cnf == LastCnf;
+
     // Only list restoration can fall back to the first card, e.g. after removing a custom runner.
-    public void RestoreOtherRunner(IReadOnlyList<RunnerProfile> profiles, string? preferredId)
+    public void RestoreOtherRunner(IReadOnlyList<RunnerCard> cards, string? preferredId)
     {
-        var profile = profiles.FirstOrDefault(candidate => string.Equals(candidate.Id, preferredId, StringComparison.OrdinalIgnoreCase))
-            ?? profiles.FirstOrDefault();
-        SelectOtherRunner(profile);
+        var card = cards.FirstOrDefault(candidate => string.Equals(candidate.RunnerId, preferredId, StringComparison.OrdinalIgnoreCase))
+            ?? cards.FirstOrDefault();
+        SelectOtherRunner(card);
     }
 
     // Updating the list selection from Home or Settings must leave the visible page alone.
-    public void SelectOtherRunner(RunnerProfile? profile)
+    public void SelectOtherRunner(RunnerCard? card)
     {
-        var card = profile == null ? null : RunnerCard.ForProfile(profile);
-        if (card?.Page == RunnerPage.LaunchGame)
-            throw new ArgumentException("Expected a profile from Other Runners.", nameof(profile));
-        if (OtherRunnersRow == profile) return;
+        if (card != null && card.Page != RunnerPage.OtherRunners)
+            throw new ArgumentException("Expected a card from Other Runners.", nameof(card));
+        if (OtherRunnersCard == card) return;
 
-        OtherRunnersRow = profile;
         OtherRunnersCard = card;
         if (_visiblePage == RunnerPage.OtherRunners) NotifyCardChanged();
     }
@@ -73,10 +75,9 @@ internal sealed class RunnerSelectionState
     /// </summary>
     public bool TryResumeLaunchGame(bool cnfHoldsPage)
     {
-        if (cnfHoldsPage && RunnerRegistry.GetCnfDefinition(LastCnf).Page == RunnerPage.LaunchGame)
-            ShowLaunchGameCard(RunnerCard.ForCnf(LastCnf));
-        else if (_launchGameCard is { IsLmb: true }) ShowLaunchGameCard(_launchGameCard);
-        else return false;
+        if (_launchGameCard == null || !CanRestoreCard(_launchGameCard, cnfHoldsPage)) return false;
+        if (!_launchGameCard.IsLmb && !(cnfHoldsPage && _launchGameCard.Cnf == LastCnf)) return false;
+        ShowLaunchGameCard(_launchGameCard);
         return true;
     }
 

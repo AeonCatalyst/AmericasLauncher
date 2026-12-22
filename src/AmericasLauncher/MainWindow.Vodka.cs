@@ -358,7 +358,6 @@ public partial class MainWindow
         SyncCardInstallState(profile, installed: true,
             updateAvailable: status == UpdateStatus.UpdateAvailable,
             checkedUpstream: status != UpdateStatus.Unknown);
-        RefreshLaunchGameProfileCard(profile);
         switch (status)
         {
             case UpdateStatus.UpToDate:
@@ -521,7 +520,7 @@ public partial class MainWindow
         {
             SetBusy(false);
             UpdateRunnerLegendAndButtons(SelectedProfile);
-            UpdateCnfCards();
+            RefreshRunnerCards();
         }
     }
 

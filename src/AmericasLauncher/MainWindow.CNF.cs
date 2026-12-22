@@ -193,7 +193,7 @@ public partial class MainWindow
     {
         if (CnfStatusText == null) return;
         UpdateCnfDetails();
-        UpdateCnfCards();
+        RefreshRunnerCards();
     }
 
     /// <summary>Refreshes the selected runner's panel independently of the cards in the list.</summary>
@@ -337,22 +337,6 @@ public partial class MainWindow
     private const int DoubleClickMs = 500;
     private (CnfRunner Runner, long At) _cnfLastClick;
 
-    /// <summary>Open a profile on Launch Game. Clicking the selected card checks it for updates.</summary>
-    private void OpenLaunchGameProfile(RunnerCard card)
-    {
-        if (_selection.Current == card)
-        {
-            _ = CheckSelectedRunnerAsync(card);
-            return;
-        }
-        if (CnfHoldsPage)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (HideLmbPanel()) OpenLaunchGameCard(card);
-    }
-
     private void SyncCnfPlatformBox()
     {
         if (CnfPlatformBox == null) return;
@@ -386,59 +370,20 @@ public partial class MainWindow
         UpdateCnfState();
     }
 
-    /// <summary>Refresh selection and installation badges, including CNF rows in Other Runners.</summary>
-    private void UpdateCnfCards()
-    {
-        foreach (var card in _runnerRegistry.LaunchGameCards)
-        {
-            if (card.Profile is { } profile) RefreshLaunchGameProfileCard(profile);
-            else if (card.Cnf is { } runner) UpdateCnfCard(runner);
-            else if (card.IsLmb) RefreshLmbCard();
-        }
-
-        foreach (var profile in _runnerRegistry.CnfRows)
-            if (profile.Definition.Cnf is { } runner) UpdateCnfCard(runner);
-    }
-
-    private void RefreshLaunchGameProfileCard(RunnerProfile profile)
-    {
-        if (profile.Definition.Page != RunnerPage.LaunchGame) return;
-        SetCardStatus(profile.Definition.Id, RunnerInstalled(profile), profile.HealthState == RunnerHealthState.UpdateAvailable);
-    }
-
     /// <summary>Refreshes a CNF card from its local files and the last release check for that variant.</summary>
     private void UpdateCnfCard(CnfRunner runner)
     {
-        if (_runnerRegistry.FindCnfListRow(runner) is { } row)
-        {
-            RefreshPageCardState(row);
-            return;
-        }
         var installed = CnfFilesPresentIn(CnfFolderFor(runner));
-        SetCardStatus(RunnerRegistry.GetCnfDefinition(runner).Id, installed, installed && HasCnfUpdate(runner));
+        var card = _runnerRegistry.CnfCard(runner);
+        card.SetPanelStatus(installed, HasCnfUpdate(runner));
     }
 
     private bool HasCnfUpdate(CnfRunner runner) =>
         _cnfReleases.Latest(runner)?.CompareWith(CnfInstalledTag(runner)) == UpdateStatus.UpdateAvailable;
 
-    private void SetCardStatus(string id, bool installed, bool hasUpdate)
-    {
-        if (_launchGameCards.TryGetValue(id, out var card))
-            card.SetStatus(_selection.Current == card.Runner, installed, hasUpdate);
-    }
-
     private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
 
-    // Row clicks, shortcuts and Quick Play all select the card on its own page.
-    // The selection change opens the panel, including for a restored favourite.
-    private bool OpenCnfCard(CnfRunner runner)
-    {
-        if (CnfHoldsPage && CnfActive != runner) return false;
-        if (_runnerRegistry.FindCnfListRow(runner) is { } row) return TryShowRunnerProfile(row);
-        if (!HideLmbPanel()) return false;
-        OpenLaunchGameCard(RunnerCard.ForCnf(runner));
-        return true;
-    }
+    private bool OpenCnfCard(CnfRunner runner) => TryShowCard(_runnerRegistry.CnfCard(runner));
 
     private void ShowCnfDetails(CnfRunner runner)
     {
@@ -470,7 +415,7 @@ public partial class MainWindow
     /// <summary>
     /// Quick Play, shortcuts and install discovery need the exact CNF version they requested.
     /// If another CNF version is busy, show its pending operation and return false.
-    /// On Launch Game, a busy LMB panel also blocks the switch.
+    /// A busy LMB panel also blocks the switch.
     /// </summary>
     private bool TryOpenCnfCard(CnfRunner runner)
     {
@@ -479,30 +424,6 @@ public partial class MainWindow
         OpenCnfCard(CnfActive);
         LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
-    }
-
-    /// <summary>
-    /// Select a CNF version and check it for updates. Clicking the selected version checks it
-    /// again without resetting the panel. Ignore the second click of a double-click.
-    /// </summary>
-    private void CnfSelectRunner(CnfRunner runner)
-    {
-        // Every click on a card checks that runner for updates, also when it is the one already shown.
-        // The second click of a double-click is not another request.
-        var now = Environment.TickCount64;
-        var repeated = _cnfLastClick.Runner == runner && now - _cnfLastClick.At < DoubleClickMs;
-        _cnfLastClick = (runner, now);
-        if (_selection.Current?.Cnf == runner)
-        {
-            if (!repeated) _ = CheckCnfCardAsync(runner, userInitiated: true);
-            return;
-        }
-        if (CnfHoldsPage)
-        {
-            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (OpenCnfCard(runner)) _ = CheckCnfCardAsync(runner, userInitiated: true);
     }
 
     // The card opens settings for CnfActive. SessionSettings_Click passes the running game's version.

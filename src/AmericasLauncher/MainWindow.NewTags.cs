@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media;
 using System.Windows.Threading;
 using AmericasLauncher.Models;
 
@@ -48,13 +47,10 @@ public partial class MainWindow
 
     private bool IsStillNew(string key) => key switch
     {
-        "otherRunners" => _otherRunners.Any(HasNewTag),
-        "launchGame" => _runnerRegistry.LaunchGameCards.Any(card => HasNewTag(card.Profile)),
+        "otherRunners" => _otherRunners.Any(card => card.IsNew),
+        "launchGame" => _runnerRegistry.LaunchGameCards.Any(card => card.IsNew),
         _ => !_config.SeenNewTags.Contains(key),
     };
-
-    private bool HasNewTag(RunnerProfile? profile) =>
-        profile is { IsNew: true } && !_config.SeenNewTags.Contains(profile.NewTagKey);
 
     private void UpdateNewTags()
     {
@@ -81,30 +77,8 @@ public partial class MainWindow
     /// </summary>
     private void RunnerOpened()
     {
-        if (_selection.Current is not { } card) return;
-        var runner = card.Page == RunnerPage.OtherRunners ? _selection.OtherRunnersRow : card.Profile;
-        if (runner is not { IsNew: true }) return;
-        runner.IsNew = false;
-        if (OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(runner) is { } row && FindRunnerBadge(row) is { } badge)
-            badge.Visibility = Visibility.Collapsed;
-        Opened(runner.NewTagKey);
-    }
-
-    private static FrameworkElement? FindRunnerBadge(DependencyObject node)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
-        {
-            var child = VisualTreeHelper.GetChild(node, i);
-            if (child is Border { Tag: "runnerNew" } badge) return badge;
-            if (FindRunnerBadge(child) is { } found) return found;
-        }
-        return null;
-    }
-
-    /// <summary>Takes the tag off runners the player has already opened, before the list is filled.</summary>
-    private void ForgetSeenRunnerTags(IEnumerable<RunnerProfile> runners)
-    {
-        foreach (var runner in runners)
-            if (runner.IsNew && _config.SeenNewTags.Contains(runner.NewTagKey)) runner.IsNew = false;
+        if (_selection.Current is not { IsNew: true } card) return;
+        card.MarkSeen();
+        Opened(card.NewTagKey);
     }
 }

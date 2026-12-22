@@ -31,7 +31,7 @@ public partial class MainWindow
         RunnerRail.SetResourceReference(Border.BackgroundProperty, "Surface.CoverRail");
 
         foreach (var card in _launchGameCards.Values) card.ApplyCoverArt();
-        UpdateCnfCards(); // Apply the installed state to the newly visible portraits.
+        RefreshRunnerCards(); // Apply the installed state to the newly visible portraits.
     }
 
     /// <summary>The whole picture at the banner's right, at the banner's height, fading into a solid ground that carries
@@ -131,7 +131,7 @@ public static class CoverPortraits
     private sealed class RunnerPortraitConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            value is RunnerProfile runner ? Brush(runner.Id) : null;
+            value is RunnerCard card ? Brush(card.RunnerId) : null;
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
             Binding.DoNothing;

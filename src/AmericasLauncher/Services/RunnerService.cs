@@ -634,6 +634,23 @@ public sealed class RunnerService
         }
     }
 
+    /// <summary>Refreshes a card between health checks. Files alone cannot confirm or rule out an available update.</summary>
+    internal static void RefreshLocalHealth(RunnerProfile profile, bool filesPresent)
+    {
+        if (profile.HealthState == RunnerHealthState.Broken) return;
+        if (!filesPresent)
+        {
+            profile.HealthState = RunnerHealthState.NotInstalled;
+            return;
+        }
+        if (profile.HealthState != RunnerHealthState.NotInstalled) return;
+
+        // A reused custom slot can still contain the previous repository's build.
+        // Only a check that verifies the Git origin can accept that executable.
+        if (profile.IsCustom && InstallationMethodForUpdate(profile) == InstallationKind.GitSource) return;
+        profile.HealthState = RunnerHealthState.Installed;
+    }
+
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile profile, CancellationToken ct = default)
     {
         var method = InstallationMethodForUpdate(profile);

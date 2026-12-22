@@ -29,9 +29,7 @@ public partial class MainWindow
 
     // Always sort the original list so removing a star restores a card's default position.
     private IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder() =>
-        _runnerRegistry.LaunchGameCards.OrderByDescending(card => IsRunnerFavorite(card.RunnerId));
-
-    private bool IsRunnerFavorite(string id) => _config.FavoriteRunnerIds.Contains(id, StringComparer.OrdinalIgnoreCase);
+        _runnerRegistry.LaunchGameCards.OrderByDescending(card => card.IsFavorite);
 
     private void ApplyLaunchGameFavorites()
     {
@@ -39,7 +37,7 @@ public partial class MainWindow
         foreach (var runner in LaunchGameCardsInDisplayOrder())
         {
             var card = _launchGameCards[runner.Definition.Id];
-            card.SetFavorite(IsRunnerFavorite(runner.RunnerId));
+            card.SetFavorite(runner.IsFavorite);
 
             // Move existing buttons so their click handlers and star controls stay attached.
             if (LaunchGameCardList.Children[index] != card)
@@ -53,17 +51,17 @@ public partial class MainWindow
 
     private void ToggleLaunchGameFavorite(RunnerCard runner)
     {
-        var isFavorite = ToggleRunnerFavorite(runner.RunnerId);
-        if (runner.Profile is { } profile) profile.IsFavorite = isFavorite;
+        ToggleRunnerFavorite(runner);
         ApplyLaunchGameFavorites();
     }
 
     // Both pages store favourites together, but each page restores its own selection and order.
-    private bool ToggleRunnerFavorite(string id)
+    private bool ToggleRunnerFavorite(RunnerCard card)
     {
-        var wasFavorite = _config.FavoriteRunnerIds.RemoveAll(saved => SameId(saved, id)) > 0;
-        if (!wasFavorite) _config.FavoriteRunnerIds.Add(id);
+        card.IsFavorite = !card.IsFavorite;
+        _config.FavoriteRunnerIds.RemoveAll(saved => SameId(saved, card.RunnerId));
+        if (card.IsFavorite) _config.FavoriteRunnerIds.Add(card.RunnerId);
         _configService.Save(_config);
-        return !wasFavorite;
+        return card.IsFavorite;
     }
 }

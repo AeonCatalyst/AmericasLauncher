@@ -127,30 +127,8 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     /// <summary>One of the three slots the player can rename in Other Runners.</summary>
     [JsonIgnore]
     public bool IsCustom => RunnerIds.IsCustomSlot(Id);
-    /// <summary>Starred on the Launch page (from AppConfig.FavoriteRunnerIds; set when the list is built).</summary>
-    private bool _isFavorite;
-
-    [JsonIgnore]
-    public bool IsFavorite
-    {
-        get => _isFavorite;
-        set
-        {
-            if (_isFavorite == value) return;
-            _isFavorite = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFavorite)));
-        }
-    }
-
-    /// <summary>The "Add Custom Runner" entry at the end of the Launch list: not a runner, never selected.</summary>
-    public const string AddCustomItemId = ReservedRunnerIds.AddCustomItem;
-
-    [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
-
     /// <summary>Who made it, shown after the name on the Launch page ("  by ..."). Empty for most runners.</summary>
     [JsonIgnore] public string Author { get; set; } = "";
-
-    [JsonIgnore] public string NewTagKey => "runner:" + Id;
 
     /// <summary>Shows a "New" badge until the player opens this runner.</summary>
     [JsonPropertyName("isNew")] public bool IsNew { get; set; }

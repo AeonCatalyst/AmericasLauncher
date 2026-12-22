@@ -411,7 +411,7 @@ public partial class MainWindow
                 LocBox.Show("Install Larp More Better first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            _config.OneClickRunnerId = RunnerCard.Lmb.RunnerId;
+            _config.OneClickRunnerId = card.RunnerId;
             _configService.Save(_config);
             _quickPlayUpdateReady = false;
             UpdateOneClickState();
@@ -611,8 +611,8 @@ public partial class MainWindow
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);
             _quickPlayUpdateReady = false;
-            if (!IsDarnerProfile(profile) && _otherRunners.Contains(profile))
-                SelectOtherRunner(profile);
+            if (!IsDarnerProfile(profile) && _runnerRegistry.FindCard(profile.Id) is { } card && _otherRunners.Contains(card))
+                SelectOtherRunner(card);
             UpdateOneClickState();
             if (RunnerService.LinkedExe(profile) == null) OneClickStatusText.Text = "Setup saved. Press Check Update.";
         }
@@ -699,7 +699,7 @@ public partial class MainWindow
     {
         if (IsQuickPlayLmb)
         {
-            // LMB checks for updates when its card opens on Launch Game.
+            // LMB checks for updates when its panel opens.
             SelectLmbRunner();
             return;
         }
@@ -714,8 +714,8 @@ public partial class MainWindow
         // update. FoxHound, ReVIctory and MiniXS run their checks on their own cards.
         if (DedicatedActionsFor(profile) != null && !IsDarnerProfile(profile))
         {
-            if (!IsQuickPlayRunnerBusy(profile) && TryShowRunnerProfile(profile))
-                await CheckSelectedRunnerAsync(RunnerCard.ForProfile(profile));
+            if (!IsQuickPlayRunnerBusy(profile) && TryShowRunnerProfile(profile) && _selection.Current is { } selected)
+                await CheckSelectedRunnerAsync(selected);
             return;
         }
 
@@ -799,7 +799,7 @@ public partial class MainWindow
         var busy = DedicatedActionsFor(profile) is { } actions
             ? actions.IsBusy() || actions.IsRunning()
             : RunnerOperationInProgress;
-        if (profile.Definition.Page == RunnerPage.LaunchGame) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
+        busy |= RunnerPanelsBusy;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;
     }

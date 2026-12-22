@@ -25,10 +25,10 @@ public partial class MainWindow
         {
             // The previously selected row can be another CNF version while a
             // Launch Game installation still owns the shared panel.
-            if (_selection.OtherRunnersRow is { } row && !CanSelectOtherRunner(row))
+            if (_selection.OtherRunnersCard is { } row && !CanRestoreCard(row))
             {
                 RestoreOtherRunner(null);
-                OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+                OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard;
             }
             _selection.ShowOtherRunners();
             SyncPageRunnerStates();
@@ -39,41 +39,45 @@ public partial class MainWindow
 
     private void OpenLaunchGamePage()
     {
-        // Setting LaunchGameNavButton.IsChecked runs this handler synchronously. A shortcut may
-        // already have selected its target, such as Vodka-RDNA. Opening Vodka here would replace it.
+        // Opening a specific card also checks the sidebar button. Its synchronous
+        // navigation event must not replace the card requested by a shortcut.
         if (_selection.Current?.Page == RunnerPage.LaunchGame) return;
-
         if (_selection.TryResumeLaunchGame(CnfHoldsPage)) return;
-        if (RuntimeVodkaProfile() is { } vodka) _selection.ShowLaunchGameCard(RunnerCard.ForProfile(vodka));
-        else if (!OpenCnfCard(CnfRunner.Community)) OpenCnfCard(CnfActive);
+        if (_runnerRegistry.DefaultLaunchGameCard is not { } first) return;
+
+        // A missing profile can leave a CNF variant first in the list. Opening
+        // it must not redirect an unfinished configuration to another folder.
+        if (CanRestoreCard(first)) _selection.ShowLaunchGameCard(first);
+        else OpenCnfCard(CnfActive);
     }
 
-    private void OpenLaunchGameCard(RunnerCard card)
-    {
-        _selection.ShowLaunchGameCard(card);
-        LaunchGameNavButton.IsChecked = true;
-    }
+    private bool CanRestoreCard(RunnerCard card) => _selection.CanRestoreCard(card, CnfHoldsPage);
 
-    /// <summary>
-    /// Quick Play and --play use the buttons on the selected profile. If the requested profile
-    /// is missing or the page is busy, return false so the caller cannot act on a different card.
-    /// </summary>
-    private bool TryShowRunnerProfile(RunnerProfile profile)
+    // A hidden runner can still be using the shared controls. Quick Play and
+    // command-line launches check for active operations before switching panels.
+    private bool RunnerPanelsBusy => _cnfBusy || _cnfRunning || _vodkaMoving || _lmbPanel?.IsBusy == true;
+
+    private bool TryShowRunnerProfile(RunnerProfile profile) =>
+        !RunnerPanelsBusy && _runnerRegistry.FindCard(profile.Id) is { } card && TryShowCard(card);
+
+    // Page affects only which list to select and which sidebar button to activate.
+    // The caller can start an operation only if its exact card became current.
+    private bool TryShowCard(RunnerCard card)
     {
-        var card = RunnerCard.ForProfile(profile);
+        if (card.Page == RunnerPage.OtherRunners && !_otherRunners.Contains(card)) return false;
+        if (card.Cnf is { } variant && CnfHoldsPage && variant != CnfActive) return false;
+        if (!card.IsLmb && !HideLmbPanel()) return false;
         if (card.Page == RunnerPage.LaunchGame)
         {
-            if (_cnfBusy || _cnfRunning || _vodkaMoving || !HideLmbPanel()) return false;
-            OpenLaunchGameCard(card);
+            _selection.ShowLaunchGameCard(card);
+            LaunchGameNavButton.IsChecked = true;
         }
         else
         {
-            var item = _otherRunners.FirstOrDefault(candidate => SameId(candidate.Id, profile.Id));
-            if (item == null || !CanSelectOtherRunner(item)) return false;
-            SelectOtherRunner(item);
+            SelectOtherRunner(card);
             OtherRunnersNavButton.IsChecked = true;
         }
-        return SameId(_selection.Current?.RunnerId, profile.Id);
+        return _selection.Current == card;
     }
 
     // Home links open the runner's card and trigger its usual checks. Quick Play starts a game.
@@ -88,13 +92,32 @@ public partial class MainWindow
 
     private void OpenRunnerCard(RunnerCard card)
     {
-        if (card.IsLmb) SelectLmbRunner();
-        else if (card.Cnf is { } cnf) CnfSelectRunner(cnf);
-        else if (card.Profile is { } profile)
+        if (card.IsLmb) { SelectLmbRunner(); return; }
+        if (CnfHoldsPage && card.Cnf != CnfActive)
         {
-            if (card.Page == RunnerPage.LaunchGame) OpenLaunchGameProfile(card);
-            else TryShowRunnerProfile(profile);
+            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
         }
+
+        var alreadySelected = _selection.Current == card;
+        if (TryShowCard(card)) CheckClickedCard(card, alreadySelected);
+    }
+
+    // Selecting a profile already refreshes its version. Dedicated releases
+    // and CNF need an explicit check on the first click as well as later ones.
+    private void CheckClickedCard(RunnerCard card, bool alreadySelected)
+    {
+        if (_selection.Current != card || card.IsLmb) return;
+        if (card.Cnf is { } variant)
+        {
+            var now = Environment.TickCount64;
+            var repeated = _cnfLastClick.Runner == variant && now - _cnfLastClick.At < DoubleClickMs;
+            _cnfLastClick = (variant, now);
+            if (alreadySelected && repeated) return;
+        }
+        else if (!alreadySelected && DedicatedActionsFor(card.Profile) == null) return;
+
+        _ = CheckSelectedRunnerAsync(card);
     }
 
     private void UpdateRunnerView()
@@ -119,11 +142,13 @@ public partial class MainWindow
         BindRunnerConsole(card);
         RunnerView.Visibility = Visibility.Visible;
 
-        // For CNF, UpdateCnfState supplies the release check result when it refreshes the cards.
-        // Vodka-family cards and LMB need their selection highlight updated here instead.
-        if (isLaunchGame && card.Cnf == null) UpdateCnfCards();
+        if (card.IsLmb) EnsureLmbPanel();
         if (card.Cnf is { } runner) ShowCnfDetails(runner);
-        else if (card.Profile is { } profile) ShowProfileDetails(profile);
+        else
+        {
+            RefreshRunnerCards();
+            if (card.Profile is { } profile) ShowProfileDetails(profile);
+        }
     }
 
     private void ShowProfileDetails(RunnerProfile profile)
@@ -134,11 +159,8 @@ public partial class MainWindow
             RevealBannerText(LaunchBannerText);
         }
 
-        if (profile.Definition.Page == RunnerPage.LaunchGame)
-        {
-            LaunchSummary.ScrollToTop();
-            UpdateVodkaFirstLaunchText(profile);
-        }
+        LaunchSummary.ScrollToTop();
+        if (profile.Supports(RunnerCapability.FirstLaunchNotice)) UpdateVodkaFirstLaunchText(profile);
         UpdateRunnerLegendAndButtons(profile);
         _ = RefreshVersionAsync();
     }

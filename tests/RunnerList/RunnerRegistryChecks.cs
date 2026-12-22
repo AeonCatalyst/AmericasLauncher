@@ -32,13 +32,12 @@ internal static class RunnerRegistryChecks
         // Include all optional custom slots. Project-Kovak is still recognized in
         // old configurations but deliberately has no entry on either page.
         var listed = registry.LaunchGameCards.Select(card => card.RunnerId)
-            .Concat(registry.OtherRunnerProfiles(RunnerIds.CustomSlots).Select(profile => profile.Id));
+            .Concat(registry.OtherRunnerCards(RunnerIds.CustomSlots).Select(card => card.RunnerId));
         CheckIds("runner pages", ids.Where(id => id != RunnerIds.Kovak), listed);
 
         // The sidebar and the individual cards use the same runner IDs on both pages.
-        var launchBadges = registry.LaunchGameCards.Select(card => card.Profile)
-            .OfType<RunnerProfile>().Where(profile => profile.IsNew).Select(profile => profile.NewTagKey);
-        var otherBadges = registry.OtherRunnerProfiles([]).Where(profile => profile.IsNew).Select(profile => profile.NewTagKey);
+        var launchBadges = registry.LaunchGameCards.Where(card => card.IsNew).Select(card => card.NewTagKey);
+        var otherBadges = registry.OtherRunnerCards([]).Where(card => card.IsNew).Select(card => card.NewTagKey);
         CheckIds("Launch Game badges", ["runner:vodka", "runner:vodka-rdna"], launchBadges);
         CheckIds("Other Runners badges", ["runner:minixs", "runner:cnf-gimzzy"], otherBadges);
 
@@ -132,7 +131,7 @@ internal static class RunnerRegistryChecks
                 || registry.FindCard("cnf-community")?.Cnf != CnfRunner.Community
                 || registry.FindCard("lmb")?.IsLmb != true || registry.FindCard("cnf-original")?.Cnf != CnfRunner.Original)
                 throw new Exception("A rejected profile shadowed a launcher command or a built-in card.");
-            if (registry.OtherRunnerProfiles([]).Any(profile => reserved.Contains(profile.Id, StringComparer.OrdinalIgnoreCase))
+            if (registry.OtherRunnerCards([]).Any(card => reserved.Contains(card.RunnerId, StringComparer.OrdinalIgnoreCase))
                 || File.ReadAllText(path) != edited || File.Exists(path + ".bak"))
                 throw new Exception("A reserved profile was listed or the edited file was replaced.");
         }
