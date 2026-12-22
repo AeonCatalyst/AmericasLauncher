@@ -98,14 +98,7 @@ public partial class MainWindow
     };
 
     /// <summary>Canonical display name for a CNF runner (used by Discord RPC, Quick Play and storage views).</summary>
-    internal static string CnfDisplayName(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Original => "Original CNF",
-        CnfRunner.Community => "Larpcity (Community)",
-        CnfRunner.Amd => "Larp-AMD",
-        CnfRunner.Gimzzy => "Gimzzy",
-        _ => runner.ToString()
-    };
+    internal static string CnfDisplayName(CnfRunner runner) => RunnerRegistry.CnfDisplayName(runner);
 
     /// <summary>True for the community runners (their own folder, releases and settings path).</summary>
     private bool CnfIsCommunity => CnfActive != CnfRunner.Original;
@@ -390,26 +383,19 @@ public partial class MainWindow
     private bool _cnfChecking;
     private Action? _cnfAfterCheck;
 
-
-    private void CnfCardVodka_Click(object sender, RoutedEventArgs e) => OpenLaunchGameProfile(RunnerId.Vodka);
-
-    private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenLaunchGameProfile(RunnerId.VodkaRdna);
-
-    private void CnfCardBogdy_Click(object sender, RoutedEventArgs e) => OpenLaunchGameProfile(RunnerId.Bogdy);
-
     /// <summary>
     /// Open Vodka, Vodka-RDNA or Bogdy in the shared profile panel. Clicking the same card
     /// checks for updates. During a CNF release check only the latest requested card is queued.
     /// </summary>
-    private void OpenLaunchGameProfile(RunnerId id)
+    private void OpenLaunchGameProfile(RunnerCard card)
     {
         _cnfAfterCheck = null;
         if (_cnfChecking)
         {
-            _cnfAfterCheck = () => OpenLaunchGameProfile(id);
+            _cnfAfterCheck = () => OpenLaunchGameProfile(card);
             return;
         }
-        if (_selection.Current?.Definition.Id == id)
+        if (_selection.Current == card)
         {
             ClickCheckForUpdates();
             return;
@@ -419,16 +405,7 @@ public partial class MainWindow
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (_runnerRegistry.FindProfile(id) is { } profile && HideLmbPanel())
-            OpenLaunchGameCard(RunnerCard.ForProfile(profile));
-    }
-
-    private void CnfCardCommunity_Click(object sender, RoutedEventArgs e) => SelectCommunityRunner();
-
-    private void SelectCommunityRunner()
-    {
-        CnfSelectRunner(CnfRunner.Community);
-        SyncCnfPlatformBox();
+        if (HideLmbPanel()) OpenLaunchGameCard(card);
     }
 
     private void SyncCnfPlatformBox()
@@ -463,38 +440,24 @@ public partial class MainWindow
         UpdateCnfState();
     }
 
-    private void CnfCardAmd_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Amd);
-
-
-    /// <summary>Refreshes selection and installation badges across Launch Game, including runners outside the active panel.</summary>
+    /// <summary>Refresh selection and installation badges, including CNF links in Other Runners.</summary>
     private void UpdateCnfCards()
     {
-        ApplyCnfFavorites();
-        RefreshLmbCard();
-
-        RefreshLaunchGameProfileCards();
-        foreach (var runner in Enum.GetValues<CnfRunner>())
-            UpdateCnfCard(runner);
-    }
-
-    // Only these profiles have a row on Launch Game. Use the same rows for the
-    // batch update check so it never reports a runner the player cannot see here.
-    private IEnumerable<(RunnerId Id, Button Card, Border Tint, TextBlock Icon)> LaunchGameProfileCards()
-    {
-        yield return (RunnerId.Vodka, CnfCardVodka, CnfCardVodkaTint, CnfCardVodkaIcon);
-        yield return (RunnerId.VodkaRdna, CnfCardVodkaRdna, CnfCardVodkaRdnaTint, CnfCardVodkaRdnaIcon);
-        yield return (RunnerId.Bogdy, CnfCardBogdy, CnfCardBogdyTint, CnfCardBogdyIcon);
-    }
-
-    private void RefreshLaunchGameProfileCards(RunnerId? changedRunner = null)
-    {
-        foreach (var (id, card, tint, icon) in LaunchGameProfileCards())
+        foreach (var card in _runnerRegistry.LaunchGameCards)
         {
-            if (changedRunner.HasValue && changedRunner != id) continue;
-            var profile = _runnerRegistry.FindProfile(id);
-            var installed = profile != null && RunnerInstalled(profile);
-            SetCardStatus(id, card, tint, icon, installed, profile?.HealthState == RunnerHealthState.UpdateAvailable);
+            if (card.Profile is { } profile) RefreshLaunchGameProfileCard(profile);
+            else if (card.Cnf is { } runner) UpdateCnfCard(runner);
+            else if (card.IsLmb) RefreshLmbCard();
         }
+
+        foreach (var profile in _runnerRegistry.DedicatedProfiles)
+            if (profile.Definition.Cnf is { } runner) UpdateCnfCard(runner);
+    }
+
+    private void RefreshLaunchGameProfileCard(RunnerProfile profile)
+    {
+        if (profile.Definition.Page != RunnerPage.LaunchGame) return;
+        SetCardStatus(profile.Definition.Id, RunnerInstalled(profile), profile.HealthState == RunnerHealthState.UpdateAvailable);
     }
 
     /// <summary>Refreshes a CNF card from its local files and the last release check for that variant.</summary>
@@ -507,14 +470,8 @@ public partial class MainWindow
             if (SelectedProfile == row) UpdatePageRunnerUi();
             return;
         }
-        var (card, tint, icon) = runner switch
-        {
-            CnfRunner.Community => (CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
-            CnfRunner.Amd => (CnfCardAmd, CnfCardAmdTint, CnfCardAmdIcon),
-            _ => throw new ArgumentOutOfRangeException(nameof(runner))
-        };
         var installed = CnfFilesPresentIn(CnfFolderFor(runner));
-        SetCardStatus(RunnerRegistry.GetCnfDefinition(runner).Id, card, tint, icon, installed, installed && HasCnfUpdate(runner));
+        SetCardStatus(RunnerRegistry.GetCnfDefinition(runner).Id, installed, installed && HasCnfUpdate(runner));
     }
 
     /// <summary>Compares the installed tag with a cached release only when the selected platform still matches.</summary>
@@ -524,25 +481,13 @@ public partial class MainWindow
         if (release.Platform != CnfPlatformFor(runner)) return false;
 
         var installedTag = CnfInstalledTag(runner);
-        return !string.IsNullOrEmpty(installedTag) && CnfIsNewerTag(release.Tag, installedTag);
+        return RunnerUpdateCheck.HasKnownTag(installedTag) && CnfIsNewerTag(release.Tag, installedTag);
     }
 
-    /// <summary>
-    /// Shows a download arrow for a missing installation, a check mark for an installed runner
-    /// or refresh arrows for a pending update.
-    /// </summary>
-    private void SetCardStatus(RunnerId id, Button? card, Border? tint, TextBlock? icon, bool installed, bool hasUpdate)
+    private void SetCardStatus(RunnerId id, bool installed, bool hasUpdate)
     {
-        if (card != null) card.Tag = _selection.Current?.Definition.Id == id ? "Selected" : null;
-        if (tint != null)
-        {
-            if (installed) tint.SetResourceReference(Border.BackgroundProperty, hasUpdate ? "Status.Warning" : "Status.Success");
-            else tint.Background = System.Windows.Media.Brushes.Transparent;
-            DimPortrait(tint, installed);
-        }
-        if (icon == null) return;
-        icon.Text = !installed ? "\uE896" : hasUpdate ? "\uE895" : "\uE73E";
-        icon.SetResourceReference(TextBlock.ForegroundProperty, installed ? "Text.Heading" : "Text.Muted");
+        if (_launchGameCards.TryGetValue(id, out var card))
+            card.SetStatus(_selection.Current == card.Runner, installed, hasUpdate);
     }
 
     private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;

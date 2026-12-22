@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
 using System.Windows;
-using AmericasLauncher.Controls;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
@@ -9,47 +8,31 @@ namespace AmericasLauncher;
 
 public partial class MainWindow
 {
-    /// <summary>Checks the installed runners in the section whose Actions button was pressed.</summary>
-    private async void CheckRunnerUpdates_Click(object sender, RoutedEventArgs e)
+    private async void CheckLaunchGameUpdates_Click(object sender, RoutedEventArgs e) =>
+        await LaunchGameUpdates.CheckAsync(InstalledUpdateChecks(LaunchGameCardsInDisplayOrder()));
+
+    private async void CheckOtherRunnerUpdates_Click(object sender, RoutedEventArgs e) =>
+        await OtherRunnersUpdates.CheckAsync(InstalledUpdateChecks(_otherRunners.Select(RunnerCard.ForProfile)));
+
+    // Switching pages or starring a runner can reorder the list during a check.
+    // Take a snapshot before starting requests so the summary keeps the original order.
+    private List<RunnerUpdateCheck> InstalledUpdateChecks(IEnumerable<RunnerCard> cards) =>
+        cards.Select(UpdateCheckFor).OfType<RunnerUpdateCheck>().ToList();
+
+    /// <summary>Choose the check for one installed card, independently of the page displaying it.</summary>
+    private RunnerUpdateCheck? UpdateCheckFor(RunnerCard card)
     {
-        var panel = (RunnerUpdates)sender;
-        var checks = panel == CnfUpdates ? CnfUpdateChecks() : ProfileUpdateChecks(_otherRunners);
+        if (card.IsLmb)
+            return LmbService.IsInstalled ? new("LMB", CheckLmbCardAsync) : null;
 
-        // Switching pages rebuilds _otherRunners, so capture the list before starting any requests.
-        await panel.CheckAsync(checks.ToList());
-    }
+        if (card.Cnf is { } runner)
+            return CnfFilesPresentIn(CnfFolderFor(runner))
+                ? new(CnfDisplayName(runner), () => CheckCnfCardAsync(runner)) : null;
 
-    /// <summary>Collects the checks for Launch Game, including the CNF variants, Vodka, Vodka-RDNA, Bogdy and LMB.</summary>
-    private IEnumerable<RunnerUpdateCheck> CnfUpdateChecks()
-    {
-        foreach (var runner in Enum.GetValues<CnfRunner>())
-        {
-            if (_runnerRegistry.FindCnfListRow(runner) != null || !CnfFilesPresentIn(CnfFolderFor(runner))) continue;
-            yield return new(CnfDisplayName(runner), () => CheckCnfCardAsync(runner));
-        }
-
-        var profiles = LaunchGameProfileCards()
-            .Select(card => _runnerRegistry.FindProfile(card.Id))
-            .OfType<RunnerProfile>();
-        foreach (var check in ProfileUpdateChecks(profiles))
-            yield return check;
-
-        if (LmbService.IsInstalled)
-            yield return new("LMB", CheckLmbCardAsync);
-    }
-
-    /// <summary>Pairs each installed profile with the check for its release source. Requests start when the batch runs.</summary>
-    private IEnumerable<RunnerUpdateCheck> ProfileUpdateChecks(IEnumerable<RunnerProfile> profiles)
-    {
-        foreach (var profile in profiles.Where(RunnerInstalled))
-        {
-            if (profile.IsPageRunner)
-                yield return new(profile.Name, () => CheckPageCardAsync(profile));
-            else if (IsBogdy(profile))
-                yield return new(profile.Name, CheckBogdyCardAsync);
-            else
-                yield return new(profile.Name, () => CheckRunnerCardAsync(profile));
-        }
+        if (card.Profile is not { } profile || !RunnerInstalled(profile)) return null;
+        if (profile.IsPageRunner) return new(profile.Name, () => CheckPageCardAsync(profile));
+        if (IsBogdy(profile)) return new(profile.Name, CheckBogdyCardAsync);
+        return new(profile.Name, () => CheckRunnerCardAsync(profile));
     }
 
     private async Task CheckCnfListRowAsync(CnfRunner runner)
@@ -66,7 +49,7 @@ public partial class MainWindow
     private async Task<UpdateStatus> CheckCnfCardAsync(CnfRunner runner)
     {
         var installedTag = CnfInstalledTag(runner);
-        if (string.IsNullOrEmpty(installedTag)) return UpdateStatus.NotChecked;
+        if (!RunnerUpdateCheck.HasKnownTag(installedTag)) return UpdateStatus.NotChecked;
 
         var folder = CnfFolderFor(runner);
         var platform = CnfPlatformFor(runner);
@@ -111,7 +94,7 @@ public partial class MainWindow
         if (RuntimeBogdyProfile() is not { } profile) return status;
 
         SyncCardInstallState(profile, RunnerInstalled(profile), status == UpdateStatus.UpdateAvailable, checkedUpstream: true);
-        RefreshLaunchGameProfileCards(profile.Definition.Id);
+        RefreshLaunchGameProfileCard(profile);
         return status;
     }
 
@@ -139,7 +122,7 @@ public partial class MainWindow
 
         var hasUpdate = status == UpdateStatus.UpdateAvailable;
         SyncCardInstallState(profile, installed: true, updateAvailable: hasUpdate || needsBuild, checkedUpstream: true);
-        if (profile.Definition.Page == RunnerPage.LaunchGame) RefreshLaunchGameProfileCards(profile.Definition.Id);
+        RefreshLaunchGameProfileCard(profile);
         if (SelectedProfile == profile && _launchCts == null && !Progress.IsIndeterminate)
             ShowRunnerUpdateStatus(hasUpdate, needsBuild);
 

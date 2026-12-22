@@ -13,7 +13,35 @@ internal sealed class RunnerRegistry
     private const RunnerCapability VodkaFamilyCapabilities = DirectRuntime | ConsolePicker | ConsoleArgument | VodkaSettings
         | RequiresD3D12 | VodkaBuildTools | NvidiaProfile;
 
-    private static readonly RunnerDefinition[] BuiltInDefinitions =
+    // A CNF version always opens the same panel, even when its row is on Other Runners.
+    // Saved settings and logs use the panel ID (cnf:amd). Shortcuts and Other Runners
+    // use the hyphenated ID (cnf-amd). Neither spelling depends on the enum member name.
+    private sealed record CnfVariant(CnfRunner Runner, string Key, string Name, string Description, string? LinkNotes = null)
+    {
+        public RunnerDefinition Panel { get; } = new(new("cnf:" + Key), RunnerPage.LaunchGame, [CnfPackage], cnf: Runner);
+        public string ShortcutId { get; } = "cnf-" + Key;
+    }
+
+    private static readonly Dictionary<CnfRunner, CnfVariant> CnfVariants = new CnfVariant[]
+    {
+        new(CnfRunner.Original, "original", "Original CNF", "The original Larp CNF build.",
+            "The original Larp CNF build. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card."),
+        new(CnfRunner.Community, "community", "Larpcity (Community)", "Community CNF-Larp"),
+        new(CnfRunner.Amd, "amd", "Larp-AMD", "Community Larp for AMD Gpu"),
+        new(CnfRunner.Gimzzy, "gimzzy", "Gimzzy", "Gimzzy - Based from Larp",
+            "Gimzzy - Based Larp-CNF runner. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card.")
+    }.ToDictionary(variant => variant.Runner);
+
+    private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page)
+    {
+        var variant = GetCnfVariant(runner);
+        return page == RunnerPage.LaunchGame ? variant.Panel
+            : new RunnerDefinition(new(variant.ShortcutId), page, [CnfPackage], cnf: runner);
+    }
+
+    // Default order before favourites. Moving a CNF entry between lists changes
+    // which page checks it for updates. Both lists open the same Launch Game panel.
+    private static readonly RunnerDefinition[] ListedDefinitions =
     [
         new(RunnerId.Vodka, RunnerPage.LaunchGame, [GitHubRelease],
             VodkaFamilyCapabilities | ProPreset | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
@@ -21,17 +49,10 @@ internal sealed class RunnerRegistry
         new(RunnerId.VodkaRdna, RunnerPage.LaunchGame, [ChannelSource],
             VodkaFamilyCapabilities | ShaderReplacement | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
             launchOptions: LaunchOptionFormat.Larp),
-        new(RunnerId.Kovak, RunnerPage.LaunchGame, [ChannelSource],
-            VodkaFamilyCapabilities | ShaderReplacement, launchOptions: LaunchOptionFormat.Kovak),
+        CnfEntry(CnfRunner.Community, RunnerPage.LaunchGame),
+        CnfEntry(CnfRunner.Amd, RunnerPage.LaunchGame),
         new(RunnerId.Bogdy, RunnerPage.LaunchGame, [BogdyPackage], DirectRuntime | ConsolePicker | SharedQuickSetup),
-
-        // LMB and CNF have their own panels and no runners.json profile. Quick Play,
-        // play history and logs store these literal IDs, even if a C# enum member is renamed.
         new(RunnerId.Lmb, RunnerPage.LaunchGame, [LmbPackage]),
-        new(new("cnf:original"), RunnerPage.LaunchGame, [CnfPackage], cnf: CnfRunner.Original),
-        new(new("cnf:community"), RunnerPage.LaunchGame, [CnfPackage], cnf: CnfRunner.Community),
-        new(new("cnf:amd"), RunnerPage.LaunchGame, [CnfPackage], cnf: CnfRunner.Amd),
-        new(new("cnf:gimzzy"), RunnerPage.LaunchGame, [CnfPackage], cnf: CnfRunner.Gimzzy),
 
         new(new("sandbar"), RunnerPage.OtherRunners, [GitSource], SharedQuickSetup),
         new(RunnerId.Darner, RunnerPage.OtherRunners, [DedicatedRelease]),
@@ -39,35 +60,47 @@ internal sealed class RunnerRegistry
         new(RunnerId.ReVictory, RunnerPage.OtherRunners, [DedicatedRelease]),
         new(RunnerId.MiniXs, RunnerPage.OtherRunners, [DedicatedRelease]),
 
-        // Other Runners stores the shortcut ID for its row and favourites.
-        // The CNF panel, Quick Play and logs keep the original colon-separated ID.
-        new(new("cnf-original"), RunnerPage.OtherRunners, [CnfPackage], cnf: CnfRunner.Original),
-        new(new("cnf-gimzzy"), RunnerPage.OtherRunners, [CnfPackage], cnf: CnfRunner.Gimzzy)
+        CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners),
+        CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners)
     ];
 
-    private static readonly Dictionary<RunnerId, RunnerDefinition> DefinitionsById = BuiltInDefinitions.ToDictionary(d => d.Id);
-    private static readonly Dictionary<CnfRunner, RunnerDefinition> DefinitionsByCnfRunner =
-        BuiltInDefinitions.Where(d => d.Page == RunnerPage.LaunchGame && d.Cnf.HasValue).ToDictionary(d => d.Cnf!.Value);
+    private static readonly Dictionary<RunnerId, RunnerDefinition> DefinitionsById = ListedDefinitions.ToDictionary(d => d.Id);
+
+    static RunnerRegistry()
+    {
+        // A CNF link has a separate ID. Keep the underlying panel addressable by Quick Play.
+        foreach (var variant in CnfVariants.Values)
+            DefinitionsById.TryAdd(variant.Panel.Id, variant.Panel);
+
+        // Old runners.json files may still contain Project-Kovak. Shortcuts can
+        // open its panel, but it no longer has a row in either list.
+        DefinitionsById.Add(RunnerId.Kovak, new(RunnerId.Kovak, RunnerPage.LaunchGame, [ChannelSource],
+            VodkaFamilyCapabilities | ShaderReplacement, launchOptions: LaunchOptionFormat.Kovak));
+    }
 
     public static RunnerDefinition Lmb => DefinitionsById[RunnerId.Lmb];
-    public static RunnerDefinition GetCnfDefinition(CnfRunner runner) =>
-        DefinitionsByCnfRunner.TryGetValue(runner, out var definition)
-            ? definition : throw new ArgumentOutOfRangeException(nameof(runner));
+
+    private static CnfVariant GetCnfVariant(CnfRunner runner) =>
+        CnfVariants.TryGetValue(runner, out var variant) ? variant : throw new ArgumentOutOfRangeException(nameof(runner));
+
+    public static RunnerDefinition GetCnfDefinition(CnfRunner runner) => GetCnfVariant(runner).Panel;
+    public static string CnfShortcutId(CnfRunner runner) => GetCnfVariant(runner).ShortcutId;
+    public static string CnfCardDescription(CnfRunner runner) => GetCnfVariant(runner).Description;
+    public static string CnfDisplayName(CnfRunner runner) =>
+        CnfVariants.TryGetValue(runner, out var variant) ? variant.Name : runner.ToString();
 
     public static RunnerDefinition? FindBuiltInDefinition(string? id) =>
         string.IsNullOrWhiteSpace(id) ? null : DefinitionsById.GetValueOrDefault(new RunnerId(id));
 
-    // A shortcut uses "cnf-amd". Quick Play and play history store "cnf:amd".
-    // Accept older shortcut names here without changing saved profile IDs.
-    public static string CnfShortcutId(CnfRunner runner) => GetCnfDefinition(runner).Id.Value.Replace(':', '-');
-
+    // Accept older shortcut names without changing saved profile IDs.
     public static CnfRunner? ParseCnfShortcut(string id) => id.ToLowerInvariant() switch
     {
         "original-cnf" => CnfRunner.Original,
         "larpcity" or "community" => CnfRunner.Community,
         "larp-amd" => CnfRunner.Amd,
         "gimzzy" => CnfRunner.Gimzzy,
-        _ => FindBuiltInDefinition(id.Replace('-', ':'))?.Cnf
+        _ => FindBuiltInDefinition(id)?.Cnf
+            ?? CnfVariants.Values.FirstOrDefault(v => v.ShortcutId.Equals(id, StringComparison.OrdinalIgnoreCase))?.Runner
     };
 
     // A saved Quick Play choice may refer to a removed profile. Leave it unselected
@@ -103,6 +136,7 @@ internal sealed class RunnerRegistry
     private readonly Dictionary<RunnerId, RunnerProfile> _profilesById = new();
     public IReadOnlyList<RunnerProfile> ConfiguredProfiles { get; }
     public IReadOnlyList<RunnerProfile> DedicatedProfiles { get; }
+    public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
 
     public RunnerRegistry(IEnumerable<RunnerProfile> profiles)
     {
@@ -111,47 +145,76 @@ internal sealed class RunnerRegistry
         foreach (var profile in ConfiguredProfiles)
             _profilesById.Add(profile.Definition.Id, profile);
 
+        RegisterDedicatedProfiles();
+
+        // Missing profiles in a hand-edited runners.json have no working card.
+        // CNF and LMB are independent of that file.
+        LaunchGameCards = ListedDefinitions
+            .Where(entry => entry.Page == RunnerPage.LaunchGame)
+            .Select(entry => FindCard(entry.Id.Value))
+            .OfType<RunnerCard>()
+            .ToList().AsReadOnly();
+
+        DedicatedProfiles = ListedDefinitions
+            .Where(entry => entry.Page == RunnerPage.OtherRunners)
+            .Select(entry => FindProfile(entry.Id))
+            .OfType<RunnerProfile>()
+            .Where(profile => profile.IsPageRunner)
+            .ToList().AsReadOnly();
+    }
+
+    private void RegisterDedicatedProfiles()
+    {
         // Darner comes from runners.json. FoxHound, ReVIctory and MiniXS normally have
         // no row there. Reuse an existing row if present so the card, Quick Play and
         // shortcuts all see the same name and installation status.
-        var dedicatedProfiles = new List<RunnerProfile>();
         if (FindProfile(RunnerId.Darner) is { } darner)
-        {
             darner.Author = "  by TrustNo1-Coder";
-            dedicatedProfiles.Add(darner);
-        }
-        AddDedicatedProfile(new RunnerProfile
+
+        void AddDefault(RunnerProfile profile) => _profilesById.TryAdd(profile.Definition.Id, profile);
+
+        AddDefault(new RunnerProfile
         {
             Id = RunnerId.FoxHound.Value, Name = "FoxHound", Author = "  by readmet3xt-lab",
             Notes = "Runs standalone. Install downloads the FoxHound zip and unpacks it; Launch Game starts Foxhound.exe, which has its own settings window (press F1 in the game for its settings)."
         });
-        AddDedicatedProfile(new RunnerProfile
+        AddDefault(new RunnerProfile
         {
             Id = RunnerId.ReVictory.Value, Name = "ReVIctory", Author = "  by ReTerryDavis",
             Notes = "Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it."
         });
-        AddDedicatedProfile(new RunnerProfile
+        AddDefault(new RunnerProfile
         {
             Id = RunnerId.MiniXs.Value, Name = "MiniXS", Author = "  by Androtim", IsNew = true,
             Notes = "Runs MiniXS.exe from %LocalAppData%\\minixs. Install downloads a MiniXS release; Play starts the Game Executable from Settings in Series S or Series X mode. Runtime downloads the files it needs."
         });
-        AddDedicatedProfile(new RunnerProfile
+        foreach (var entry in ListedDefinitions)
         {
-            Id = CnfShortcutId(CnfRunner.Original), Name = "Original CNF",
-            Notes = "The original Larp CNF build. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card."
-        });
-        AddDedicatedProfile(new RunnerProfile
-        {
-            Id = CnfShortcutId(CnfRunner.Gimzzy), Name = "Gimzzy",
-            Notes = "Gimzzy - Based Larp-CNF runner. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card."
-        });
-        DedicatedProfiles = dedicatedProfiles.AsReadOnly();
-
-        void AddDedicatedProfile(RunnerProfile fallback)
-        {
-            _profilesById.TryAdd(fallback.Definition.Id, fallback);
-            dedicatedProfiles.Add(_profilesById[fallback.Definition.Id]);
+            if (entry.Page != RunnerPage.OtherRunners || entry.Cnf is not { } runner) continue;
+            var variant = GetCnfVariant(runner);
+            AddDefault(new RunnerProfile
+            {
+                Id = entry.Id.Value,
+                Name = variant.Name,
+                Notes = variant.LinkNotes ?? variant.Description
+            });
         }
+    }
+
+    /// <summary>
+    /// List built-in source runners first, then release downloads and finally added custom slots.
+    /// Profiles already shown on Launch Game stay out of this list.
+    /// </summary>
+    public IEnumerable<RunnerProfile> OtherRunnerProfiles(IEnumerable<string> addedCustomIds)
+    {
+        foreach (var profile in ConfiguredProfiles)
+            if (profile.Definition.Page == RunnerPage.OtherRunners && !profile.IsCustom && !profile.IsPageRunner)
+                yield return profile;
+        foreach (var profile in DedicatedProfiles)
+            yield return profile;
+        foreach (var id in addedCustomIds.Distinct(StringComparer.OrdinalIgnoreCase))
+            if (FindProfile(id) is { IsCustom: true } custom)
+                yield return custom;
     }
 
     public RunnerProfile? FindCnfListRow(CnfRunner runner) =>

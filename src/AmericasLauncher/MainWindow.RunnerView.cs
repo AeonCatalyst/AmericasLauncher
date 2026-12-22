@@ -85,13 +85,16 @@ public partial class MainWindow
         // CNF can block a card change while waiting for input in its console.
         // Bring Launch Game into view first so the player can answer the prompt.
         if (CnfHoldsPage) LaunchGameNavButton.IsChecked = true;
-        var card = _runnerRegistry.FindCardByHomeTag(runnerId);
-        if (card?.IsLmb == true) SelectLmbRunner();
-        else if (card?.Cnf == CnfRunner.Community) SelectCommunityRunner();
-        else if (card?.Cnf is { } cnf) CnfSelectRunner(cnf);
-        else if (card?.Profile is { } profile)
+        if (_runnerRegistry.FindCardByHomeTag(runnerId) is { } card) OpenRunnerCard(card);
+    }
+
+    private void OpenRunnerCard(RunnerCard card)
+    {
+        if (card.IsLmb) SelectLmbRunner();
+        else if (card.Cnf is { } cnf) CnfSelectRunner(cnf);
+        else if (card.Profile is { } profile)
         {
-            if (card.Page == RunnerPage.LaunchGame) OpenLaunchGameProfile(card.Definition.Id);
+            if (card.Page == RunnerPage.LaunchGame) OpenLaunchGameProfile(card);
             else TryShowRunnerProfile(profile);
         }
     }
@@ -109,6 +112,9 @@ public partial class MainWindow
         var isLaunchGame = card.Page == RunnerPage.LaunchGame;
         OtherRunnersLibrary.Visibility = isLaunchGame ? Visibility.Collapsed : Visibility.Visible;
         LaunchGameLibrary.Visibility = isLaunchGame ? Visibility.Visible : Visibility.Collapsed;
+        // The Actions panels share a grid cell. Only the visible list may receive a click.
+        OtherRunnersUpdates.Visibility = OtherRunnersLibrary.Visibility;
+        LaunchGameUpdates.Visibility = LaunchGameLibrary.Visibility;
         LaunchBannerText.DataContext = card.Profile;
 
         ShowRunnerActions(card);

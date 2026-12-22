@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
-using System.Windows;
-using System.Windows.Controls;
+using AmericasLauncher.Controls;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher;
 
@@ -12,112 +12,58 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private readonly Dictionary<string, Button> _cnfStars = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<RunnerId, LaunchGameCard> _launchGameCards = new();
 
-    /// <summary>
-    /// The order below is the default for both groups. Removing a star puts the card back
-    /// in its original position among the other unstarred cards, regardless of click order.
-    /// </summary>
-    private (Button Card, string Id)[] CnfFavoriteCards() =>
-    [
-        (CnfCardVodka, "vodka"),
-        (CnfCardVodkaRdna, "vodka-rdna"),
-        (CnfCardCommunity, "cnf:community"),
-        (CnfCardAmd, "cnf:amd"),
-        (CnfCardBogdy, "victory-bogdy"),
-        (CnfCardLmb, "cnf:lmb"),   // Existing configs store "cnf:lmb" for the star even though the console uses "lmb".
-    ];
-
-    private bool IsCnfFavorite(string id) => _config.FavoriteRunnerIds.Contains(id, StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// Launch Game uses buttons declared in XAML. Attach one star to each button on the first
-    /// refresh, then reuse it when a status update or a favourite change redraws the list.
-    /// </summary>
-    private void ApplyCnfFavorites()
+    private void InitializeLaunchGameCards()
     {
-        if (_config == null || CnfCardRow == null) return;
-        var cards = CnfFavoriteCards().Where(c => c.Card != null).ToArray();
-        if (_cnfStars.Count == 0)
+        foreach (var runner in _runnerRegistry.LaunchGameCards)
         {
-            foreach (var (card, id) in cards)
+            var card = new LaunchGameCard(runner);
+            card.Click += (_, _) => OpenRunnerCard(runner);
+            card.FavoriteClicked += ToggleLaunchGameFavorite;
+            _launchGameCards.Add(runner.Definition.Id, card);
+            LaunchGameCardList.Children.Add(card);
+        }
+        ApplyLaunchGameFavorites();
+    }
+
+    // Always sort the original list so removing a star restores a card's default position.
+    private IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder() =>
+        _runnerRegistry.LaunchGameCards.OrderByDescending(card => IsRunnerFavorite(card.FavoriteId));
+
+    private bool IsRunnerFavorite(string id) => _config.FavoriteRunnerIds.Contains(id, StringComparer.OrdinalIgnoreCase);
+
+    private void ApplyLaunchGameFavorites()
+    {
+        var index = 0;
+        foreach (var runner in LaunchGameCardsInDisplayOrder())
+        {
+            var card = _launchGameCards[runner.Definition.Id];
+            card.SetFavorite(IsRunnerFavorite(runner.FavoriteId));
+
+            // Move existing buttons so their click handlers and star controls stay attached.
+            if (LaunchGameCardList.Children[index] != card)
             {
-                if (card.Content is not Grid grid) continue;
-                var glyph = new TextBlock { FontSize = 14 };
-                glyph.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Icon");
-                var star = new Button
-                {
-                    Style = CnfStarStyle(card), Tag = id, Width = 24, Height = 24,
-                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(0, 0, 6, 0), Content = glyph,
-                };
-                System.Windows.Automation.AutomationProperties.SetName(star, "Favourite");
-                star.SetResourceReference(Control.FontFamilyProperty, "Font.Icon");
-                star.Click += CnfStar_Click;
-                Grid.SetColumnSpan(star, Math.Max(1, grid.ColumnDefinitions.Count));
-                grid.Children.Add(star);
-                _cnfStars[id] = star;
+                LaunchGameCardList.Children.Remove(card);
+                LaunchGameCardList.Children.Insert(index, card);
             }
-        }
-        foreach (var (_, id) in cards)
-        {
-            if (!_cnfStars.TryGetValue(id, out var star)) continue;
-            var fav = IsCnfFavorite(id);
-            if (star.Content is TextBlock glyph) glyph.Text = fav ? "\uE735" : "\uE734";
-            star.DataContext = fav;   // the style makes a favourite star gold and always shown
-            star.ToolTip = fav ? "Remove from favourites" : "Add to favourites";
-        }
-        ReorderCnfCards(cards);
-    }
-
-    // Move existing buttons so their click handlers and star controls stay attached.
-    private void ReorderCnfCards((Button Card, string Id)[] cards)
-    {
-        if (CnfCardRow.Children.Count != cards.Length) return;
-        var order = cards.Where(c => IsCnfFavorite(c.Id)).Concat(cards.Where(c => !IsCnfFavorite(c.Id)))
-            .Select(c => c.Card).ToList();
-        for (var i = 0; i < order.Count; i++)
-        {
-            if (ReferenceEquals(CnfCardRow.Children[i], order[i])) continue;
-            CnfCardRow.Children.Remove(order[i]);
-            CnfCardRow.Children.Insert(i, order[i]);
+            index++;
         }
     }
 
-    /// <summary>
-    /// Hover, keyboard focus and selection belong to the parent card. The star reads its own
-    /// DataContext to stay visible and gold when the pointer leaves a favourite card.
-    /// </summary>
-    private Style CnfStarStyle(Button card)
+    private void ToggleLaunchGameFavorite(RunnerCard runner)
     {
-        var style = new Style(typeof(Button), (Style)FindResource("CardStarButton"));
-        var hover = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("IsMouseOver") { Source = card }, Value = true };
-        hover.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
-        var focus = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("IsKeyboardFocusWithin") { Source = card }, Value = true };
-        focus.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
-        var selected = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("Tag") { Source = card }, Value = "Selected" };
-        selected.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
-        var favourite = new System.Windows.DataTrigger { Binding = new System.Windows.Data.Binding("."), Value = true };
-        favourite.Setters.Add(new System.Windows.Setter(System.Windows.UIElement.OpacityProperty, 1.0));
-        favourite.Setters.Add(new System.Windows.Setter(System.Windows.Controls.Control.ForegroundProperty, new System.Windows.DynamicResourceExtension("Accent.Gold")));
-        style.Triggers.Add(hover);
-        style.Triggers.Add(focus);
-        style.Triggers.Add(selected);
-        style.Triggers.Add(favourite);
-        return style;
+        var isFavorite = ToggleRunnerFavorite(runner.FavoriteId);
+        if (runner.Profile is { } profile) profile.IsFavorite = isFavorite;
+        ApplyLaunchGameFavorites();
     }
 
-    private void CnfStar_Click(object sender, RoutedEventArgs e)
+    // Both pages store favourites together, but each page restores its own selection and order.
+    private bool ToggleRunnerFavorite(string id)
     {
-        e.Handled = true;   // not a click on the card
-        if (sender is not Button { Tag: string id }) return;
-
-        var now = !IsCnfFavorite(id);
-        _config.FavoriteRunnerIds.RemoveAll(x => SameId(x, id));
-        if (now) _config.FavoriteRunnerIds.Add(id);
+        var wasFavorite = _config.FavoriteRunnerIds.RemoveAll(saved => SameId(saved, id)) > 0;
+        if (!wasFavorite) _config.FavoriteRunnerIds.Add(id);
         _configService.Save(_config);
-
-        if (_profiles?.FirstOrDefault(p => SameId(p.Id, id)) is { } profile) profile.IsFavorite = now;
-        ApplyCnfFavorites();
+        return !wasFavorite;
     }
 }

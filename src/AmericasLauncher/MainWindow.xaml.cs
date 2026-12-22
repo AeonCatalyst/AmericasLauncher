@@ -99,6 +99,7 @@ public partial class MainWindow : Window
 
         MigrateAddedCustomRunners();
         _selection.CurrentChanged += UpdateRunnerView;
+        InitializeLaunchGameCards();
         RebuildOtherRunnersList(selectFirst: true);
         SaveOtherRunnerSelection();
         GameFolderBox.Text = _config.GameFolder;

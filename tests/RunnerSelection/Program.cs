@@ -106,6 +106,48 @@ static void CheckRegistry()
         [InstallationKind.GitSource, InstallationKind.GitSource]));
 }
 
+static void CheckRunnerLists()
+{
+    var registry = new RunnerRegistry(new[]
+    {
+        "custom", "custom2", "custom3", "darner", "sandbar", "victory-bogdy", "vodka", "vodka-rdna", "kovak", "hand-edited"
+    }.Select(Profile));
+
+    var launch = registry.LaunchGameCards;
+    // A stale or duplicated ID in the added slots must not enqueue another check.
+    var other = registry.OtherRunnerProfiles(["custom3", "custom", "CUSTOM3", "vodka", "missing"])
+        .Select(RunnerCard.ForProfile).ToList();
+    Check(launch.Select(card => card.RunnerId).SequenceEqual(
+        ["vodka", "vodka-rdna", "cnf:community", "cnf:amd", "victory-bogdy", "lmb"]),
+        "Launch Game includes a hidden runner or lost its default order.");
+    Check(other.Select(card => card.RunnerId).SequenceEqual(
+        ["sandbar", "hand-edited", "darner", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
+        "Other Runners lost a profile, included an unused slot or changed the order of the added slots.");
+
+    // A CNF link opens its panel on Launch Game. Only the list that displays the
+    // row may include that installation in Check for all updates.
+    foreach (var runner in Enum.GetValues<CnfRunner>())
+    {
+        var row = launch.Concat(other).Single(card => card.Definition.Cnf == runner);
+        var panel = registry.FindCard(row.RunnerId);
+        Check(panel?.Cnf == runner && panel.Page == RunnerPage.LaunchGame, "Incorrect CNF panel for " + runner);
+        Check(row.Page == RunnerPage.LaunchGame ? row == panel : row.Profile == registry.FindCnfListRow(runner),
+            "Wrong list for " + runner);
+        Check(RunnerRegistry.ParseCnfShortcut(RunnerRegistry.CnfShortcutId(runner).ToUpperInvariant()) == runner,
+            "The shortcut depends on case or list placement for " + runner);
+    }
+
+    Check(launch.Select(card => card.FavoriteId).SequenceEqual(
+        ["vodka", "vodka-rdna", "cnf:community", "cnf:amd", "victory-bogdy", "cnf:lmb"]),
+        "Launch Game lost saved favourites.");
+    Check(other.All(card => card.FavoriteId == card.RunnerId), "Other Runners lost saved favourites.");
+    Check(registry.FindCard("kovak")?.IsLaunchGameProfile == true, "A legacy shortcut lost its detail panel.");
+    Check(registry.OtherRunnerProfiles([]).All(profile => !profile.IsCustom), "Removed slots stayed in the list.");
+    var minimal = new RunnerRegistry([]);
+    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf:community", "cnf:amd", "lmb"]),
+        "A missing profile caused an extra check or hid a standalone card.");
+}
+
 static void CheckInstallMethods()
 {
     var vodka = Profile("vodka");
@@ -213,6 +255,7 @@ static void CheckInvalidSelection()
 
 CheckCards();
 CheckRegistry();
+CheckRunnerLists();
 CheckInstallMethods();
 CheckConsoleSelection();
 CheckNavigation();

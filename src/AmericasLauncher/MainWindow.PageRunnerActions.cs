@@ -42,10 +42,17 @@ public partial class MainWindow
 
     private PageRunnerActions GetPageRunnerActions(RunnerProfile profile) => _pageRunnerActions[profile.Definition.Id];
 
-    private Dictionary<RunnerId, PageRunnerActions> CreatePageRunnerActions() => new()
+    private Dictionary<RunnerId, PageRunnerActions> CreatePageRunnerActions()
     {
-        [new RunnerId(RunnerRegistry.CnfShortcutId(CnfRunner.Original))] = CnfListActions(CnfRunner.Original),
-        [new RunnerId(RunnerRegistry.CnfShortcutId(CnfRunner.Gimzzy))] = CnfListActions(CnfRunner.Gimzzy),
+        var actions = DedicatedReleaseActions();
+        foreach (var profile in _runnerRegistry.DedicatedProfiles)
+            if (profile.Definition.Cnf is { } runner)
+                actions.Add(profile.Definition.Id, CnfListActions(runner));
+        return actions;
+    }
+
+    private Dictionary<RunnerId, PageRunnerActions> DedicatedReleaseActions() => new()
+    {
         [RunnerId.Darner] = new(
             IsInstalled: () => DarnerInstalled,
             IsBusy: () => _darnerBusy,

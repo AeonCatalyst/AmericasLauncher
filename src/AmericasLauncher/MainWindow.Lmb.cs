@@ -18,8 +18,6 @@ public partial class MainWindow
 {
     private LmbPanel? _lmbPanel;
 
-    private void CnfCardLmb_Click(object sender, RoutedEventArgs e) => SelectLmbRunner();
-
     private void SelectLmbRunner()
     {
         if (CnfHoldsPage || _lmbPanel?.IsBusy == true) LaunchGameNavButton.IsChecked = true;
@@ -40,7 +38,7 @@ public partial class MainWindow
         var installedVersion = LmbService.InstalledVersion();
         var latest = LmbService.LatestVersion;
         var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
-        SetCardStatus(RunnerId.Lmb, CnfCardLmb, CnfCardLmbTint, CnfCardLmbIcon, LmbService.IsInstalled, hasUpdate);
+        SetCardStatus(RunnerId.Lmb, LmbService.IsInstalled, hasUpdate);
         if (!_lmbLatestRequested && LmbService.LatestVersion == null)
         {
             _lmbLatestRequested = true;

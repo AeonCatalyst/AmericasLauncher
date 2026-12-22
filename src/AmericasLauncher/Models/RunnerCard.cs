@@ -11,6 +11,7 @@ internal sealed record RunnerCard
     public RunnerDefinition Definition { get; }
     public RunnerPage Page => Definition.Page;
     public string RunnerId => Profile?.Id ?? Definition.Id.Value;
+    public string FavoriteId { get; }
 
     // A runner with its own window still has a profile, play history and launcher logs.
     // Only the embedded console has no log to display on that card.
@@ -24,15 +25,18 @@ internal sealed record RunnerCard
     public bool IsLmb => Definition == RunnerRegistry.Lmb;
     public bool IsLaunchGameProfile => Page == RunnerPage.LaunchGame && Profile != null;
 
-    private RunnerCard(RunnerDefinition definition, RunnerProfile? profile = null)
+    private RunnerCard(RunnerDefinition definition, RunnerProfile? profile = null, string? favoriteId = null)
     {
         Definition = definition;
         Profile = profile;
+        FavoriteId = favoriteId ?? RunnerId;
     }
 
     public static RunnerCard ForProfile(RunnerProfile profile) => new(profile.Definition, profile);
     public static string CnfId(CnfRunner runner) => RunnerRegistry.GetCnfDefinition(runner).Id.Value;
     public static CnfRunner? CnfFromId(string? id) => RunnerRegistry.FindBuiltInDefinition(id)?.Cnf;
     public static RunnerCard ForCnf(CnfRunner runner) => new(RunnerRegistry.GetCnfDefinition(runner));
-    public static RunnerCard Lmb { get; } = new(RunnerRegistry.Lmb);
+
+    // Existing configs store the LMB star under "cnf:lmb", but use "lmb" for Quick Play and logs.
+    public static RunnerCard Lmb { get; } = new(RunnerRegistry.Lmb, favoriteId: "cnf:lmb");
 }

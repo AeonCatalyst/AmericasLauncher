@@ -11,7 +11,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 // Other Runners builds its list from profiles, including custom slots the user has added.
-// Launch Game has its own XAML cards. Both pages use the detail panel in MainWindow.RunnerView.cs.
+// Both pages use the same registry and the detail panel in MainWindow.RunnerView.cs.
 public partial class MainWindow
 {
     // Display order, excluding the "Add Custom Runner" placeholder.
@@ -43,21 +43,6 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// List built-in source runners first, then release downloads and finally added custom slots.
-    /// Profiles already shown on Launch Game stay out of this list.
-    /// </summary>
-    private IEnumerable<RunnerProfile> OtherRunnerCandidates()
-    {
-        foreach (var p in _profiles.Where(p => !p.IsCustom && !p.IsPageRunner && p.Definition.Page == RunnerPage.OtherRunners))
-            yield return p;
-        foreach (var p in _runnerRegistry.DedicatedProfiles)
-            yield return p;
-        foreach (var id in _config.AddedCustomRunners)
-            if (_runnerRegistry.FindProfile(id) is { } custom)
-                yield return custom;
-    }
-
-    /// <summary>
     /// Put favourites first, preserving the original order in each group. Keep Add Custom Runner
     /// last while a slot is free. Only real runners participate in selection and launch actions.
     /// At startup and after a star click the first row becomes the selection. Adding a custom
@@ -67,9 +52,9 @@ public partial class MainWindow
     {
         if (!selectFirst) preferredId ??= _selection.OtherRunnersCard?.RunnerId ?? _config.SelectedRunnerId;
 
-        var runners = OtherRunnerCandidates().ToList();
+        var runners = _runnerRegistry.OtherRunnerProfiles(_config.AddedCustomRunners).ToList();
         foreach (var runner in runners)
-            runner.IsFavorite = _config.FavoriteRunnerIds.Contains(runner.Id, StringComparer.OrdinalIgnoreCase);
+            runner.IsFavorite = IsRunnerFavorite(runner.Id);
 
         _otherRunners.Clear();
         _otherRunners.AddRange(runners.OrderByDescending(runner => runner.IsFavorite));
@@ -596,10 +581,7 @@ public partial class MainWindow
         e.Handled = true;   // not a click on the card
         if (sender is not System.Windows.Controls.Button { Tag: RunnerProfile profile }) return;
 
-        var nowFavorite = !_config.FavoriteRunnerIds.Contains(profile.Id, StringComparer.OrdinalIgnoreCase);
-        _config.FavoriteRunnerIds.RemoveAll(x => SameId(x, profile.Id));
-        if (nowFavorite) _config.FavoriteRunnerIds.Add(profile.Id);
-        _configService.Save(_config);
+        var nowFavorite = ToggleRunnerFavorite(profile.Id);
 
         RebuildOtherRunnersList(selectFirst: true);
         SaveOtherRunnerSelection();

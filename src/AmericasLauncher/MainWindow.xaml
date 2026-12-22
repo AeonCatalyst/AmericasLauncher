@@ -729,10 +729,8 @@
                     </Grid.ColumnDefinitions>
 
                     <Border x:Name="RunnerRail" Grid.RowSpan="2" Margin="-10,-8" CornerRadius="16" IsHitTestVisible="False"/>
-                    <controls:RunnerUpdates x:Name="OtherUpdates" Grid.Row="1" Button.Click="CheckRunnerUpdates_Click"
-                                            Visibility="{Binding Visibility, ElementName=LaunchLibrary}"/>
-                    <controls:RunnerUpdates x:Name="CnfUpdates" Grid.Row="1" Button.Click="CheckRunnerUpdates_Click"
-                                            Visibility="{Binding Visibility, ElementName=LarpLibrary}"/>
+                    <controls:RunnerUpdates x:Name="OtherRunnersUpdates" Grid.Row="1" Button.Click="CheckOtherRunnerUpdates_Click"/>
+                    <controls:RunnerUpdates x:Name="LaunchGameUpdates" Grid.Row="1" Button.Click="CheckLaunchGameUpdates_Click"/>
 
                     <!-- Runner library -->
                     <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -972,128 +970,9 @@
                         </ListBox>
                     </ScrollViewer>
 
-                    <!-- Launch Game declares its cards here. ApplyCnfFavorites moves these buttons when the user clicks a star. -->
+                    <!-- The registry supplies the same ordered cards for this list and Check for all updates. -->
                     <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="CnfCardRow">
-                            <Button x:Name="CnfCardVodka" Style="{StaticResource CnfVariantCard}" Click="CnfCardVodka_Click" AutomationProperties.Name="Vodka">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
-                                        <Border x:Name="CnfCardVodkaTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
-                                        <TextBlock x:Name="CnfCardVodkaIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Vodka" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <Border Tag="new:vodka" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Text="Vodka - Nvidia Only" TextWrapping="Wrap" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-                            <Button x:Name="CnfCardVodkaRdna" Style="{StaticResource CnfVariantCard}" Click="CnfCardVodkaRdna_Click" AutomationProperties.Name="Vodka-RDNA">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
-                                        <Border x:Name="CnfCardVodkaRdnaTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
-                                        <TextBlock x:Name="CnfCardVodkaRdnaIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Vodka-RDNA" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                            <Border Tag="new:vodkardna" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <TextBlock Text="Vodka - AMD Radeon" TextWrapping="Wrap" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-                                                                <Button x:Name="CnfCardCommunity" Style="{StaticResource CnfVariantCard}" Click="CnfCardCommunity_Click" AutomationProperties.Name="Larpcity (Community)">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
-                                        <Border x:Name="CnfCardCommunityTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
-                                        <TextBlock x:Name="CnfCardCommunityIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="Larpcity (Community)" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Community CNF-Larp" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-                            <Button x:Name="CnfCardAmd" Style="{StaticResource CnfVariantCard}" Click="CnfCardAmd_Click" AutomationProperties.Name="Larp-AMD">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
-                                        <Border x:Name="CnfCardAmdTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
-                                        <TextBlock x:Name="CnfCardAmdIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="Larp-AMD" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Community Larp for AMD Gpu" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-                            <Button x:Name="CnfCardLmb" Style="{StaticResource CnfVariantCard}" Click="CnfCardLmb_Click" AutomationProperties.Name="Larp More Better">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
-                                        <Border x:Name="CnfCardLmbTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
-                                        <TextBlock x:Name="CnfCardLmbIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="LMB" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Larp More Better" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-                            <Button x:Name="CnfCardBogdy" Style="{StaticResource CnfVariantCard}" Click="CnfCardBogdy_Click" AutomationProperties.Name="VIctory - Bogdy">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Border CornerRadius="10" Background="{DynamicResource Surface.Elevated}"/>
-                                        <Border x:Name="CnfCardBogdyTint" CornerRadius="10" Opacity="0.28" Background="Transparent"/>
-                                        <TextBlock x:Name="CnfCardBogdyIcon" Text="&#xE896;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16"
-                                                   Foreground="{DynamicResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="VIctory - Bogdy" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Best with AMD" FontSize="{StaticResource Type.Caption}" Foreground="{DynamicResource Text.Muted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Button>
-                        </StackPanel>
+                        <StackPanel x:Name="LaunchGameCardList"/>
                     </ScrollViewer>
 
                     <!-- Selected runner -->
