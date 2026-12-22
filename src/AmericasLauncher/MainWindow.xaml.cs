@@ -2786,10 +2786,30 @@ public partial class MainWindow : Window
         SyncCustomReleaseButton();
     }
 
-    /// <summary>Switches the Launch button between "Launch Game" and "Stop Game" and locks the rest of the UI.</summary>
+    internal enum RunnerPrimaryAction { Play, Install, Stop }
+
+    private RunnerPrimaryAction _launchButtonAction = RunnerPrimaryAction.Play;
+
+    private void SetLaunchButtonAction(RunnerPrimaryAction action, string? playLabel = null)
+    {
+        // The localizer and the button template can change the caption and icon.
+        // Session locks only need to know which action this button performs.
+        LaunchButton.Content = action switch
+        {
+            RunnerPrimaryAction.Stop => "■  Stop Game",
+            RunnerPrimaryAction.Install => "Install",
+            RunnerPrimaryAction.Play => playLabel ?? "▶  Launch Game",
+            _ => throw new ArgumentOutOfRangeException(nameof(action))
+        };
+
+        if (_launchButtonAction == action) return;
+        _launchButtonAction = action;
+        UpdatePlayLocks();
+    }
+
     private void SetLaunchUi(bool active)
     {
-        LaunchButton.Content = active ? "■  Stop Game" : "▶  Launch Game";
+        SetLaunchButtonAction(active ? RunnerPrimaryAction.Stop : RunnerPrimaryAction.Play);
         if (active) _stopRequested = false;   // a new launch starts with a clickable Stop
         ApplyRunnerButtons();
     }

@@ -285,7 +285,7 @@ public partial class MainWindow
         // Even after navigation or a list rebuild selects another card, the primary button stops the running game.
         if (_launchCts != null && LaunchButton != null)
         {
-            LaunchButton.Content = "■  Stop Game";
+            SetLaunchButtonAction(RunnerPrimaryAction.Stop);
             LaunchButton.IsEnabled = !_stopRequested;   // clickable until it was clicked once (LaunchButtonEnabled)
         }
     }
@@ -321,7 +321,7 @@ public partial class MainWindow
             // "Install": the next card must not inherit that.
             InstallButton.Visibility = Visibility.Visible;
             VersionText.Visibility = Visibility.Visible;
-            if (_launchCts == null) LaunchButton.Content = "▶  Launch Game";
+            if (_launchCts == null) SetLaunchButtonAction(RunnerPrimaryAction.Play);
             // The page chooses where Check for updates lives. ConfigureRunnerCardActions
             // has already configured Install and Build for the installation method.
             var onLaunchGame = SelectedProfile?.Definition.Page == RunnerPage.LaunchGame;
@@ -367,9 +367,9 @@ public partial class MainWindow
         PageRunnerNoteText.Visibility = Visibility.Collapsed;
         // Darner and ReVIctory run inside the launcher: while one runs, the primary button stops it.
         VodkaCheckButton.Visibility = Visibility.Collapsed;
-        var canStop = running && actions.Stop != null;
-        LaunchButton.Content = canStop ? "■  Stop Game" : installed ? "▶  Launch Game" : "Install";
-        LaunchButton.IsEnabled = idle || canStop;
+        var primaryAction = actions.GetPrimaryAction(installed, running);
+        if (_launchCts == null) SetLaunchButtonAction(primaryAction, actions.PlayLabel);
+        LaunchButton.IsEnabled = idle || primaryAction == RunnerPrimaryAction.Stop;
         // Darner's Install goes to its page; FoxHound's and ReVIctory's opens their menu here (Install last / Install old).
         InstallButton.Content = isDarner ? "Install / Update" : "Install ▾";
         InstallButton.Tag = "\uE896";

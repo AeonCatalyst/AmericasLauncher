@@ -51,7 +51,6 @@ public partial class MainWindow
     private void MiniXsApplyLaunchUi(bool installed, bool idle)
     {
         bool playable = installed && _mxReady && File.Exists(MiniXsGameExe);
-        LaunchButton.Content = installed ? "▶  Play" : "Install";
         LaunchButton.IsEnabled = installed ? idle && playable : idle;
         // MiniXS's own rows (Runtime, Install, Check for updates) sit under Play; the shared dock and Runtime button stay hidden.
         LaunchActionDock.Visibility = Visibility.Collapsed;

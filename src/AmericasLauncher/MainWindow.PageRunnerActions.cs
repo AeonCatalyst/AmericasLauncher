@@ -26,9 +26,16 @@ public partial class MainWindow
         RoutedEventHandler? Stop = null,
         RoutedEventHandler? OpenReleases = null)
     {
+        public string? PlayLabel { get; init; }
         public string? ConsoleTip { get; init; }
         public string? InstallToolTip { get; init; }
         public Func<bool>? CanUninstall { get; init; }
+
+        public RunnerPrimaryAction GetPrimaryAction(bool installed, bool running)
+        {
+            if (running && Stop != null) return RunnerPrimaryAction.Stop;
+            return installed ? RunnerPrimaryAction.Play : RunnerPrimaryAction.Install;
+        }
     }
 
     private readonly Dictionary<RunnerId, PageRunnerActions> _pageRunnerActions;
@@ -105,6 +112,9 @@ public partial class MainWindow
             Play: MiniXsPlay_Click,
             // MiniXS launches the Game Executable chosen in the launcher settings.
             OpenSettings: _ => ShowGameSettings())
+        {
+            PlayLabel = "▶  Play"
+        }
     };
 
     // The CNF panel can still show a different runner. Use the row's runner for
@@ -128,9 +138,12 @@ public partial class MainWindow
     private void InvokePageRunnerPrimaryAction(RunnerProfile profile)
     {
         var actions = GetPageRunnerActions(profile);
-        if (!actions.IsInstalled()) BeginPageRunnerInstall(profile);
-        else if (actions.IsRunning()) actions.Stop?.Invoke(this, new RoutedEventArgs());
-        else actions.Play(this, new RoutedEventArgs());
+        switch (actions.GetPrimaryAction(actions.IsInstalled(), actions.IsRunning()))
+        {
+            case RunnerPrimaryAction.Install: BeginPageRunnerInstall(profile); break;
+            case RunnerPrimaryAction.Play: actions.Play(this, new RoutedEventArgs()); break;
+            case RunnerPrimaryAction.Stop: actions.Stop?.Invoke(this, new RoutedEventArgs()); break;
+        }
     }
 
     private void BeginPageRunnerInstall(RunnerProfile profile)

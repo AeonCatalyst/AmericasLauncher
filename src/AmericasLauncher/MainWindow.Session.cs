@@ -272,19 +272,24 @@ public partial class MainWindow
 
     // ---- One game at a time ---------------------------------------------------------------------------------------
 
-    /// <summary>While a game runs every Play button is disabled. The launch button stays live when it is the running game's own Stop.</summary>
+    // The shared Launch button can become Stop. The other three controls always
+    // start a game, so they stay locked even when the shared button can stop it.
     private void UpdatePlayLocks()
     {
         if (LaunchLock == null) return;
-        var running = _sessions.Count > 0;
-        var stops = LaunchButton.Content is string label && label.StartsWith('■');
-        var why = running ? Localizer.T("Stop the running game before starting another one.") : null;
-        foreach (var (wrapper, locked) in new[] { (LaunchLock, running && !stops), (OneClickLock, running), (DarnerLock, running), (CnfLock, running) })
-        {
-            wrapper.IsEnabled = !locked;
-            wrapper.ToolTip = locked ? why : null;
-            ToolTipService.SetShowOnDisabled(wrapper, true);
-        }
+        var gameRunning = _sessions.Count > 0;
+        ApplyPlayLock(LaunchLock, gameRunning, _launchButtonAction);
+        ApplyPlayLock(OneClickLock, gameRunning, RunnerPrimaryAction.Play);
+        ApplyPlayLock(DarnerLock, gameRunning, RunnerPrimaryAction.Play);
+        ApplyPlayLock(CnfLock, gameRunning, RunnerPrimaryAction.Play);
+    }
+
+    internal static void ApplyPlayLock(Border wrapper, bool gameRunning, RunnerPrimaryAction action)
+    {
+        var locked = gameRunning && action != RunnerPrimaryAction.Stop;
+        wrapper.IsEnabled = !locked;
+        wrapper.ToolTip = locked ? Localizer.T("Stop the running game before starting another one.") : null;
+        ToolTipService.SetShowOnDisabled(wrapper, true);
     }
 
     // ---- Log ------------------------------------------------------------------------------------------------------

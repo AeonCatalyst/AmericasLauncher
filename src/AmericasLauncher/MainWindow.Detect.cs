@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Diagnostics;
 using System.IO;
-using System.Windows.Controls;
 using System.Windows.Threading;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
@@ -26,9 +25,6 @@ public partial class MainWindow
     private void StartGameDetection()
     {
         if (_detectTimer != null) return;
-        // The launch button swaps between Play and Stop as runners are picked: the lock follows it.
-        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ContentControl.ContentProperty, typeof(Button))
-            .AddValueChanged(LaunchButton, (_, _) => UpdatePlayLocks());
         _detectTimer = new DispatcherTimer { Interval = DetectTick };
         _detectTimer.Tick += async (_, _) => await DetectGamesAsync();
         _detectTimer.Start();

@@ -6,6 +6,7 @@ using System.Windows.Media;
 using AmericasLauncher;
 using AmericasLauncher.Controls;
 using AmericasLauncher.Services;
+using RunnerPrimaryAction = AmericasLauncher.MainWindow.RunnerPrimaryAction;
 
 internal static class Program
 {
@@ -24,6 +25,7 @@ internal static class Program
         CheckSwitching("vodka-rdna", "vodka", "victory-bogdy");
         CheckSwitching("cnf:community", "cnf:amd", "cnf:gimzzy");
         CheckSession();
+        CheckSessionPlayLock();
         CheckConcurrentWriters();
         CheckBounds();
         CheckLateWritesAfterSlotReuse();
@@ -239,6 +241,27 @@ internal static class Program
         Check(Render(card) == string.Join(Environment.NewLine, Enumerable.Range(0, 251)), "Session consumed card output.");
         card.BindLog(new RunnerLog("vodka"));
         Check(session.RunnerKey == "vodka-rdna" && card.RunnerKey == "vodka", "Switching cards changed the session export owner.");
+    }
+
+    private static void CheckSessionPlayLock()
+    {
+        var button = new Button { Content = "■  Play" };
+        var wrapper = new Border { Child = button };
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Play);
+        Check(!wrapper.IsEnabled && wrapper.ToolTip != null, "A stop icon unlocked a second launch.");
+
+        button.Content = new TextBlock { Text = "Stop" };
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Stop);
+        Check(wrapper.IsEnabled && wrapper.ToolTip == null, "Stop required a specific caption or icon.");
+
+        button.IsEnabled = false;
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Stop);
+        Check(!button.IsEnabled, "Refreshing the session lock enabled a second Stop.");
+
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Install);
+        Check(!wrapper.IsEnabled, "Switching to an uninstalled runner left the primary action unlocked.");
+        MainWindow.ApplyPlayLock(wrapper, false, RunnerPrimaryAction.Install);
+        Check(wrapper.IsEnabled && wrapper.ToolTip == null, "The session lock survived the end of the game.");
     }
 
     private static void CheckConcurrentWriters()
