@@ -107,7 +107,7 @@ public partial class MainWindow
         {
             string exe = RunnerService.ExePath(profile);
             // User-editable runner entries and build markers can contain absolute or parent-relative paths.
-            if (AtOrUnder(exe, RunnerService.SourceDir(profile))) Add(build, profile.Name, exe, folder);
+            if (AtOrUnder(exe, RunnerService.SourceDir(profile)) || AtOrUnder(exe, RunnerService.ReleaseDir(profile))) Add(build, profile.Name, exe, folder);
         }
 
         // Portwatch calls LarpCity "cnf". Its "larp" entry is Smoothlarp, not Original CNF.
