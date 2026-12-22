@@ -133,11 +133,14 @@ public partial class MainWindow
     /// <summary>The folder name of the runner that is shown: CNF-Larp, CNF-Larp-Community or CNF-Larp-AMD.</summary>
     private static string CnfActiveFolderName => Path.GetFileName(CnfActiveDefaultFolder);
 
-    /// <summary>Reads the saved installation tag for any CNF variant without changing the selected card.</summary>
+    /// <summary>
+    /// Reads the installed tag for any CNF variant without changing the selected card: the saved one, and for Larp-AMD the
+    /// one in its BUILD.txt when the files were updated by hand.
+    /// </summary>
     private string CnfInstalledTag(CnfRunner runner) => runner switch
     {
         CnfRunner.Community => _config.CnfCommunityTag,
-        CnfRunner.Amd => _config.CnfAmdTag,
+        CnfRunner.Amd => LarpAmdBuild.InstalledTag(CnfAmdFolder, _config.CnfAmdTag),
         CnfRunner.Gimzzy => _config.CnfGimzzyTag,
         _ => _config.CnfTag,
     };
@@ -176,6 +179,7 @@ public partial class MainWindow
     /// </summary>
     private static bool CnfIsNewerTag(string candidate, string current)
     {
+        if (LarpAmdBuild.IsNewer(candidate, current) is { } newer) return newer;
         static (int[] Parts, bool Pre)? Parse(string tag)
         {
             var m = System.Text.RegularExpressions.Regex.Match(tag, @"^[vV]?(\d+(?:\.\d+)*)(.*)$");

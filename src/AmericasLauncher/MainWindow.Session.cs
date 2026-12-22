@@ -185,7 +185,7 @@ public partial class MainWindow
             {
                 CnfRunner.Original => _config.CnfTag,
                 CnfRunner.Community => _config.CnfCommunityTag,
-                CnfRunner.Amd => _config.CnfAmdTag,
+                CnfRunner.Amd => CnfInstalledTag(CnfRunner.Amd),
                 CnfRunner.Gimzzy => _config.CnfGimzzyTag,
                 _ => SessionProfile(key) is { } profile ? BuiltVersion(profile) : null
             };
