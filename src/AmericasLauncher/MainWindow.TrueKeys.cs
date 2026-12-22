@@ -178,9 +178,12 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>VODKA's bindings.ini in its own release folder (the file VODKA reads for its keyboard and mouse mode).</summary>
-    private static string VodkaBindingsPath() =>
-        Path.Combine(RunnerService.EffectiveRunnersRoot, "sources", "vodka", "target", "release", "bindings.ini");
+    /// <summary>
+    /// VODKA's bindings.ini beside the vodka.exe that Launch Game starts: the installed release (also when its folder was
+    /// moved), the player's own copy or the source build. Null when VODKA is not installed.
+    /// </summary>
+    private string? VodkaBindingsPath() =>
+        RuntimeVodkaProfile() is { } vodka && VodkaOutputDir(vodka) is { } dir ? Path.Combine(dir, "bindings.ini") : null;
 
     /// <summary>
     /// Puts "Enabled = 0  # truekeys; before: ..." at the top of VODKA's bindings.ini on install, which switches VODKA's
