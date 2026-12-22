@@ -2638,5 +2638,83 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| Працює з: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (спільнота), Larp More Better, Larp-AMD
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: не знайдено встановлених раннерів для оновлення.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Оскільки Vodka більше не працює на збірках, ваші моди видалено. Завантажте їх знову на сторінці Mods.
+# ---- VI:MP: the mod card, the Servers tab and its messages
+Install VI:MP ||| Встановити VI:MP
+Stable ||| Стабільна
+Staging (beta) ||| Staging (бета)
+Another version ||| Інша версія
+Installs the newest stable release and keeps following Stable. ||| Встановлює найновіший стабільний реліз і далі стежить за стабільними версіями.
+Installs the newest beta and keeps following Staging, to play on servers that run it. ||| Встановлює найновішу бету і далі стежить за Staging, щоб грати на серверах, які її використовують.
+Pick any release and stay on it, to join a server that runs it. ||| Виберіть будь-який реліз і залишайтеся на ньому, щоб приєднатися до сервера, який його використовує.
+Servers ||| Сервери
+Servers for VI:MP ||| Сервери VI:MP
+Opens the list of public servers. ||| Відкриває список публічних серверів.
+Install VI:MP from the Mods tab to see its servers and join them. ||| Встановіть VI:MP на вкладці «Моди», щоб бачити його сервери та приєднуватися до них.
+Install it for a runner, then pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2. ||| Встановіть його для ранера, потім виберіть сервер на вкладці «Сервери VI:MP» і натисніть «Приєднатися» або запустіть гру та натисніть F2.
+Pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2 to choose one in the game. ||| Виберіть сервер на вкладці «Сервери VI:MP» і натисніть «Приєднатися» або запустіть гру та натисніть F2, щоб вибрати його в грі.
+Multiplayer for Larp and its forks, with servers and resources in FiveM's style: see each other, drive, fight, chat and talk together. Install asks which runner it is for and keeps VI:MP up to date with its own updater. Host server explains how to run a server. ||| Мультиплеєр для Larp та його форків із серверами й ресурсами в стилі FiveM: бачте одне одного, їздіть, бийтеся, листуйтеся та розмовляйте разом. «Встановити» запитує, для якого він ранера, і підтримує VI:MP в актуальному стані його власним засобом оновлення. «Host server» пояснює, як запустити сервер.
+Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS ||| Працює з: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (спільнота), Larp More Better, Larp-AMD, Gimzzy, MiniXS
+Public VI:MP servers, from  ||| Публічні сервери VI:MP, з 
+vimp.app ||| vimp.app
+Install VI:MP to join these servers ||| Встановіть VI:MP, щоб приєднатися до цих серверів
+VI:MP is the multiplayer mod these servers run. Install it once for a runner on the Mods page, then Join starts that runner's game on the server you pick. ||| VI:MP — це мод для мультиплеєра, який використовують ці сервери. Встановіть його один раз для ранера на сторінці «Моди», і тоді «Приєднатися» запускатиме гру цього ранера на вибраному сервері.
+Play on ||| Грати через
+Your name ||| Ваше ім’я
+The name over your head. Empty: VI:MP's own setting, else this PC's name. ||| Ім’я над вашою головою. Якщо порожньо: налаштування самого VI:MP, інакше ім’я цього ПК.
+Search ||| Шукати
+Server ||| Сервер
+Players ||| Гравці
+Server version ||| Версія сервера
+Official ||| Офіційний
+Asks for a password ||| Запитує пароль
+Join ||| Приєднатися
+Join server ||| Приєднання до сервера
+No servers are online right now. ||| Зараз немає серверів онлайн.
+No server matches your search. ||| Жоден сервер не відповідає пошуку.
+{n0} servers · {n1} players · updated {2} ||| Серверів: {n0} · гравців: {n1} · оновлено {2}
+Could not load the list: {0} ||| Не вдалося завантажити список: {0}
+VI:MP is not installed for any runner yet. Install it now? ||| VI:MP ще не встановлено для жодного ранера. Встановити зараз?
+A game is already starting or running from the launcher. Close it first. ||| Гра вже запускається або працює з лаунчера. Спочатку закрийте її.
+{0} runs VI:MP {1} and you have {2}. Switch to {3} and join? ||| {0} використовує VI:MP {1}, а у вас {2}. Перейти на {3} і приєднатися?
+No joins with {0}: most servers refuse an older version. ||| «Ні» — приєднатися з {0}: більшість серверів не приймає старіші версії.
+Could not switch the version: {0} ||| Не вдалося змінити версію: {0}
+Starting {0} on {1}... ||| Запуск {0} на {1}...
+{0} is starting on {1}. The game connects once it has loaded. ||| {0} запускається на {1}. Гра під’єднається, щойно завантажиться.
+Could not join: {0} ||| Не вдалося приєднатися: {0}
+{0} asks for a password. ||| {0} запитує пароль.
+Which runner is VI:MP for? ||| Для якого ранера VI:MP?
+Install VI:MP (Old) ||| Встановити VI:MP (стару версію)
+Select VI:MP Version ||| Вибір версії VI:MP
+Could not read the latest version. ||| Не вдалося дізнатися найновішу версію.
+Check failed: {0} ||| Не вдалося перевірити: {0}
+No {0} release found. ||| Реліз {0} не знайдено.
+vimp.exe is missing. ||| Немає файлу vimp.exe.
+vimp.exe is missing, so the client cannot be removed. ||| Немає файлу vimp.exe, тому клієнт не можна видалити.
+Switching VI:MP to {0}... ||| Перемикання VI:MP на {0}...
+No VI:MP zip in {0}. ||| У {0} немає zip-файлу VI:MP.
+{0} has no vimp.exe. ||| У {0} немає vimp.exe.
+Installing the client for {0}... ||| Встановлення клієнта для {0}...
+Installed for {0}. Join a server from the Servers for VI:MP tab, or start the game and press F2. ||| Встановлено для {0}. Приєднайтеся до сервера на вкладці «Сервери VI:MP» або запустіть гру та натисніть F2.
+Delete VI:MP ||| Видалити VI:MP
+Delete VI:MP from {0}? ||| Видалити VI:MP з {0}?
+VI:MP is not installed for any runner. ||| VI:MP не встановлено для жодного ранера.
+Delete failed: {0} ||| Не вдалося видалити: {0}
+Also delete VI:MP's program files ({0})? ||| Також видалити файли програми VI:MP ({0})?
+VI:MP was deleted. ||| VI:MP видалено.
+# ---- Save folders of Vodka-RDNA and VIctory - Bogdy, and Lost your saves
+Vodka-RDNA Save folder ||| Папка збережень Vodka-RDNA
+VIctory - Bogdy Save folder ||| Папка збережень VIctory - Bogdy
+Found automatically: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
+Found automatically: VIctory - Bogdy data folder\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Знаходиться автоматично: папка даних VIctory - Bogdy\<TITLE_ID>\saves. Ідентифікатор гри (title ID) різний на кожному комп’ютері, тому лаунчер шукає його за вас. Папку тут змінити не можна.
+Lost your saves? Click here ||| Зникли збереження? Натисніть тут
+Moves your saves from the old larp folder into the Vodka folder. ||| Переміщує ваші збереження зі старої папки larp до папки Vodka.
+Shared saves are on for Vodka. Moving the saves now would break the next launch. ||| Для Vodka увімкнено спільні збереження. Якщо перемістити збереження зараз, наступний запуск не вдасться.
+Turn shared saves off in Save > Folders first, then press this button again. ||| Спочатку вимкніть спільні збереження в розділі «Збереження» > «Папки», потім натисніть цю кнопку ще раз.
+No saves were found in the old larp folder. ||| У старій папці larp збережень не знайдено.
+If you lost your saves, ask for help on Discord: {0} ||| Якщо ваші збереження зникли, попросіть допомоги в Discord: {0}
+Your saves could not be moved: {0} ||| Не вдалося перемістити ваші збереження: {0}
+Close Vodka and any game windows, then try again. ||| Закрийте Vodka та всі вікна гри, потім спробуйте ще раз.
+Your saves were recovered. ||| Ваші збереження відновлено.
+They are now in {0}. ||| Тепер вони в {0}.
 """;
 }
