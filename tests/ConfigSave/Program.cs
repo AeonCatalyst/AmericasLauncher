@@ -283,6 +283,8 @@ static void CheckStartupMigration(string path, string backup)
           "SelectedRunnerId":"NVIDIA", "NvidiaTag":"old", "DarnerTag":"new", "NvidiaFolder":"D:\\darner",
           "ConsoleMode":{"nvidia":"s","DARNER":"x"}, "RunnerGpu":{"nvidia":"nvidia"},
           "GameStarts":{"darner":2,"nvidia":3}, "PlayTime":{"nvidia":{"Seconds":10},"darner":{"Seconds":2,"future":7}},
+          "SeenNewTags":["larp","vodka","runner:vodka","runner:vodka-rdna","vodkardna","gimzzy",
+                         "runner:cnf:gimzzy","runner:gimzzy","runner:MyBuild","vodkasettings","launch"],
           "FavoriteRunnerIds":["cnf:lmb","lmb","nvidia"], "Unrelated":{"nvidia":"nvidia"}
         }
         """;
@@ -293,6 +295,9 @@ static void CheckStartupMigration(string path, string backup)
     Assert(args is ["--play", "darner", "--console", "x"], "shortcut converted on entry");
     Assert(first.SelectedRunnerId == "darner" && first.DarnerTag == "new" && first.DarnerFolder == @"D:\darner"
         && first.GameStarts["darner"] == 5 && first.PlayTime["darner"].Seconds == 12, "first startup");
+    Assert(first.SeenNewTags is ["larp", "runner:vodka", "runner:vodka-rdna", "runner:cnf-gimzzy",
+        "runner:gimzzy", "runner:MyBuild", "vodkasettings", "launch"],
+        "merge legacy runner badges without renaming custom profiles or launcher sections");
     Assert(File.ReadAllText(backup) == legacy, "preserve pre-migration config");
     using var doc = JsonDocument.Parse(File.ReadAllText(path));
     var json = doc.RootElement;
@@ -309,6 +314,7 @@ static void CheckStartupMigration(string path, string backup)
     File.SetLastWriteTimeUtc(path, stamp);
     var again = RunnerIdMigration.Run(root, [], []).Config;
     Assert(again.GameStarts["darner"] == 5 && again.PlayTime["darner"].Seconds == 12
+        && again.SeenNewTags.SequenceEqual(first.SeenNewTags)
         && File.GetLastWriteTimeUtc(path) == stamp && File.ReadAllText(backup) == legacy,
         "an up-to-date file must not be rewritten or counted twice");
 

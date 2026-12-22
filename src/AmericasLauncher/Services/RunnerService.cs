@@ -444,7 +444,7 @@ public sealed class RunnerService
         if (profile.Definition.Id == RunnerIds.Vodka && installed.Prerelease) return UpdateStatus.NotChecked;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
-        var releases = await GitHubReleases.ListAsync(profile.GitUrl, cts.Token);
+        var releases = await GitHubReleases.ListAsync(profile, cts.Token);
         var latest = profile.Definition.Id == RunnerIds.Vodka
             ? FindLatestStableVodkaRelease(releases)
             : GitHubReleases.Latest(releases, installed.Prerelease);
@@ -553,7 +553,7 @@ public sealed class RunnerService
                 case InstallationKind.GitHubRelease:
                     return await CheckReleaseAsync(profile, ct);
                 case InstallationKind.BogdyPackage:
-                    return await CheckBogdyPackageAsync(ct);
+                    return (await CheckBogdyPackageAsync(ct)).Status;
                 case InstallationKind.GitSource:
                     return await CheckGitSourceAsync(profile, sourceOnly, ct);
                 default:
@@ -564,13 +564,30 @@ public sealed class RunnerService
         catch (Exception) when (!ct.IsCancellationRequested) { return UpdateStatus.Unknown; }
     }
 
-    private static async Task<UpdateStatus> CheckBogdyPackageAsync(CancellationToken ct)
+    internal sealed record BogdyUpdate(bool Installed, string? InstalledTag, string? LatestTag)
     {
-        if (!File.Exists(BogdyPackage.ExePath)) return UpdateStatus.NotInstalled;
+        public UpdateStatus Status
+        {
+            get
+            {
+                if (!Installed) return UpdateStatus.NotInstalled;
+                if (string.IsNullOrWhiteSpace(LatestTag)) return UpdateStatus.Unknown;
+                return RunnerUpdateCheck.CompareTags(InstalledTag, LatestTag);
+            }
+        }
+
+        // Uninstalling or moving the executable can leave installed-version.txt behind.
+        public static BogdyUpdate Read(string? latestTag) =>
+            new(File.Exists(BogdyPackage.ExePath), BogdyPackage.InstalledTag, latestTag);
+    }
+
+    internal static async Task<BogdyUpdate> CheckBogdyPackageAsync(CancellationToken ct = default)
+    {
+        if (!File.Exists(BogdyPackage.ExePath)) return new BogdyUpdate(false, null, null);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
         var latest = (await BogdyPackage.ListAsync(cts.Token)).FirstOrDefault();
-        return RunnerUpdateCheck.CompareTags(BogdyPackage.InstalledTag, latest?.Tag);
+        return BogdyUpdate.Read(latest?.Tag);
     }
 
     private async Task<UpdateStatus> CheckGitSourceAsync(RunnerProfile profile, bool sourceOnly, CancellationToken ct)

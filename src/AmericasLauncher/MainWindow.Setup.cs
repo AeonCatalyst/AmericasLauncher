@@ -313,8 +313,8 @@ public partial class MainWindow
         OneClickInfoText.Text = card switch
         {
             null => "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.",
+            { Cnf: CnfRunner.Gimzzy } => name,
             { Cnf: not null } => $"Runner: {name}. Check Update, then Play Series S or Series X.",
-            { IsLmb: true } => $"Runner: {name}. Check Update, then Play with the console shown on the Larp Based page.",
             _ when canBuild => $"Runner: {name}. Check Update, Build, then Play.",
             _ => name
         };
@@ -365,52 +365,43 @@ public partial class MainWindow
         ShowNewSetup(null);
     }
 
-    /// <summary>
-    /// The New Setup list: the three CNF runners and Gimzzy, then the launcher's runners. Used from Home and from the
-    /// welcome setup (owner = that window, so the list stays on top of it).
-    /// </summary>
+    /// <summary>Home and the welcome window use the same list and setup actions.</summary>
     internal void ShowNewSetup(Window? owner)
     {
-        var items = new List<object>
-        {
-            new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd), new CnfListItem(CnfRunner.Gimzzy),
-        };
-        items.Add(new LmbListItem());
-        items.AddRange(_profiles.Where(profile => !profile.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
-            ItemsSource = items, DisplayMemberPath = nameof(RunnerProfile.DisplayName), Background = Themed("Surface.Field"), Foreground = Themed("Text.Heading"),
+            ItemsSource = _runnerRegistry.QuickPlayCards.ToList(), DisplayMemberPath = nameof(RunnerCard.Title), Background = Themed("Surface.Field"), Foreground = Themed("Text.Heading"),
             BorderBrush = Themed("Border.Card"), FontSize = 13, Height = 260, SelectedIndex = 0
         };
-        object? picked = null;
+        RunnerCard? picked = null;
         var win = NewDialog("New Setup", 460, 440);
         if (owner != null) win.Owner = owner;
         var next = new Button { Content = "Next", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        next.Click += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
+        next.Click += (_, _) => { picked = list.SelectedItem as RunnerCard; if (picked != null) win.Close(); };
         cancel.Click += (_, _) => win.Close();
-        list.MouseDoubleClick += (_, _) => { picked = list.SelectedItem; if (picked != null) win.Close(); };
+        list.MouseDoubleClick += (_, _) => { picked = list.SelectedItem as RunnerCard; if (picked != null) win.Close(); };
         win.Content = DialogLayout(new UIElement[] { Txt("1. Choose the runner for Quick Play:", 14, "Text.Heading"), list }, next, cancel);
         win.ShowDialog();
         RouteNewSetup(picked, owner);
     }
 
     /// <summary>Starts the setup of the runner chosen in New Setup, or of a runner picked by its button in the welcome setup.</summary>
-    internal void RouteNewSetup(object? picked, Window? owner)
+    private void RouteNewSetup(RunnerCard? card, Window? owner)
     {
-        if (picked is CnfListItem cnf)
+        if (card?.Cnf is { } cnf)
         {
             // CNF installs on its own page and asks its questions in that page's log, which the welcome setup would
             // cover and block: the welcome setup ends first.
-            if (owner is WelcomeSetupWindow welcome) welcome.FinishAndContinue(() => StartCnfQuickSetup(cnf.Runner));
-            else StartCnfQuickSetup(cnf.Runner);
+            if (owner is WelcomeSetupWindow welcome) welcome.FinishAndContinue(() => StartCnfQuickSetup(cnf));
+            else StartCnfQuickSetup(cnf);
             return;
         }
-        if (picked is LmbListItem)
+        if (card?.IsLmb == true)
         {
             if (!LmbService.IsInstalled)
             {
-                LocBox.Show("Install Larp More Better first, on the Larp Based page. Then choose it here.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+                LocBox.Show("Install Larp More Better first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             _config.OneClickRunnerId = RunnerCard.Lmb.RunnerId;
@@ -419,22 +410,10 @@ public partial class MainWindow
             UpdateOneClickState();
             return;
         }
-        if (picked is not RunnerProfile profile) return;
+        if (card?.Profile is not { } profile) return;
         if (profile.Supports(RunnerCapability.SharedQuickSetup)) ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
         else if (IsMiniXs(profile)) ShowMiniXsQuickSetup(owner);
         else ShowRunnerSettingsPopup(profile, finishSetup: true, owner: owner);
-    }
-
-    /// <summary>Larp More Better in the New Setup list.</summary>
-    internal sealed record LmbListItem
-    {
-        public string DisplayName => BuiltInRunners.Lmb.Title;
-    }
-
-    /// <summary>One CNF runner in the New Setup list.</summary>
-    internal sealed record CnfListItem(CnfRunner Runner)
-    {
-        public string DisplayName => CnfDisplayName(Runner);
     }
 
     /// <summary>The CNF setup started from Quick Play; it is finished when its configure ends.</summary>
@@ -717,10 +696,9 @@ public partial class MainWindow
             SelectLmbRunner();
             return;
         }
-        if (QuickPlayCnfRunner is { } cr)
+        if (QuickPlayCnfRunner is { } runner)
         {
-            if (!TryOpenCnfCard(cr)) return;   // the CNF page checks for the update and shows the result there
-            CnfCheck_Click(this, new RoutedEventArgs());
+            if (TryOpenCnfCard(runner)) await CheckCnfCardAsync(runner, userInitiated: true);
             return;
         }
         if (QuickPlayProfile is not { } profile) return;

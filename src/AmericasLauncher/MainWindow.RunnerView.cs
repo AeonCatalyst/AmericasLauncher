@@ -23,6 +23,13 @@ public partial class MainWindow
     {
         if (OtherRunnersNavButton.IsChecked == true)
         {
+            // The previously selected row can be another CNF version while a
+            // Launch Game installation still owns the shared panel.
+            if (_selection.OtherRunnersRow is { } row && !CanSelectOtherRunner(row))
+            {
+                RestoreOtherRunner(null);
+                OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+            }
             _selection.ShowOtherRunners();
             SyncPageRunnerStates();
         }
@@ -36,18 +43,9 @@ public partial class MainWindow
         // already have selected its target, such as Vodka-RDNA. Opening Vodka here would replace it.
         if (_selection.Current?.Page == RunnerPage.LaunchGame) return;
 
-        if (!_selection.TryResumeLaunchGame(CnfHoldsPage))
-        {
-            if (RuntimeVodkaProfile() is { } vodka) _selection.ShowLaunchGameCard(RunnerCard.ForProfile(vodka));
-            else ShowCnfRunner(CnfRunner.Community);
-            return;
-        }
-
-        if (_selection.Current?.Cnf != null)
-        {
-            UpdateCnfState();
-            LoadCnfSettings();
-        }
+        if (_selection.TryResumeLaunchGame(CnfHoldsPage)) return;
+        if (RuntimeVodkaProfile() is { } vodka) _selection.ShowLaunchGameCard(RunnerCard.ForProfile(vodka));
+        else if (!OpenCnfCard(CnfRunner.Community)) OpenCnfCard(CnfActive);
     }
 
     private void OpenLaunchGameCard(RunnerCard card)
@@ -71,7 +69,7 @@ public partial class MainWindow
         else
         {
             var item = _otherRunners.FirstOrDefault(candidate => SameId(candidate.Id, profile.Id));
-            if (item == null) return false;
+            if (item == null || !CanSelectOtherRunner(item)) return false;
             SelectOtherRunner(item);
             OtherRunnersNavButton.IsChecked = true;
         }
@@ -83,8 +81,8 @@ public partial class MainWindow
     {
         if (sender is not Button { Tag: string runnerId }) return;
         // CNF can block a card change while waiting for input in its console.
-        // Bring Launch Game into view first so the player can answer the prompt.
-        if (CnfHoldsPage) LaunchGameNavButton.IsChecked = true;
+        // The pending prompt can belong to a card on either runner page.
+        if (CnfHoldsPage) OpenCnfCard(CnfActive);
         if (_runnerRegistry.FindCard(runnerId) is { } card) OpenRunnerCard(card);
     }
 
@@ -124,7 +122,8 @@ public partial class MainWindow
         // For CNF, UpdateCnfState supplies the release check result when it refreshes the cards.
         // Vodka-family cards and LMB need their selection highlight updated here instead.
         if (isLaunchGame && card.Cnf == null) UpdateCnfCards();
-        if (card.Profile is { } profile) ShowProfileDetails(profile);
+        if (card.Cnf is { } runner) ShowCnfDetails(runner);
+        else if (card.Profile is { } profile) ShowProfileDetails(profile);
     }
 
     private void ShowProfileDetails(RunnerProfile profile)

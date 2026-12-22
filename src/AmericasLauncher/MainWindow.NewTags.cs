@@ -23,7 +23,7 @@ public partial class MainWindow
         foreach (var (key, badge) in _newBadges)
         {
             // A page without anything under it is opened by its own menu entry.
-            if (key is "launch" or "larp") continue;
+            if (key is "otherRunners" or "launchGame") continue;
             DependencyObject? owner = badge;
             while (owner is not null and not ButtonBase) owner = LogicalTreeHelper.GetParent(owner);
             if (owner is RadioButton page)
@@ -48,11 +48,13 @@ public partial class MainWindow
 
     private bool IsStillNew(string key) => key switch
     {
-        // Keep the original badge keys so existing profiles retain their read status.
-        "launch" => IsStillNew("larp") || _otherRunners.Any(profile => profile.IsNew),
-        "larp" => IsStillNew("vodka") || IsStillNew("vodkardna") || IsStillNew("gimzzy"),
+        "otherRunners" => _otherRunners.Any(HasNewTag),
+        "launchGame" => _runnerRegistry.LaunchGameCards.Any(card => HasNewTag(card.Profile)),
         _ => !_config.SeenNewTags.Contains(key),
     };
+
+    private bool HasNewTag(RunnerProfile? profile) =>
+        profile is { IsNew: true } && !_config.SeenNewTags.Contains(profile.NewTagKey);
 
     private void UpdateNewTags()
     {
@@ -80,19 +82,12 @@ public partial class MainWindow
     private void RunnerOpened()
     {
         if (_selection.Current is not { } card) return;
-        if (card.Page == RunnerPage.LaunchGame)
-        {
-            if (card.RunnerId == RunnerIds.VodkaRdna) Opened("vodkardna");
-            else if (card.RunnerId == RunnerIds.Vodka) Opened("vodka");
-            else if (card.Cnf == CnfRunner.Gimzzy) Opened("gimzzy");
-            return;
-        }
-
-        if (card.Profile is not { IsNew: true } runner) return;
+        var runner = card.Page == RunnerPage.OtherRunners ? _selection.OtherRunnersRow : card.Profile;
+        if (runner is not { IsNew: true }) return;
         runner.IsNew = false;
         if (OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(runner) is { } row && FindRunnerBadge(row) is { } badge)
             badge.Visibility = Visibility.Collapsed;
-        Opened("runner:" + runner.Id);
+        Opened(runner.NewTagKey);
     }
 
     private static FrameworkElement? FindRunnerBadge(DependencyObject node)
@@ -110,6 +105,6 @@ public partial class MainWindow
     private void ForgetSeenRunnerTags(IEnumerable<RunnerProfile> runners)
     {
         foreach (var runner in runners)
-            if (_config.SeenNewTags.Contains("runner:" + runner.Id)) runner.IsNew = false;
+            if (runner.IsNew && _config.SeenNewTags.Contains(runner.NewTagKey)) runner.IsNew = false;
     }
 }

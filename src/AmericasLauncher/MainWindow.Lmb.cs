@@ -20,9 +20,10 @@ public partial class MainWindow
 
     private void SelectLmbRunner()
     {
-        if (CnfHoldsPage || _lmbPanel?.IsBusy == true) LaunchGameNavButton.IsChecked = true;
+        if (CnfHoldsPage) OpenCnfCard(CnfActive);
+        else if (_lmbPanel?.IsBusy == true) LaunchGameNavButton.IsChecked = true;
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
-        if (_cnfChecking || CnfHoldsPage)
+        if (CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -347,7 +348,7 @@ public partial class MainWindow
         var selection = _argConsole switch { "x" => "X", "s" => "S", "ps5p" => "PS5P", "low8" => "LOW8", "hepc" => "HEPC", _ => LmbPanel.LmbSelection() };
         if (!LmbService.IsInstalled)
         {
-            CommandLineProblem("Larp More Better is not installed. Install it on the Larp Based page first.");
+            CommandLineProblem("Larp More Better is not installed. Install it in the launcher first.");
             return;
         }
         _argGameStarted = true;
@@ -363,7 +364,7 @@ public partial class MainWindow
     {
         if (!LmbService.IsInstalled)
         {
-            LocBox.Show("Install Larp More Better first, on the Larp Based page.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Install Larp More Better first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }

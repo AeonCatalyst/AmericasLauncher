@@ -148,9 +148,8 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
 
     /// <summary>
-    /// Other Runners uses a separate action bar for dedicated downloads and for
-    /// rows that open a variant in the shared CNF panel.
-    /// The list also contains an Add Custom Runner row, which has no definition.
+    /// Rows managed outside the generic source/build workflow. Dedicated downloads have
+    /// their own action handlers. CNF rows open the same panel as their Quick Play cards.
     /// </summary>
     [JsonIgnore] public bool IsPageRunner => RunnerRegistry.FindBuiltInDefinition(Id) is { } definition
         && definition.Page == RunnerPage.OtherRunners
@@ -159,7 +158,9 @@ public sealed class RunnerProfile : INotifyPropertyChanged
     /// <summary>Who made it, shown after the name on the Launch page ("  by ..."). Empty for most runners.</summary>
     [JsonIgnore] public string Author { get; set; } = "";
 
-    /// <summary>Shows a "New" badge beside the name on the Launch page.</summary>
+    [JsonIgnore] public string NewTagKey => "runner:" + Id;
+
+    /// <summary>Shows a "New" badge until the player opens this runner.</summary>
     [JsonPropertyName("isNew")] public bool IsNew { get; set; }
     [JsonPropertyName("gitUrl")] public string GitUrl { get; set; } = "";
     [JsonPropertyName("branch")] public string? Branch { get; set; }

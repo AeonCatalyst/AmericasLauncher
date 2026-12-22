@@ -520,7 +520,7 @@
                                     <TextBlock Style="{StaticResource NavIcon}" Margin="0" HorizontalAlignment="Left" Text="&#xE768;"/>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                                         <TextBlock Text="Launch Game" VerticalAlignment="Center"/>
-                                        <Border Tag="new:larp" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <Border Tag="new:launchGame" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                         </Border>
                                     </StackPanel>
@@ -543,7 +543,7 @@
                                 <Grid>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                                         <TextBlock Text="Other Runners" VerticalAlignment="Center"/>
-                                        <Border Tag="new:launch" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <Border Tag="new:otherRunners" Background="Transparent" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                         </Border>
                                     </StackPanel>
@@ -1740,6 +1740,8 @@
                                             <WrapPanel Margin="0,2,0,0">
                                                 <Button x:Name="CnfGitHubButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" Margin="-8,0,0,0"
                                                         FontSize="{StaticResource Type.Small}" Content="GitHub" ToolTip="https://git.gtahub.st/recklessfish/CNF-Larp/" Click="CnfGitHub_Click"/>
+                                                <Button x:Name="CnfReleasesButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0"
+                                                        FontSize="{StaticResource Type.Small}" Content="Releases page" Visibility="Collapsed" Click="CnfReleases_Click"/>
                                             </WrapPanel>
                                         </StackPanel>
                                     </Grid>

@@ -19,14 +19,14 @@ public partial class MainWindow
         new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The releases of a Custom Runner, read again after 10 minutes, after a URL change, or with <paramref name="force"/>.</summary>
-    private async Task<IReadOnlyList<GitHubReleases.Release>> CustomReleasesAsync(RunnerProfile p, bool force = false)
+    private async Task<IReadOnlyList<GitHubReleases.Release>> CustomReleasesAsync(RunnerProfile profile, bool force = false)
     {
-        if (!p.IsCustom || string.IsNullOrWhiteSpace(p.GitUrl)) return Array.Empty<GitHubReleases.Release>();
-        if (!force && _customReleases.TryGetValue(p.Id, out var cached)
-                   && cached.Url == p.GitUrl && DateTime.UtcNow - cached.At < TimeSpan.FromMinutes(10))
+        if (!profile.IsCustom || string.IsNullOrWhiteSpace(profile.GitUrl)) return Array.Empty<GitHubReleases.Release>();
+        if (!force && _customReleases.TryGetValue(profile.Id, out var cached)
+                   && cached.Url == profile.GitUrl && DateTime.UtcNow - cached.At < TimeSpan.FromMinutes(10))
             return cached.List;
-        var list = await GitHubReleases.ListAsync(p.GitUrl);
-        _customReleases[p.Id] = (p.GitUrl, DateTime.UtcNow, list);
+        var list = await GitHubReleases.ListAsync(profile);
+        _customReleases[profile.Id] = (profile.GitUrl, DateTime.UtcNow, list);
         return list;
     }
 

@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         CnfAmdFolderOverride = _config.CnfAmdFolder;
         FoxHoundFolderOverride = _config.FoxHoundFolder;
         _runnerRegistry = new RunnerRegistry(profiles);
+        _cnfReleases = new CnfReleaseChecks(CnfInstallationFor, ReadCnfReleaseAsync);
         _installationMatcher = new InstallationMatcher(_runnerRegistry);
         _profiles = _runnerRegistry.ConfiguredProfiles;
         _pageRunnerActions = CreatePageRunnerActions();
@@ -2666,8 +2667,10 @@ public partial class MainWindow : Window
                 // on disk tells us whether the runner is playable without querying Git.
                 var installed = RunnerInstalled(profile);
                 SyncCardInstallState(profile, installed);
-                VersionText.Text = IsBogdy(profile) && BogdyPackage.InstalledTag is { } tag ? $"Release: {tag}" : "";
-                SetStatus(installed ? "Installed" : "Not installed", installed ? "Status.SuccessVivid" : "Text.StatusIdle");
+                VersionText.Text = installed && IsBogdy(profile) && BogdyPackage.InstalledTag is { } tag ? $"Release: {tag}" : "";
+                if (profile.HealthState == RunnerHealthState.UpdateAvailable)
+                    ShowRunnerUpdateStatus(hasUpdate: true, needsBuild: false);
+                else SetStatus(installed ? "Installed" : "Not installed", installed ? "Status.SuccessVivid" : "Text.StatusIdle");
                 return;
             }
 

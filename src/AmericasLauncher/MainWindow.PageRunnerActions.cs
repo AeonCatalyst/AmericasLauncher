@@ -60,12 +60,9 @@ public partial class MainWindow
         foreach (var profile in _runnerRegistry.DedicatedProfiles)
         {
             var definition = profile.Definition;
-            var page = definition.Cnf is { } runner
-                ? CnfListActions(runner)
-                : DedicatedReleaseFactories[definition.Id](this);
-            // CNF has a shared configuration flow. Every other folder-based card
-            // needs its own path and ownership handlers before it can accept imports.
-            var needsFolders = definition.Cnf == null && definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder;
+            if (!definition.Offers(InstallationKind.DedicatedRelease)) continue;
+            var page = DedicatedReleaseFactories[definition.Id](this);
+            var needsFolders = definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder;
             if (needsFolders != (page.Folders != null))
                 throw new InvalidOperationException($"Folder actions do not match the definition for {definition.Id}.");
             actions.Add(definition.Id, page);
@@ -150,22 +147,6 @@ public partial class MainWindow
         PlayLabel = "▶  Play"
     };
 
-    // The CNF panel can still show a different runner. Use the row's runner for
-    // release links and update checks. Only Install, Play and Settings switch panels.
-    private PageRunnerActions CnfListActions(CnfRunner runner) => new(
-        IsInstalled: () => CnfFilesPresentIn(CnfFolderFor(runner)),
-        IsBusy: () => _cnfBusy || _cnfRunning,
-        IsRunning: () => false,
-        GetExecutablePath: () => System.IO.Path.Combine(CnfFolderFor(runner), "bin", runner == CnfRunner.Gimzzy ? "launch.ps1" : "larp.exe"),
-        GetVersionTag: () => CnfInstalledTag(runner),
-        CheckInstalledVersionAsync: _ => CheckCnfCardAsync(runner),
-        ShowStatus: _ => RunnerColorLegendText.Text = CnfDisplayName(runner),
-        Install: () => CnfSelectRunner(runner),
-        CheckForUpdates: async (_, _) => await CheckCnfListRowAsync(runner),
-        Play: (_, _) => CnfSelectRunner(runner),
-        OpenSettings: _ => CnfSelectRunner(runner),
-        OpenReleases: (_, _) => ExternalLink.Open(CnfReleasesUrl(runner)));
-
     // The main button installs a missing runner. Once installed it starts the runner,
     // and switches to Stop Game for the two processes we control, Darner and ReVIctory.
     private void InvokePageRunnerPrimaryAction(RunnerProfile profile)
@@ -181,8 +162,7 @@ public partial class MainWindow
 
     private void BeginPageRunnerInstall(RunnerProfile profile)
     {
-        // A CNF link only navigates. The destination validates paths before installing.
-        if (profile.Definition.Cnf == null && !RequireGamePaths()) return;
+        if (!RequireGamePaths()) return;
         // On first install the main button is visible. Later installs use the action
         // bar. A shortcut can select a card and request installation before WPF has
         // positioned either button. Wait for layout and recheck the selected card.

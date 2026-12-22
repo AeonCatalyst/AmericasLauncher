@@ -13,6 +13,7 @@ internal sealed class RunnerSelectionState
     private RunnerPage? _visiblePage;
     private RunnerCard? _launchGameCard;
 
+    public RunnerProfile? OtherRunnersRow { get; private set; }
     public RunnerCard? OtherRunnersCard { get; private set; }
     // Install and configure still need the same CNF folder if the user switches to Home or Settings.
     public CnfRunner LastCnf { get; private set; } = CnfRunner.Original;
@@ -45,10 +46,11 @@ internal sealed class RunnerSelectionState
         var card = profile == null ? null : RunnerCard.ForProfile(profile);
         if (card?.Page == RunnerPage.LaunchGame)
             throw new ArgumentException("Expected a profile from Other Runners.", nameof(profile));
-        if (OtherRunnersCard == card) return;
+        if (OtherRunnersRow == profile) return;
 
+        OtherRunnersRow = profile;
         OtherRunnersCard = card;
-        if (_visiblePage == RunnerPage.OtherRunners) CurrentChanged?.Invoke();
+        if (_visiblePage == RunnerPage.OtherRunners) NotifyCardChanged();
     }
 
     public void ShowOtherRunners() => ShowPage(RunnerPage.OtherRunners);
@@ -61,9 +63,8 @@ internal sealed class RunnerSelectionState
         if (Current == card) return;
 
         _launchGameCard = card;
-        if (card.Cnf is { } runner) LastCnf = runner;
         _visiblePage = RunnerPage.LaunchGame;
-        CurrentChanged?.Invoke();
+        NotifyCardChanged();
     }
 
     /// <summary>
@@ -72,7 +73,8 @@ internal sealed class RunnerSelectionState
     /// </summary>
     public bool TryResumeLaunchGame(bool cnfHoldsPage)
     {
-        if (cnfHoldsPage) ShowLaunchGameCard(RunnerCard.ForCnf(LastCnf));
+        if (cnfHoldsPage && RunnerRegistry.GetCnfDefinition(LastCnf).Page == RunnerPage.LaunchGame)
+            ShowLaunchGameCard(RunnerCard.ForCnf(LastCnf));
         else if (_launchGameCard is { IsLmb: true }) ShowLaunchGameCard(_launchGameCard);
         else return false;
         return true;
@@ -82,6 +84,13 @@ internal sealed class RunnerSelectionState
     {
         var previous = Current;
         _visiblePage = page;
-        if (Current != previous) CurrentChanged?.Invoke();
+        if (Current != previous) NotifyCardChanged();
+    }
+
+    private void NotifyCardChanged()
+    {
+        // Restoring a favourite in a hidden list must not redirect a CNF operation.
+        if (Current?.Cnf is { } runner) LastCnf = runner;
+        CurrentChanged?.Invoke();
     }
 }

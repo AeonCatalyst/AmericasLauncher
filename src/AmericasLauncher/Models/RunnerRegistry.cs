@@ -14,24 +14,22 @@ internal sealed class RunnerRegistry
     private const RunnerCapability VodkaFamilyCapabilities = DirectRuntime | ConsolePicker | ConsoleArgument | VodkaSettings
         | RequiresD3D12 | VodkaBuildTools | NvidiaProfile;
 
-    private sealed record CnfVariant(CnfRunner Variant, BuiltInRunner Runner, string Description, string? LinkNotes = null);
+    private sealed record CnfVariant(CnfRunner Variant, BuiltInRunner Runner, string Description);
 
     private static readonly Dictionary<CnfRunner, CnfVariant> CnfVariants = new CnfVariant[]
     {
-        new(CnfRunner.Original, BuiltInRunners.CnfOriginal, "The original Larp CNF build.",
-            "The original Larp CNF build. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card."),
+        new(CnfRunner.Original, BuiltInRunners.CnfOriginal, "The original Larp CNF build."),
         new(CnfRunner.Community, BuiltInRunners.CnfCommunity, "Community CNF-Larp"),
         new(CnfRunner.Amd, BuiltInRunners.CnfAmd, "Community Larp for AMD Gpu"),
-        new(CnfRunner.Gimzzy, BuiltInRunners.CnfGimzzy, "Gimzzy - Based from Larp",
-            "Gimzzy - Based Larp-CNF runner. Install, Launch Game and Game Settings are on the Larp Based page, which opens from this card.")
+        new(CnfRunner.Gimzzy, BuiltInRunners.CnfGimzzy, "Gimzzy - Based from Larp")
     }.ToDictionary(variant => variant.Variant);
 
-    private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page) =>
-        new(CnfId(runner), page, [CnfPackage], cnf: runner,
+    private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page, RunnerCapability capabilities = RunnerCapability.None) =>
+        new(CnfId(runner), page, [CnfPackage], capabilities, cnf: runner,
             existingInstallation: runner == CnfRunner.Gimzzy ? null : new(Folder, @"bin\larp.exe"));
 
-    // Default order before favourites. Moving a CNF entry between lists changes
-    // which page checks it for updates. Both lists open the same Launch Game panel.
+    // Default order on each page before favourites. Moving a CNF entry between lists changes
+    // which page checks it for updates. Both lists open the same CNF panel.
     private static readonly RunnerDefinition[] ListedDefinitions =
     [
         new(RunnerIds.Vodka, RunnerPage.LaunchGame, [GitHubRelease],
@@ -58,8 +56,8 @@ internal sealed class RunnerRegistry
         new(RunnerIds.MiniXs, RunnerPage.OtherRunners, [DedicatedRelease],
             existingInstallation: new(Folder, "MiniXS.exe")),
 
-        CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners),
-        CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners)
+        CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners, ReleasesButton),
+        CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners, ReleasesButton)
     ];
 
     private static readonly Dictionary<string, RunnerDefinition> DefinitionsById =
@@ -119,7 +117,7 @@ internal sealed class RunnerRegistry
         if (id.StartsWith(ReservedRunnerIds.LegacyCnfPrefix, StringComparison.OrdinalIgnoreCase))
             return "The cnf: prefix is reserved for older CNF shortcuts and settings.";
 
-        // CNF links on Other Runners have real profiles. The standalone CNF
+        // CNF rows on Other Runners have real profiles. The standalone CNF
         // and LMB cards on Launch Game already exist without runners.json.
         var definition = FindBuiltInDefinition(id);
         return definition == Lmb || definition is { Cnf: not null, Page: RunnerPage.LaunchGame }
@@ -146,6 +144,16 @@ internal sealed class RunnerRegistry
     public IReadOnlyList<RunnerProfile> ConfiguredProfiles { get; }
     public IReadOnlyList<RunnerProfile> DedicatedProfiles { get; }
     public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
+
+    /// <summary>
+    /// Home offers the CNF variants first, then LMB and the configured profiles in file order.
+    /// A hand-edited CNF row still uses its built-in setup, never a second profile setup.
+    /// </summary>
+    public IEnumerable<RunnerCard> QuickPlayCards =>
+        CnfVariants.Keys.Select(RunnerCard.ForCnf)
+            .Append(RunnerCard.Lmb)
+            .Concat(ConfiguredProfiles.Where(profile => !profile.IsCustom && profile.Definition.Cnf == null)
+                .Select(RunnerCard.ForProfile));
 
     public RunnerRegistry(IEnumerable<RunnerProfile> profiles)
     {
@@ -215,7 +223,8 @@ internal sealed class RunnerRegistry
             AddDefault(new RunnerProfile
             {
                 Id = entry.Id,
-                Notes = variant.LinkNotes ?? variant.Description
+                IsNew = runner == CnfRunner.Gimzzy,
+                Notes = variant.Description
             });
         }
     }

@@ -35,6 +35,13 @@ internal static class RunnerRegistryChecks
             .Concat(registry.OtherRunnerProfiles(RunnerIds.CustomSlots).Select(profile => profile.Id));
         CheckIds("runner pages", ids.Where(id => id != RunnerIds.Kovak), listed);
 
+        // The sidebar and the individual cards use the same runner IDs on both pages.
+        var launchBadges = registry.LaunchGameCards.Select(card => card.Profile)
+            .OfType<RunnerProfile>().Where(profile => profile.IsNew).Select(profile => profile.NewTagKey);
+        var otherBadges = registry.OtherRunnerProfiles([]).Where(profile => profile.IsNew).Select(profile => profile.NewTagKey);
+        CheckIds("Launch Game badges", ["runner:vodka", "runner:vodka-rdna"], launchBadges);
+        CheckIds("Other Runners badges", ["runner:minixs", "runner:cnf-gimzzy"], otherBadges);
+
         foreach (var runner in Enum.GetValues<CnfRunner>())
         {
             var id = RunnerRegistry.CnfId(runner);

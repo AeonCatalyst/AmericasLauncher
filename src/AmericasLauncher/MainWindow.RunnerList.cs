@@ -79,8 +79,8 @@ public partial class MainWindow
         try
         {
             OtherRunnersBox.ItemsSource = items;
-            _selection.RestoreOtherRunner(_otherRunners, preferredId);
-            OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard?.Profile;
+            RestoreOtherRunner(preferredId);
+            OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
         }
         finally { _rebuildingOtherRunnersList = false; }
 
@@ -99,14 +99,31 @@ public partial class MainWindow
             SelectOtherRunner(profile);
             return;
         }
-        OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard?.Profile;
+        OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+    }
+
+    // Both lists share the CNF controls. During install or configure only the
+    // owning version can use them, including after a favourite reorders the list.
+    private bool CanSelectOtherRunner(RunnerProfile profile) =>
+        profile.Definition.Cnf is not { } runner || !CnfHoldsPage || runner == CnfActive;
+
+    private void RestoreOtherRunner(string? preferredId)
+    {
+        var choices = CnfHoldsPage ? _otherRunners.Where(CanSelectOtherRunner).ToList() : _otherRunners;
+        _selection.RestoreOtherRunner(choices, preferredId);
     }
 
     private void SelectOtherRunner(RunnerProfile profile)
     {
-        if (_selection.OtherRunnersCard?.Profile == profile) return;
+        if (!CanSelectOtherRunner(profile))
+        {
+            OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
+            LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (_selection.OtherRunnersRow == profile) return;
         _selection.SelectOtherRunner(profile);
-        OtherRunnersBox.SelectedItem = _selection.OtherRunnersCard?.Profile;
+        OtherRunnersBox.SelectedItem = _selection.OtherRunnersRow;
         SaveOtherRunnerSelection();
     }
 
@@ -204,8 +221,11 @@ public partial class MainWindow
     private static bool IsFoxHound(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.FoxHound;
     private static bool IsReVIctory(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.ReVictory;
 
-    private bool RunnerInstalled(RunnerProfile profile) =>
-        profile.IsPageRunner ? GetPageRunnerActions(profile).IsInstalled() : _runners.IsInstalled(profile);
+    private bool RunnerInstalled(RunnerProfile profile)
+    {
+        if (profile.Definition.Cnf is { } runner) return CnfFilesPresentIn(CnfFolderFor(runner));
+        return profile.IsPageRunner ? GetPageRunnerActions(profile).IsInstalled() : _runners.IsInstalled(profile);
+    }
 
     /// <summary>Returns the executable path and installed tag used to detect a changed installation during a check.</summary>
     private (string Exe, string Tag) PageRunnerFiles(RunnerProfile profile)
@@ -619,11 +639,14 @@ public partial class MainWindow
             if (d is System.Windows.Controls.Primitives.ButtonBase) return;   // the star and the card's other buttons
             if (d is System.Windows.Controls.ListBoxItem { DataContext: RunnerProfile { IsAddItem: false } profile })
             {
-                var shown = profile == SelectedProfile;
+                var shown = profile == _selection.OtherRunnersRow;
                 Dispatcher.BeginInvoke(() =>
                 {
-                    // Selecting a runner built from source already checks it; the others are checked here.
-                    if (SelectedProfile == profile && (shown || profile.IsPageRunner)) ClickCheckForUpdates();
+                    // Check the clicked CNF version without locking the shared panel. A stale
+                    // response cannot replace the links for a different version selected later.
+                    if (_selection.Current?.Cnf is { } runner && profile.Definition.Cnf == runner)
+                        _ = CheckCnfCardAsync(runner, userInitiated: true);
+                    else if (SelectedProfile == profile && (shown || profile.IsPageRunner)) ClickCheckForUpdates();
                 }, System.Windows.Threading.DispatcherPriority.Background);
                 return;
             }
@@ -634,8 +657,6 @@ public partial class MainWindow
     private void ClickCheckForUpdates()
     {
         if (SelectedProfile is not { } profile) return;
-        // CNF links are checked explicitly. Selecting a row must not open the CNF panel.
-        if (profile.Definition.Cnf != null) return;
         // Release checks work before installation too. Skip them while the runner is busy.
         if (profile.IsPageRunner)
         {

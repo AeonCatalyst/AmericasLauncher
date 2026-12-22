@@ -53,7 +53,7 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                await BogdyInstallAsync(release);
+                await BogdyInstallAsync(release, releases[0].Tag);
             };
             list.Children.Add(button);
         }
@@ -63,8 +63,9 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    /// <summary>Installs the chosen release, or the newest one when none is chosen.</summary>
-    private async Task<bool> BogdyInstallAsync(BogdyPackage.Release? chosen)
+    // The version picker already has the newest release. Keep its tag separate from
+    // the chosen one so installing an older version leaves the update badge visible.
+    private async Task<bool> BogdyInstallAsync(BogdyPackage.Release? chosen, string? latestTag = null)
     {
         if (_bogdyBusy || _launchCts != null) return false;
         if (!RequireGamePaths()) return false;
@@ -80,7 +81,7 @@ public partial class MainWindow
             }
             BogdyLog($"=== Installing release {release.Tag} ===");
             await BogdyPackage.InstallAsync(release, _config.GameFolder, BogdyLog);
-            UpdateBogdyCard(release.Tag);
+            UpdateBogdyCard(RunnerService.BogdyUpdate.Read(latestTag ?? release.Tag));
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.Root}.");
             return true;
         }
@@ -104,13 +105,16 @@ public partial class MainWindow
         _bogdyBusy = true;
         try
         {
-            var latest = (await BogdyPackage.ListAsync()).FirstOrDefault();
-            UpdateBogdyCard(latest?.Tag);
-            var installed = BogdyPackage.InstalledTag;
-            if (latest == null) BogdyLog("No release with a zip was found.");
-            else if (installed == null) BogdyLog($"Latest release: {latest.Tag}. Click Install to download it.");
-            else if (installed == latest.Tag) BogdyLog($"Up to date ({installed}).");
-            else BogdyLog($"A new release is available ({installed} -> {latest.Tag}). Click Install / Update.");
+            var update = await RunnerService.CheckBogdyPackageAsync();
+            UpdateBogdyCard(update);
+            BogdyLog(update.Status switch
+            {
+                UpdateStatus.NotInstalled => "Not installed yet. Click Install.",
+                UpdateStatus.NotChecked => $"The installed version is unknown. Latest release: {update.LatestTag}. Click Install to get it.",
+                UpdateStatus.UpToDate => $"Up to date ({update.InstalledTag}).",
+                UpdateStatus.UpdateAvailable => $"A new release is available ({update.InstalledTag} -> {update.LatestTag}). Click Install / Update.",
+                _ => "No release with a zip was found."
+            });
         }
         catch (Exception ex)
         {

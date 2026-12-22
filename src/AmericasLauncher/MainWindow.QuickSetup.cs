@@ -17,12 +17,8 @@ public partial class MainWindow
     internal bool QuickSetupSaved => !string.IsNullOrWhiteSpace(_config.OneClickRunnerId);
 
     /// <summary>The welcome setup's runner buttons: the same runner as the New Setup choice, without the list.</summary>
-    internal void StartQuickSetupFromWelcome(string tag, Window owner)
-    {
-        var card = _runnerRegistry.FindCard(tag);
-        if (card?.Cnf is { } cnf) RouteNewSetup(new CnfListItem(cnf), owner);
-        else if (card?.Profile is { } profile) RouteNewSetup(profile, owner);
-    }
+    internal void StartQuickSetupFromWelcome(string tag, Window owner) =>
+        RouteNewSetup(_runnerRegistry.FindCard(tag), owner);
 
     /// <summary>The welcome setup's "Other runners" button: the New Setup list, on top of the welcome setup.</summary>
     internal void ShowNewSetupFromWelcome(Window owner) => ShowNewSetup(owner);

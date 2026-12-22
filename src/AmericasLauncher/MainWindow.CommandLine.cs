@@ -107,7 +107,7 @@ public partial class MainWindow
                 CommandLineProblem($"Could not select {CnfDisplayName(cnf)}.");
                 return;
             }
-            if (!CnfInstalled) { CommandLineProblem($"{CnfDisplayName(cnf)} is not installed. Install it on the Larp Based page first."); return; }
+            if (!CnfInstalled) { CommandLineProblem($"{CnfDisplayName(cnf)} is not installed. Install it in the launcher first."); return; }
             _argGameStarted = true;
             if (cnf == CnfRunner.Gimzzy || _argConsole == null) CnfPlay_Click(this, new RoutedEventArgs());
             else if (_argConsole == "x") CnfPlayX_Click(this, new RoutedEventArgs());

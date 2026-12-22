@@ -55,6 +55,23 @@ internal static partial class RunnerIdMigration
         _ => FromStorage(id)
     };
 
+    // SeenNewTags also holds section names. Only these three runner badges used bare keys.
+    // A prefixed key such as "runner:gimzzy" can belong to a user-defined profile.
+    private static string FromNewTag(string key)
+    {
+        const string prefix = "runner:";
+        if (key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            return prefix + FromStorage(key[prefix.Length..]);
+
+        return key switch
+        {
+            "vodka" => prefix + Vodka,
+            "vodkardna" => prefix + VodkaRdna,
+            "gimzzy" => prefix + CnfGimzzy,
+            _ => key
+        };
+    }
+
     // Mod and save pickers used display labels as keys. Keep these aliases scoped
     // to those pickers so a label cannot take over a custom profile or shortcut.
     internal static string FromLabel(string? label) => label?.ToLowerInvariant() switch
@@ -105,8 +122,7 @@ internal static partial class RunnerIdMigration
         changed |= NormalizeList(config.DismissedFirstLaunchNotices, FromStorage);
         changed |= NormalizeList(config.AddedCustomRunners, FromStorage);
         changed |= NormalizeList(config.CnfConfigurePending, FromCnfSetting);
-        changed |= NormalizeList(config.SeenNewTags, key => key.StartsWith("runner:", StringComparison.OrdinalIgnoreCase)
-            ? "runner:" + FromStorage(key["runner:".Length..]) : key);
+        changed |= NormalizeList(config.SeenNewTags, FromNewTag);
 
         changed |= NormalizeKeys(config.CustomRunnerNames);
         changed |= NormalizeKeys(config.LinkedRunners);

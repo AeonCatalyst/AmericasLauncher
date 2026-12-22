@@ -54,7 +54,8 @@ internal enum RunnerCapability
     FirstInstallPresets = 512,
     RequiresD3D12 = 1024,    // Ensure the Agility SDK is present before starting the game.
     VodkaBuildTools = 2048,  // Use the MSVC and shader compiler requirements of the Vodka sources.
-    NvidiaProfile = 4096     // The runner implements the nvprofile command.
+    NvidiaProfile = 4096,    // The runner implements the nvprofile command.
+    ReleasesButton = 8192    // Show a direct link to the release list on the CNF panel.
 }
 
 // Launch arguments and environment variables follow the executable's option format.

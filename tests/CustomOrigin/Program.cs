@@ -66,6 +66,10 @@ try
     var bogdy = new RunnerProfile { Id = "victory-bogdy" };
     RunnerService.Linked[bogdy.Id] = releaseExe;
     Check(RunnerService.LinkedExe(bogdy) == null, "A stale link disabled managed actions for Bogdy.");
+    Check(RunnerService.InstallationMethodForUpdate(bogdy) == InstallationKind.BogdyPackage &&
+        !RunnerService.InstallationMethodForUpdate(bogdy).RequiresBuild() &&
+        RunnerService.ExePath(bogdy) == BogdyPackage.ExePath,
+        "An old link or source checkout must not decide whether the Bogdy package needs an update.");
     RunnerService.Linked.Remove(bogdy.Id);
 
     slot.GitUrl = next;
@@ -88,6 +92,16 @@ try
         "Moving Vodka's saves also moved its mods.");
     RunnerService.VodkaRoot = "";
     Check(await runners.CheckForUpdateAsync(vodka) == UpdateStatus.NotInstalled, "Queried a source for uninstalled Vodka.");
+    var windowsExe = new GitHubReleases.Asset("vodka-win-x64.exe", "https://example.invalid/runner.exe", 300);
+    var archive = new GitHubReleases.Asset("vodka.ZIP", "https://example.invalid/runner.zip", 500);
+    var mixed = new[] { windowsExe, archive };
+    Check(GitHubReleases.PickAsset(mixed, "vodka", allowStandaloneExe: false) == archive,
+        "An EXE hid the ZIP for a runner that can only install archives");
+    Check(GitHubReleases.PickAsset(mixed, "vodka", allowStandaloneExe: true) == windowsExe,
+        "Custom slots should still rank both EXE and ZIP candidates");
+    Check(GitHubReleases.PickAsset([windowsExe], "vodka", allowStandaloneExe: false) == null,
+        "Vodka accepted an EXE-only release");
+
     var zip = new GitHubReleases.Asset("windows.ZIP", "https://example.invalid/windows.zip", 1);
     var standalone = new GitHubReleases.Release("v2", false, new("runner.exe", "https://example.invalid/runner.exe", 1));
     GitHubReleases.Release[] releases = [new("v3", true, zip), standalone, new("v1", false, zip)];

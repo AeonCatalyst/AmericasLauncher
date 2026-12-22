@@ -196,7 +196,7 @@ public partial class MainWindow
     }
 
     /// <summary>Finds a compatible release and pairs its full download with the matching update archive when available.</summary>
-    private static async Task<(string Tag, string Url, string? UpdateUrl)> ReadCommunityReleaseAsync(CnfRunner runner, string platform)
+    private static async Task<CnfRelease> ReadCommunityReleaseAsync(CnfRunner runner, string platform)
     {
         var releases = await GetCommunityApiAsync(runner, "releases?per_page=30");
         var (release, url) = SelectCommunityRelease(releases, runner, platform);
@@ -204,7 +204,7 @@ public partial class MainWindow
         if (tag.Length == 0) throw new InvalidOperationException("the latest release has no tag.");
 
         var updateUrl = runner == CnfRunner.Community ? CommunityUpdateUrl(release, url) : null;
-        return (tag, url, updateUrl);
+        return new CnfRelease(tag, url, updateUrl);
     }
 
     /// <summary>Releases arrive newest first. Use a prerelease only if no stable build matches the platform.</summary>

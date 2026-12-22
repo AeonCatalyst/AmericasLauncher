@@ -14,6 +14,7 @@ if (shipped.Any(profile => string.IsNullOrWhiteSpace(profile.Name) || profile.Di
     throw new Exception("Missing profile metadata or catalog title.");
 
 RunnerRegistryChecks.Run(shipped);
+await RunnerUpdateChecks.RunAsync();
 
 var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
 try

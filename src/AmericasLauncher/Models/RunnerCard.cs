@@ -10,9 +10,7 @@ internal sealed record RunnerCard
 {
     public RunnerDefinition Definition { get; }
 
-    // Definition.Page places the row in a list. A CNF link shows its profile there,
-    // then opens the full panel on Launch Game with the very same definition and ID.
-    public RunnerPage Page => Cnf != null ? RunnerPage.LaunchGame : Definition.Page;
+    public RunnerPage Page => Definition.Page;
     public string RunnerId => Profile?.Id ?? Definition.Id;
     public string Title => Profile?.DisplayName ?? BuiltInRunners.TitleFor(Definition.Id);
 
@@ -22,9 +20,7 @@ internal sealed record RunnerCard
 
     public RunnerProfile? Profile { get; }
 
-    // Selecting a CNF link in Other Runners only shows its profile. Opening the
-    // actual panel selects the version and changes the active CNF folder.
-    public CnfRunner? Cnf => Profile == null ? Definition.Cnf : null;
+    public CnfRunner? Cnf => Definition.Cnf;
     public bool IsLmb => Definition == RunnerRegistry.Lmb;
     public bool IsLaunchGameProfile => Page == RunnerPage.LaunchGame && Profile != null;
 
@@ -34,7 +30,10 @@ internal sealed record RunnerCard
         Profile = profile;
     }
 
-    public static RunnerCard ForProfile(RunnerProfile profile) => new(profile.Definition, profile);
+    // Original CNF and Gimzzy have list rows in Other Runners. Selecting a row
+    // opens the same CNF panel as Quick Play, with no generic profile actions.
+    public static RunnerCard ForProfile(RunnerProfile profile) =>
+        profile.Definition.Cnf is { } runner ? ForCnf(runner) : new(profile.Definition, profile);
     public static RunnerCard ForCnf(CnfRunner runner) => new(RunnerRegistry.GetCnfDefinition(runner));
 
     public static RunnerCard Lmb { get; } = new(RunnerRegistry.Lmb);

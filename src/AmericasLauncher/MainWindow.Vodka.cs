@@ -223,7 +223,7 @@ public partial class MainWindow
             IReadOnlyList<GitHubReleases.Release> releases;
             try
             {
-                releases = await GitHubReleases.ListAsync(profile.GitUrl);
+                releases = await GitHubReleases.ListAsync(profile);
             }
             catch (Exception ex)
             {
@@ -385,7 +385,7 @@ public partial class MainWindow
         IReadOnlyList<GitHubReleases.Release> releases;
         try
         {
-            releases = await GitHubReleases.ListAsync(profile.GitUrl);
+            releases = await GitHubReleases.ListAsync(profile);
         }
         catch (Exception ex)
         {

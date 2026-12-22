@@ -120,12 +120,24 @@ static void CheckRegistry()
     {
         var row = registry.FindCnfListRow(runner) ?? throw new Exception("Missing CNF row.");
         var card = RunnerCard.ForProfile(row);
-        Check(card.Page == RunnerPage.OtherRunners && card.Cnf == null && row.Definition.Cnf == runner,
-            "Selecting a CNF row should not open its panel.");
+        Check(card.Page == RunnerPage.OtherRunners && card.Cnf == runner && card.Profile == null,
+            "A CNF row must open its own panel in Other Runners.");
+        Check(card == RunnerCard.ForCnf(runner), "Quick Play and the list opened different CNF panels.");
         Check(card.EmbeddedLogKey == RunnerRegistry.CnfId(runner) && registry.FindCard(row.Id)?.Cnf == runner,
             "The CNF row and its shortcut must use the same runner and log.");
     }
     Check(registry.FindCnfListRow(CnfRunner.Amd) == null, "AMD already has a card on Launch Game.");
+
+    var edited = new RunnerRegistry([Profile("cnf-original"), Profile("CNF-GIMZZY"), darner, custom, userProfile]);
+    var choices = edited.QuickPlayCards.ToArray();
+    Check(choices.Select(card => card.RunnerId).SequenceEqual(
+        ["cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy", "lmb", "darner", "hand-edited"]),
+        "New Setup duplicated a CNF row, changed order or exposed a custom slot.");
+    Check(choices.Take(4).All(card => card.Cnf != null && card.Profile == null),
+        "An edited CNF row opened a generic profile setup.");
+    foreach (var runner in Enum.GetValues<CnfRunner>())
+        Check(RunnerRegistry.GetCnfDefinition(runner).Supports(RunnerCapability.ReleasesButton)
+            == (runner is CnfRunner.Original or CnfRunner.Gimzzy), "Unexpected CNF release button.");
 
     var customCard = RunnerCard.ForProfile(custom);
     custom.SetCustomName("Edited name");
@@ -202,17 +214,14 @@ static void CheckRunnerLists()
         ["sandbar", "hand-edited", "darner", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
         "Other Runners lost a profile, included an unused slot or changed the order of the added slots.");
 
-    // A CNF link opens its panel on Launch Game. Only the list that displays the
-    // row may include that installation in Check for all updates.
+    // A shortcut must open the panel in the same list that checks this variant for updates.
     foreach (var runner in Enum.GetValues<CnfRunner>())
     {
-        var row = launch.Concat(other).Single(card => card.Definition.Cnf == runner);
+        var row = launch.Concat(other).Single(card => card.Cnf == runner);
         var panel = registry.FindCard(row.RunnerId);
-        Check(panel?.Cnf == runner && panel.Page == RunnerPage.LaunchGame, "Incorrect CNF panel for " + runner);
-        Check(row.RunnerId == panel!.RunnerId && row.Definition == panel.Definition && row.EmbeddedLogKey == panel.EmbeddedLogKey,
-            "The panel, list and console disagree for " + runner);
-        Check(row.Page == RunnerPage.LaunchGame ? row == panel : row.Profile == registry.FindCnfListRow(runner),
-            "Wrong list for " + runner);
+        var expectedPage = runner is CnfRunner.Original or CnfRunner.Gimzzy ? RunnerPage.OtherRunners : RunnerPage.LaunchGame;
+        Check(row == panel && row.Page == expectedPage, "Incorrect CNF panel for " + runner);
+        Check(row.EmbeddedLogKey == RunnerRegistry.CnfId(runner), "Incorrect CNF log for " + runner);
         Check(RunnerRegistry.CnfFromId(row.RunnerId.ToUpperInvariant()) == runner,
             "The shortcut depends on case or list placement for " + runner);
     }
@@ -303,6 +312,35 @@ static void CheckNavigation()
         "Unexpected transitions: " + string.Join(", ", seen));
 }
 
+static void CheckCnfNavigation()
+{
+    var state = new RunnerSelectionState();
+    var registry = new RunnerRegistry([]);
+    var original = registry.FindCnfListRow(CnfRunner.Original)!;
+    var gimzzy = registry.FindCnfListRow(CnfRunner.Gimzzy)!;
+    state.ShowLaunchGameCard(RunnerCard.ForCnf(CnfRunner.Amd));
+    state.RestoreOtherRunner([gimzzy, original], original.Id);
+    Check(state.LastCnf == CnfRunner.Amd, "A hidden favourite changed the active CNF folder.");
+
+    var changes = new List<CnfRunner?>();
+    state.CurrentChanged += () => changes.Add(state.Current?.Cnf);
+    state.ShowOtherRunners();
+    Check(state.LastCnf == CnfRunner.Original && state.Current?.EmbeddedLogKey == original.Id,
+        "Opening Other Runners did not activate the selected CNF folder and console.");
+    state.SelectOtherRunner(gimzzy);
+    state.RestoreOtherRunner([original, gimzzy], gimzzy.Id);
+    Check(state.Current?.Page == RunnerPage.OtherRunners && state.LastCnf == CnfRunner.Gimzzy,
+        "Gimzzy opened on the wrong page or kept the previous folder.");
+    state.LeaveRunnerPages();
+    Check(!state.TryResumeLaunchGame(true), "A pending Gimzzy prompt moved to Launch Game.");
+    state.ShowOtherRunners();
+    Check(state.Current?.EmbeddedLogKey == gimzzy.Id && state.OtherRunnersRow == gimzzy,
+        "Returning from Home lost the Gimzzy row or its console.");
+    Check(changes.SequenceEqual([CnfRunner.Original, CnfRunner.Gimzzy, null, CnfRunner.Gimzzy]),
+        "Restoring the same row reset the CNF panel.");
+    Reject(() => state.ShowLaunchGameCard(RunnerCard.ForCnf(CnfRunner.Original)));
+}
+
 static void CheckResume()
 {
     var state = new RunnerSelectionState();
@@ -340,6 +378,7 @@ CheckRunnerLists();
 CheckInstallMethods();
 CheckConsoleSelection();
 CheckNavigation();
+CheckCnfNavigation();
 CheckResume();
 CheckInvalidSelection();
 Console.WriteLine("Runner selection checks passed.");

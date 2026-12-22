@@ -11,7 +11,7 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Launch Game groups Original CNF, Larpcity, Larp-AMD and Gimzzy in one panel. Each version
+/// Launch Game and Other Runners share one CNF panel. Each version
 /// has its own installation folder, release tag and console history. After extraction the launcher
 /// runs bin\configure.ps1 when present. Play starts series-s.cmd or series-x.cmd, or play.cmd for Gimzzy.
 /// </summary>
@@ -63,9 +63,9 @@ public partial class MainWindow
     private CnfRunner? _cnfPlaying;
 
     /// <summary>
-    /// A check, install or configure step reads the folder and tag through CnfActive. Switching CNF
-    /// versions mid-operation could send the next step to a different folder. Users can still visit Home.
-    /// Once a game starts, _cnfPlaying identifies its version and other cards can be browsed again.
+    /// Install and configure read the folder through CnfActive and may wait for console input.
+    /// Release checks capture their own target and never hold the panel. Once a game starts,
+    /// _cnfPlaying identifies its version and other cards can be browsed again.
     /// </summary>
     private bool CnfHoldsPage => _cnfBusy || (_cnfRunning && _cnfPlaying == null);
     private bool _cnfConfiguring;
@@ -73,10 +73,7 @@ public partial class MainWindow
     private string? _cnfNote;
     /// <summary>True when the last CNF request failed at the connection level (its site is unreachable).</summary>
     private bool _cnfUnreachable;
-    private string? _cnfLatestTag;
-    private string? _cnfLatestUrl;
-    /// <summary>The UPDATE zip of the newest Community CNF-Larp release, null when it has none.</summary>
-    private string? _cnfLatestUpdateUrl;
+    private readonly CnfReleaseChecks _cnfReleases;
     private Action<string>? _cnfSend;
     private CancellationTokenSource? _cnfCts;
 
@@ -160,6 +157,7 @@ public partial class MainWindow
 
     private void SetCnfTag(CnfRunner runner, string value)
     {
+        _cnfReleases.Invalidate(runner);
         if (runner == CnfRunner.Community) _config.CnfCommunityTag = value;
         else if (runner == CnfRunner.Amd) _config.CnfAmdTag = value;
         else if (runner == CnfRunner.Gimzzy) _config.CnfGimzzyTag = value;
@@ -179,33 +177,6 @@ public partial class MainWindow
     // Installed means the game files are there. A saved tag or an existing (mods) folder alone does not count: both stay
     // behind after the files are deleted.
     private bool CnfInstalled => CnfFilesPresent;
-
-    /// <summary>
-    /// True when the release tag <paramref name="candidate"/> is newer than <paramref name="current"/>.
-    /// A stable tag beats a prerelease with the same numbers (v1.2.4 is newer than v1.2.4-rc.1).
-    /// </summary>
-    private static bool CnfIsNewerTag(string candidate, string current)
-    {
-        if (LarpAmdBuild.IsNewer(candidate, current) is { } newer) return newer;
-        static (int[] Parts, bool Pre)? Parse(string tag)
-        {
-            var m = System.Text.RegularExpressions.Regex.Match(tag, @"^[vV]?(\d+(?:\.\d+)*)(.*)$");
-            if (!m.Success) return null;
-            var parts = m.Groups[1].Value.Split('.').Select(x => int.TryParse(x, out var n) ? n : 0).ToArray();
-            return (parts, m.Groups[2].Value.Length > 0);
-        }
-        var a = Parse(candidate);
-        var b = Parse(current);
-        if (a is null || b is null) return !string.Equals(candidate, current, StringComparison.OrdinalIgnoreCase);
-        var len = Math.Max(a.Value.Parts.Length, b.Value.Parts.Length);
-        for (var i = 0; i < len; i++)
-        {
-            var x = i < a.Value.Parts.Length ? a.Value.Parts[i] : 0;
-            var y = i < b.Value.Parts.Length ? b.Value.Parts[i] : 0;
-            if (x != y) return x > y;
-        }
-        return !a.Value.Pre && b.Value.Pre;
-    }
 
     private void UpdateCnfState()
     {
@@ -237,7 +208,8 @@ public partial class MainWindow
             }
         }
         var installed = CnfInstalled;
-        var hasUpdate = _cnfLatestTag != null && installed && !string.IsNullOrEmpty(CnfActiveTag) && CnfIsNewerTag(_cnfLatestTag, CnfActiveTag);
+        var latest = _cnfReleases.Latest(CnfActive);
+        var hasUpdate = installed && latest?.CompareWith(CnfActiveTag) == UpdateStatus.UpdateAvailable;
 
         var mismatch = !_cnfBusy && !_cnfRunning ? CommunityPlatformWarning() : null;
         var runsHere = _cnfRunning && (_cnfPlaying == null || _cnfPlaying == CnfActive);
@@ -246,10 +218,14 @@ public partial class MainWindow
         else if (mismatch != null) CnfStatusText.Text = mismatch;
         else if (_cnfBusy) CnfStatusText.Text = "Working...";
         else if (runsHere) CnfStatusText.Text = "Running...";
+        else if (_cnfReleases.IsChecking(CnfActive)) CnfStatusText.Text = "Checking for updates...";
+        else if (!installed && latest != null) CnfStatusText.Text = $"Latest release: {latest.Tag}. Click Install to download it.";
         else if (!installed) CnfStatusText.Text = "Not installed yet. Click Install.";
-        else if (hasUpdate) CnfStatusText.Text = $"Installed: {CnfActiveTag}. Update available: {_cnfLatestTag}.";
-        else if (string.IsNullOrEmpty(CnfActiveTag)) CnfStatusText.Text = "Installed (manual install).";
-        else CnfStatusText.Text = $"Installed: {CnfActiveTag}" + (_cnfLatestTag == null ? "" : " (up to date).");
+        else if (hasUpdate && latest != null) CnfStatusText.Text = $"Installed: {CnfActiveTag}. Update available: {latest.Tag}.";
+        else if (!RunnerUpdateCheck.HasKnownTag(CnfActiveTag)) CnfStatusText.Text = "Installed (manual install).";
+        else if (latest != null && !string.Equals(latest.Tag, CnfActiveTag, StringComparison.OrdinalIgnoreCase))
+            CnfStatusText.Text = $"Up to date. Installed {CnfActiveTag} is newer than the stable release {latest.Tag}.";
+        else CnfStatusText.Text = $"Installed: {CnfActiveTag}" + (latest == null ? "" : " (up to date).");
 
         // The pill above the name: a short state, its colour in the dot (as on Launch); the line above keeps the detail.
         var (pill, dot) = runsHere ? ("Running...", "Accent.Light")
@@ -264,6 +240,8 @@ public partial class MainWindow
 
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         if (CnfGitHubButton != null) CnfGitHubButton.ToolTip = CnfRepositoryUrl(CnfActive);
+        CnfReleasesButton.Visibility = RunnerRegistry.GetCnfDefinition(CnfActive).Supports(RunnerCapability.ReleasesButton)
+            ? Visibility.Visible : Visibility.Collapsed;
         // Larpcity keeps the same two actions under the names Select Version (+ Pre-Release) and Stable Last.
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
@@ -316,85 +294,42 @@ public partial class MainWindow
     }
 
     /// <summary>Reads the release tag and download links without changing the active CNF panel.</summary>
-    private static async Task<(string Tag, string Url, string? UpdateUrl)> ReadCnfReleaseAsync(CnfRunner runner, string platform)
+    private static async Task<CnfRelease> ReadCnfReleaseAsync(CnfRunner runner, string platform)
     {
         if (runner != CnfRunner.Original) return await ReadCommunityReleaseAsync(runner, platform);
         var release = await GetCnfApiAsync("releases/latest");
         var tag = JsonText(release, "tag_name");
         var url = CnfAssetUrl(release);
         if (tag.Length == 0 || url.Length == 0) throw new InvalidOperationException($"the newest release has no {CnfZipName}.");
-        return (tag, url, null);
+        return new CnfRelease(tag, url, null);
     }
 
-    private readonly Dictionary<CnfRunner, (string Platform, string Tag)> _cnfReleases = new();
-    /// <summary>Identifies the platform used for release selection. Only Larpcity has a selectable platform.</summary>
-    private string CnfPlatformFor(CnfRunner runner) => runner == CnfRunner.Community ? SelectedCommunityPlatform : "";
-
-    /// <summary>Loads the active runner's release for installation and records its tag for later card refreshes.</summary>
-    private async Task<bool> CnfFetchLatestAsync()
+    private CnfInstallation CnfInstallationFor(CnfRunner runner)
     {
-        try
-        {
-            var platform = CnfPlatformFor(CnfActive);
-            (_cnfLatestTag, _cnfLatestUrl, _cnfLatestUpdateUrl) = await ReadCnfReleaseAsync(CnfActive, platform);
-            _cnfReleases[CnfActive] = (platform, _cnfLatestTag);
-            _cnfUnreachable = false;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            _cnfLatestTag = _cnfLatestUrl = _cnfLatestUpdateUrl = null;
-            _cnfUnreachable = IsNetworkError(ex);
-            _cnfNote = CnfIsCommunity
-                ? CnfReadError("Could not read the community releases", ex, CommunityApiFor(CnfActive))
-                : CnfReadError("Could not read the CNF release page", ex);
-            return false;
-        }
+        var folder = CnfFolderFor(runner);
+        var platform = runner == CnfRunner.Community ? SelectedCommunityPlatform : "";
+        return new CnfInstallation(folder, platform, CnfInstalledTag(runner), CnfFilesPresentIn(folder));
+    }
+
+    private void ShowCnfCheckError(CnfRunner runner, Exception ex)
+    {
+        _cnfUnreachable = IsNetworkError(ex);
+        _cnfNote = runner == CnfRunner.Original
+            ? CnfReadError("Could not read the CNF release page", ex)
+            : CnfReadError("Could not read the community releases", ex, CommunityApiFor(runner));
     }
 
     private async void CnfCheck_Click(object sender, RoutedEventArgs e)
     {
-        if (_cnfBusy || _cnfRunning) return;
-        _cnfBusy = _cnfChecking = true;
-        _cnfNote = "Checking for updates...";
-        UpdateCnfState();
-        try
-        {
-            if (await CnfFetchLatestAsync())
-                _cnfNote = CommunityPlatformWarning() != null ? null
-                    : string.IsNullOrEmpty(CnfActiveTag) ? $"Latest release: {_cnfLatestTag}. Click Install to download it."
-                    : string.Equals(_cnfLatestTag, CnfActiveTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date ({_cnfLatestTag})."
-                    : !CnfIsNewerTag(_cnfLatestTag!, CnfActiveTag) ? $"Up to date. Installed {CnfActiveTag} is newer than the stable release {_cnfLatestTag}."
-                    : $"A new release is available ({CnfActiveTag} -> {_cnfLatestTag}). Click Install to update.";
-        }
-        finally
-        {
-            _cnfBusy = _cnfChecking = false;
-            UpdateCnfState();
-            var next = _cnfAfterCheck;
-            _cnfAfterCheck = null;
-            // A delayed click must not pull the user back from Home or Other Runners when the check ends.
-            if (_selection.Current?.Page == RunnerPage.LaunchGame) next?.Invoke();
-        }
+        if (_selection.Current?.Cnf is { } runner) await CheckCnfCardAsync(runner, userInitiated: true);
     }
 
     private const int DoubleClickMs = 500;
     private (CnfRunner Runner, long At) _cnfLastClick;
-    private bool _cnfChecking;
-    private Action? _cnfAfterCheck;
 
-    /// <summary>
-    /// Open Vodka, Vodka-RDNA or Bogdy in the shared profile panel. Clicking the same card
-    /// checks for updates. During a CNF release check only the latest requested card is queued.
-    /// </summary>
+    /// <summary>Open a profile on Launch Game. Clicking the selected card checks it for updates.</summary>
     private void OpenLaunchGameProfile(RunnerCard card)
     {
-        _cnfAfterCheck = null;
-        if (_cnfChecking)
-        {
-            _cnfAfterCheck = () => OpenLaunchGameProfile(card);
-            return;
-        }
         if (_selection.Current == card)
         {
             ClickCheckForUpdates();
@@ -435,12 +370,13 @@ public partial class MainWindow
         _configService.Save(_config);
         // One release tag can have several incompatible FULL and UPDATE packages.
         // Neither the earlier check result nor its URLs apply to the new choice.
-        _cnfLatestTag = _cnfLatestUrl = _cnfLatestUpdateUrl = _cnfNote = null;
+        _cnfReleases.Invalidate(CnfRunner.Community);
+        _cnfNote = null;
         _cnfUnreachable = false;
         UpdateCnfState();
     }
 
-    /// <summary>Refresh selection and installation badges, including CNF links in Other Runners.</summary>
+    /// <summary>Refresh selection and installation badges, including CNF rows in Other Runners.</summary>
     private void UpdateCnfCards()
     {
         foreach (var card in _runnerRegistry.LaunchGameCards)
@@ -466,23 +402,14 @@ public partial class MainWindow
         if (_runnerRegistry.FindCnfListRow(runner) is { } row)
         {
             RefreshPageCardState(row);
-            // A check on the CNF panel also disables the actions in Other Runners.
-            if (SelectedProfile == row) UpdatePageRunnerUi();
             return;
         }
         var installed = CnfFilesPresentIn(CnfFolderFor(runner));
         SetCardStatus(RunnerRegistry.GetCnfDefinition(runner).Id, installed, installed && HasCnfUpdate(runner));
     }
 
-    /// <summary>Compares the installed tag with a cached release only when the selected platform still matches.</summary>
-    private bool HasCnfUpdate(CnfRunner runner)
-    {
-        if (!_cnfReleases.TryGetValue(runner, out var release)) return false;
-        if (release.Platform != CnfPlatformFor(runner)) return false;
-
-        var installedTag = CnfInstalledTag(runner);
-        return RunnerUpdateCheck.HasKnownTag(installedTag) && CnfIsNewerTag(release.Tag, installedTag);
-    }
+    private bool HasCnfUpdate(CnfRunner runner) =>
+        _cnfReleases.Latest(runner)?.CompareWith(CnfInstalledTag(runner)) == UpdateStatus.UpdateAvailable;
 
     private void SetCardStatus(string id, bool installed, bool hasUpdate)
     {
@@ -492,19 +419,26 @@ public partial class MainWindow
 
     private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
 
-    /// <summary>
-    /// Shows the given version on the right: its state, actions, notices, settings and log all work on its folder from now on.
-    /// Remember the CNF version independently of the default card on Launch Game.
-    /// </summary>
-    private void ShowCnfRunner(CnfRunner runner, bool clearUpdateUrl = true)
+    // Row clicks, shortcuts and Quick Play all select the card on its own page.
+    // The selection change opens the panel, including for a restored favourite.
+    private bool OpenCnfCard(CnfRunner runner)
     {
-        if (_selection.Current?.Cnf != runner) RevealBannerText(CnfBannerText);
+        if (CnfHoldsPage && CnfActive != runner) return false;
+        if (_runnerRegistry.FindCnfListRow(runner) is { } row) return TryShowRunnerProfile(row);
+        if (!HideLmbPanel()) return false;
         OpenLaunchGameCard(RunnerCard.ForCnf(runner));
-        _cnfNote = null;
-        _cnfUnreachable = false;
-        _cnfLatestTag = null;
-        _cnfLatestUrl = null;
-        if (clearUpdateUrl) _cnfLatestUpdateUrl = null;
+        return true;
+    }
+
+    private void ShowCnfDetails(CnfRunner runner)
+    {
+        // Keep the configure prompt when returning from Home. Release details belong to the runner.
+        if (!CnfHoldsPage)
+        {
+            RevealBannerText(CnfBannerText);
+            _cnfNote = null;
+            _cnfUnreachable = false;
+        }
         CnfBannerName.Text = Localizer.T(CnfDisplayName(runner));
         CnfHeaderDescription.Text = Localizer.T(runner switch
         {
@@ -525,21 +459,14 @@ public partial class MainWindow
 
     /// <summary>
     /// Quick Play, shortcuts and install discovery need the exact CNF version they requested.
-    /// If another CNF version is busy, show its pending operation and return false. A busy LMB
-    /// panel also blocks the switch. In both cases the caller must stop before issuing commands.
+    /// If another CNF version is busy, show its pending operation and return false.
+    /// On Launch Game, a busy LMB panel also blocks the switch.
     /// </summary>
     private bool TryOpenCnfCard(CnfRunner runner)
     {
-        if (!HideLmbPanel()) return false;
-        if (!CnfHoldsPage)
-        {
-            ShowCnfRunner(runner, clearUpdateUrl: false);
-            return true;
-        }
+        if (!CnfHoldsPage || CnfActive == runner) return OpenCnfCard(runner);
 
-        // Returning to a busy version must preserve its release information and any pending prompt.
-        LaunchGameNavButton.IsChecked = true;
-        if (CnfActive == runner) return true;
+        OpenCnfCard(CnfActive);
         LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
@@ -550,30 +477,22 @@ public partial class MainWindow
     /// </summary>
     private void CnfSelectRunner(CnfRunner runner)
     {
-        if (!HideLmbPanel()) return;
         // Every click on a card checks that runner for updates, also when it is the one already shown.
         // The second click of a double-click is not another request.
         var now = Environment.TickCount64;
         var repeated = _cnfLastClick.Runner == runner && now - _cnfLastClick.At < DoubleClickMs;
         _cnfLastClick = (runner, now);
-        _cnfAfterCheck = null;
-        // Settings in Other Runners can request a different CNF version during a check.
-        // Show the panel now so the pending switch is cancelled only if the user leaves it.
-        if (_cnfChecking) LaunchGameNavButton.IsChecked = true;
         if (_selection.Current?.Cnf == runner)
         {
-            if (!repeated) CnfCheck_Click(this, new RoutedEventArgs());
+            if (!repeated) _ = CheckCnfCardAsync(runner, userInitiated: true);
             return;
         }
-        // A check takes a moment: the click is carried out when it ends.
-        if (_cnfChecking) { _cnfAfterCheck = () => CnfSelectRunner(runner); return; }
         if (CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        ShowCnfRunner(runner);
-        CnfCheck_Click(this, new RoutedEventArgs());
+        if (OpenCnfCard(runner)) _ = CheckCnfCardAsync(runner, userInitiated: true);
     }
 
     // The card opens settings for CnfActive. SessionSettings_Click passes the running game's version.
@@ -647,6 +566,7 @@ public partial class MainWindow
     /// </summary>
     private void CnfSetFolder(CnfRunner runner, string folder)
     {
+        _cnfReleases.Invalidate(runner);
         var value = string.Equals(folder.TrimEnd('\\'), CnfDefaultFolderOf(runner).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? "" : folder;
         switch (runner)
         {
@@ -849,6 +769,9 @@ public partial class MainWindow
         CnfSetFolder(runner, target);
     }
 
+    private void CnfReleases_Click(object sender, RoutedEventArgs e) =>
+        ExternalLink.Open(CnfReleasesUrl(CnfActive));
+
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>
         AmericasLauncher.Services.ExternalLink.Open(CnfRepositoryUrl(CnfActive));
 
@@ -863,32 +786,34 @@ public partial class MainWindow
         CnfInstallMenu.IsOpen = false;
         if (_cnfBusy || _cnfRunning) return;
         var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfActive));
-        if (_cnfLatestTag == null || _cnfLatestUrl == null)
+        // Once installation starts, keep the target fixed through both lookup and download.
+        var runner = CnfActive;
+        _cnfBusy = true;
+        _cnfNote = "Checking for updates...";
+        UpdateCnfState();
+        CnfRelease? release = null;
+        try
         {
-            // Busy while the release is looked up: no other version can be shown until the answer is back, so the
-            // release that is found is installed into the version it was asked for.
-            _cnfBusy = true;
-            _cnfNote = "Checking for updates...";
-            UpdateCnfState();
-            bool found;
-            try { found = await CnfFetchLatestAsync(); }
-            finally { _cnfBusy = false; }
-            if (!found)
-            {
-                _quickSetupCnf = null;   // nothing was installed, so no setup waits on a later install
-                UpdateCnfState();
-                return;
-            }
+            release = await _cnfReleases.ForInstallAsync(runner);
             _cnfNote = null;
+            _cnfUnreachable = false;
         }
+        catch (Exception ex) { ShowCnfCheckError(runner, ex); }
+        finally { _cnfBusy = false; }
+        if (release == null)
+        {
+            _quickSetupCnf = null;
+            UpdateCnfState();
+            return;
+        }
+
         // Only an existing installation for this platform can take its smaller UPDATE package.
-        var tag = _cnfLatestTag!;
-        var fullUrl = _cnfLatestUrl!;
-        if (CnfActive == CnfRunner.Community && _cnfLatestUpdateUrl != null && CommunityCanUpdate(CnfFolderPath, SelectedCommunityPlatform))
+        var (tag, fullUrl, updateUrl) = release;
+        if (runner == CnfRunner.Community && updateUrl != null && CommunityCanUpdate(CnfFolderPath, SelectedCommunityPlatform))
         {
             log($"Updating to {tag} with the UPDATE zip. The files it does not carry are kept.");
             var setup = _quickSetupCnf;
-            if (await CnfInstallAsync(tag, _cnfLatestUpdateUrl)) return;
+            if (await CnfInstallAsync(tag, updateUrl)) return;
             if (_cnfBusy || _cnfRunning || _cnfRecoveryRequired || _cnfKeptFiles) return;
             _quickSetupCnf = setup;
             log($"The UPDATE zip could not be installed ({_cnfNote}). Installing the FULL zip instead.");
@@ -966,8 +891,6 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                // Choosing an older build must never pair its tag with a previously checked stable URL.
-                _cnfLatestTag = _cnfLatestUrl = _cnfLatestUpdateUrl = null;
                 await CnfInstallAsync(tag, url);
             };
             stack.Children.Add(button);
@@ -1035,6 +958,7 @@ public partial class MainWindow
         var gimzzy = CnfActive == CnfRunner.Gimzzy;
         var dir = CnfFolderPath;
         var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfActive));
+        _cnfReleases.Invalidate(CnfActive);
         _cnfBusy = true;
         _cnfNote = "Downloading larp.zip...";
         UpdateCnfState();
