@@ -31,6 +31,7 @@
     <InternalsVisibleTo Include="FolderTransferChecks" />
     <InternalsVisibleTo Include="SharedSavesChecks" />
     <InternalsVisibleTo Include="DownloadCheckChecks" />
+    <InternalsVisibleTo Include="CustomShadersChecks" />
     <Content Include="Data\runners.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
