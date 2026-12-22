@@ -219,7 +219,7 @@
   {
     "id": "vodka-rdna",
     "name": "Vodka-RDNA",
-    "gitUrl": "https://github.com/VGLALALA/vodka-rdna",
+    "gitUrl": "https://git.gtahub.st/github/VGLALALA--vodka-rdna",
     "dependencies": [
       {
         "name": "Git",
