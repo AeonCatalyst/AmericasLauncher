@@ -60,7 +60,7 @@ public static class VodkaSource
         {
             // Gitea marks no release as Latest: the newest stable one is the answer.
             var tags = await GiteaTagsAsync(gitea, ct);
-            return tags.FirstOrDefault(t => !t.Prerelease)?.Tag ?? tags.FirstOrDefault()?.Tag;
+            return tags.FirstOrDefault(t => !t.PreRelease)?.Tag ?? tags.FirstOrDefault()?.Tag;
         }
         if (repo == null) return (await GitTagsAsync(gitUrl, ct)).FirstOrDefault();
         // Only the tag is needed, and the release page's own link gives it without spending one of the API's 60
