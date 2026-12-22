@@ -277,10 +277,13 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>True when a shared saves record exists, or cannot be read: the saves folder must not move then.</summary>
+    /// <summary>
+    /// True while shared saves are on or busy, or when the record cannot be read: the saves folder must not move then.
+    /// A record left behind after shared saves were turned off does not count.
+    /// </summary>
     private bool SharedSavesMayBeRecorded()
     {
-        try { return _sharedSaves.Read() != null; }
+        try { return _sharedSaves.Read() is { } state && (state.Enabled || state.Busy); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { return true; }
     }
 
