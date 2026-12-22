@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private bool _bogdyBusy;
-    private void BogdyLog(string message) => _runnerLogs.Get("victory-bogdy").Write(message);
+    private void BogdyLog(string message) => _runnerLogs.Get(RunnerIds.Bogdy).Write(message);
 
     /// <summary>Install / Update: downloads the newest v-release and unpacks it into the VIctoryBogdy folder.</summary>
     private async void BogdyInstallLast_Click(object sender, RoutedEventArgs e)
@@ -33,7 +33,7 @@ public partial class MainWindow
         }
         if (releases.Count == 0)
         {
-            LocBox.Show("No release with a zip was found on the release page.", "VIctory - Bogdy", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No release with a zip was found on the release page.", BuiltInRunners.Bogdy.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var installed = BogdyPackage.InstalledTag;

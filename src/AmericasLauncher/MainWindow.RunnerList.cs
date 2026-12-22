@@ -18,9 +18,6 @@ public partial class MainWindow
     private readonly List<RunnerProfile> _otherRunners = new();
     private bool _rebuildingOtherRunnersList;
 
-    /// <summary>Custom runner id -> the name from Data\runners.json, restored when a Custom Runner is removed.</summary>
-    private readonly Dictionary<string, string> _defaultCustomNames = new(StringComparer.OrdinalIgnoreCase);
-
     /// <summary>The last entry of the list. It is not a runner and is never selected.</summary>
     private readonly RunnerProfile _addCustomItem = new() { Id = RunnerProfile.AddCustomItemId, Name = "Add Custom Runner" };
 
@@ -30,9 +27,9 @@ public partial class MainWindow
     private void MigrateAddedCustomRunners()
     {
         var before = string.Join(",", _config.AddedCustomRunners);
-        var added = _config.AddedCustomRunners.Where(IsCustomId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var added = _config.AddedCustomRunners.Where(RunnerIds.IsCustomSlot).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var migrateNames = added.Count == 0;
-        foreach (var id in CustomIds)
+        foreach (var id in RunnerIds.CustomSlots)
         {
             if (added.Any(slot => SameId(slot, id))) continue;
             var named = migrateNames && _config.CustomRunnerNames.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n);
@@ -59,7 +56,7 @@ public partial class MainWindow
         _otherRunners.Clear();
         _otherRunners.AddRange(runners.OrderByDescending(runner => runner.IsFavorite));
         var items = new List<RunnerProfile>(_otherRunners);
-        if (_config.AddedCustomRunners.Count < CustomIds.Length) items.Add(_addCustomItem);
+        if (_config.AddedCustomRunners.Count < RunnerIds.CustomSlots.Count) items.Add(_addCustomItem);
         ForgetSeenRunnerTags(items);
 
         // Replacing ItemsSource raises SelectionChanged with an empty selection first.
@@ -109,8 +106,8 @@ public partial class MainWindow
 
     private System.Windows.Controls.StackPanel CustomBlock(string id) => id.ToLowerInvariant() switch
     {
-        "custom2" => CustomRunnerBlock2,
-        "custom3" => CustomRunnerBlock3,
+        RunnerIds.Custom2 => CustomRunnerBlock2,
+        RunnerIds.Custom3 => CustomRunnerBlock3,
         _ => CustomRunnerBlock1
     };
 
@@ -121,7 +118,7 @@ public partial class MainWindow
     {
         only ??= _customPopupSlot;
         var first = true;
-        foreach (var id in CustomIds)
+        foreach (var id in RunnerIds.CustomSlots)
         {
             var show = only != null ? SameId(id, only) : _config.AddedCustomRunners.Contains(id, StringComparer.OrdinalIgnoreCase);
             var block = CustomBlock(id);
@@ -136,7 +133,7 @@ public partial class MainWindow
     private void AddCustomRunner_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        var free = CustomIds.FirstOrDefault(id => !_config.AddedCustomRunners.Contains(id, StringComparer.OrdinalIgnoreCase));
+        var free = RunnerIds.CustomSlots.FirstOrDefault(id => !_config.AddedCustomRunners.Contains(id, StringComparer.OrdinalIgnoreCase));
         if (free == null || _runnerRegistry.FindProfile(free) is not { } profile) return;
 
         var previousId = _selection.OtherRunnersCard?.RunnerId;
@@ -171,7 +168,7 @@ public partial class MainWindow
         if (status != null) status.Text = "";
 
         _config.CustomRunnerNames.Remove(id);
-        if (_defaultCustomNames.TryGetValue(id, out var defaultName)) profile.Name = defaultName;
+        profile.SetCustomName(null);
         _config.AddedCustomRunners.RemoveAll(x => SameId(x, id));
         _config.FavoriteRunnerIds.RemoveAll(x => SameId(x, id));
         profile.IsFavorite = false;
@@ -188,12 +185,12 @@ public partial class MainWindow
         SaveOtherRunnerSelection();
     }
 
-    private static bool IsMiniXs(RunnerProfile? p) => p?.Definition.Id == RunnerId.MiniXs;
-    private static bool IsFoxHound(RunnerProfile? p) => p?.Definition.Id == RunnerId.FoxHound;
-    private static bool IsReVIctory(RunnerProfile? p) => p?.Definition.Id == RunnerId.ReVictory;
+    private static bool IsMiniXs(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.MiniXs;
+    private static bool IsFoxHound(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.FoxHound;
+    private static bool IsReVIctory(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.ReVictory;
 
-    private bool RunnerInstalled(RunnerProfile p) =>
-        p.IsPageRunner ? GetPageRunnerActions(p).IsInstalled() : _runners.IsInstalled(p);
+    private bool RunnerInstalled(RunnerProfile profile) =>
+        profile.IsPageRunner ? GetPageRunnerActions(profile).IsInstalled() : _runners.IsInstalled(profile);
 
     /// <summary>Returns the executable path and installed tag used to detect a changed installation during a check.</summary>
     private (string Exe, string Tag) PageRunnerFiles(RunnerProfile profile)
@@ -395,7 +392,6 @@ public partial class MainWindow
 
     private void ApplySourceUninstallButton()
     {
-        LostSavesButton.Visibility = SelectedProfile?.Definition.Id == RunnerId.Vodka ? Visibility.Visible : Visibility.Collapsed;
         UninstallButton.Visibility = SelectedProfile is { } profile && _runners.IsInstalled(profile) && HasRemovableBuild(profile)
             ? Visibility.Visible : Visibility.Collapsed;
         UninstallButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
@@ -412,13 +408,13 @@ public partial class MainWindow
     private void DarnerGameSettings_Click(object sender, RoutedEventArgs e)
     {
         LoadDarnerSettings();
-        ShowSettingsDialog(NvSettingsExpander, "Darner", "Game Settings");
+        ShowSettingsDialog(NvSettingsExpander, BuiltInRunners.Darner.Title, "Game Settings");
     }
 
     private void FoxHoundSettings_Click(object sender, RoutedEventArgs e)
     {
         LoadFoxSettings();
-        ShowSettingsDialog(FoxSettingsExpander, "FoxHound", "Settings");
+        ShowSettingsDialog(FoxSettingsExpander, BuiltInRunners.FoxHound.Title, "Settings");
     }
 
     /// <summary>Opens a page's settings in a pop-up, as CNF's Game Settings does: the expander's controls move into the
@@ -480,7 +476,7 @@ public partial class MainWindow
     {
         if (SelectedProfile is { } bogdy && IsBogdy(bogdy)) { await BogdyCheckAsync(); return; }
         if (SelectedProfile is not { } profile || _checkingSourceChannel || Progress.IsIndeterminate || _launchCts != null) return;
-        if (profile.Definition.Id == RunnerId.Vodka)
+        if (profile.Definition.Id == RunnerIds.Vodka)
         {
             await CheckVodkaReleaseAsync(profile);
             return;
@@ -553,13 +549,14 @@ public partial class MainWindow
                 _ = SelectedProfile is { IsCustom: true } custom ? CheckCustomRunnerAsync(custom) : RefreshVersionAsync();
             return;
         }
-        if (SelectedProfile is not { IsPageRunner: true } p) return;
-        GetPageRunnerActions(p).CheckForUpdates(sender, e);
+        if (SelectedProfile is not { IsPageRunner: true } profile) return;
+        GetPageRunnerActions(profile).CheckForUpdates(sender, e);
     }
 
     private void PageRunnerReleases_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile is { IsPageRunner: true } p) GetPageRunnerActions(p).OpenReleases?.Invoke(sender, e);
+        if (SelectedProfile is { IsPageRunner: true } profile)
+            GetPageRunnerActions(profile).OpenReleases?.Invoke(sender, e);
     }
 
     /// <summary>Darner's releases page.</summary>
@@ -568,10 +565,9 @@ public partial class MainWindow
         try { AmericasLauncher.Services.ExternalLink.Open($"{DarnerSite}/{DarnerRepo}/releases"); } catch { }
     }
 
-    // The MiniXS card still exposes Open page in XAML. This handler currently performs no navigation.
     private void PageRunnerOpen_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile is not { } p) return;
+        // The MiniXS card still exposes Open page in XAML. This handler currently performs no navigation.
     }
 
     // ---- Favourites ----------------------------------------------------------------------------------------------
@@ -622,16 +618,16 @@ public partial class MainWindow
     /// <summary>Presses the shown runner's own "Check for updates", only when the player could press it now.</summary>
     private void ClickCheckForUpdates()
     {
-        if (SelectedProfile is not { } p) return;
+        if (SelectedProfile is not { } profile) return;
         // CNF links are checked explicitly. Selecting a row must not open the CNF panel.
-        if (p.Definition.Cnf != null) return;
+        if (profile.Definition.Cnf != null) return;
         // Release checks work before installation too. Skip them while the runner is busy.
-        if (p.IsPageRunner)
+        if (profile.IsPageRunner)
         {
-            if (!GetPageRunnerActions(p).IsBusy()) PageRunnerCheck_Click(this, new RoutedEventArgs());
+            if (!GetPageRunnerActions(profile).IsBusy()) PageRunnerCheck_Click(this, new RoutedEventArgs());
             return;
         }
-        var button = p.Definition.Page == RunnerPage.LaunchGame ? VodkaCheckButton : PageRunnerCheckButton;
+        var button = profile.Definition.Page == RunnerPage.LaunchGame ? VodkaCheckButton : PageRunnerCheckButton;
         if (button is { IsEnabled: true, Visibility: Visibility.Visible })
             button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
     }

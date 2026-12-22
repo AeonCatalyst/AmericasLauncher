@@ -38,7 +38,7 @@ public partial class MainWindow
         var installedVersion = LmbService.InstalledVersion();
         var latest = LmbService.LatestVersion;
         var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
-        SetCardStatus(RunnerId.Lmb, LmbService.IsInstalled, hasUpdate);
+        SetCardStatus(RunnerIds.Lmb, LmbService.IsInstalled, hasUpdate);
         if (!_lmbLatestRequested && LmbService.LatestVersion == null)
         {
             _lmbLatestRequested = true;
@@ -58,7 +58,7 @@ public partial class MainWindow
     }
 
     private static void LmbBusyNotice() =>
-        LocBox.Show("Wait until LMB has finished.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
+        LocBox.Show("Wait until LMB has finished.", BuiltInRunners.Lmb.Title, MessageBoxButton.OK, MessageBoxImage.Information);
 
     /// <summary>
     /// Release the LMB panel when switching to another Launch Game card. If LMB is still busy,
@@ -76,7 +76,7 @@ public partial class MainWindow
     private void ShowLmbPanel()
     {
         if (CnfLmbHost == null) return;
-        var log = _runnerLogs.Get("lmb");
+        var log = _runnerLogs.Get(RunnerIds.Lmb);
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion, log);
         panel.StateChanged += RefreshLmbCard;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
@@ -230,7 +230,7 @@ public partial class MainWindow
                 $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"",
                 LmbService.Root, line =>
                 {
-                    _runnerLogs.Get("lmb").Write(line);
+                    _runnerLogs.Get(RunnerIds.Lmb).Write(line);
                     win.Dispatcher.BeginInvoke(new Action(() => status.Text = line));
                 });
         }
@@ -338,8 +338,7 @@ public partial class MainWindow
     private void LmbShortcut_Requested(string selection)
     {
         var console = selection switch { "X" => "x", "PS5P" => "ps5p", "LOW8" => "low8", "HEPC" => "hepc", _ => "s" };
-        // The game's own process is the "running" moment: game detection sees it (MainWindow.Session.cs, SessionStarted).
-        CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: true);
+        CreatePlayShortcut(RunnerIds.Lmb, BuiltInRunners.Lmb.Title + " - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: true);
     }
 
     /// <summary>--play lmb starts larp-launcher.exe with the requested preset or the last selection on the LMB card.</summary>
@@ -352,7 +351,7 @@ public partial class MainWindow
             return;
         }
         _argGameStarted = true;
-        var lmbLog = _runnerLogs.WriterFor("lmb");
+        var lmbLog = _runnerLogs.WriterFor(RunnerIds.Lmb);
         lmbLog($"Launching {LmbPanel.LabelFor(selection)}...");
         var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), lmbLog, "The game has closed.");
         lmbLog(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
@@ -369,7 +368,7 @@ public partial class MainWindow
         }
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
         var selection = LmbPanel.LmbSelection();
-        var lmbLog = _runnerLogs.WriterFor("lmb");
+        var lmbLog = _runnerLogs.WriterFor(RunnerIds.Lmb);
         lmbLog($"Launching {LmbPanel.LabelFor(selection)}...");
         var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), lmbLog, "The game has closed.");
         lmbLog(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");

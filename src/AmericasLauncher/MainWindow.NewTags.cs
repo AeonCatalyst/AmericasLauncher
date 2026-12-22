@@ -49,7 +49,7 @@ public partial class MainWindow
     private bool IsStillNew(string key) => key switch
     {
         // Keep the original badge keys so existing profiles retain their read status.
-        "launch" => IsStillNew("larp") || _otherRunners.Any(p => p.IsNew),
+        "launch" => IsStillNew("larp") || _otherRunners.Any(profile => profile.IsNew),
         "larp" => IsStillNew("vodka") || IsStillNew("vodkardna") || IsStillNew("gimzzy"),
         _ => !_config.SeenNewTags.Contains(key),
     };
@@ -82,8 +82,8 @@ public partial class MainWindow
         if (_selection.Current is not { } card) return;
         if (card.Page == RunnerPage.LaunchGame)
         {
-            if (card.RunnerId == "vodka-rdna") Opened("vodkardna");
-            else if (card.RunnerId == "vodka") Opened("vodka");
+            if (card.RunnerId == RunnerIds.VodkaRdna) Opened("vodkardna");
+            else if (card.RunnerId == RunnerIds.Vodka) Opened("vodka");
             else if (card.Cnf == CnfRunner.Gimzzy) Opened("gimzzy");
             return;
         }

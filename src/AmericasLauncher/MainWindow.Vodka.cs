@@ -59,7 +59,7 @@ public partial class MainWindow
             runner, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     });
 
-    private static bool IsKovak(RunnerProfile? profile) => profile?.Definition.Id == RunnerId.Kovak;
+    private static bool IsKovak(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.Kovak;
 
     private static string EnvPrefix(RunnerProfile? profile) => profile?.Definition.EnvironmentPrefix ?? "LARP_";
 
@@ -139,6 +139,7 @@ public partial class MainWindow
 
     private void ApplyVodkaReleaseButtons(RunnerProfile profile)
     {
+        LostSavesButton.Visibility = Visibility.Visible;
         VodkaSourceStableButton.Content = "Install Stable";
         InstallButton.Content = RunnerService.UsesRelease(profile) ? "Update" : "Install";
         InstallButton.ToolTip = $"Download the newest stable Vodka release (its Windows zip) into {RunnerService.VodkaReleaseDir}. Nothing is built.";
@@ -146,7 +147,7 @@ public partial class MainWindow
 
     private void LostSaves_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile?.Definition.Id != RunnerId.Vodka || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile?.Definition.Id != RunnerIds.Vodka || Progress.IsIndeterminate || _launchCts != null) return;
         var destination = RunnerService.VodkaReleaseDir;
         try
         {
@@ -262,7 +263,7 @@ public partial class MainWindow
                 }
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
         {
             log("[!!] Vodka data migration failed: " + ex.Message);
             LocBox.Show(ex.Message, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -275,7 +276,7 @@ public partial class MainWindow
             _config.VodkaReleaseNoticeShown = true;
             _configService.Save(_config);
             LocBox.Show("Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page.",
-                "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+                BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         // Once: the first install shows the runtime window, since the DLSS, FSR and other runtimes are not in the release.
@@ -303,7 +304,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (SelectedProfile is not { } profile) return;
-        if (profile.Definition.Id == RunnerId.Vodka) await InstallVodkaReleaseAsync(profile);
+        if (profile.Definition.Id == RunnerIds.Vodka) await InstallVodkaReleaseAsync(profile);
         else if (profile.UsesSourceChannels) await RunVodkaSourceAsync(profile, VodkaSource.Stable, null);
     }
 
@@ -312,7 +313,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (SelectedProfile is not { } profile) return;
-        if (profile.Definition.Id == RunnerId.Vodka)
+        if (profile.Definition.Id == RunnerIds.Vodka)
         {
             await PickVodkaReleaseAsync(profile);
             return;
@@ -395,7 +396,7 @@ public partial class MainWindow
         var usable = releases.Where(r => r.Usable?.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) == true).ToList();
         if (usable.Count == 0)
         {
-            LocBox.Show("No releases with a Windows zip were found.", "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No releases with a Windows zip were found.", BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -524,7 +525,7 @@ public partial class MainWindow
 
     /// <summary>The selected output size or mode. "default" leaves the game's own saved size.</summary>
     private string ResolutionFor(RunnerProfile profile) =>
-        profile.Supports(RunnerCapability.VodkaSettings) ? _config.Resolution.GetValueOrDefault(profile.Definition.Id.Value, "default") : "default";
+        profile.Supports(RunnerCapability.VodkaSettings) ? _config.Resolution.GetValueOrDefault(profile.Definition.Id, "default") : "default";
 
     /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
     private void ApplyVodkaConsoleThumb(bool seriesS)
@@ -543,7 +544,7 @@ public partial class MainWindow
     /// <summary>The saved choice for VODKA: "s", "x" or "pro" (Series S is the default).</summary>
     private string SavedVodkaConsole(RunnerProfile profile)
     {
-        var mode = _config.ConsoleMode.GetValueOrDefault(profile.Definition.Id.Value);
+        var mode = _config.ConsoleMode.GetValueOrDefault(profile.Definition.Id);
         return mode is ("x" or "pro") ? mode : "s";
     }
 
@@ -646,7 +647,7 @@ public partial class MainWindow
         if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.ProPreset)) return;
         var mode = (sender as FrameworkElement)?.Tag as string ?? "s";
         var previous = SavedVodkaConsole(profile);
-        _config.ConsoleMode[profile.Definition.Id.Value] = mode;
+        _config.ConsoleMode[profile.Definition.Id] = mode;
         _configService.Save(_config);
         ApplyVodkaConsole3(mode);
         if (previous == "pro" && mode != "pro")
@@ -665,7 +666,7 @@ public partial class MainWindow
     {
         if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.ConsolePicker)) return;
         var mode = ReferenceEquals(sender, VodkaSeriesXButton) ? "x" : "s";
-        _config.ConsoleMode[profile.Definition.Id.Value] = mode;
+        _config.ConsoleMode[profile.Definition.Id] = mode;
         _configService.Save(_config);
         ApplyVodkaConsoleThumb(mode == "s");
         if (IsBogdy(profile)) BogdyPackage.SaveConsole(BogdyPackage.PictureMode(mode == "s"));
@@ -737,7 +738,7 @@ public partial class MainWindow
         var exe = RunnerService.ExePath(profile);
         if (!File.Exists(exe) || !Path.IsPathFullyQualified(exe)) return null;
         if (exe.StartsWith(RunnerService.SourceDir(profile), StringComparison.OrdinalIgnoreCase)) return exe;
-        if (profile.Definition.Id == RunnerId.Vodka &&
+        if (profile.Definition.Id == RunnerIds.Vodka &&
             exe.StartsWith(RunnerService.VodkaReleaseDir, StringComparison.OrdinalIgnoreCase)) return exe;
         return null;
     }
@@ -774,18 +775,18 @@ public partial class MainWindow
     {
         var exe = VodkaProfileExe(profile);
         if (exe == null || _launchCts != null || Progress.IsIndeterminate) return "Finish building Vodka and close the game first.";
-        if (!ConfirmVodkaProfile(owner, exe, false, profile.Name)) return "Cancelled.";
+        if (!ConfirmVodkaProfile(owner, exe, false, profile.DisplayName)) return "Cancelled.";
         var dir = Path.GetDirectoryName(exe)!;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var code = await ProcessRunner.RunAsync(exe, "nvprofile", dir, _runnerLogs.WriterFor(profile.Id), timeout.Token);
-        if (code == 2 && ConfirmVodkaProfile(owner, exe, true, profile.Name) && VodkaProfileExe(profile) == exe)
+        if (code == 2 && ConfirmVodkaProfile(owner, exe, true, profile.DisplayName) && VodkaProfileExe(profile) == exe)
         {
             var start = new ProcessStartInfo(exe, "nvprofile") { WorkingDirectory = dir, UseShellExecute = true, Verb = "runas" };
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start Vodka.");
             await process.WaitForExitAsync();
             code = process.ExitCode;
         }
-        return VodkaProfileResult(code, profile.Name);
+        return VodkaProfileResult(code, profile.DisplayName);
     }
 
     /// <summary>Ultimate Edition Upgrade and Vice City Pack store ids, read by the game's xstore module from LARP_OWNED (KOVAK_OWNED for Project-Kovak).</summary>
@@ -803,17 +804,17 @@ public partial class MainWindow
         _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = options?.ExtraArgs ?? "" });
         if (_launchStore.Save() is { } saveError)
         {
-            LocBox.Show("Not saved: " + saveError, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Not saved: " + saveError, BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        LocBox.Show("Ultimate Edition and Vice City Pack added in your game.", "Vodka",
+        LocBox.Show("Ultimate Edition and Vice City Pack added in your game.", BuiltInRunners.Vodka.Title,
             MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ShowVodkaRuntimeDialog(RunnerProfile profile)
     {
         var log = _runnerLogs.WriterFor(profile.Id);
-        var win = NewDialog("Runtime - " + profile.Name, 700, 600);
+        var win = NewDialog("Runtime - " + profile.DisplayName, 700, 600);
         var exeName = Path.GetFileName(RunnerService.ExePath(profile));
         var rows = new StackPanel();
         var status = Txt("", 12, "Text.BodyMuted");
@@ -823,7 +824,7 @@ public partial class MainWindow
         {
             Content = "NVIDIA profile…", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
-            ToolTip = $"After building {profile.Name}, apply its NVIDIA shader heap setting."
+            ToolTip = $"After building {profile.DisplayName}, apply its NVIDIA shader heap setting."
         };
 
         var ownedDurables = new Button
@@ -834,7 +835,7 @@ public partial class MainWindow
         };
         ownedDurables.Click += (_, _) => AddVodkaOwnedDurables(profile);
 
-        var isRdna = profile.Definition.Id == RunnerId.VodkaRdna;
+        var isRdna = profile.Definition.Id == RunnerIds.VodkaRdna;
         var shaderReplace = new Button
         {
             Content = "Shader Replace", Style = (Style)FindResource("SecondaryButton"),
@@ -898,7 +899,7 @@ public partial class MainWindow
             shaderReplace.IsEnabled = !busy && _launchCts == null && (!isRdna || hasSource);
             if (!hasSource)
             {
-                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first." : $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
+                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first." : $"{profile.DisplayName}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
                 status.Foreground = Themed("Status.Attention");
             }
             foreach (var runtime in VodkaRuntimes)
@@ -971,7 +972,7 @@ public partial class MainWindow
         Refresh();
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt($"Download the runtime files that {profile.Name} uses. \"Download all\" puts every file next to {exeName}. " +
+            Txt($"Download the runtime files that {profile.DisplayName} uses. \"Download all\" puts every file next to {exeName}. " +
                 "Each file is checked against its SHA-256 before it is kept.", 13, "Text.Heading"),
             new WrapPanel { Children = { downloadAll, driver, ownedDurables, shaderReplace } },
             new ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
@@ -1042,7 +1043,7 @@ public partial class MainWindow
             var nvidia = keys.Except(own).ToArray();
             var ok = own.Length == 0 || await RunBogdyRuntimeAsync(own, log);
             if (nvidia.Length == 0) return ok;
-            var vodka = _runnerRegistry.FindProfile(RunnerId.Vodka);
+            var vodka = _runnerRegistry.FindProfile(RunnerIds.Vodka);
             if (vodka == null || !File.Exists(Path.Combine(RunnerService.SourceDir(vodka), "scripts", "get-runtimes.ps1")))
             {
                 log("[!!] DLSS, Streamline and MFG require Vodka's scripts/get-runtimes.ps1. Download the Vodka source first.");
@@ -1069,7 +1070,7 @@ public partial class MainWindow
 
         var source = RunnerService.RunDir(profile);
         // The oldest RDNA release builds its own pack. A newer runtime script would install a different one.
-        if (profile.Definition.Id == RunnerId.VodkaRdna && keys is ["Shaders"])
+        if (profile.Definition.Id == RunnerIds.VodkaRdna && keys is ["Shaders"])
         {
             var output = destination ?? VodkaOutputDir(profile);
             if (output == null) return false;
@@ -1109,7 +1110,7 @@ public partial class MainWindow
             var known = keys.Except(unknown).ToArray();
             var ok = known.Length == 0 || await RunRuntimeScriptAsync(profile, script, folder, known, log, destination);
             // Vodka is the last fallback. Retrying its own script here would recurse forever.
-            if (profile.Definition.Id == RunnerId.Vodka || RuntimeVodkaProfile() is not { } vodka ||
+            if (profile.Definition.Id == RunnerIds.Vodka || RuntimeVodkaProfile() is not { } vodka ||
                 (destination ?? VodkaOutputDir(profile)) is not { } target)
             {
                 log($"[!!] No download available for {string.Join(", ", unknown)}.");

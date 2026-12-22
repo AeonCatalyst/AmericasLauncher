@@ -28,36 +28,38 @@ public sealed class ConfigService
     private static readonly object SaveLock = new();
     private static readonly int[] RetryDelaysMs = [25, 50, 100, 200];
 
-    /// <summary>config.json as it was before the last save: read when config.json itself cannot be.</summary>
-    private static string BackupFile => Paths.ConfigFile + ".bak";
-
     /// <summary>
     /// Reads config.json. A file that cannot be read (cut off by a crash or a full disk, or edited by hand) is kept as
     /// config.json.corrupt and the copy from before the last save is used; only without one do the defaults apply.
     /// </summary>
-    public AppConfig Load()
+    public AppConfig Load() => Load(Paths.ConfigFile, out _);
+
+    internal static AppConfig Load(string path, out string? original)
     {
-        if (TryRead(Paths.ConfigFile) is { } config) return config;
+        if (TryRead(path, out original) is { } config) return config;
         try
         {
-            if (File.Exists(Paths.ConfigFile))
+            if (File.Exists(path))
             {
-                File.Copy(Paths.ConfigFile, Paths.ConfigFile + ".corrupt", overwrite: true);
-                File.Delete(Paths.ConfigFile);   // else the next save would keep the unreadable file as the .bak
+                File.Copy(path, path + ".corrupt", overwrite: true);
+                File.Delete(path);   // else the next save would keep the unreadable file as the .bak
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* the copy is only a help */ }
-        return TryRead(BackupFile) ?? new AppConfig();
+        original = null;
+        return TryRead(path + ".bak") ?? new AppConfig();
     }
 
-    internal static AppConfig? TryRead(string path)
+    internal static AppConfig? TryRead(string path) => TryRead(path, out _);
+
+    private static AppConfig? TryRead(string path, out string? text)
     {
+        text = null;
         try
         {
             if (!File.Exists(path)) return null;
-            var config = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(path));
-            if (config != null) DarnerMigration.Apply(config);
-            return config;
+            text = File.ReadAllText(path);
+            return JsonSerializer.Deserialize<AppConfig>(text);
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -82,17 +84,20 @@ public sealed class ConfigService
     }
 
     // Installation must be able to undo its file replacement if settings cannot be committed.
-    internal void SaveOrThrow(AppConfig config)
+    internal void SaveOrThrow(AppConfig config) => SaveOrThrow(Paths.ConfigFile, config);
+
+    internal static void SaveOrThrow(string path, AppConfig config)
     {
         var json = JsonSerializer.Serialize(config, Options);
         lock (SaveLock)
-            WriteAtomically(Paths.ConfigFile, BackupFile, json);
+            WriteAtomically(path, path + ".bak", json);
     }
 
     // Windows ReplaceFileW (File.Replace) transiently fails with Win32 error 1175
     // (ERROR_UNABLE_TO_REMOVE_REPLACED) or sharing violations when Explorer, antivirus, or another
     // thread briefly touches config.json or config.json.bak. Retry with short backoff, and if the
-    // 3-file ReplaceFileW swap still fails, copy the backup best-effort and overwrite via File.Move.
+    // 3-file swap still fails, try to back up the file and replace it via File.Move.
+    // If renames are blocked, the last resort is a non-atomic write to the existing file.
     internal static void WriteAtomically(string path, string backupPath, string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -125,13 +130,13 @@ public sealed class ConfigService
                     try { File.Move(temp, path, overwrite: true); }
                     catch (Exception moveEx) when (moveEx is IOException or UnauthorizedAccessException)
                     {
-                        // A running runner can hold the folder (VODKA #4700) so that renames fail while a plain
-                        // write into the existing file still works. Write it in place as the last resort; the
-                        // backup above was already kept, so the previous settings are not lost.
+                        // A running runner can block renames while allowing writes (VODKA #4700).
                         try { File.WriteAllText(path, content); }
                         catch (Exception writeEx) when (writeEx is IOException or UnauthorizedAccessException)
                         {
-                            throw new AggregateException(moveEx, writeEx);
+                            // Startup migration and Save handle I/O errors so a read-only config
+                            // can still be used in memory. Keep both failures for diagnostics.
+                            throw new IOException(writeEx.Message, new AggregateException(moveEx, writeEx));
                         }
                     }
                     return;
@@ -162,13 +167,17 @@ public sealed class ConfigService
         if (onDisk == null && File.Exists(path)) return bundled;  // locked, not missing
         var shipped = TryReadText(shippedPath);
 
+        // A Windows checkout may embed CRLF where a release built from Git used LF.
+        // Compare the two bundled copies without changing the player's file.
+        var sameList = shipped == embedded || shipped?.Replace("\r\n", "\n") == embedded.Replace("\r\n", "\n");
+
         // Older versions didn't write a marker. Without a readable baseline we
         // cannot distinguish a hand edit from a previous version's defaults.
         // Record this build as the baseline and leave a valid file byte for byte.
-        if (onDisk != null && (onDisk == embedded || shipped == embedded || shipped == null || ParseRunners(shipped) == null)
+        if (onDisk != null && (onDisk == embedded || sameList || shipped == null || ParseRunners(shipped) == null)
             && ParseRunners(onDisk) is { } kept)
         {
-            if (shipped != embedded) TryWrite(shippedPath, embedded, File.Exists(shippedPath));
+            if (!sameList) TryWrite(shippedPath, embedded, File.Exists(shippedPath));
             return kept;
         }
 
@@ -186,14 +195,11 @@ public sealed class ConfigService
         try
         {
             var list = JsonSerializer.Deserialize<List<RunnerProfile>>(json);
-            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (list is not { Count: > 0 }) return null;
+            var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var profile in list)
-            {
-                if (profile == null || string.IsNullOrWhiteSpace(profile.Id)) return null;
-                profile.Id = DarnerMigration.NormalizeId(profile.Id);
-                if (!ids.Add(profile.Id)) return null;
-            }
+                if (profile == null || string.IsNullOrWhiteSpace(profile.Id) || !ids.Add(profile.Id)) return null;
+
             return list;
         }
         catch (JsonException) { return null; }
@@ -205,7 +211,7 @@ public sealed class ConfigService
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static bool TryWrite(string path, string text, bool replace, string? backup = null)
+    internal static bool TryWrite(string path, string text, bool replace, string? backup = null)
     {
         var temp = $"{path}.{Guid.NewGuid():N}.tmp";
         try

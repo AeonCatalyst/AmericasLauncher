@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private static bool IsBogdy(RunnerProfile? profile) => profile?.Definition.Id == RunnerId.Bogdy;
+    private static bool IsBogdy(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.Bogdy;
 
     private const string VodkaRdnaFirstLaunchText =
         "First launch only: Vodka-RDNA compiles shaders on your AMD card. It can take about 10 to 25 minutes, and loads are slow, so don't close it. " +
@@ -24,9 +24,9 @@ public partial class MainWindow
     /// </summary>
     private string FamilyDataFolder(string id)
     {
-        var profile = id == "kovak" ? RuntimeKovakProfile() : RuntimeVodkaRdnaProfile();
+        var profile = id == RunnerIds.Kovak ? RuntimeKovakProfile() : RuntimeVodkaRdnaProfile();
         if (profile != null) return VodkaDataHome(profile) ?? Path.Combine(RunnerService.VodkaRootFor(profile), "data");
-        return Path.Combine(id == "kovak" ? RunnerService.KovakRoot : RunnerService.VodkaRdnaRoot, "data");
+        return Path.Combine(id == RunnerIds.Kovak ? RunnerService.KovakRoot : RunnerService.VodkaRdnaRoot, "data");
     }
 
     // Keep Vodka's original XAML text in Tag so switching back from RDNA restores the correct warning.
@@ -35,7 +35,7 @@ public partial class MainWindow
     {
         if (VodkaFirstLaunchText == null) return;
         VodkaFirstLaunchText.Tag ??= VodkaFirstLaunchText.Text;
-        VodkaFirstLaunchText.Text = profile.Definition.Id == RunnerId.VodkaRdna
+        VodkaFirstLaunchText.Text = profile.Definition.Id == RunnerIds.VodkaRdna
             ? Localizer.T(VodkaRdnaFirstLaunchText)
             : (string)VodkaFirstLaunchText.Tag;
     }

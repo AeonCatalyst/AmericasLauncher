@@ -3,6 +3,7 @@
         xmlns:local="clr-namespace:AmericasLauncher"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:AmericasLauncher.Models"
         xmlns:controls="clr-namespace:AmericasLauncher.Controls"
         Title="Americas Launcher"
         Icon="/assets/americas-logo.ico"
@@ -554,7 +555,7 @@
                                          Style="{StaticResource NavSubRadioStyle}"
                                          Checked="Nav_Checked" Visibility="Collapsed">
                                 <Grid>
-                                    <TextBlock Text="Darner" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Title, Source={x:Static models:BuiltInRunners.Darner}}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                     <TextBlock Text="DN" Tag="Monogram" Visibility="Collapsed" HorizontalAlignment="Center" TextAlignment="Center"
                                                FontSize="{StaticResource Type.Caption}" VerticalAlignment="Center"/>
                                 </Grid>
@@ -877,7 +878,7 @@
                                                         </Border.Style>
                                                         <TextBlock Text="New" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
                                                     </Border>
-                                                    <TextBlock Text="{Binding Name}"
+                                                    <TextBlock Text="{Binding DisplayName}"
                                                                FontSize="{StaticResource Type.BodyStrong}"
                                                                FontWeight="SemiBold"
                                                                Foreground="{DynamicResource Text.Heading}"
@@ -1067,7 +1068,7 @@
                                         <!-- The name, then who made it (FoxHound and ReVIctory; empty for the others). Two TextBlocks, not Runs: the
                                              translator sets a TextBlock's Text, which would replace bound Runs for good. -->
                                         <WrapPanel HorizontalAlignment="Left">
-                                            <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}"
+                                            <TextBlock Text="{Binding DisplayName}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}"
                                                        FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap"
                                                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                             <TextBlock Text="{Binding Author}" FontSize="{StaticResource Type.Small}"
@@ -1947,9 +1948,12 @@
                                                 <TextBlock Text="NVIDIA" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                             </StackPanel>
                                             <WrapPanel Grid.Column="1">
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="lmb" Content="Larp More Better" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="vodka" Content="Vodka" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Lmb}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Vodka}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.CnfCommunity}"
+                                                        Tag="{Binding Id}" Content="Larpcity" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                             </WrapPanel>
                                         </Grid>
                                         <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,8,0,0"/>
@@ -1963,10 +1967,14 @@
                                                 <TextBlock Text="AMD" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                             </StackPanel>
                                             <WrapPanel Grid.Column="1">
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="victory-bogdy" Content="VIctory - Bogdy" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="vodka-rdna" Content="Vodka-RDNA" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="amd" Content="Larp-AMD" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" Tag="community" Content="Larpcity" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Bogdy}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.VodkaRdna}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.CnfAmd}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.CnfCommunity}"
+                                                        Tag="{Binding Id}" Content="Larpcity" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                             </WrapPanel>
                                         </Grid>
                                     </StackPanel>
@@ -2086,7 +2094,7 @@
                                             </Button>
                                             <StackPanel x:Name="DarnerBannerText" Grid.Row="2" HorizontalAlignment="Left" MaxWidth="680">
                                                 <TextBlock FontFamily="{DynamicResource Font.Display}" Foreground="{DynamicResource Text.Heading}" TextTrimming="CharacterEllipsis">
-                                                    <Run Text="Darner" FontSize="{StaticResource Type.Display}" FontWeight="Bold"/>
+                                                    <Run Text="{Binding Title, Source={x:Static models:BuiltInRunners.Darner}}" FontSize="{StaticResource Type.Display}" FontWeight="Bold"/>
                                                     <Run Text="  by TrustNo1-Coder" FontSize="{StaticResource Type.Small}" FontWeight="Normal" Foreground="{DynamicResource Text.Secondary}"/>
                                                 </TextBlock>
                                                 <DockPanel Margin="0,6,0,0" HorizontalAlignment="Left" LastChildFill="False">
@@ -4170,7 +4178,7 @@
                                             <TextBlock Text="RUNNER" Style="{StaticResource FieldLabel}"/>
                                             <ComboBox x:Name="LaunchOptionsRunnerBox"
                                                       Style="{StaticResource ModernComboBox}"
-                                                      DisplayMemberPath="Name"
+                                                      DisplayMemberPath="DisplayName"
                                                       AutomationProperties.Name="Runner"
                                                       Margin="0,0,0,16"
                                                       SelectionChanged="LaunchOptionsRunner_SelectionChanged"/>
@@ -4316,7 +4324,7 @@
                                                          Style="{StaticResource ModernTextBox}"/>
                                                 <Button Grid.Column="1"
                                                         Content="Apply"
-                                                        Tag="custom"
+                                                        Tag="{x:Static models:RunnerIds.Custom}"
                                                         Style="{StaticResource SecondaryButton}"
                                                         Margin="8,0,0,0"
                                                         Padding="16,8"
@@ -4339,7 +4347,7 @@
                                                          Style="{StaticResource ModernTextBox}"/>
                                                 <Button Grid.Column="1"
                                                         Content="Apply"
-                                                        Tag="custom2"
+                                                        Tag="{x:Static models:RunnerIds.Custom2}"
                                                         Style="{StaticResource SecondaryButton}"
                                                         Margin="8,0,0,0"
                                                         Padding="16,8"
@@ -4362,7 +4370,7 @@
                                                          Style="{StaticResource ModernTextBox}"/>
                                                 <Button Grid.Column="1"
                                                         Content="Apply"
-                                                        Tag="custom3"
+                                                        Tag="{x:Static models:RunnerIds.Custom3}"
                                                         Style="{StaticResource SecondaryButton}"
                                                         Margin="8,0,0,0"
                                                         Padding="16,8"

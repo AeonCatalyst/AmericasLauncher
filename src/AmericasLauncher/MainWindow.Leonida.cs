@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -18,20 +19,26 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>The runners the card offers, by their names in MenyooRunners().</summary>
-    private static readonly string[] LeonidaRunnerNames =
-        ["Vodka", "Vodka-RDNA", "VIctory - Bogdy", "Larpcity (Community)", "Larp More Better", "Larp-AMD"];
+    // Leonida names its on-disk manifests after the runner title. Use IDs for
+    // menu selection, and keep passing the original titles to the installer.
+    private static readonly BuiltInRunner[] LeonidaRunners =
+    [
+        BuiltInRunners.Vodka, BuiltInRunners.VodkaRdna, BuiltInRunners.Bogdy,
+        BuiltInRunners.CnfCommunity, BuiltInRunners.Lmb, BuiltInRunners.CnfAmd
+    ];
+
+    private static IEnumerable<string> LeonidaRunnerNames => LeonidaRunners.Select(r => r.Title);
 
     private bool _lxBusy;
 
     /// <summary>The runners that have an exe on this computer (the card's Install menu lists only these).</summary>
-    private List<MenyooRunner> LeonidaUsableRunners() =>
-        MenyooRunners()
-            .Where(r => LeonidaRunnerNames.Contains(r.Name))
+    private List<MenyooTarget> LeonidaUsableRunners() =>
+        MenyooTargets()
+            .Where(r => LeonidaRunners.Contains(r.Runner))
             .Where(r => ExeOf(r) is { } exe && File.Exists(exe))
             .ToList();
 
-    private static string? ExeOf(MenyooRunner r)
+    private static string? ExeOf(MenyooTarget r)
     {
         var dir = r.ExeDir();
         return string.IsNullOrWhiteSpace(dir) ? null : Path.Combine(dir, r.ExeName);
@@ -68,8 +75,8 @@ public partial class MainWindow
         }
         foreach (var r in runners)
         {
-            var label = LeonidaService.LoadManifest(r.Name) != null ? $"Update {r.Name}" : $"Install for {r.Name}";
-            var item = new Button { Style = (Style)FindResource("MenuItemButton"), Content = label, Tag = r.Name };
+            var label = LeonidaService.LoadManifest(r.Runner.Title) != null ? $"Update {r.Runner.Title}" : $"Install for {r.Runner.Title}";
+            var item = new Button { Style = (Style)FindResource("MenuItemButton"), Content = label, Tag = r.Runner.Id };
             item.Click += LeonidaInstallTo_Click;
             LeonidaInstallMenuList.Children.Add(item);
         }
@@ -79,14 +86,14 @@ public partial class MainWindow
     private async void LeonidaInstallTo_Click(object sender, RoutedEventArgs e)
     {
         LeonidaInstallMenu.IsOpen = false;
-        if (sender is not Button { Tag: string name }) return;
-        var runner = LeonidaUsableRunners().FirstOrDefault(r => r.Name == name);
-        if (runner == null) return;
-        await LeonidaInstallAsync(new[] { runner });
+        if (sender is not Button { Tag: string id }) return;
+        var target = LeonidaUsableRunners().FirstOrDefault(r => r.Runner.Id == id);
+        if (target == null) return;
+        await LeonidaInstallAsync(new[] { target });
     }
 
     /// <summary>Installs the newest release into each runner (Install and Update both use this).</summary>
-    private async Task LeonidaInstallAsync(IEnumerable<MenyooRunner> runners)
+    private async Task LeonidaInstallAsync(IEnumerable<MenyooTarget> runners)
     {
         if (_lxBusy) return;
         var list = runners.ToList();
@@ -102,17 +109,17 @@ public partial class MainWindow
             var work = Path.Combine(Path.GetTempPath(), "AmericasLauncher", "leonida");
             var package = await LeonidaService.DownloadAndExtractAsync(http, release, work, line =>
             {
-                foreach (var target in list) ModLog(target.Name).Write(line);
+                foreach (var target in list) _runnerLogs.Get(target.Runner.Id).Write(line);
             });
             var failures = new List<string>();
-            foreach (var runner in list)
+            foreach (var target in list)
             {
-                var exe = ExeOf(runner);
-                var dir = runner.ExeDir();
+                var exe = ExeOf(target);
+                var dir = target.ExeDir();
                 if (exe == null || dir == null || !File.Exists(exe)) continue;
-                LeonidaStatusText.Text = $"Installing {release.Tag} for {runner.Name}...";
-                var (ok, detail) = await LeonidaService.InstallAsync(package, runner.Name, dir, exe, release.Tag, ModLog(runner.Name).Write);
-                if (!ok) failures.Add($"{runner.Name}:{Environment.NewLine}{detail}");
+                LeonidaStatusText.Text = $"Installing {release.Tag} for {target.Runner.Title}...";
+                var (ok, detail) = await LeonidaService.InstallAsync(package, target.Runner.Title, dir, exe, release.Tag, _runnerLogs.Get(target.Runner.Id).Write);
+                if (!ok) failures.Add($"{target.Runner.Title}:{Environment.NewLine}{detail}");
             }
             if (failures.Count > 0)
             {
@@ -136,7 +143,7 @@ public partial class MainWindow
     private async void LeonidaUpdate_Click(object sender, RoutedEventArgs e)
     {
         var installed = LeonidaRunnerNames.Where(n => LeonidaService.LoadManifest(n) != null).ToList();
-        var runners = MenyooRunners().Where(r => installed.Contains(r.Name)).Where(r => ExeOf(r) is { } x && File.Exists(x)).ToList();
+        var runners = MenyooTargets().Where(r => installed.Contains(r.Runner.Title)).Where(r => ExeOf(r) is { } x && File.Exists(x)).ToList();
         if (runners.Count == 0)
         {
             LeonidaStatusText.Text = "Leonida Exchange: no installed runner was found to update.";
@@ -161,14 +168,19 @@ public partial class MainWindow
         var errors = new List<string>();
         foreach (var name in installed)
         {
-            var runner = MenyooRunners().FirstOrDefault(r => r.Name == name);
-            var exe = runner == null ? null : ExeOf(runner);
+            var target = MenyooTargets().FirstOrDefault(r => r.Runner.Title == name);
+            var exe = target == null ? null : ExeOf(target);
             if (exe != null && Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)).Length > 0)
             {
                 errors.Add($"{name}: close the game first.");
                 continue;
             }
-            try { ModLog(name).Write("Leonida Exchange: " + LeonidaService.Delete(name)); }
+            try
+            {
+                var message = "Leonida Exchange: " + LeonidaService.Delete(name);
+                if (target != null) _runnerLogs.Get(target.Runner.Id).Write(message);
+                else Trace.WriteLine($"{name}: {message}");
+            }
             catch (Exception ex) { errors.Add($"{name}: {ex.Message}"); }
         }
         RefreshLeonidaPanel();

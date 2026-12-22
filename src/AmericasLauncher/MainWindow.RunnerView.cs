@@ -70,7 +70,7 @@ public partial class MainWindow
         }
         else
         {
-            var item = _otherRunners.FirstOrDefault(p => SameId(p.Id, profile.Id));
+            var item = _otherRunners.FirstOrDefault(candidate => SameId(candidate.Id, profile.Id));
             if (item == null) return false;
             SelectOtherRunner(item);
             OtherRunnersNavButton.IsChecked = true;
@@ -85,7 +85,7 @@ public partial class MainWindow
         // CNF can block a card change while waiting for input in its console.
         // Bring Launch Game into view first so the player can answer the prompt.
         if (CnfHoldsPage) LaunchGameNavButton.IsChecked = true;
-        if (_runnerRegistry.FindCardByHomeTag(runnerId) is { } card) OpenRunnerCard(card);
+        if (_runnerRegistry.FindCard(runnerId) is { } card) OpenRunnerCard(card);
     }
 
     private void OpenRunnerCard(RunnerCard card)

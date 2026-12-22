@@ -38,90 +38,105 @@ public partial class MainWindow
         }
     }
 
-    private readonly Dictionary<RunnerId, PageRunnerActions> _pageRunnerActions;
+    private readonly Dictionary<string, PageRunnerActions> _pageRunnerActions;
 
     private PageRunnerActions GetPageRunnerActions(RunnerProfile profile) => _pageRunnerActions[profile.Definition.Id];
 
-    private Dictionary<RunnerId, PageRunnerActions> CreatePageRunnerActions()
+    private static readonly Dictionary<string, Func<MainWindow, PageRunnerActions>> DedicatedReleaseFactories =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [RunnerIds.Darner] = window => window.DarnerActions(),
+            [RunnerIds.FoxHound] = window => window.FoxHoundActions(),
+            [RunnerIds.ReVictory] = window => window.ReVictoryActions(),
+            [RunnerIds.MiniXs] = window => window.MiniXsActions(),
+        };
+
+    internal static IEnumerable<string> DedicatedReleaseIds => DedicatedReleaseFactories.Keys;
+
+    private Dictionary<string, PageRunnerActions> CreatePageRunnerActions()
     {
-        var actions = DedicatedReleaseActions();
+        var actions = new Dictionary<string, PageRunnerActions>(StringComparer.OrdinalIgnoreCase);
         foreach (var profile in _runnerRegistry.DedicatedProfiles)
-            if (profile.Definition.Cnf is { } runner)
-                actions.Add(profile.Definition.Id, CnfListActions(runner));
+        {
+            var definition = profile.Definition;
+            actions.Add(definition.Id, definition.Cnf is { } runner
+                ? CnfListActions(runner)
+                : DedicatedReleaseFactories[definition.Id](this));
+        }
         return actions;
     }
 
-    private Dictionary<RunnerId, PageRunnerActions> DedicatedReleaseActions() => new()
+    private PageRunnerActions DarnerActions() => new(
+        IsInstalled: () => DarnerInstalled,
+        IsBusy: () => _darnerBusy,
+        IsRunning: () => _darnerRunning,
+        GetExecutablePath: () => DarnerExe,
+        GetVersionTag: () => _config.DarnerTag,
+        CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestDarnerAsync()).Tag),
+        ShowStatus: ShowDarnerStatus,
+        Install: () => DarnerInstall_Click(this, new RoutedEventArgs()),
+        CheckForUpdates: DarnerCheck_Click,
+        Play: DarnerFramegen_Click,
+        OpenSettings: _ => DarnerGameSettings_Click(this, new RoutedEventArgs()),
+        Stop: DarnerStop_Click,
+        OpenReleases: DarnerReleases_Click)
     {
-        [RunnerId.Darner] = new(
-            IsInstalled: () => DarnerInstalled,
-            IsBusy: () => _darnerBusy,
-            IsRunning: () => _darnerRunning,
-            GetExecutablePath: () => DarnerExe,
-            GetVersionTag: () => _config.DarnerTag,
-            CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestDarnerAsync()).Tag),
-            ShowStatus: ShowDarnerStatus,
-            Install: () => DarnerInstall_Click(this, new RoutedEventArgs()),
-            CheckForUpdates: DarnerCheck_Click,
-            Play: DarnerFramegen_Click,
-            OpenSettings: _ => DarnerGameSettings_Click(this, new RoutedEventArgs()),
-            Stop: DarnerStop_Click,
-            OpenReleases: DarnerReleases_Click)
-        {
-            CanUninstall = () => OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
-        },
-        [RunnerId.FoxHound] = new(
-            IsInstalled: () => FoxHoundInstalled,
-            IsBusy: () => _foxBusy,
-            IsRunning: () => false, // FoxHound owns its window.
-            GetExecutablePath: () => FoxHoundExe,
-            GetVersionTag: () => _config.FoxHoundTag,
-            CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestFoxHoundAsync()).Tag),
-            ShowStatus: _ => RunnerColorLegendText.Text = FoxHoundStatus,
-            Install: () => ShowInstallMenu(FoxHoundInstallMenu),
-            CheckForUpdates: FoxHoundCheck_Click,
-            Play: FoxHoundOpen_Click,
-            OpenSettings: _ => FoxHoundSettings_Click(this, new RoutedEventArgs()),
-            OpenReleases: FoxHoundReleases_Click)
-        {
-            ConsoleTip = "Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).",
-            InstallToolTip = "Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included.",
-            CanUninstall = () => !IsPlayerRunnerPath(FoxHoundRoot)
-        },
-        [RunnerId.ReVictory] = new(
-            IsInstalled: () => ReVIctoryInstalled,
-            IsBusy: () => _reviBusy,
-            IsRunning: () => _reviRunning,
-            GetExecutablePath: () => ReVIctoryExe,
-            GetVersionTag: () => _config.ReVIctoryTag,
-            CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestReVIctoryAsync()).Tag),
-            ShowStatus: _ => RunnerColorLegendText.Text = ReVIctoryStatus,
-            Install: () => ShowInstallMenu(ReVIctoryInstallMenu),
-            CheckForUpdates: ReVIctoryCheck_Click,
-            Play: ReVIctoryPlay_Click,
-            OpenSettings: ShowReVictorySettings,
-            Stop: ReVIctoryStop_Click,
-            OpenReleases: ReVIctoryReleases_Click)
-        {
-            InstallToolTip = "Install last downloads the newest victory.exe. Install old lets you pick any release.",
-            CanUninstall = () => OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe)
-        },
-        [RunnerId.MiniXs] = new(
-            IsInstalled: () => MiniXsService.IsInstalled,
-            IsBusy: () => _mxBusy || _mxRunning,
-            IsRunning: () => false, // MiniXS has no Stop action.
-            GetExecutablePath: () => MiniXsService.Exe,
-            GetVersionTag: () => MiniXsService.LoadState().Tag ?? "",
-            CheckInstalledVersionAsync: CheckMiniXsChannelAsync,
-            ShowStatus: _ => BindMiniXsStatus(),
-            Install: () => MiniXsInstallMenu.IsOpen = true,
-            CheckForUpdates: MiniXsCheck_Click,
-            Play: MiniXsPlay_Click,
-            // MiniXS launches the Game Executable chosen in the launcher settings.
-            OpenSettings: _ => ShowGameSettings())
-        {
-            PlayLabel = "▶  Play"
-        }
+        CanUninstall = () => OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
+    };
+
+    private PageRunnerActions FoxHoundActions() => new(
+        IsInstalled: () => FoxHoundInstalled,
+        IsBusy: () => _foxBusy,
+        IsRunning: () => false, // FoxHound owns its window.
+        GetExecutablePath: () => FoxHoundExe,
+        GetVersionTag: () => _config.FoxHoundTag,
+        CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestFoxHoundAsync()).Tag),
+        ShowStatus: _ => RunnerColorLegendText.Text = FoxHoundStatus,
+        Install: () => ShowInstallMenu(FoxHoundInstallMenu),
+        CheckForUpdates: FoxHoundCheck_Click,
+        Play: FoxHoundOpen_Click,
+        OpenSettings: _ => FoxHoundSettings_Click(this, new RoutedEventArgs()),
+        OpenReleases: FoxHoundReleases_Click)
+    {
+        ConsoleTip = "Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).",
+        InstallToolTip = "Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included.",
+        CanUninstall = () => !IsPlayerRunnerPath(FoxHoundRoot)
+    };
+
+    private PageRunnerActions ReVictoryActions() => new(
+        IsInstalled: () => ReVIctoryInstalled,
+        IsBusy: () => _reviBusy,
+        IsRunning: () => _reviRunning,
+        GetExecutablePath: () => ReVIctoryExe,
+        GetVersionTag: () => _config.ReVIctoryTag,
+        CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestReVIctoryAsync()).Tag),
+        ShowStatus: _ => RunnerColorLegendText.Text = ReVIctoryStatus,
+        Install: () => ShowInstallMenu(ReVIctoryInstallMenu),
+        CheckForUpdates: ReVIctoryCheck_Click,
+        Play: ReVIctoryPlay_Click,
+        OpenSettings: ShowReVictorySettings,
+        Stop: ReVIctoryStop_Click,
+        OpenReleases: ReVIctoryReleases_Click)
+    {
+        InstallToolTip = "Install last downloads the newest victory.exe. Install old lets you pick any release.",
+        CanUninstall = () => OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe)
+    };
+
+    private PageRunnerActions MiniXsActions() => new(
+        IsInstalled: () => MiniXsService.IsInstalled,
+        IsBusy: () => _mxBusy || _mxRunning,
+        IsRunning: () => false, // MiniXS has no Stop action.
+        GetExecutablePath: () => MiniXsService.Exe,
+        GetVersionTag: () => MiniXsService.LoadState().Tag ?? "",
+        CheckInstalledVersionAsync: CheckMiniXsChannelAsync,
+        ShowStatus: _ => BindMiniXsStatus(),
+        Install: () => MiniXsInstallMenu.IsOpen = true,
+        CheckForUpdates: MiniXsCheck_Click,
+        Play: MiniXsPlay_Click,
+        // MiniXS launches the Game Executable chosen in the launcher settings.
+        OpenSettings: _ => ShowGameSettings())
+    {
+        PlayLabel = "▶  Play"
     };
 
     // The CNF panel can still show a different runner. Use the row's runner for

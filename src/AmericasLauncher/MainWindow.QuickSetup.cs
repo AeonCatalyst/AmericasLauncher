@@ -19,7 +19,7 @@ public partial class MainWindow
     /// <summary>The welcome setup's runner buttons: the same runner as the New Setup choice, without the list.</summary>
     internal void StartQuickSetupFromWelcome(string tag, Window owner)
     {
-        var card = _runnerRegistry.FindCardByHomeTag(tag);
+        var card = _runnerRegistry.FindCard(tag);
         if (card?.Cnf is { } cnf) RouteNewSetup(new CnfListItem(cnf), owner);
         else if (card?.Profile is { } profile) RouteNewSetup(profile, owner);
     }
@@ -53,7 +53,7 @@ public partial class MainWindow
             body.Children.Add(Txt(Localizer.T("Resolution"), 14, "Text.Heading"));
             resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 6, 0, 0), MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left };
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
-            var savedResolution = _config.Resolution.GetValueOrDefault(profile.Definition.Id.Value, "default");
+            var savedResolution = _config.Resolution.GetValueOrDefault(profile.Definition.Id, "default");
             resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
                 ?? resolution.Items[0];
@@ -71,7 +71,7 @@ public partial class MainWindow
         var save = new Button { Content = Localizer.T("Save and finish setup"), Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
         var cancel = new Button { Content = Localizer.T("Cancel"), Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
 
-        var win = NewDialog($"New Setup: {profile.Name}", 620, showConsoleAndResolution ? 480 : 340);
+        var win = NewDialog($"New Setup: {profile.DisplayName}", 620, showConsoleAndResolution ? 480 : 340);
         if (owner != null) win.Owner = owner;
         win.Content = DialogLayout(body, install, save, cancel);
 
@@ -126,8 +126,8 @@ public partial class MainWindow
             // The console and resolution are kept only when the setup is saved.
             if (showConsoleAndResolution && seriesX != null)
             {
-                _config.ConsoleMode[profile.Definition.Id.Value] = seriesX.IsChecked == true ? "x" : "s";
-                _config.Resolution[profile.Definition.Id.Value] = (resolution?.SelectedItem as ComboBoxItem)?.Tag as string ?? "default";
+                _config.ConsoleMode[profile.Definition.Id] = seriesX.IsChecked == true ? "x" : "s";
+                _config.Resolution[profile.Definition.Id] = (resolution?.SelectedItem as ComboBoxItem)?.Tag as string ?? "default";
             }
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);
@@ -183,7 +183,7 @@ public partial class MainWindow
         };
         save.Click += (_, _) =>
         {
-            _config.OneClickRunnerId = "minixs";
+            _config.OneClickRunnerId = RunnerIds.MiniXs;
             _configService.Save(_config);
             _quickPlayUpdateReady = false;
             saved = true;

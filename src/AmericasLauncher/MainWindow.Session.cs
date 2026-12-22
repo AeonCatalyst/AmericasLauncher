@@ -30,7 +30,7 @@ public partial class MainWindow
         ShowSession(key);
         // Larp More Better starts through larp-launcher.exe, which waits for the game: the game seen here is the
         // moment --close-on-start closes the launcher (MainWindow.CommandLine.cs). Without it, this does nothing.
-        if (key == "lmb") CommandLineGameRunning();
+        if (key == RunnerIds.Lmb) CommandLineGameRunning();
     }
 
     private void SessionEnded(string key)
@@ -89,7 +89,7 @@ public partial class MainWindow
     // ---- What is running ------------------------------------------------------------------------------------------
 
     private static CnfRunner? SessionCnf(string key) =>
-        RunnerCard.CnfFromId(key);
+        RunnerRegistry.CnfFromId(key);
 
     private RunnerProfile? SessionProfile(string key) =>
         _launchProfile?.Id == key ? _launchProfile
@@ -100,9 +100,9 @@ public partial class MainWindow
 
     private string SessionRunnerFolder(string key)
     {
-        if (key == "darner") return Path.GetDirectoryName(DarnerExe) ?? "";
-        if (key == "revictory") return _config.ReVIctoryFolder;
-        if (key == "lmb") return LmbService.Root;
+        if (key == RunnerIds.Darner) return Path.GetDirectoryName(DarnerExe) ?? "";
+        if (key == RunnerIds.ReVictory) return _config.ReVIctoryFolder;
+        if (key == RunnerIds.Lmb) return LmbService.Root;
         if (SessionCnf(key) is { } cnf) return CnfFolderFor(cnf);
         return SessionProfile(key) is { } profile ? RunnerService.RunDir(profile) : "";
     }
@@ -132,9 +132,9 @@ public partial class MainWindow
         SessionInputBox.IsEnabled = !_detected.ContainsKey(key);
         SessionStopButton.Content = Localizer.T(_sessionStopping ? "Stopping…" : "Stop game");
 
-        var hasSettings = key == "darner" || SessionCnf(key) != null;
+        var hasSettings = key == RunnerIds.Darner || SessionCnf(key) != null;
         SessionSettingsTile.IsEnabled = hasSettings;
-        SessionControlsTile.IsEnabled = key == "darner";
+        SessionControlsTile.IsEnabled = key == RunnerIds.Darner;
         SessionRunnerTile.IsEnabled = Directory.Exists(folder);
         SessionGameTile.IsEnabled = Directory.Exists(_config.GameFolder);
         SessionSavesTile.IsEnabled = SessionSource(key)?.Saves is { } saves && Directory.Exists(saves);
@@ -186,9 +186,9 @@ public partial class MainWindow
 
     private string? SessionVersion(string key)
     {
-        var tag = key == "darner" ? _config.DarnerTag
-            : key == "revictory" ? _config.ReVIctoryTag
-            : key == "lmb" ? LmbService.InstalledVersion()
+        var tag = key == RunnerIds.Darner ? _config.DarnerTag
+            : key == RunnerIds.ReVictory ? _config.ReVIctoryTag
+            : key == RunnerIds.Lmb ? LmbService.InstalledVersion()
             : SessionCnf(key) switch
             {
                 CnfRunner.Original => _config.CnfTag,
@@ -333,8 +333,8 @@ public partial class MainWindow
             UpdateSessionDetails();
             SessionStatusText.Text = Localizer.T("Could not stop the game. Close it from the game itself or Task Manager.");
         }
-        else if (key == "darner") DarnerStop_Click(sender, e);
-        else if (key == "revictory") ReVIctoryStop_Click(sender, e);
+        else if (key == RunnerIds.Darner) DarnerStop_Click(sender, e);
+        else if (key == RunnerIds.ReVictory) ReVIctoryStop_Click(sender, e);
         else if (SessionCnf(key) != null) CnfStop_Click(sender, e);
         else StopGame();
     }
@@ -355,7 +355,7 @@ public partial class MainWindow
     private void SessionSettings_Click(object sender, RoutedEventArgs e)
     {
         if (_sessionKey is not { } key) return;
-        if (key == "darner") DarnerGameSettings_Click(sender, e);
+        if (key == RunnerIds.Darner) DarnerGameSettings_Click(sender, e);
         else if (SessionCnf(key) is { } runner) ShowCnfGameSettings(runner);
     }
 
@@ -363,15 +363,15 @@ public partial class MainWindow
 
     private void SessionControls_Click(object sender, RoutedEventArgs e)
     {
-        if (_sessionKey == "darner") NvKeybinds_Click(sender, e);
+        if (_sessionKey == RunnerIds.Darner) NvKeybinds_Click(sender, e);
     }
 
     /// <summary>The saves source of the running game, as Save Backup lists it.</summary>
     private BackupSource? SessionSource(string key)
     {
         // Look up the playing profile before the backup list combines identical folders.
-        var id = SaveRunnerId(key);
-        var source = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == id);
+        var sourceId = SaveSourceIds.ForRunner(key);
+        var source = RunnerSaveSources().FirstOrDefault(s => s.SaveSourceId == sourceId);
         if (source?.Saves is not { } folder) return null;
         var state = _sharedSaves.ReadAvailable();
         if (state != null && state.Runners.Any(r => string.Equals(r.Folder, folder, StringComparison.OrdinalIgnoreCase)))
@@ -381,7 +381,7 @@ public partial class MainWindow
 
     private string? SessionModsFolder(string key)
     {
-        if (key == "darner") return Path.Combine(VictoryHome(), "mods");
+        if (key == RunnerIds.Darner) return Path.Combine(VictoryHome(), "mods");
         if (SessionCnf(key) is { } cnf) return Path.Combine(CnfFolderFor(cnf), "mods");
         if (SessionProfile(key) is not { IsCustom: false } profile) return null;
         return RunnerService.SeparateModsFolder(profile) ?? Path.Combine(VictoryBasedHome(), "mods");

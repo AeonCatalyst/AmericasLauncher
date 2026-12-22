@@ -178,7 +178,7 @@ public partial class MainWindow
     private void CnfModsRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void CnfModsClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(CnfModsPath, "Original CNF", null);
+        ClearModsFolder(CnfModsPath, BuiltInRunners.CnfOriginal.Title, null);
 
     private void ModsCommunityOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -188,7 +188,7 @@ public partial class MainWindow
     private void ModsCommunityRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void ModsCommunityClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(CnfCommunityModsPath, "Larpcity (Community)", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyCommunity); _config.AchievementsInstalled.Remove("Community"); });
+        ClearModsFolder(CnfCommunityModsPath, BuiltInRunners.CnfCommunity.Title, () => { _config.WorldSmithInstalled.Remove(RunnerIds.CnfCommunity); _config.AchievementsInstalled.Remove(RunnerIds.CnfCommunity); });
 
     private void ModsLmbOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -198,7 +198,7 @@ public partial class MainWindow
     private void ModsLmbRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void ModsLmbClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(LmbModsPath, "Larp More Better", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyLmb); _config.AchievementsInstalled.Remove(AchKeyLmb); });
+        ClearModsFolder(LmbModsPath, BuiltInRunners.Lmb.Title, () => { _config.WorldSmithInstalled.Remove(RunnerIds.Lmb); _config.AchievementsInstalled.Remove(RunnerIds.Lmb); });
 
     private void ModsAmdOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -208,7 +208,7 @@ public partial class MainWindow
     private void ModsAmdRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void ModsAmdClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(CnfAmdModsPath, "Larp-AMD", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyAmd); _config.AchievementsInstalled.Remove("AMD"); });
+        ClearModsFolder(CnfAmdModsPath, BuiltInRunners.CnfAmd.Title, () => { _config.WorldSmithInstalled.Remove(RunnerIds.CnfAmd); _config.AchievementsInstalled.Remove(RunnerIds.CnfAmd); });
 
     private void ModsGimzzyOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -218,12 +218,12 @@ public partial class MainWindow
     private void ModsGimzzyRefresh_Click(object sender, RoutedEventArgs e) => RefreshCnfModsBoxes();
 
     private void ModsGimzzyClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(CnfGimzzyModsPath, "Gimzzy", null);
+        ClearModsFolder(CnfGimzzyModsPath, BuiltInRunners.CnfGimzzy.Title, null);
 
     private void ModsRefresh_Click(object sender, RoutedEventArgs e) => RefreshModsPage();
 
     private void ModsClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(_modsFolder, "Darner", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyDarner); });
+        ClearModsFolder(_modsFolder, BuiltInRunners.Darner.Title, () => { _config.WorldSmithInstalled.Remove(RunnerIds.Darner); });
 
     private void ModsVodkaOpen_Click(object sender, RoutedEventArgs e)
     {
@@ -231,10 +231,10 @@ public partial class MainWindow
     }
 
     private void ModsVodkaClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(RunnerService.VodkaModsDirectory, "Vodka", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyVodka); _config.AchievementsInstalled.Remove("Vodka"); });
+        ClearModsFolder(RunnerService.VodkaModsDirectory, BuiltInRunners.Vodka.Title, () => { _config.WorldSmithInstalled.Remove(RunnerIds.Vodka); _config.AchievementsInstalled.Remove(RunnerIds.Vodka); });
 
     private void ModsVicClear_Click(object sender, RoutedEventArgs e) =>
-        ClearModsFolder(_vicModsFolder, "VIctory Based Runners", () => { _config.WorldSmithInstalled.Remove(WorldSmithKeyVictory); });
+        ClearModsFolder(_vicModsFolder, "VIctory Based Runners", () => { _config.WorldSmithInstalled.Remove("victory"); });
 
     // Check the live paths again after the dialog. A folder chosen for one runner can contain
     // another runner, a custom data location or even the game itself.
@@ -263,7 +263,7 @@ public partial class MainWindow
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };
         return ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
-                _profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir).Concat(LinkedFolders())));
+                _profiles.Where(profile => !profile.IsPageRunner).Select(RunnerService.SourceDir).Concat(LinkedFolders())));
     }
 
     private bool ConfirmClearMods(string folder, string runner)
@@ -360,7 +360,7 @@ public partial class MainWindow
         if (data == null)
         {
             // RDNA always gets its own default, even in a non-portable installation.
-            if (profile.Id == "vodka-rdna" || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            if (profile.Id == RunnerIds.VodkaRdna || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
             if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
                 return VodkaOptionPath(profile, inherited, expand: false);
         }
@@ -398,13 +398,13 @@ public partial class MainWindow
     }
 
     private string? GuardedVodkaRoot(RunnerProfile profile) =>
-        profile?.Definition.Id == RunnerId.Vodka && !Paths.IsPortable && string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)
+        profile?.Definition.Id == RunnerIds.Vodka && !Paths.IsPortable && string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)
             && VodkaOption(profile, "LARP_DATA_DIR") == null
             ? RunnerService.VodkaDataRootFor(profile) : null;
 
     private string? RedirectedVodkaRoot(RunnerProfile? profile)
     {
-        if (profile?.Definition.Id != RunnerId.Vodka) return null;
+        if (profile?.Definition.Id != RunnerIds.Vodka) return null;
         return VodkaDefaultSaves.RedirectedRoot(Paths.IsPortable, RunnerService.VodkaRoot,
             VodkaOption(profile!, "LARP_DATA_DIR"), RunnerService.VodkaDataRootFor(profile),
             () => VodkaDataHome(profile));
@@ -422,7 +422,7 @@ public partial class MainWindow
 
     private string? VodkaSettingsFile(RunnerProfile? profile, bool pending = false)
     {
-        if ((profile == null || profile.Definition.Id == RunnerId.Vodka) && VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir)) return null;
+        if ((profile == null || profile.Definition.Id == RunnerIds.Vodka) && VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir)) return null;
         profile ??= RuntimeVodkaProfile();
         if (RedirectedVodkaRoot(profile) is not { } root)
             return VodkaDataHome(profile) is { } data ? Path.Combine(data, "7952987A", "settings.ini") : null;
@@ -503,7 +503,7 @@ public partial class MainWindow
     private void RefreshBogdySavePage()
     {
         if (SaveBogdyPathBox == null) return;
-        var data = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == "victory-bogdy")?.Hint ?? Path.Combine(BogdyPackage.Root, "data");
+        var data = RunnerSaveSources().FirstOrDefault(s => s.SaveSourceId == RunnerIds.Bogdy)?.Hint ?? Path.Combine(BogdyPackage.Root, "data");
         _bogdySavesFolder = FindSavesFolderIn(data);
         SaveBogdyOpenButton.IsEnabled = _bogdySavesFolder != null;
         if (_bogdySavesFolder == null)
@@ -529,7 +529,7 @@ public partial class MainWindow
     private void RefreshRdnaSavePage()
     {
         if (SaveRdnaPathBox == null) return;
-        var data = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == "vodka-rdna")?.Hint ?? FamilyDataFolder("vodka-rdna");
+        var data = RunnerSaveSources().FirstOrDefault(s => s.SaveSourceId == RunnerIds.VodkaRdna)?.Hint ?? FamilyDataFolder(RunnerIds.VodkaRdna);
         _rdnaSavesFolder = FindSavesFolderIn(data);
         SaveRdnaOpenButton.IsEnabled = _rdnaSavesFolder != null;
         if (_rdnaSavesFolder == null)

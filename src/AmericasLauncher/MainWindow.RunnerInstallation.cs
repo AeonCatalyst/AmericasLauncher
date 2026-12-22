@@ -32,8 +32,8 @@ public partial class MainWindow
         if (!profile.Definition.Offers(method))
             throw new ArgumentException($"{profile.Id} does not offer {method}.", nameof(requestedMethod));
 
-        // Keep the button labels and visibility beside the actions they describe.
-        // Dedicated cards own their action bar. Custom releases have a separate button.
+        // Dedicated cards have their own action bar. A custom release has a
+        // separate button, so selecting one leaves the source build controls intact.
         return method switch
         {
             InstallationKind.GitSource => new(
@@ -51,7 +51,7 @@ public partial class MainWindow
 
             // Vodka shares the version picker menu with channel builds but installs a Windows ZIP.
             // New Setup still installs the latest stable release without opening the menu.
-            InstallationKind.GitHubRelease when profile.Definition.Id == RunnerId.Vodka => new(
+            InstallationKind.GitHubRelease when profile.Definition.Id == RunnerIds.Vodka => new(
                 InstallFromCard: () => ShowVodkaInstallMenuAsync(InstallButton),
                 ConfigureButtons: () => ApplyVodkaReleaseButtons(profile),
                 PrepareSetup: () => InstallVodkaReleaseAsync(profile),
@@ -84,6 +84,7 @@ public partial class MainWindow
     private void ConfigureRunnerCardActions(RunnerProfile? profile)
     {
         DarnerActionDock.Visibility = profile != null && IsDarnerProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
+        LostSavesButton.Visibility = Visibility.Collapsed;
         BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         VodkaGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
         ApplyConsolePicker(profile);

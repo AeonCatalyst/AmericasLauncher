@@ -68,7 +68,7 @@ public partial class MainWindow
         }
 
         _x3GpsBusy = true;
-        var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
+        var log = _runnerLogs.WriterFor(RunnerIdMigration.FromLabel(target.Key));
         X3GpsStatusText.Text = $"Installing for {target.Name}...";
         try
         {
@@ -133,7 +133,7 @@ public partial class MainWindow
 
         foreach (var target in targets)
         {
-            var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
+            var log = _runnerLogs.WriterFor(RunnerIdMigration.FromLabel(target.Key));
             try { X3GpsService.RemoveFrom(target.Key, target.ModsFolder, log); }
             catch (Exception ex) { log($"[!!] x3GPS: {ex.Message}"); }
         }

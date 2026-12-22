@@ -62,6 +62,9 @@ try
     Check(InstallFinder.Find("victory-bogdy", Dir("built"), repositories) != null, "a source runner can");
     Check(InstallFinder.Find("custom", Dir("loose"), repositories) != null, "a custom slot takes what was picked");
 
+    Check(InstallFinder.Find("CUSTOM3", Dir("loose"), repositories) != null, "slot lookup ignores case");
+    Check(InstallFinder.Find("custom42", Dir("loose"), repositories) == null, "a hand-added profile took a slot's exe");
+
     // A custom runner whose program is named like its repository (#1033), as its release and as a checkout.
     var tequila = new Dictionary<string, string>(repositories) { ["custom2"] = "https://github.com/recompdev/tequila.git/" };
     foreach (var name in new[] { "tequila.exe", "tequila-launcher.exe", "SDL3.dll" }) Put("own", "Tequila", name);

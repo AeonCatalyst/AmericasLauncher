@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -20,7 +21,7 @@ public partial class MainWindow
     private string? _jfCheckError;
 
     /// <summary>One runner the mod can go into: its mods folder, and the folder its env.ini goes in when it reads one.</summary>
-    private sealed record JfTarget(string Name, string RunnerFolder, string ModsFolder, bool UsesEnv);
+    private sealed record JfTarget(BuiltInRunner Runner, string RunnerFolder, string ModsFolder, bool UsesEnv);
 
     /// <summary>The runners that are installed right now. Folders come from the runner's own settings.</summary>
     private List<JfTarget> JfTargets()
@@ -29,22 +30,22 @@ public partial class MainWindow
         var vodka = RuntimeVodkaProfile();
         var vodkaFolder = vodka == null ? null : VodkaOutputDir(vodka);
         if (vodkaFolder != null && File.Exists(Path.Combine(vodkaFolder, "vodka.exe")))
-            list.Add(new JfTarget("Vodka", vodkaFolder, Path.Combine(vodkaFolder, "mods"), false));
+            list.Add(new JfTarget(BuiltInRunners.Vodka, vodkaFolder, Path.Combine(vodkaFolder, "mods"), false));
 
         var vodkaRdna = RuntimeVodkaRdnaProfile();
         var vodkaRdnaFolder = vodkaRdna == null ? null : VodkaOutputDir(vodkaRdna);
         if (vodkaRdnaFolder != null && File.Exists(Path.Combine(vodkaRdnaFolder, "vodka.exe")))
-            list.Add(new JfTarget("Vodka-RDNA", vodkaRdnaFolder, Path.Combine(vodkaRdnaFolder, "mods"), false));
+            list.Add(new JfTarget(BuiltInRunners.VodkaRdna, vodkaRdnaFolder, Path.Combine(vodkaRdnaFolder, "mods"), false));
 
         var community = CnfCommunityFolder;
         if (File.Exists(Path.Combine(community, "bin", "larp.exe")))
-            list.Add(new JfTarget("Larpcity (Community)", community, Path.Combine(community, "mods"), true));
+            list.Add(new JfTarget(BuiltInRunners.CnfCommunity, community, Path.Combine(community, "mods"), true));
 
         if (LmbService.IsInstalled)
-            list.Add(new JfTarget("Larp More Better", LmbService.Root, Path.Combine(LmbService.Root, "mods"), true));
+            list.Add(new JfTarget(BuiltInRunners.Lmb, LmbService.Root, Path.Combine(LmbService.Root, "mods"), true));
 
         if (File.Exists(BogdyPackage.ExePath))
-            list.Add(new JfTarget("VIctory - Bogdy", BogdyPackage.Root, Path.Combine(BogdyPackage.Root, "mods"), true));
+            list.Add(new JfTarget(BuiltInRunners.Bogdy, BogdyPackage.Root, Path.Combine(BogdyPackage.Root, "mods"), true));
         return list;
     }
 
@@ -52,7 +53,7 @@ public partial class MainWindow
     {
         if (JfPcStatusText == null) return;
         var targets = JfTargets();
-        var installed = targets.Where(t => JfPcNativeControlsService.DllInstalled(t.ModsFolder)).Select(t => t.Name).ToList();
+        var installed = targets.Where(t => JfPcNativeControlsService.DllInstalled(t.ModsFolder)).Select(t => t.Runner.Title).ToList();
         var installedTag = _config.JfPcInstalledTag;
         string text;
         if (targets.Count == 0) text = "No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy).";
@@ -116,7 +117,7 @@ public partial class MainWindow
             var target = t;
             var button = new Button
             {
-                Content = t.Name, Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8),
+                Content = t.Runner.Title, Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8),
                 Margin = new Thickness(0, 0, 0, 8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left
             };
             button.Click += (_, _) => { picked = target; win.Close(); };
@@ -179,8 +180,8 @@ public partial class MainWindow
                 JfPcNativeControlsService.CopyDll(dll, t.ModsFolder);
                 var line = "mods\\native_input.dll copied";
                 if (t.UsesEnv) line += "; " + JfPcNativeControlsService.ApplyEnv(t.RunnerFolder);
-                lines.Add($"{t.Name}: {line}");
-                ModLog(t.Name).Write("JF PC Native Controls: " + line);
+                lines.Add($"{t.Runner.Title}: {line}");
+                _runnerLogs.Get(t.Runner.Id).Write("JF PC Native Controls: " + line);
             }
             _config.JfPcInstalledTag = release.Tag;
             _configService.Save(_config);
@@ -248,7 +249,7 @@ public partial class MainWindow
                     var env = JfPcNativeControlsService.RevertEnv(t.RunnerFolder);
                     if (env != null) line += "; " + env;
                 }
-                ModLog(t.Name).Write("JF PC Native Controls: " + line);
+                _runnerLogs.Get(t.Runner.Id).Write("JF PC Native Controls: " + line);
             }
             _config.JfPcInstalledTag = "";
             _configService.Save(_config);

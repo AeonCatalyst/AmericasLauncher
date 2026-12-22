@@ -14,16 +14,16 @@ public partial class MainWindow
 
     private void ApplyCustomRunnerNames()
     {
-        foreach (var p in _profiles.Where(p => p.IsCustom))
-            if (_config.CustomRunnerNames.TryGetValue(p.Id, out var name) && !string.IsNullOrWhiteSpace(name))
-                p.Name = name;
+        foreach (var profile in _profiles.Where(profile => profile.IsCustom))
+            if (_config.CustomRunnerNames.TryGetValue(profile.Id, out var name) && !string.IsNullOrWhiteSpace(name))
+                profile.SetCustomName(name);
     }
 
     private void RenameRunner_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;   // not a click on the card
         if (sender is not Button { Tag: RunnerProfile profile } || !profile.IsCustom) return;
-        var name = AskText("Rename runner", "Name for this Custom Runner:", profile.Name);
+        var name = AskText("Rename runner", "Name for this Custom Runner:", profile.DisplayName);
         if (name != null) SetCustomRunnerName(profile, name);
     }
 
@@ -32,8 +32,8 @@ public partial class MainWindow
         name = name.Trim();
         if (name.Length == 0) return;
         if (name.Length > 40) name = name[..40];
-        if (name == profile.Name) return;
-        profile.Name = name;
+        if (name == profile.DisplayName) return;
+        profile.SetCustomName(name);
         _config.CustomRunnerNames[profile.Id] = name;
         _configService.Save(_config);
         UpdateOneClickState();
@@ -307,19 +307,14 @@ public partial class MainWindow
         var card = QuickPlayCard;
         var hasSelection = card != null;
         var canBuild = card?.Profile is { } profile && CanBuildFromQuickPlay(profile);
-        var name = card switch
-        {
-            { Cnf: { } runner } => CnfDisplayName(runner),
-            { IsLmb: true } => "Larp More Better",
-            _ => card?.Profile?.Name ?? ""
-        };
+        var name = card?.Title ?? "";
         if (QuickPlayRunnerName != null) QuickPlayRunnerName.Text = name;
 
         OneClickInfoText.Text = card switch
         {
             null => "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.",
             { Cnf: not null } => $"Runner: {name}. Check Update, then Play Series S or Series X.",
-            { IsLmb: true } => "Runner: Larp More Better. Check Update, then Play with the console shown on the Larp Based page.",
+            { IsLmb: true } => $"Runner: {name}. Check Update, then Play with the console shown on the Larp Based page.",
             _ when canBuild => $"Runner: {name}. Check Update, Build, then Play.",
             _ => name
         };
@@ -353,9 +348,9 @@ public partial class MainWindow
     private void OneClickChange_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
-        if (QuickPlayProfile is not { } p) return;
-        if (p.IsPageRunner && !IsDarnerProfile(p)) OpenPageRunnerSettings(p);
-        else ShowRunnerSettingsPopup(p, finishSetup: false);
+        if (QuickPlayProfile is not { } profile) return;
+        if (profile.IsPageRunner && !IsDarnerProfile(profile)) OpenPageRunnerSettings(profile);
+        else ShowRunnerSettingsPopup(profile, finishSetup: false);
     }
 
     /// <summary>New Setup from Home: asks before it replaces an existing setup, then shows the list.</summary>
@@ -381,10 +376,10 @@ public partial class MainWindow
             new CnfListItem(CnfRunner.Original), new CnfListItem(CnfRunner.Community), new CnfListItem(CnfRunner.Amd), new CnfListItem(CnfRunner.Gimzzy),
         };
         items.Add(new LmbListItem());
-        items.AddRange(_profiles.Where(p => !p.IsCustom));   // Custom Runners are not offered in Quick Play
+        items.AddRange(_profiles.Where(profile => !profile.IsCustom));   // Custom Runners are not offered in Quick Play
         var list = new ListBox
         {
-            ItemsSource = items, DisplayMemberPath = "Name", Background = Themed("Surface.Field"), Foreground = Themed("Text.Heading"),
+            ItemsSource = items, DisplayMemberPath = nameof(RunnerProfile.DisplayName), Background = Themed("Surface.Field"), Foreground = Themed("Text.Heading"),
             BorderBrush = Themed("Border.Card"), FontSize = 13, Height = 260, SelectedIndex = 0
         };
         object? picked = null;
@@ -433,13 +428,13 @@ public partial class MainWindow
     /// <summary>Larp More Better in the New Setup list.</summary>
     internal sealed record LmbListItem
     {
-        public string Name => "Larp More Better";
+        public string DisplayName => BuiltInRunners.Lmb.Title;
     }
 
     /// <summary>One CNF runner in the New Setup list.</summary>
     internal sealed record CnfListItem(CnfRunner Runner)
     {
-        public string Name => CnfDisplayName(Runner);
+        public string DisplayName => CnfDisplayName(Runner);
     }
 
     /// <summary>The CNF setup started from Quick Play; it is finished when its configure ends.</summary>
@@ -473,7 +468,7 @@ public partial class MainWindow
     /// <summary>Runs configure for a CNF version whose files are already there, and ends the setup by its result.</summary>
     private async void ConfigureQuickSetupCnf()
     {
-        var log = _runnerLogs.WriterFor(PlayKey(CnfActive));
+        var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfActive));
         try
         {
             QuickSetupCnfConfiguring();
@@ -514,7 +509,7 @@ public partial class MainWindow
     private void FinishQuickSetupCnf(CnfRunner r)
     {
         _quickSetupCnf = null;
-        _config.OneClickRunnerId = RunnerCard.CnfId(r);
+        _config.OneClickRunnerId = RunnerRegistry.CnfId(r);
         _configService.Save(_config);
         _quickPlayUpdateReady = false;
         UpdateOneClickState();
@@ -539,12 +534,12 @@ public partial class MainWindow
         else if (profile.IsCustom)
         {
             host = CustomRunnersExpander;
-            title = isNew ? "New Custom Runner" : $"{profile.Name}: settings";
+            title = isNew ? "New Custom Runner" : $"{profile.DisplayName}: settings";
         }
         else
         {
             host = RunnerSettingsExpander;
-            title = $"{profile.Name}: Recommended settings & Launch options";
+            title = $"{profile.DisplayName}: Recommended settings & Launch options";
             _launchOptionsTarget = profile;
             LoadLaunchOptionsEditor();
         }
@@ -574,7 +569,7 @@ public partial class MainWindow
         TextBox? nameBox = null;
         if (profile.IsCustom)
         {
-            nameBox = new TextBox { Text = profile.Name, Style = (Style)FindResource("ModernTextBox"), MaxLength = 40, Margin = new Thickness(0, 8, 0, 16) };
+            nameBox = new TextBox { Text = profile.DisplayName, Style = (Style)FindResource("ModernTextBox"), MaxLength = 40, Margin = new Thickness(0, 8, 0, 16) };
             var header = new StackPanel();
             header.Children.Add(new TextBlock { Text = "Name", FontSize = (double)FindResource("Type.BodyStrong"), FontWeight = FontWeights.SemiBold, Foreground = Themed("Text.Heading") });
             header.Children.Add(nameBox);
@@ -728,29 +723,29 @@ public partial class MainWindow
             CnfCheck_Click(this, new RoutedEventArgs());
             return;
         }
-        if (QuickPlayProfile is not { } p) return;
+        if (QuickPlayProfile is not { } profile) return;
 
         // Darner reports the installed tag on Home and waits for a second click to
         // update. FoxHound, ReVIctory and MiniXS run their checks on their own cards.
-        if (p.IsPageRunner && !IsDarnerProfile(p))
+        if (profile.IsPageRunner && !IsDarnerProfile(profile))
         {
-            if (!IsQuickPlayRunnerBusy(p) && TryShowRunnerProfile(p)) GetPageRunnerActions(p).CheckForUpdates(sender, e);
+            if (!IsQuickPlayRunnerBusy(profile) && TryShowRunnerProfile(profile)) GetPageRunnerActions(profile).CheckForUpdates(sender, e);
             return;
         }
 
         if (_quickPlayUpdateReady)
         {
-            if (IsQuickPlayRunnerBusy(p)) return;
+            if (IsQuickPlayRunnerBusy(profile)) return;
             _quickPlayUpdateReady = false;
             UpdateOneClickState();
-            if (IsDarnerProfile(p))
+            if (IsDarnerProfile(profile))
             {
                 DarnerInstall_Click(this, new RoutedEventArgs());
             }
             else
             {
-                if (!TryShowRunnerProfile(p)) return;
-                var installer = InstallerForUpdate(p);
+                if (!TryShowRunnerProfile(profile)) return;
+                var installer = InstallerForUpdate(profile);
                 if (_config.ReviewBeforeBuild && installer.UpdateSource is { } update) await update();
                 else await installer.InstallFromCard();
             }
@@ -761,27 +756,27 @@ public partial class MainWindow
         OneClickStatusText.Text = "Checking...";
         try
         {
-            if (IsDarnerProfile(p))
+            if (IsDarnerProfile(profile))
             {
                 if (!DarnerInstalled) { _quickPlayUpdateReady = true; OneClickStatusText.Text = "darner.exe is not downloaded yet. Press Update."; }
                 else
                 {
                     var latest = (await GetLatestDarnerAsync()).Tag;
-                    if (QuickPlayProfile != p) return;
+                    if (QuickPlayProfile != profile) return;
                     if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
                     else if (!string.Equals(latest, _config.DarnerTag, StringComparison.OrdinalIgnoreCase))
                     { _quickPlayUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
             }
-            else if (IsMissingCustomUrl(p))
+            else if (IsMissingCustomUrl(profile))
             {
                 OneClickStatusText.Text = "This Custom Runner has no GitHub URL yet. Use the gear > Change Settings.";
             }
             else
             {
-                var st = await _runners.CheckForUpdateAsync(p);
-                if (QuickPlayProfile != p) return;
+                var st = await _runners.CheckForUpdateAsync(profile);
+                if (QuickPlayProfile != profile) return;
                 switch (st)
                 {
                     case UpdateStatus.NotChecked: OneClickStatusText.Text = Localizer.T("Installed"); break;
@@ -789,7 +784,7 @@ public partial class MainWindow
                     case UpdateStatus.UpdateAvailable: _quickPlayUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
                     case UpdateStatus.NotInstalled:
                         _quickPlayUpdateReady = true;
-                        OneClickStatusText.Text = p.Definition.DefaultInstallationMethod.RequiresBuild()
+                        OneClickStatusText.Text = profile.Definition.DefaultInstallationMethod.RequiresBuild()
                             ? "Not installed yet. Press Update to download it, then Build." : "Not installed";
                         break;
                     default: OneClickStatusText.Text = "Could not check (offline or git missing)."; break;
@@ -798,7 +793,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            if (QuickPlayProfile == p) OneClickStatusText.Text = "Could not check: " + ex.Message;
+            if (QuickPlayProfile == profile) OneClickStatusText.Text = "Could not check: " + ex.Message;
         }
         finally
         {
@@ -812,24 +807,24 @@ public partial class MainWindow
     /// Quick Play calls the handlers of that page directly, so its buttons being greyed out there does not stop it:
     /// without this, Build started a second build and Play stopped the game that was running.
     /// </summary>
-    private bool IsQuickPlayRunnerBusy(RunnerProfile p)
+    private bool IsQuickPlayRunnerBusy(RunnerProfile profile)
     {
-        var busy = p.IsPageRunner
-            ? GetPageRunnerActions(p).IsBusy() || GetPageRunnerActions(p).IsRunning()
+        var busy = profile.IsPageRunner
+            ? GetPageRunnerActions(profile).IsBusy() || GetPageRunnerActions(profile).IsRunning()
             : Progress.IsIndeterminate || _launchCts != null;
-        if (p.Definition.Page == RunnerPage.LaunchGame) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
+        if (profile.Definition.Page == RunnerPage.LaunchGame) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;
     }
 
     private async void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
-        if (QuickPlayProfile is not { } p || !CanBuildFromQuickPlay(p)) return;
-        if (IsQuickPlayRunnerBusy(p)) return;
-        if (!TryShowRunnerProfile(p)) return;
+        if (QuickPlayProfile is not { } profile || !CanBuildFromQuickPlay(profile)) return;
+        if (IsQuickPlayRunnerBusy(profile)) return;
+        if (!TryShowRunnerProfile(profile)) return;
         // Reuse the card's Build action. With Review Before Build off, the same
         // button runs Install / Update, including the channel picker when needed.
-        await InstallerFor(p).InstallFromCard();
+        await InstallerFor(profile).InstallFromCard();
     }
 
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
@@ -852,14 +847,14 @@ public partial class MainWindow
             OneClickPlayMenu.IsOpen = !OneClickPlayMenu.IsOpen;   // First time: ask Series S / Series X
             return;
         }
-        if (QuickPlayProfile is not { } p) return;
-        if (IsQuickPlayRunnerBusy(p)) return;
-        if (IsDarnerProfile(p))
+        if (QuickPlayProfile is not { } profile) return;
+        if (IsQuickPlayRunnerBusy(profile)) return;
+        if (IsDarnerProfile(profile))
         {
             DarnerFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        if (!TryShowRunnerProfile(p)) return;
+        if (!TryShowRunnerProfile(profile)) return;
         Launch_Click(this, new RoutedEventArgs());
     }
 

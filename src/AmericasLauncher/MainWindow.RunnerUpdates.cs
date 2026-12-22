@@ -30,15 +30,15 @@ public partial class MainWindow
                 ? new(CnfDisplayName(runner), () => CheckCnfCardAsync(runner)) : null;
 
         if (card.Profile is not { } profile || !RunnerInstalled(profile)) return null;
-        if (profile.IsPageRunner) return new(profile.Name, () => CheckPageCardAsync(profile));
-        if (IsBogdy(profile)) return new(profile.Name, CheckBogdyCardAsync);
-        return new(profile.Name, () => CheckRunnerCardAsync(profile));
+        if (profile.IsPageRunner) return new(profile.DisplayName, () => CheckPageCardAsync(profile));
+        if (IsBogdy(profile)) return new(profile.DisplayName, CheckBogdyCardAsync);
+        return new(profile.DisplayName, () => CheckRunnerCardAsync(profile));
     }
 
     private async Task CheckCnfListRowAsync(CnfRunner runner)
     {
         try { await CheckCnfCardAsync(runner); }
-        catch (Exception ex) { _runnerLogs.Get(PlayKey(runner)).Write("[!!] " + ex.Message); }
+        catch (Exception ex) { _runnerLogs.Get(RunnerRegistry.CnfId(runner)).Write("[!!] " + ex.Message); }
     }
 
     /// <summary>

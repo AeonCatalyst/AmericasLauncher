@@ -77,7 +77,7 @@ public partial class MainWindow
                       + (choice.HasConsole ? $" --console {(_config.SteamConsole == "s" ? "s" : "x")}" : "")
                       + (choice.CloseOnStart && _config.SteamCloseOnStart ? " --close-on-start" : _config.SteamExitOnClose ? " --exit-on-close" : "")
                       + (_config.SteamTray ? " --tray" : "");
-            icon = ShortcutIcon(_runnerLogs.WriterFor(RunnerLogKey(choice.Id))) ?? "";
+            icon = ShortcutIcon(_runnerLogs.WriterFor(choice.Id)) ?? "";
         }
         var result = SteamShortcuts.AddShortcut(steam, "\"" + exe + "\"", "\"" + dir + "\"", name, options, icon);
 
@@ -88,7 +88,7 @@ public partial class MainWindow
         lines.AddRange(result.Errors);
         if (choice is { Id.Length: > 0 } && result.ConfigDirs.Count > 0)
         {
-            var art = WriteSteamArt(result.AppId, result.ConfigDirs, _runnerLogs.WriterFor(RunnerLogKey(choice.Id)));
+            var art = WriteSteamArt(result.AppId, result.ConfigDirs, _runnerLogs.WriterFor(choice.Id));
             if (art != null) lines.Add(art);
         }
         if (result.Added > 0 || result.Updated > 0) lines.Add("Start Steam again to see it in your library.");
@@ -136,15 +136,15 @@ public partial class MainWindow
         var list = new List<SteamRunnerChoice> { new("", "Americas Launcher only", false, false) };
         foreach (var cnf in new[] { CnfRunner.Original, CnfRunner.Community, CnfRunner.Amd, CnfRunner.Gimzzy })
         {
-            var id = RunnerRegistry.CnfShortcutId(cnf);
+            var id = RunnerRegistry.CnfId(cnf);
             if (installedOnly ? CnfFilesPresentIn(CnfFolderFor(cnf)) : SameId(id, _config.SteamRunnerId))
                 list.Add(new(id, CnfDisplayName(cnf), cnf != CnfRunner.Gimzzy, false));   // CNF: no --close-on-start
         }
-        foreach (var p in _profiles ?? [])
+        foreach (var profile in _profiles ?? [])
         {
-            if (p.IsAddItem || list.Any(c => SameId(c.Id, p.Id))) continue;
-            if (installedOnly ? !RunnerInstalled(p) : !SameId(p.Id, _config.SteamRunnerId)) continue;
-            list.Add(new(p.Id, p.Name, p.Supports(RunnerCapability.ConsoleArgument), !p.IsPageRunner));
+            if (profile.IsAddItem || list.Any(c => SameId(c.Id, profile.Id))) continue;
+            if (installedOnly ? !RunnerInstalled(profile) : !SameId(profile.Id, _config.SteamRunnerId)) continue;
+            list.Add(new(profile.Id, profile.DisplayName, profile.Supports(RunnerCapability.ConsoleArgument), !profile.IsPageRunner));
         }
         return list;
     }

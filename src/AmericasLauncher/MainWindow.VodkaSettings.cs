@@ -83,11 +83,12 @@ public partial class MainWindow
         return m.Success ? m.Groups[1].Value : null;
     }
 
-    /// <summary>Changes one key's value and keeps the file's comments and other lines.</summary>
-    private void WriteWithVodkaLease(Models.RunnerProfile? profile, string path, Func<bool> confirmed, Action write)
+    // A running Vodka session already holds the save lock. Outside a session, acquire
+    // it before rechecking the path so an update cannot swap the folder during a write.
+    private void WriteWithVodkaLease(RunnerProfile? profile, string path, Func<bool> confirmed, Action write)
     {
-        bool vodka = profile?.Definition.Id == Models.RunnerId.Vodka;
-        using var lease = vodka && !_sharedGames.ContainsKey("vodka") ? _sharedSaves.BeginPrivateMutation() : null;
+        bool vodka = profile?.Definition.Id == RunnerIds.Vodka;
+        using var lease = vodka && !_sharedGames.ContainsKey(RunnerIds.Vodka) ? _sharedSaves.BeginPrivateMutation() : null;
         if (!confirmed()) throw new IOException("The selected Vodka settings file changed.");
         if (vodka)
         {
@@ -98,6 +99,7 @@ public partial class MainWindow
         write();
     }
 
+    /// <summary>Changes one key's value and keeps the file's comments and other lines.</summary>
     private static void WriteGameValue(string path, string key, string value)
     {
         var text = File.ReadAllText(path);
@@ -114,7 +116,7 @@ public partial class MainWindow
         var profile = SelectedProfile is { } selected && selected.Supports(RunnerCapability.VodkaSettings) ? selected : RuntimeVodkaProfile();
         // The settings dialog can outlive the card that opened it. Keep the resolution
         // and log attached to the same profile as the settings file.
-        var settingsKey = profile?.Definition.Id.Value ?? RunnerId.Vodka.Value;
+        var settingsKey = profile?.Definition.Id ?? RunnerIds.Vodka;
         var log = _runnerLogs.WriterFor(settingsKey);
         var redirected = RedirectedVodkaRoot(profile);
         var path = VodkaGameSettingsPath;

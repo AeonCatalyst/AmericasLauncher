@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
@@ -13,9 +14,9 @@ public sealed record FoundInstall(string RunnerId, string Folder, string Exe);
 /// </summary>
 public static class InstallFinder
 {
-    public const string CnfOriginal = "cnf-original";
-    public const string CnfCommunity = "cnf-community";
-    public const string CnfAmd = "cnf-amd";
+    public const string CnfOriginal = RunnerIds.CnfOriginal;
+    public const string CnfCommunity = RunnerIds.CnfCommunity;
+    public const string CnfAmd = RunnerIds.CnfAmd;
     /// <summary>A Larp build none of the three releases signed: the player says which runner runs it.</summary>
     public const string CnfOwn = "cnf-own";
     /// <summary>A victory.exe that does not say which runner it is: the player says.</summary>
@@ -26,12 +27,12 @@ public static class InstallFinder
     /// package in %LOCALAPPDATA%\VIctoryBogdy and ignores any linked exe.</summary>
     public static IReadOnlyList<string> VictorySlots(FoundInstall found) =>
         string.Equals(Path.GetDirectoryName(found.Exe), found.Folder, StringComparison.OrdinalIgnoreCase)
-            ? new[] { "revictory", "sandbar" }
-            : new[] { "sandbar" };
+            ? new[] { RunnerIds.ReVictory, RunnerIds.Sandbar }
+            : new[] { RunnerIds.Sandbar };
 
     private static readonly (string Exe, string Id)[] NamedExes =
     {
-        ("vodka.exe", "vodka"), ("darner.exe", "darner"), ("foxhound.exe", "foxhound"), ("MiniXS.exe", "minixs"),
+        ("vodka.exe", RunnerIds.Vodka), ("darner.exe", RunnerIds.Darner), ("foxhound.exe", RunnerIds.FoxHound), ("MiniXS.exe", RunnerIds.MiniXs),
     };
 
     // Folders that never hold a runner, or that would make the search take minutes.
@@ -57,13 +58,13 @@ public static class InstallFinder
             if (!File.Exists(exe)) continue;
             var root = RootOf(exe);
             var resolved = id;
-            if (id == "vodka")
+            if (id == RunnerIds.Vodka)
             {
                 // Tell Vodka forks (e.g. vodka-rdna) apart from official Vodka when a git checkout is present.
                 var origin = ReadText(Path.Combine(root, ".git", "config"));
                 if (origin != "")
                 {
-                    var fork = gitUrls.FirstOrDefault(g => g.Key is "vodka-rdna" or "vodka" && Matches(origin, g.Value)).Key;
+                    var fork = gitUrls.FirstOrDefault(g => g.Key is RunnerIds.VodkaRdna or RunnerIds.Vodka && Matches(origin, g.Value)).Key;
                     if (fork != null) resolved = fork;
                 }
             }
@@ -80,14 +81,14 @@ public static class InstallFinder
         {
             var root = RootOf(victory);
             var origin = ReadText(Path.Combine(root, ".git", "config"));
-            var owner = origin == "" ? null : gitUrls.FirstOrDefault(g => g.Key is not ("vodka" or "vodka-rdna" or "kovak") && Matches(origin, g.Value)).Key;
+            var owner = origin == "" ? null : gitUrls.FirstOrDefault(g => g.Key is not (RunnerIds.Vodka or RunnerIds.VodkaRdna or RunnerIds.Kovak) && Matches(origin, g.Value)).Key;
             // One entry, not one per runner it could be: listing all of them claims installs that are not there.
             found.Add(new(owner ?? VictoryOwn, root, victory));
         }
 
         // A custom runner's program is usually named like its repository (tequila.exe). The names above are left to
         // the runners they belong to.
-        foreach (var (id, url) in gitUrls.Where(g => IsCustom(g.Key)))
+        foreach (var (id, url) in gitUrls.Where(g => RunnerIds.IsCustomSlot(g.Key)))
         {
             var name = RepositoryName(url) + ".exe";
             if (name is ".exe" or "victory.exe" || NamedExes.Any(n => n.Exe.Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
@@ -108,14 +109,14 @@ public static class InstallFinder
         foreach (var dir in new[] { folder, RootOf(Path.Combine(folder, "x")) }.Concat(Children(folder)))
         {
             var identified = Identify(dir, gitUrls);
-            var match = identified.FirstOrDefault(f => f.RunnerId == runnerId)
+            var match = identified.FirstOrDefault(f => f.RunnerId.Equals(runnerId, StringComparison.OrdinalIgnoreCase))
                 ?? identified.FirstOrDefault(f =>
                     (f.RunnerId == VictoryOwn && VictorySlots(f).Contains(runnerId))
                     // Prebuilt Vodka-RDNA releases ship vodka.exe without .git/config; honor the slot the player picked.
-                    || (runnerId is "vodka" or "vodka-rdna" && f.RunnerId is "vodka" or "vodka-rdna"));
+                    || (runnerId is RunnerIds.Vodka or RunnerIds.VodkaRdna && f.RunnerId is RunnerIds.Vodka or RunnerIds.VodkaRdna));
             if (match != null) return match with { RunnerId = runnerId };
             // A custom runner's exe can have any runner's name: trust the slot the player is filling.
-            if (IsCustom(runnerId) && dir == folder)
+            if (RunnerIds.IsCustomSlot(runnerId) && dir == folder)
             {
                 var exe = new[] { Path.Combine(dir, "target", "release", "victory.exe"), Path.Combine(dir, "victory.exe") }
                     .FirstOrDefault(File.Exists);
@@ -155,8 +156,6 @@ public static class InstallFinder
     private static bool IsProgram(string name) => !IsHelperExe(name)
         && !name.Contains("launcher", StringComparison.OrdinalIgnoreCase)
         && !name.Equals("game_scarlett_master.exe", StringComparison.OrdinalIgnoreCase);
-
-    public static bool IsCustom(string runnerId) => runnerId.StartsWith("custom", StringComparison.Ordinal);
 
     /// <summary>The last part of a repository's address without ".git": "tequila" for https://github.com/recompdev/tequila.</summary>
     private static string RepositoryName(string url)

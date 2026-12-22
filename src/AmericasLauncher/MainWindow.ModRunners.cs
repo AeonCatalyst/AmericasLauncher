@@ -4,40 +4,38 @@ using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
 /// <summary>
-/// Shared by the mods that install a file into a runner's mods folder (VarIable Weather, FasterMP): which runners
-/// they are offered for, where each runner's mods folder is, and the GitHub release helpers.
-/// Modmee and the others keep their own runner lists; these five are the runners the new mods support.
+/// VarIable Weather and FasterMP share the same list of runners and mods folders.
+/// Menyoo also supports runners that have no mods folder here.
 /// </summary>
 public partial class MainWindow
 {
-    internal static readonly string[] ModRunnerNames = ["Vodka", "Vodka-RDNA", "Project-Kovak", "VIctory - Bogdy", "Larpcity (Community)", "Larp More Better", "Larp-AMD", "Gimzzy", "MiniXS"];
-
     /// <summary>The mods folder of Larp More Better: %LOCALAPPDATA%\larp-more-better\mods.</summary>
     internal static string LmbModsPath => Path.Combine(LmbService.Root, "mods");
 
     /// <summary>The mods folder of a runner: Vodka's root\mods (LARP_MODS_DIR), beside bin for the CNF runners, and MiniXS's mods folder.</summary>
-    private string? ModsDirFor(string runnerName) => runnerName switch
+    private string? ModsDirFor(string runnerId) => runnerId switch
     {
-        "Vodka" => RunnerService.VodkaModsDirectory,
-        "Vodka-RDNA" => Path.Combine(RunnerService.VodkaRdnaRoot, "mods"),
-        "Project-Kovak" => Path.Combine(RunnerService.KovakRoot, "mods"),
-        "VIctory - Bogdy" => Path.Combine(BogdyPackage.Root, "mods"),
-        "Larpcity (Community)" => CnfCommunityModsPath,
-        "Larp More Better" => LmbModsPath,
-        "Larp-AMD" => CnfAmdModsPath,
-        "Gimzzy" => CnfGimzzyModsPath,
-        "MiniXS" => Path.Combine(MiniXsService.Dir, "mods"),
+        RunnerIds.Vodka => RunnerService.VodkaModsDirectory,
+        RunnerIds.VodkaRdna => Path.Combine(RunnerService.VodkaRdnaRoot, "mods"),
+        RunnerIds.Kovak => Path.Combine(RunnerService.KovakRoot, "mods"),
+        RunnerIds.Bogdy => Path.Combine(BogdyPackage.Root, "mods"),
+        RunnerIds.CnfCommunity => CnfCommunityModsPath,
+        RunnerIds.Lmb => LmbModsPath,
+        RunnerIds.CnfAmd => CnfAmdModsPath,
+        RunnerIds.CnfGimzzy => CnfGimzzyModsPath,
+        RunnerIds.MiniXs => Path.Combine(MiniXsService.Dir, "mods"),
         _ => null,
     };
 
     /// <summary>Asks which of the supported runners to use (only those with a game exe, or the mod installed when <paramref name="usable"/> says so).</summary>
-    private (MenyooRunner Runner, string Dir)? PickModRunner(string title, Func<MenyooRunner, string, bool> usable, string noneText) =>
-        MenyooAskRunner(title, (r, dir) => ModRunnerNames.Contains(r.Name) && ModsDirFor(r.Name) != null && usable(r, dir), noneText);
+    private (MenyooTarget Target, string Dir)? PickModRunner(string title, Func<MenyooTarget, string, bool> usable, string noneText) =>
+        MenyooAskRunner(title, (r, dir) => ModsDirFor(r.Runner.Id) != null && usable(r, dir), noneText);
 
     /// <summary>Downloaded files and release calls use one client that identifies the launcher, as GitHub requires.</summary>
     private static HttpClient ModHttpClient()

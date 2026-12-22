@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using Windows.Win32;
 using Windows.Win32.Storage.FileSystem;
@@ -19,7 +20,7 @@ static void Check(bool condition, string message)
 static void Blocked(Action action, string message)
 {
     try { action(); }
-    catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
     {
         Console.WriteLine("Blocked " + message);
         return;
@@ -94,10 +95,35 @@ try
     Runner Make(string id, string name, string title = "7952987A") =>
         new(id, name, Directory.CreateDirectory(Path.Combine(temp.FullName, id.Replace(':', '-'), "data", title, "saves")).FullName);
 
+    // Older launchers registered the whole VIctory folder as one member.
+    // Keep that membership while attributing individual writes to Sandbar.
+    var victory = Make("victory", "VIctory Based Runners");
+    var bogdy = Make("victory-bogdy", "VIctory - Bogdy");
+    // Shared Saves keeps backups next to its root. Give this group its own backup history.
+    var victoryRoot = Path.Combine(temp.FullName, "victory-sharing", "shared-saves");
+    var group = new SharedSaves(victoryRoot);
+    Write(victory.Folder, "SARC0000", "Initial VIctory save");
+    group.Enable([victory, bogdy], victory);
+    using (group.BeginPlay(RunnerIds.Sandbar, "Sandbar", id => id == "victory" ? victory.Folder : null))
+        Write(victory.Folder, "SARC0001", "Sandbar save");
+    using (group.BeginPlay(RunnerIds.Bogdy, bogdy.Name, id => id == "victory-bogdy" ? bogdy.Folder : null))
+        Write(bogdy.Folder, "SARC0002", "Bogdy save");
+
+    var afterPlay = new SharedSaves(victoryRoot).Describe([victory, bogdy]);
+    Check(afterPlay.Runners.Single(r => r.Runner == victory).Included
+        && afterPlay.Slots.Single(s => s.Save.Title == "Initial VIctory save").WrittenBy?.Id == "victory"
+        && afterPlay.Slots.Single(s => s.Save.Title == "Sandbar save").WrittenBy?.Id == "sandbar"
+        && afterPlay.Slots.Single(s => s.Save.Title == "Bogdy save").WrittenBy?.Id == "victory-bogdy",
+        "VIctory stays a save source while each new slot records the playing runner");
+    group.Disable();
+    var backedUpSlots = group.Backups.List().Single().SharedSlots!;
+    Check(backedUpSlots.Single(s => s.Save.Title == "Sandbar save").WrittenBy?.Id == "sandbar",
+        "the backup retains Sandbar as the writer of its slot");
+
     var root = Path.Combine(temp.FullName, "shared-saves");
     var store = new SharedSaves(root);
     var a = Make("vodka", "Vodka");
-    var b = Make("cnf:community", "Larpcity (Community)");
+    var b = Make("cnf-community", "Larpcity (Community)");
     var c = Make("minixs", "MiniXS");
     var other = Make("other", "Other game", "22222222");
     Write(a.Folder, "SARC0000", "Original chapter");
@@ -107,7 +133,7 @@ try
     var originalB = SaveScanner.ContentHash(b.Folder);
     var settings = Path.Combine(Directory.GetParent(a.Folder)!.FullName, "settings.ini");
     File.WriteAllText(settings, "private");
-    Check(store.Read() == null && store.BeginPlay(a.Id, a.Name, () => a.Folder) == null, "off by default");
+    Check(store.Read() == null && store.BeginPlay(a.Id, a.Name, _ => a.Folder) == null, "off by default");
     var invalidRoot = Path.Combine(temp.FullName, "bad-runner");
     var invalid = new Runner("bad", "Bad path", invalidRoot + "\\bad\0title\\saves");
     var isProtected = store.Protection();
@@ -148,14 +174,34 @@ try
         && !Directory.Exists(a.Original) && !Directory.Exists(b.Original), "failed switch restored both originals");
     Check(store.Read() is { Enabled: false }, "interrupted setup kept the verified shared copy");
 
+    using (var lease = store.BeginPrivateMutation()) lease.VerifyVodkaMigration();
     var index = Path.Combine(root, "sharing.json");
     using (File.Open(index, FileMode.Open, FileAccess.Read, FileShare.Read))
         Blocked(() => store.Enable([a, b, c], null), "record reader that denies replacement");
     Check(store.Read() is { Enabled: false, Switching: false } && !Directory.Exists(a.Original)
         && Directory.EnumerateFiles(root).SequenceEqual([index]), "failed record write leaves the prior state and no staging file");
     store.Enable([a, b, c], null);
+
+    // Reopen a working installation written by a launcher that still used colon IDs.
+    // Only the JSON identifiers change. Folder paths and junctions must stay intact.
+    var legacyIndex = File.ReadAllText(index).Replace("\"cnf-community\"", "\"cnf:community\"");
+    Check(legacyIndex.Contains("cnf:community"), "legacy shared member fixture");
+    File.WriteAllText(index, legacyIndex);
+    using (File.Open(root + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+    {
+        RunnerIdMigration.Run(temp.FullName, [], []);
+        Check(File.ReadAllText(index) == legacyIndex, "startup skipped a locked shared group");
+    }
+    RunnerIdMigration.Run(temp.FullName, [], []);
+    Check(!File.ReadAllText(index).Contains("cnf:community") && SaveJunction.PointsTo(b.Folder, store.Folder),
+        "startup updates legacy IDs without relinking any saves");
     store = new SharedSaves(root);
+    var reopened = store.Describe([a, b, c]);
+    Check(!reopened.NeedsRecovery && reopened.Runners.Single(r => r.Runner == b).Included,
+        "an old member ID required relinking the shared folder");
     Check(store.Read() is { Enabled: true, Switching: false, Runners.Count: 3 }, "sharing survived reopening");
+    using (var lease = store.BeginPrivateMutation())
+        Blocked(lease.VerifyVodkaMigration, "Vodka migration while sharing is active");
     Check(store.Protects(a.Folder) && store.Protects(b.Original) && store.Protects(Path.GetDirectoryName(c.Folder)!)
         && store.Protects(store.Folder) && !store.Protects(other.Folder), "storage protects only shared locations and their parents");
     var incoming = Directory.CreateDirectory(Path.Combine(temp.FullName, "incoming")).FullName;
@@ -176,9 +222,9 @@ try
     var record = File.ReadAllBytes(index);
     void CheckUnreadable(string reason)
     {
-        Check(store.BeginPlay(other.Id, other.Name, () => other.Folder) == null
-            && store.BeginPlay("custom", "Custom", () => null) == null, reason + " record allows unrelated games");
-        Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), reason + " record with a managed link");
+        Check(store.BeginPlay(other.Id, other.Name, _ => other.Folder) == null
+            && store.BeginPlay("custom", "Custom", _ => null) == null, reason + " record allows unrelated games");
+        Blocked(() => store.BeginPlay(a.Id, a.Name, _ => a.Folder), reason + " record with a managed link");
         var protects = store.Protection(() => [invalid, a, b, c, other]);
         Check(protects(invalidRoot) && !protects(other.Folder), reason + " record keeps a bad link check local to its runner");
         Check(protects(a.Folder) && protects(b.Original) && protects(Path.GetDirectoryName(c.Folder)!)
@@ -202,11 +248,11 @@ try
         && !Directory.EnumerateFileSystemEntries(c.Original).Any(), "independent originals stayed intact");
     string? Origin(string title) => store.Describe([a, b, c]).Slots.Single(s => s.Save.Title == title).WrittenBy?.Name;
     Check(Origin("Original chapter") == a.Name && Origin("Original autosave") == a.Name, "starting runner per slot");
-    Blocked(() => store.BeginPlay(b.Id, b.Name, () => other.Folder), "changed title folder");
-    using (store.BeginPlay(b.Id, b.Name, () => b.Folder))
+    Blocked(() => store.BeginPlay(b.Id, b.Name, _ => other.Folder), "changed title folder");
+    using (store.BeginPlay(b.Id, b.Name, _ => b.Folder))
     {
         Blocked(() => new SharedSaves(root).Disable(), "second window switching during play");
-        Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), "two writers");
+        Blocked(() => store.BeginPlay(a.Id, a.Name, _ => a.Folder), "two writers");
         Write(b.Folder, "SARC0015", "Later autosave", 19);
         var live = store.Describe([a, b, c, other]);
         Check(live.Enabled && !live.NeedsRecovery && live.Title == a.Title && live.StartedFrom?.Id == a.Id
@@ -221,24 +267,33 @@ try
             "viewing shared slot writers does not require scanning private saves");
         Check(store.Describe([a, c], scanPersonal: false).NeedsRecovery,
             "the slot view still detects a missing runner");
-        var backups = new SaveBackupStore(Path.Combine(temp.FullName, "backups"));
+        var backupRoot = Path.Combine(temp.FullName, "backup-migration");
+        var backups = new SaveBackupStore(Path.Combine(backupRoot, "save-backups", "shared"));
         backups.Create(store.Folder, "Shared saves", SaveScanner.ContentHash(store.Folder),
             SaveScanner.Scan(store.Folder), false, sharedSlots: live.Slots);
-        var saved = new SaveBackupStore(backups.Root).List().Single().SharedSlots!;
+        var backupIndex = Path.Combine(backups.Root, "index.json");
+        var oldWriters = File.ReadAllText(backupIndex).Replace("\"cnf-community\"", "\"cnf:community\"");
+        Check(oldWriters.Contains("cnf:community"), "legacy backup writer fixture");
+        File.WriteAllText(backupIndex, oldWriters);
+        RunnerIdMigration.Run(backupRoot, [], []);
+        Check(!File.ReadAllText(backupIndex).Contains("cnf:community"), "startup migrates backup writers on disk");
+        var reopenedBackups = new SaveBackupStore(backups.Root);
+        var entry = reopenedBackups.List().Single();
+        var saved = entry.SharedSlots!;
         Check(saved.Count == 2 && saved.Any(s => s.WrittenBy?.Id == b.Id) && saved.Any(s => s.WrittenBy?.Id == a.Id),
             "typed runner and slot information survived reading the backup index");
     }
     Check(Origin("Original chapter") == a.Name && Origin("Later autosave") == b.Name, "only the changed slot gets the new runner");
-    using (store.BeginPlay(c.Id, c.Name, () => c.Folder))
+    using (store.BeginPlay(c.Id, c.Name, _ => c.Folder))
     {
-        Blocked(() => store.BeginPlay(c.Id, c.Name, () => c.Folder), "a second MiniXS Play");
+        Blocked(() => store.BeginPlay(c.Id, c.Name, _ => c.Folder), "a second MiniXS Play");
         Blocked(() => new SharedSaves(root).Disable(), "failed second Play did not release the first session");
         Write(c.Folder, "SARC0003", "MiniXS after second Play");
     }
     Check(Origin("MiniXS after second Play") == c.Name, "first MiniXS session keeps attributing new saves");
-    using (store.BeginPlay(c.Id, c.Name, () => c.Folder)) { }
+    using (store.BeginPlay(c.Id, c.Name, _ => c.Folder)) { }
     Check(Origin("Later autosave") == b.Name, "starting without saving preserves the origin");
-    using (store.BeginPlay(rdna.Id, rdna.Name, () => rdna.Folder))
+    using (store.BeginPlay(rdna.Id, rdna.Name, _ => rdna.Folder))
     {
         Blocked(store.Disable, "a second profile using a shared data folder holds the same game lock");
         Write(rdna.Folder, "SARC0014", "RDNA manual save");
@@ -246,7 +301,7 @@ try
     Check(Origin("RDNA manual save") == rdna.Name && Origin("Original chapter") == a.Name,
         "a shared folder with two profiles credits the profile that saved");
     Write(a.Folder, "SARC0002", "Outside launcher");
-    using (store.BeginPlay(a.Id, a.Name, () => a.Folder)) { }
+    using (store.BeginPlay(a.Id, a.Name, _ => a.Folder)) { }
     Check(Origin("Outside launcher") == null, "untracked writes are not misattributed");
     var sharedHash = SaveScanner.ContentHash(store.Folder);
     Check(sharedHash == SaveScanner.ContentHash(a.Folder) && sharedHash == SaveScanner.ContentHash(c.Folder)
@@ -353,7 +408,7 @@ try
     SaveBackupStore.Entry BackUp() => store.BackUp(store.Folder, store.Folder,
         SaveScanner.Scan(store.Folder, identifySlots: true), SaveScanner.ContentHash(store.Folder), false, "").Entry!;
     Check(BackUp().File == first.File, "verified shared backups deduplicate across restarts");
-    using (store.BeginPlay(b.Id, b.Name, () => b.Folder))
+    using (store.BeginPlay(b.Id, b.Name, _ => b.Folder))
     {
         Write(b.Folder, "SARC0000", "New chapter", 25);
         Blocked(() => store.RestoreBackup(first, store.Folder), "shared restore during a game");
@@ -440,7 +495,7 @@ try
     store.Enable([a, b], null);
     Check(SaveScanner.ContentHash(a.Folder) == first.Hash && SaveScanner.ContentHash(b.Folder) == first.Hash,
         "runners resume shared progress in its new location");
-    using (store.BeginPlay(b.Id, b.Name, () => b.Folder))
+    using (store.BeginPlay(b.Id, b.Name, _ => b.Folder))
     {
         Blocked(() => MoveTo(null), "moving shared saves during play");
         Write(b.Folder, "SARC0009", "After moving", 41);
@@ -475,7 +530,7 @@ try
     File.WriteAllText(index, JsonSerializer.Serialize(inFlight));
     Directory.Move(retained, retained + ".moving");
     Check(store.Describe(picks).NeedsRecovery && store.Protects(custom), "interrupted move protects both locations");
-    Blocked(() => store.BeginPlay(a.Id, a.Name, () => a.Folder), "starting before move recovery");
+    Blocked(() => store.BeginPlay(a.Id, a.Name, _ => a.Folder), "starting before move recovery");
     var partial = Path.Combine(retained + ".moving", "extra");
     File.WriteAllText(partial, "unexpected change");
     Blocked(() => new SharedSaves(root).Disable(), "reconnecting an unverified original after an interrupted move");
@@ -512,24 +567,24 @@ try
     MoveTo(null);
     var recoveryRoot = Path.Combine(temp.FullName, "recovery", "shared-saves");
     var repair = new SharedSaves(recoveryRoot);
-    var p = Make("start", "Starting runner");
-    var q = Make("second", "Second runner");
-    Write(p.Folder, "SARC0000", "Starting save");
-    Write(q.Folder, "SARC0000", "Second original");
-    var originalP = SaveScanner.ContentHash(p.Folder);
-    var originalQ = SaveScanner.ContentHash(q.Folder);
-    repair.Enable([p, q], p);
+    var startingRunner = Make("start", "Starting runner");
+    var secondRunner = Make("second", "Second runner");
+    Write(startingRunner.Folder, "SARC0000", "Starting save");
+    Write(secondRunner.Folder, "SARC0000", "Second original");
+    var startingHash = SaveScanner.ContentHash(startingRunner.Folder);
+    var secondHash = SaveScanner.ContentHash(secondRunner.Folder);
+    repair.Enable([startingRunner, secondRunner], startingRunner);
     repair.Disable();
     var good = repair.Backups.List().Single();
-    repair.Enable([p, q], null);
+    repair.Enable([startingRunner, secondRunner], null);
     Directory.Delete(Path.Combine(repair.Folder, "user"), true);
     repair.Disable();
     Check(!repair.Read()!.Enabled && !Directory.EnumerateFileSystemEntries(repair.Folder).Any()
-        && SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
+        && SaveScanner.ContentHash(startingRunner.Folder) == startingHash && SaveScanner.ContentHash(secondRunner.Folder) == secondHash,
         "turn off after deleting every shared slot still returns both originals");
-    repair.Enable([p, q], null);
+    repair.Enable([startingRunner, secondRunner], null);
     repair.RestoreBackup(good, repair.Folder);
-    Check(repair.Backups.List().Count == 1 && SaveScanner.ContentHash(q.Folder) == good.Hash,
+    Check(repair.Backups.List().Count == 1 && SaveScanner.ContentHash(secondRunner.Folder) == good.Hash,
         "restore into an empty shared folder needs no empty ZIP");
 
     var damaged = Path.Combine(repair.Folder, "user", "profile", "SARC0000", "v18", "1");
@@ -538,11 +593,11 @@ try
     repair.Disable();
     var raw = repair.Backups.List().Single(e => e.Hash == damagedHash);
     Check(raw.SlotsInSave == 0 && SaveScanner.ZipContentHash(repair.Backups.PathOf(raw)) == damagedHash
-        && SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
+        && SaveScanner.ContentHash(startingRunner.Folder) == startingHash && SaveScanner.ContentHash(secondRunner.Folder) == secondHash,
         "turn off preserves a verified raw copy when all headers are damaged");
-    repair.Enable([p, q], null);
+    repair.Enable([startingRunner, secondRunner], null);
     repair.RestoreBackup(good, repair.Folder);
-    Check(SaveScanner.ContentHash(p.Folder) == good.Hash && repair.Backups.List().Count == 2,
+    Check(SaveScanner.ContentHash(startingRunner.Folder) == good.Hash && repair.Backups.List().Count == 2,
         "restore with no readable slots reuses a verified raw backup");
 
     for (int i = 2; i < SaveBackupStore.SlotCount; i++)
@@ -555,14 +610,14 @@ try
     var unbacked = SaveScanner.ContentHash(repair.Folder);
     repair.Disable();
     Check(!repair.Read()!.Enabled && SaveScanner.ContentHash(repair.Folder) == unbacked, "locked slots cannot trap a damaged group");
-    repair.Enable([p, q], null);
+    repair.Enable([startingRunner, secondRunner], null);
     var aside = repair.RestoreBackup(good, repair.Folder);
-    Check(aside != null && SaveScanner.ContentHash(aside) == unbacked && SaveScanner.ContentHash(q.Folder) == good.Hash,
+    Check(aside != null && SaveScanner.ContentHash(aside) == unbacked && SaveScanner.ContentHash(secondRunner.Folder) == good.Hash,
         "if all slots are locked, restore retains the whole damaged folder beside the new save");
 
     SharedSaves.Recovery ReviewChanges()
     {
-        try { repair.Move(repair.Folder, null, [p, q]); }
+        try { repair.Move(repair.Folder, null, [startingRunner, secondRunner]); }
         catch (SharedSaves.RecoveryNeeded ex) { return ex.Choice; }
         throw new Exception("A modified folder requires confirmation");
     }
@@ -578,7 +633,8 @@ try
     Blocked(() => repair.Recover(decision), "reusing confirmation after another write");
     repair.Recover(ReviewChanges());
     Check(repair.Read() is { Restoring: null, Enabled: true } && Directory.Exists(prior)
-        && SaveScanner.ReadSlots(p.Folder).Any(s => s.Title == "Custom runner"), "confirmed restore recovery keeps both changed copies");
+        && SaveScanner.ReadSlots(startingRunner.Folder).Any(s => s.Title == "Custom runner"),
+        "confirmed restore recovery keeps both changed copies");
 
     var movedTo = repair.Destination(parent);
     var parked = repair.Folder + ".moving";
@@ -587,18 +643,25 @@ try
     Directory.Move(repair.Folder, parked);
     SaveBackupStore.CopySnapshot(parked, movedTo);
     Write(movedTo, "SARC0006", "After crash");
-    try { repair.BeginPlay(p.Id, p.Name, () => p.Folder); throw new Exception("Allowed playing with an unfinished move"); }
+    try
+    {
+        repair.BeginPlay(startingRunner.Id, startingRunner.Name, _ => startingRunner.Folder);
+        throw new Exception("Allowed playing with an unfinished move");
+    }
     catch (IOException ex) { Check(ex.Message.Contains("Save → Folders"), "Play gives a recovery route"); }
     var moveChoice = ReviewChanges();
     Check(moveChoice.Folder == movedTo && moveChoice.Other == parked, "move recovery offers the changed destination without discarding the source");
     repair.Recover(moveChoice);
-    repair.Move(movedTo, null, [p, q]);
+    repair.Move(movedTo, null, [startingRunner, secondRunner]);
     Check(Directory.Exists(parked) && SaveScanner.ContentHash(parked) == pendingMove.Hash
-        && SaveScanner.ReadSlots(q.Folder).Any(s => s.Title == "After crash"), "a previous move's leftover tree cannot block a new move");
-    Check(SaveScanner.ContentHash(p.Original) == originalP && SaveScanner.ContentHash(q.Original) == originalQ, "recovery leaves private saves alone");
+        && SaveScanner.ReadSlots(secondRunner.Folder).Any(s => s.Title == "After crash"),
+        "a previous move's leftover tree cannot block a new move");
+    Check(SaveScanner.ContentHash(startingRunner.Original) == startingHash
+        && SaveScanner.ContentHash(secondRunner.Original) == secondHash,
+        "recovery leaves private saves alone");
     repair.Backups.SetLocked(raw, false);
     repair.Disable();
-    Check(SaveScanner.ContentHash(p.Folder) == originalP && SaveScanner.ContentHash(q.Folder) == originalQ,
+    Check(SaveScanner.ContentHash(startingRunner.Folder) == startingHash && SaveScanner.ContentHash(secondRunner.Folder) == secondHash,
         "turn off works again after accepting changed files");
     var guardedRoot = Path.Combine(temp.FullName, "guarded-sharing");
     var guarded = new SharedSaves(guardedRoot);
@@ -628,6 +691,8 @@ try
     File.WriteAllText(guardedIndex, JsonSerializer.Serialize(guarded.Read()! with { Switching = true }));
     Blocked(() => guarded.BeginVerifiedPlay(independent.Id, independent.Name, independent.Folder), "pending sharing");
     File.WriteAllText(guardedIndex, "{");
+    using (var lease = guarded.BeginPrivateMutation())
+        Blocked(lease.VerifyVodkaMigration, "Vodka migration with a damaged sharing record");
     try
     {
         using var unexpected = guarded.BeginVerifiedPlay(independent.Id, independent.Name, independent.Folder);

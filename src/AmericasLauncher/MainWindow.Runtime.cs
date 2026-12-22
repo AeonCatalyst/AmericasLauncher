@@ -19,20 +19,20 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private sealed record RuntimeRunner(string Id, string Name, Func<string?> Folder, string InstalledFile, string RootInFolder);
+    private sealed record RuntimeTarget(BuiltInRunner Runner, Func<string?> Folder, string InstalledFile, string RootInFolder);
 
-    private List<RuntimeRunner> RuntimeRunners() =>
+    private List<RuntimeTarget> RuntimeTargets() =>
     [
-        new("original", "Original CNF", () => CnfOriginalFolder, @"bin\larp.exe", "bin"),
-        new("larpcity", "Larpcity (Community)", () => CnfCommunityFolder, @"bin\larp.exe", "bin"),
-        new("amd", "Larp-AMD", () => CnfAmdFolder, @"bin\larp.exe", "bin"),
-        new("gimzzy", "Gimzzy", () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
-        new("vodka", "Vodka", () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
-        new("vodka-rdna", "Vodka-RDNA", () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
-        new("victory-bogdy", "VIctory - Bogdy", () => RuntimeBogdyProfile() is { } profile ? VodkaOutputDir(profile) : null, "victory-amd.exe", ""),
-        new("minixs", "MiniXS", () => MiniXsService.Dir, "MiniXS.exe", ""),
+        new(BuiltInRunners.CnfOriginal, () => CnfOriginalFolder, @"bin\larp.exe", "bin"),
+        new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder, @"bin\larp.exe", "bin"),
+        new(BuiltInRunners.CnfAmd, () => CnfAmdFolder, @"bin\larp.exe", "bin"),
+        new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
+        new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
+        new(BuiltInRunners.VodkaRdna, () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
+        new(BuiltInRunners.Bogdy, () => RuntimeBogdyProfile() is { } profile ? VodkaOutputDir(profile) : null, "victory-amd.exe", ""),
+        new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe", ""),
         // LMB: its bin folder is the runtime folder (larp.exe is in bin).
-        new("lmb", "Larp More Better", () => LmbService.BinDir, "larp.exe", ""),
+        new(BuiltInRunners.Lmb, () => LmbService.BinDir, "larp.exe", ""),
     ];
 
     private async Task RefreshRuntimePageAsync()
@@ -43,12 +43,13 @@ public partial class MainWindow
         if (_runtimeNotice != null)
             RuntimePanel.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = _runtimeNotice, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18, 14, 18, 0) }, TextBlock.ForegroundProperty, "Text.Secondary"));
 
-        var runners = RuntimeRunners();
-        for (int i = 0; i < runners.Count; i++)
+        var targets = RuntimeTargets();
+        for (int i = 0; i < targets.Count; i++)
         {
-            var runner = runners[i];
-            var folder = runner.Folder();
-            bool installed = folder != null && File.Exists(Path.Combine(folder, runner.InstalledFile));
+            var target = targets[i];
+            var runner = target.Runner;
+            var folder = target.Folder();
+            bool installed = folder != null && File.Exists(Path.Combine(folder, target.InstalledFile));
             bool exists = !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder);
 
             string state, badge;
@@ -63,7 +64,7 @@ public partial class MainWindow
             }
             else
             {
-                var root = string.IsNullOrEmpty(runner.RootInFolder) ? folder! : Path.Combine(folder!, runner.RootInFolder);
+                var root = string.IsNullOrEmpty(target.RootInFolder) ? folder! : Path.Combine(folder!, target.RootInFolder);
                 // Vodka: every file is checked against its SHA-256. The other runners: only that the file is there.
                 result = UsesDirectRuntime(runner.Id) ? await RuntimeCheck.VerifyAsync(set, root) : PresenceResult(set, root);
                 var complete = result.Components.Count(c => c.Ok == c.Total);
@@ -72,14 +73,15 @@ public partial class MainWindow
                     : ("half", $"{complete} of {result.Components.Count} components");
             }
 
-            RuntimePanel.Children.Add(RuntimeRow(runner, folder, exists, state, badge, result));
-            if (i < runners.Count - 1)
+            RuntimePanel.Children.Add(RuntimeRow(target, folder, exists, state, badge, result));
+            if (i < targets.Count - 1)
                 RuntimePanel.Children.Add(ThemeBrushes.Bind(new Border { Height = 1, Margin = new Thickness(18, 0, 18, 0) }, Border.BackgroundProperty, "Surface.Elevated"));
         }
     }
 
-    private UIElement RuntimeRow(RuntimeRunner runner, string? folder, bool exists, string state, string badge, RuntimeCheck.RuntimeResult? result)
+    private UIElement RuntimeRow(RuntimeTarget target, string? folder, bool exists, string state, string badge, RuntimeCheck.RuntimeResult? result)
     {
+        var runner = target.Runner;
         var column = new StackPanel();
 
         var grid = new Grid { Margin = new Thickness(18, 14, 18, 10), Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
@@ -93,7 +95,7 @@ public partial class MainWindow
         grid.Children.Add(dotHost);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = runner.Name, FontSize = 14, FontWeight = FontWeights.SemiBold }, TextBlock.ForegroundProperty, "Text.Heading"));
+        text.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = runner.Title, FontSize = 14, FontWeight = FontWeights.SemiBold }, TextBlock.ForegroundProperty, "Text.Heading"));
         if (!exists || folder == null)
             text.Children.Add(ThemeBrushes.Bind(new TextBlock { Text = "Folder not found", FontSize = 12, Margin = new Thickness(0, 4, 0, 0) }, TextBlock.ForegroundProperty, "Status.Attention"));
         else
@@ -146,14 +148,14 @@ public partial class MainWindow
                     var install = new Button { Content = "Install", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(12, 3, 12, 4), FontSize = 12 };
                     // The runtime row already knows the exact target, including installations
                     // the player moved. A direct download can belong to several runners.
-                    install.ToolTip = $"{runner.Name} / {c.Name}\n{Path.Combine(folder!, runner.RootInFolder)}";
+                    install.ToolTip = $"{runner.Title} / {c.Name}\n{Path.Combine(folder!, target.RootInFolder)}";
                     var component = c.Name;
                     install.Click += async (_, _) =>
                     {
                         install.IsEnabled = false;
                         try
                         {
-                            var ok = await InstallRuntimeComponentAsync(runner, component, msg => Dispatcher.BeginInvoke(() => { status.Text = msg; status.Visibility = Visibility.Visible; }));
+                            var ok = await InstallRuntimeComponentAsync(target, component, msg => Dispatcher.BeginInvoke(() => { status.Text = msg; status.Visibility = Visibility.Visible; }));
                             if (ok) await RefreshRuntimePageAsync();
                             else install.IsEnabled = true;
                         }
@@ -187,11 +189,12 @@ public partial class MainWindow
     /// CNF needs a different folder layout, so download to a temporary directory first and
     /// copy the verified files to the paths listed in the CNF manifest.
     /// </summary>
-    private async Task<bool> InstallRuntimeComponentAsync(RuntimeRunner runner, string component, Action<string> show)
+    private async Task<bool> InstallRuntimeComponentAsync(RuntimeTarget target, string component, Action<string> show)
     {
+        var runner = target.Runner;
         var profile = UsesDirectRuntime(runner.Id) ? _runnerRegistry.FindProfile(runner.Id) : RuntimeVodkaProfile();
         if (profile == null) { show("Vodka profile not found; its source supplies the runtime script."); return false; }
-        if (runner.Id == "lmb")
+        if (runner.Id == RunnerIds.Lmb)
         {
             // LMB's own get-runtimes.ps1 downloads straight into its bin folder, as its runtime dialog does.
             if (!Directory.Exists(LmbService.BinDir)) { show("Install Larp More Better first."); return false; }
@@ -209,27 +212,27 @@ public partial class MainWindow
             show(_runtimeNotice);
             return lmbCode == 0;
         }
-        if (runner.Id == "minixs")
+        if (runner.Id == RunnerIds.MiniXs)
         {
             // Downloads straight into the MiniXS folder, at the paths MiniXS reads (as its Runtime dialog does).
             Directory.CreateDirectory(MiniXsService.Dir);
             return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, MiniXsService.Dir, runner.Id);
         }
-        var folder = runner.Folder();
+        var folder = target.Folder();
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) { show("The runner folder was not found."); return false; }
 
         if (UsesDirectRuntime(runner.Id))
             return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show);
 
         if (!TryRuntimeSet(runner.Id, RuntimeCheck.Manifest(), out var set)) { show("No runtime list for this runner."); return false; }
-        var root = Path.Combine(folder, runner.RootInFolder);
+        var root = Path.Combine(folder, target.RootInFolder);
 
         var stage = Path.Combine(Path.GetTempPath(), "AmericasLauncher-runtime-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(stage);
         try
         {
             show($"Downloading {component}...");
-            if (!await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, stage, RunnerLogKey(runner.Id))) return false;
+            if (!await DownloadVodkaRuntimesAsync(profile, new[] { component }, show, stage, runner.Id)) return false;
 
             // The script verified every file it downloaded against its pinned SHA-256; they are matched here by name.
             var staged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -241,9 +244,9 @@ public partial class MainWindow
             foreach (var f in set.Files.Where(f => f.Component == component))
             {
                 if (!staged.TryGetValue(FileName(f.Path), out var src)) { noSource.Add(f.Path); continue; }
-                var target = Path.Combine(root, f.Path);
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                File.Copy(src, target, true);
+                var destination = Path.Combine(root, f.Path);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                File.Copy(src, destination, true);
                 copied++;
             }
 
@@ -270,27 +273,27 @@ public partial class MainWindow
     private static bool TryRuntimeSet(string runnerId, Dictionary<string, RuntimeCheck.RuntimeSet> manifest, out RuntimeCheck.RuntimeSet set)
     {
         // Project-Kovak and VIctory-Bogdy need the same runtime files as Vodka.
-        if (runnerId is "vodka" or "vodka-rdna" or "kovak" or "victory-bogdy")
-            return manifest.TryGetValue(runnerId is "kovak" or "victory-bogdy" ? "vodka" : runnerId, out set!);
-        if (runnerId == "lmb")
+        if (runnerId is RunnerIds.Vodka or RunnerIds.VodkaRdna or RunnerIds.Kovak or RunnerIds.Bogdy)
+            return manifest.TryGetValue(runnerId is RunnerIds.Kovak or RunnerIds.Bogdy ? RunnerIds.Vodka : runnerId, out set!);
+        if (runnerId == RunnerIds.Lmb)
         {
             // LMB uses the same component files as Vodka, downloaded by its own get-runtimes.ps1.
             set = null!;
-            if (!manifest.TryGetValue("vodka", out var lmbVodka)) return false;
+            if (!manifest.TryGetValue(RunnerIds.Vodka, out var lmbVodka)) return false;
             set = new RuntimeCheck.RuntimeSet(runnerId, lmbVodka.Files.ToList());
             return true;
         }
-        if (runnerId == "minixs")
+        if (runnerId == RunnerIds.MiniXs)
         {
             // MiniXS: the components of its own list (the same files as the MiniXS runtime dialog).
             set = null!;
-            if (!manifest.TryGetValue("vodka", out var vodkaSet)) return false;
+            if (!manifest.TryGetValue(RunnerIds.Vodka, out var vodkaSet)) return false;
             var keys = MiniXsService.Runtimes.Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
             set = new RuntimeCheck.RuntimeSet(runnerId, vodkaSet.Files.Where(f => keys.Contains(f.Component)).ToList());
             return true;
         }
         set = null!;
-        if (!manifest.TryGetValue("larpcity", out var layout) || !manifest.TryGetValue("vodka", out var vodka)) return false;
+        if (!manifest.TryGetValue("larpcity", out var layout) || !manifest.TryGetValue(RunnerIds.Vodka, out var vodka)) return false;
         var scriptNames = new HashSet<string>(vodka.Files.Select(f => FileName(f.Path)), StringComparer.OrdinalIgnoreCase);
         var files = layout.Files
             .Where(f => !f.Path.Contains("development", StringComparison.OrdinalIgnoreCase) && scriptNames.Contains(FileName(f.Path)))
@@ -351,21 +354,21 @@ public partial class MainWindow
     }
 
     private RunnerProfile? RuntimeVodkaProfile() =>
-        _runnerRegistry.FindProfile(RunnerId.Vodka);
+        _runnerRegistry.FindProfile(RunnerIds.Vodka);
 
     /// <summary>Vodka-RDNA: its own source supplies its runtime script and build output.</summary>
     private RunnerProfile? RuntimeVodkaRdnaProfile() =>
-        _runnerRegistry.FindProfile(RunnerId.VodkaRdna);
+        _runnerRegistry.FindProfile(RunnerIds.VodkaRdna);
 
     /// <summary>Use the runner's own profile to resolve and verify runtimes beside its executable.</summary>
     private static bool UsesDirectRuntime(string id) => RunnerRegistry.FindBuiltInDefinition(id)?.Supports(RunnerCapability.DirectRuntime) == true;
 
     private RunnerProfile? RuntimeBogdyProfile() =>
-        _runnerRegistry.FindProfile(RunnerId.Bogdy);
+        _runnerRegistry.FindProfile(RunnerIds.Bogdy);
 
     /// <summary>Project-Kovak: its own source supplies its runtime script and build output.</summary>
     private RunnerProfile? RuntimeKovakProfile() =>
-        _runnerRegistry.FindProfile(RunnerId.Kovak);
+        _runnerRegistry.FindProfile(RunnerIds.Kovak);
 
     private static string RuntimeSummary(int ok, int total) => $"{ok} of {total}";
 

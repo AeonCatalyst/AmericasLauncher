@@ -50,14 +50,13 @@ public partial class MainWindow
     private bool _closingOnStart;
 
     /// <summary>Reads --play, --console, --exit-on-close, --update, --minimized, --tray and --close-on-start. Unknown arguments (the updater's own) are left alone.</summary>
-    private void ReadCommandLine()
+    private void ReadCommandLine(string[] args)
     {
-        var args = Environment.GetCommandLineArgs();
-        for (var i = 1; i < args.Length; i++)
+        for (var i = 0; i < args.Length; i++)
         {
             var arg = args[i].Trim().ToLowerInvariant();
             string? Next() => i + 1 < args.Length ? args[++i].Trim() : null;
-            if (arg is "--play" or "-play" or "/play") _argPlay = Next()?.ToLowerInvariant();
+            if (arg is "--play" or "-play" or "/play") _argPlay = Next();
             else if (arg is "--console" or "-console" or "/console") _argConsole = Next()?.ToLowerInvariant() switch
             {
                 "x" or "series-x" or "seriesx" => "x",
@@ -88,7 +87,7 @@ public partial class MainWindow
         var startMessage = $"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
             + (_argUpdate ? " --update" : "") + (_argCloseOnStart ? " --close-on-start" : "") + ".";
 
-        if (id == "quickplay")
+        if (id.Equals("quickplay", StringComparison.OrdinalIgnoreCase))
         {
             if (QuickPlayCard is not { } card)
             {
@@ -97,12 +96,11 @@ public partial class MainWindow
             }
             id = card.RunnerId;
         }
-        id = DarnerMigration.NormalizeId(id);
-        _commandLineLog = _runnerLogs.WriterFor(RunnerLogKey(id));
+        _commandLineLog = _runnerLogs.WriterFor(id);
         _commandLineLog(startMessage);
         if (RunnerRegistry.FindBuiltInDefinition(id) == RunnerRegistry.Lmb) { await PlayLmbFromCommandLineAsync(); return; }
 
-        if (RunnerRegistry.ParseCnfShortcut(id) is { } cnf)
+        if (RunnerRegistry.CnfFromId(id) is { } cnf)
         {
             if (!TryOpenCnfCard(cnf))
             {
@@ -124,11 +122,11 @@ public partial class MainWindow
             CommandLineProblem($"There is no runner called '{id}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...).");
             return;
         }
-        if (!RunnerInstalled(profile)) { CommandLineProblem($"{profile.Name} is not installed. Install it in the launcher first."); return; }
+        if (!RunnerInstalled(profile)) { CommandLineProblem($"{profile.DisplayName} is not installed. Install it in the launcher first."); return; }
 
         if (!TryShowRunnerProfile(profile))
         {
-            CommandLineProblem($"Could not select {profile.Name}. Open its card in the launcher and try again.");
+            CommandLineProblem($"Could not select {profile.DisplayName}. Open its card in the launcher and try again.");
             return;
         }
         if (profile.IsPageRunner)
@@ -138,12 +136,12 @@ public partial class MainWindow
         }
         if (_argUpdate && !await UpdateFromCommandLineAsync(profile))
         {
-            CommandLineProblem($"{profile.Name} could not be updated. Check the messages in the launcher.");
+            CommandLineProblem($"{profile.DisplayName} could not be updated. Check the messages in the launcher.");
             return;
         }
         if (SelectedProfile != profile && !TryShowRunnerProfile(profile))
         {
-            CommandLineProblem($"Could not select {profile.Name}. Open its card in the launcher and try again.");
+            CommandLineProblem($"Could not select {profile.DisplayName}. Open its card in the launcher and try again.");
             return;
         }
         _argGameStarted = true;

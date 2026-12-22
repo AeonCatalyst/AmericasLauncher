@@ -46,7 +46,13 @@ try
     }
     Assert(File.ReadAllText(configPath) == """{"v":4}""", "committed via fallback when backup is locked");
 
-    // 4. Temp files are always cleaned up.
+    // Windows can allow writes while denying the rename needed by Replace and Move.
+    using (File.Open(configPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        ConfigService.WriteAtomically(configPath, backupPath, """{"v":5}""");
+    Assert(File.ReadAllText(configPath) == """{"v":5}""", "saved in place while renames were blocked");
+    Assert(File.ReadAllText(backupPath) == """{"v":4}""", "preserved the previous file before writing in place");
+
+    // Temp files are always cleaned up.
     var temps = Directory.GetFiles(root, "*.tmp");
     Assert(temps.Length == 0, $"leftover temp files: {temps.Length}");
 
@@ -59,7 +65,7 @@ try
           "RunnerGpu": {"vodka": "nvidia"}, "ConsoleMode": {"nvidia": "s", "darner": "x"}
         }
         """);
-    var config = ConfigService.TryRead(configPath) ?? throw new Exception("Could not load legacy config");
+    var config = RunnerIdMigration.Run(root, [], []).Config;
     Assert(config.DarnerFolder == @"D:\Darner" && config.DarnerTag == "v1", "Darner install");
     Assert(config.SelectedRunnerId == "darner" && config.OneClickRunnerId == "darner" && config.SteamRunnerId == "darner",
         "Darner selections");
@@ -69,7 +75,9 @@ try
     var saved = JsonSerializer.Serialize(config);
     Assert(!saved.Contains("NvidiaFolder") && !saved.Contains("NvidiaTag") && saved.Contains("DarnerFolder"),
         "write only the new Darner fields");
-    Console.WriteLine("Config save, retry, fallback and Darner migration checks passed.");
+    CheckRunnerIds(configPath, backupPath);
+    CheckStartupMigration(configPath, backupPath);
+    Console.WriteLine("Config save, recovery, runner ID migration and mod records passed.");
 }
 finally
 {
@@ -79,4 +87,133 @@ finally
 static void Assert(bool ok, string message)
 {
     if (!ok) throw new Exception("Check failed: " + message);
+}
+
+static void CheckRunnerIds(string path, string backup)
+{
+    const string legacy = """
+        {
+          "SelectedRunnerId":"cnf:original", "OneClickRunnerId":"CNF:AMD", "SteamRunnerId":"larpcity",
+          "CnfSelected":"Community", "CnfConfigurePending":["Original","cnf-original","Amd","Gimzzy"],
+          "FavoriteRunnerIds":["cnf:lmb","vodka","CNF:AMD","lmb","cnf-amd","custom","cnf:future"],
+          "SeenNewTags":["larp","runner:cnf:original","runner:cnf-original","runner:cnf:lmb"],
+          "DismissedFirstLaunchNotices":["cnf:community","CNF-COMMUNITY"],
+          "GameStarts":{"cnf:community":2,"cnf-community":1,"cnf:lmb":5,"amd":9},
+          "PlayTime":{
+            "cnf:amd":{"Seconds":100,"Name":"Recent","LastPlayed":"2026-03-04"},
+            "cnf-amd":{"Seconds":35,"Name":"Older","LastPlayed":"2026-02-01"},
+            "cnf-original":{"Seconds":13,"Name":"Current","LastPlayed":"2026-03-01"},
+            "cnf:original":{"Seconds":2,"Name":"Old"},
+            "cnf:gimzzy":{"Seconds":30}, "amd":{"Seconds":42}
+          },
+          "ConsoleMode":{"cnf:amd":"s","cnf-amd":"x","amd":"off"},
+          "Resolution":{"cnf-amd":"new","cnf:amd":"stale"},
+          "LinkedRunners":{"cnf:community":"D:\\cnf\\larp.exe"},
+          "InstalledVersions":{"cnf:original":"abc"}, "SeriesS":{"cnf:amd":true},
+          "RunnerGpu":{"cnf:amd":"nvidia","amd":"amd","community":"nvidia"},
+          "AddedCustomRunners":["Custom2","CUSTOM","custom2"],"CustomRunnerNames":{"Custom":"cnf:amd"},
+          "AutoSaveInstalled":{"CNF":"save1","Community CNF-Larp":"save2","Larp-AMD":"save3",
+                               "Gimzzy":"save4","VIctory":"save5","Larp More Better":"save6","Vodka-RDNA":"save7"},
+          "WorldSmithInstalled":{"Community":"v2","AMD":"v3","VIctory - Bogdy":"v4","Darner":"v5"},
+          "AchievementsInstalled":{"AMD":"v1","LMB":"v2","MiniXS":"v3"},
+          "RadioInstalled":{"Larpcity (Community)":"v2","Original CNF":"v1","Larp More Better":"v3"},
+          "VimpRunner":"Larp-AMD", "CnfCommunityPlatform":"Windows-Nvidia"
+        }
+        """;
+    File.WriteAllText(path, legacy);
+    var config = ConfigService.TryRead(path) ?? throw new Exception("Legacy config was rejected.");
+    Assert(config.SelectedRunnerId == "cnf:original", "raw config loader must not run a second migration");
+    Assert(RunnerIdMigration.Apply(config), "legacy config must be migrated");
+    Assert(!RunnerIdMigration.Apply(config), "migration is idempotent");
+    Assert(File.ReadAllText(path) == legacy, "reading must not overwrite the old config");
+    Assert(config.SelectedRunnerId == "cnf-original" && config.OneClickRunnerId == "cnf-amd"
+        && config.SteamRunnerId == "cnf-community", "selection, Quick Play and Steam");
+    Assert(config.CnfSelected == "cnf-community" &&
+        config.CnfConfigurePending is ["cnf-original", "cnf-amd", "cnf-gimzzy"], "pending CNF setup");
+    Assert(config.FavoriteRunnerIds is ["lmb", "vodka", "cnf-amd", "custom", "cnf:future"], "star order and duplicates");
+    Assert(config.SeenNewTags is ["larp","runner:cnf-original","runner:lmb"] &&
+        config.DismissedFirstLaunchNotices is ["cnf-community"], "notice state");
+    Assert(config.GameStarts.Count == 3 && config.GameStarts["cnf-community"] == 3 &&
+        config.GameStarts["lmb"] == 5 && config.GameStarts["amd"] == 9, "game starts");
+    Assert(config.PlayTime.Count == 4 && config.PlayTime["cnf-amd"] is { Seconds: 135, Name: "Recent" }
+        && config.PlayTime["cnf-amd"].LastPlayed == new DateTime(2026, 3, 4)
+        && config.PlayTime["cnf-original"] is { Seconds: 15, Name: "Current" }
+        && config.PlayTime["cnf-gimzzy"].Seconds == 30 && config.PlayTime["amd"].Seconds == 42,
+        "both play histories and newest name must survive either key order");
+    Assert(config.ConsoleMode.Count == 2 && config.ConsoleMode["cnf-amd"] == "x" &&
+        config.Resolution.Count == 1 && config.Resolution["cnf-amd"] == "new", "explicit canonical settings win");
+    Assert(config.LinkedRunners["cnf-community"] == @"D:\cnf\larp.exe" && config.SeriesS["cnf-amd"]
+        && config.InstalledVersions["cnf-original"] == "abc", "runner dictionaries");
+    Assert(config.RunnerGpu["cnf-amd"] == "nvidia" && config.RunnerGpu["amd"] == "amd" &&
+        config.RunnerGpu["community"] == "nvidia" && config.CnfCommunityPlatform == "Windows-Nvidia"
+        && config.AddedCustomRunners is ["custom2","custom"] && config.CustomRunnerNames["custom"] == "cnf:amd",
+        "only migrate IDs, preserve the order of slots and their custom names");
+    var saves = config.AutoSaveInstalled;
+    Assert(saves["cnf-original"] == "save1" && saves["cnf-community"] == "save2" && saves["cnf-amd"] == "save3"
+        && saves["cnf-gimzzy"] == "save4" && saves["victory"] == "save5" && saves["lmb"] == "save6"
+        && saves["vodka-rdna"] == "save7", "Auto Save labels");
+    Assert(config.WorldSmithInstalled["cnf-community"] == "v2" && config.WorldSmithInstalled["cnf-amd"] == "v3"
+        && config.WorldSmithInstalled["victory-bogdy"] == "v4" && config.WorldSmithInstalled["darner"] == "v5"
+        && config.AchievementsInstalled["cnf-amd"] == "v1" && config.AchievementsInstalled["lmb"] == "v2"
+        && config.AchievementsInstalled["minixs"] == "v3" && config.RadioInstalled["cnf-community"] == "v2"
+        && config.RadioInstalled["cnf-original"] == "v1" && config.RadioInstalled["lmb"] == "v3"
+        && config.VimpRunner == "cnf-amd", "mod installation state");
+
+    var saved = JsonSerializer.Serialize(config);
+    ConfigService.WriteAtomically(path, backup, saved);
+    Assert(File.ReadAllText(backup) == legacy, "lost original config backup");
+    foreach (var file in new[] { path, backup })
+    {
+        var loaded = ConfigService.TryRead(file)!;
+        RunnerIdMigration.Apply(loaded);
+        Assert(JsonSerializer.Serialize(loaded) == saved, "non-idempotent migration on " + file);
+    }
+}
+
+static void CheckStartupMigration(string path, string backup)
+{
+    const string legacy = """
+        {
+          "SelectedRunnerId":"NVIDIA", "NvidiaTag":"old", "DarnerTag":"new", "NvidiaFolder":"D:\\darner",
+          "ConsoleMode":{"nvidia":"s","DARNER":"x"}, "RunnerGpu":{"nvidia":"nvidia"},
+          "GameStarts":{"darner":2,"nvidia":3}, "PlayTime":{"nvidia":{"Seconds":10},"darner":{"Seconds":2,"future":7}},
+          "FavoriteRunnerIds":["cnf:lmb","lmb","nvidia"], "Unrelated":{"nvidia":"nvidia"}
+        }
+        """;
+    File.WriteAllText(path, legacy);
+    var root = Path.GetDirectoryName(path)!;
+    var args = new[] { "--play", "NVIDIA", "--console", "x" };
+    var first = RunnerIdMigration.Run(root, [], args).Config;
+    Assert(args is ["--play", "darner", "--console", "x"], "shortcut converted on entry");
+    Assert(first.SelectedRunnerId == "darner" && first.DarnerTag == "new" && first.DarnerFolder == @"D:\darner"
+        && first.GameStarts["darner"] == 5 && first.PlayTime["darner"].Seconds == 12, "first startup");
+    Assert(File.ReadAllText(backup) == legacy, "preserve pre-migration config");
+    using var doc = JsonDocument.Parse(File.ReadAllText(path));
+    var json = doc.RootElement;
+    Assert(json.GetProperty("SelectedRunnerId").GetString() == "darner"
+        && !json.TryGetProperty("NvidiaTag", out _) && !json.TryGetProperty("NvidiaFolder", out _)
+        && json.GetProperty("ConsoleMode").GetProperty("darner").GetString() == "x"
+        && !json.GetProperty("GameStarts").TryGetProperty("nvidia", out _)
+        && json.GetProperty("PlayTime").GetProperty("darner").GetProperty("future").GetInt32() == 7
+        && json.GetProperty("RunnerGpu").GetProperty("darner").GetString() == "nvidia"
+        && json.GetProperty("Unrelated").GetProperty("nvidia").GetString() == "nvidia",
+        "startup writes only migrated settings and keeps unknown fields");
+
+    var stamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    File.SetLastWriteTimeUtc(path, stamp);
+    var again = RunnerIdMigration.Run(root, [], []).Config;
+    Assert(again.GameStarts["darner"] == 5 && again.PlayTime["darner"].Seconds == 12
+        && File.GetLastWriteTimeUtc(path) == stamp && File.ReadAllText(backup) == legacy,
+        "an up-to-date file must not be rewritten or counted twice");
+
+    var original = File.ReadAllText(path);
+    File.WriteAllText(path, legacy);
+    RunnerIdMigration.SaveConfig(path, again, original);
+    Assert(File.ReadAllText(path) == legacy, "a newer edit must survive a pending migration");
+    using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        Assert(RunnerIdMigration.Run(root, [], []).Config.SelectedRunnerId == "darner", "read-only migration works in memory");
+    Assert(File.ReadAllText(path) == legacy && !File.Exists(path + ".corrupt"), "write failure is not corruption");
+    File.WriteAllText(path, "{");
+    Assert(RunnerIdMigration.Run(root, [], []).Config.GameStarts["darner"] == 5 && File.ReadAllText(backup) == legacy
+        && File.ReadAllText(path + ".corrupt") == "{", "recovery migrates old IDs without modifying the backup");
 }

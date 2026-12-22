@@ -68,7 +68,7 @@ public partial class MainWindow
         }
 
         _viceXBusy = true;
-        var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
+        var log = _runnerLogs.WriterFor(RunnerIdMigration.FromLabel(target.Key));
         ViceXStatusText.Text = $"Installing for {target.Name}...";
         try
         {
@@ -132,7 +132,7 @@ public partial class MainWindow
 
         foreach (var target in targets)
         {
-            var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
+            var log = _runnerLogs.WriterFor(RunnerIdMigration.FromLabel(target.Key));
             try
             {
                 var removed = ViceXService.RemoveFrom(target.Key, target.ModsFolder, log);

@@ -96,61 +96,61 @@ try
 
     foreach (var id in new[] { "vodka", "victory-bogdy", "darner" })
     {
-        var p = new RunnerProfile { Id = id };
+        var profile = new RunnerProfile { Id = id };
         var messages = new List<string>();
-        Check(!await runners.BuildSourceAsync(p, new AppConfig(), messages.Add, useExistingSource: false)
-            && messages.Count == 0 && !Directory.Exists(RunnerService.SourceDir(p)),
+        Check(!await runners.BuildSourceAsync(profile, new AppConfig(), messages.Add, useExistingSource: false)
+            && messages.Count == 0 && !Directory.Exists(RunnerService.SourceDir(profile)),
             "A release-only runner attempted a source installation: " + id);
     }
     var log = new ConcurrentQueue<string>();
     foreach (var id in new[] { "custom", "custom2", "custom3" })
     {
-        var p = new RunnerProfile { Id = id, GitUrl = old, Name = "Fixture", Exe = "runner.exe", Branch = "main" };
-        var dir = RunnerService.SourceDir(p);
-        Check(await runners.UpdateSourceAsync(p, log.Enqueue), "New slot did not clone");
-        Check(log.Any(line => line == "=== Checking Git ===") && !log.Any(line => line.Contains($"{p.Name}:")),
+        var profile = new RunnerProfile { Id = id, GitUrl = old, Name = "Fixture", Exe = "runner.exe", Branch = "main" };
+        var dir = RunnerService.SourceDir(profile);
+        Check(await runners.UpdateSourceAsync(profile, log.Enqueue), "New slot did not clone");
+        Check(log.Any(line => line == "=== Checking Git ===") && !log.Any(line => line.Contains($"{profile.DisplayName}:")),
             "Update headings should not repeat the runner name");
-        Check(await runners.UpdateSourceAsync(p, log.Enqueue), "Matching origin was rejected");
+        Check(await runners.UpdateSourceAsync(profile, log.Enqueue), "Matching origin was rejected");
         var source = Path.Combine(dir, "runner.txt");
         var marker = Path.Combine(dir, ".al-exe.txt");
         File.WriteAllText(source, "local edits");
         File.WriteAllText(marker, "previous.exe");
         File.WriteAllText(Path.Combine(dir, "previous.exe"), "inert text");
-        p.GitUrl = next;
+        profile.GitUrl = next;
         log.Clear();
-        Check(!await runners.UpdateSourceAsync(p, log.Enqueue) && File.ReadAllText(source) == "local edits",
+        Check(!await runners.UpdateSourceAsync(profile, log.Enqueue) && File.ReadAllText(source) == "local edits",
             "Updating the reused slot fetched the old origin or lost changes");
         Check(log.Any(line => line.Contains("origin") && line.Contains(dir)), "No recovery instructions for this slot");
-        Check(!await runners.BuildAsync(p, new AppConfig(), log.Enqueue) &&
+        Check(!await runners.BuildAsync(profile, new AppConfig(), log.Enqueue) &&
             !log.Any(line => line.Contains("checking requirements", StringComparison.OrdinalIgnoreCase)),
             "Build did not stop before the prerequisites");
-        Check(!await runners.InstallOrUpdateAsync(p, new AppConfig(), log.Enqueue), "Install reused the old origin");
-        Check(await runners.GetSourceVersionAsync(p) == "" && await runners.GetInstalledVersionAsync(p) == "",
+        Check(!await runners.InstallOrUpdateAsync(profile, new AppConfig(), log.Enqueue), "Install reused the old origin");
+        Check(await runners.GetSourceVersionAsync(profile) == "" && await runners.GetInstalledVersionAsync(profile) == "",
             "The previous checkout is still displayed as the new runner");
-        Check(await runners.CheckHealthAsync(p) == RunnerHealthState.NotInstalled, "The old build was marked current");
-        Check(await runners.CheckForUpdateAsync(p) == UpdateStatus.NotInstalled, "Checked the wrong repository for updates");
+        Check(await runners.CheckHealthAsync(profile) == RunnerHealthState.NotInstalled, "The old build was marked current");
+        Check(await runners.CheckForUpdateAsync(profile) == UpdateStatus.NotInstalled, "Checked the wrong repository for updates");
         try
         {
             // Both game paths are absent. Even if the guard regresses, a process cannot start.
-            await new LaunchService().Launch(p, "", "", log.Enqueue);
+            await new LaunchService().Launch(profile, "", "", log.Enqueue);
             throw new Exception("Launch was not blocked");
         }
         catch (InvalidOperationException e) when (e.Message.Contains("origin")) { }
         Check(File.ReadAllText(marker) == "previous.exe" && File.ReadAllText(source) == "local edits",
             "Changed the previous checkout");
 
-        p.GitUrl = old;
-        Check(await runners.GetInstalledVersionAsync(p) != "", "Restoring the original URL did not work");
+        profile.GitUrl = old;
+        Check(await runners.GetInstalledVersionAsync(profile) != "", "Restoring the original URL did not work");
         Git(dir, "remote", "set-url", "origin", "https://github.com/Example/Repo.git");
-        p.GitUrl = "https://github.com/example/repo/";
-        Check(await runners.GetInstalledVersionAsync(p) != "", "Equivalent GitHub URL rejected");
-        p.GitUrl = "https://github.com/different/repo";
-        Check(await runners.GetInstalledVersionAsync(p) == "", "Same repository name under a different account");
+        profile.GitUrl = "https://github.com/example/repo/";
+        Check(await runners.GetInstalledVersionAsync(profile) != "", "Equivalent GitHub URL rejected");
+        profile.GitUrl = "https://github.com/different/repo";
+        Check(await runners.GetInstalledVersionAsync(profile) == "", "Same repository name under a different account");
         Git(dir, "remote", "remove", "origin");
-        Check(!await runners.UpdateSourceAsync(p, log.Enqueue), "Accepted a missing origin");
+        Check(!await runners.UpdateSourceAsync(profile, log.Enqueue), "Accepted a missing origin");
         Directory.Move(dir, dir + ".kept");
-        p.GitUrl = next;
-        Check(await runners.UpdateSourceAsync(p, log.Enqueue) && File.ReadAllText(source) == "new runner"
+        profile.GitUrl = next;
+        Check(await runners.UpdateSourceAsync(profile, log.Enqueue) && File.ReadAllText(source) == "new runner"
             && !File.Exists(marker) && File.ReadAllText(Path.Combine(dir + ".kept", "runner.txt")) == "local edits",
             "A clean retry did not keep both repositories separate");
     }

@@ -101,8 +101,8 @@ public partial class MainWindow
     {
         AutoSaveExportImportMenu.IsOpen = false;
         if (!CanModifyAutoSaves("Export Save")) return;
-        var labels = AutoSaveAllLabels.Where(l => AutoSaveSavesFolder(l) is { } s && Directory.Exists(s)).ToList();
-        if (labels.Count == 0)
+        var sourceIds = AutoSaveSourceIds.Where(id => AutoSaveSavesFolder(id) is { } s && Directory.Exists(s)).ToList();
+        if (sourceIds.Count == 0)
         {
             LocBox.Show("No installed runner has a saves folder yet.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -114,18 +114,17 @@ public partial class MainWindow
         win.SizeToContent = SizeToContent.Height;
         var stack = new StackPanel();
         stack.Children.Add(Txt("Choose the runner whose save you want to export."));
-        foreach (var label in labels)
+        foreach (var id in sourceIds)
         {
-            var name = label;
             var button = new Button
             {
-                Content = name,
+                Content = SaveSourceLabel(id),
                 Style = (Style)FindResource("SecondaryButton"),
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(14, 8, 14, 8),
                 Margin = new Thickness(0, 0, 0, 6)
             };
-            button.Click += (_, _) => { chosen = name; win.Close(); };
+            button.Click += (_, _) => { chosen = id; win.Close(); };
             stack.Children.Add(button);
         }
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
@@ -140,7 +139,7 @@ public partial class MainWindow
             LocBox.Show("That runner no longer has a saves folder.", "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var origin = SaveJunction.PointsTo(saves, _sharedSaves.Folder) ? "Shared saves" : chosen;
+        var origin = SaveJunction.PointsTo(saves, _sharedSaves.Folder) ? "Shared saves" : SaveSourceLabel(chosen);
         var stem = origin + "." + DateTime.Now.ToString("dd.MM.yyyy-HH.mm");
         var zipPath = Path.Combine(LocalSavesRoot, LocalSavePrefix + stem + ".zip");
         for (var n = 2; File.Exists(zipPath); n++)

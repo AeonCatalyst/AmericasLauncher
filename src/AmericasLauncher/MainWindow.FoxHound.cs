@@ -196,7 +196,7 @@ public partial class MainWindow
         try
         {
             var (tag, _) = await GetLatestFoxHoundAsync();
-            if (_runnerRegistry.FindProfile(RunnerId.FoxHound) is { } profile)
+            if (_runnerRegistry.FindProfile(RunnerIds.FoxHound) is { } profile)
                 UpdatePageRelease(profile, tag);
             _foxNote = tag.Length == 0 ? "Could not read the latest release."
                 : string.Equals(tag, _config.FoxHoundTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date (release {tag})."

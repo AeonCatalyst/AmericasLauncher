@@ -34,7 +34,7 @@ internal sealed class RunnerSelectionState
     // Only list restoration can fall back to the first card, e.g. after removing a custom runner.
     public void RestoreOtherRunner(IReadOnlyList<RunnerProfile> profiles, string? preferredId)
     {
-        var profile = profiles.FirstOrDefault(p => string.Equals(p.Id, preferredId, StringComparison.OrdinalIgnoreCase))
+        var profile = profiles.FirstOrDefault(candidate => string.Equals(candidate.Id, preferredId, StringComparison.OrdinalIgnoreCase))
             ?? profiles.FirstOrDefault();
         SelectOtherRunner(profile);
     }

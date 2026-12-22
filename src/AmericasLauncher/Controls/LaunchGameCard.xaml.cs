@@ -14,18 +14,17 @@ public partial class LaunchGameCard : Button
     private readonly string _portraitKey;
     private bool _hasPortrait;
 
-    // Most cards use their title for accessibility and their runner ID for the portrait.
-    // LMB displays an abbreviation, but screen readers should announce the full name.
-    private sealed record CardAppearance(string Title, string Description, string? PortraitKey = null,
-        string? NewBadgeKey = null, string? AutomationName = null);
+    // A card can abbreviate a title or reuse another runner's portrait. Neither
+    // changes the name announced by screen readers or the ID used for selection.
+    private sealed record CardAppearance(string Description, string? PortraitKey = null,
+        string? NewBadgeKey = null, string? ShortTitle = null);
 
-    private const string LmbFullName = "Larp More Better";
-    private static readonly Dictionary<RunnerId, CardAppearance> Appearances = new()
+    private static readonly Dictionary<string, CardAppearance> Appearances = new(StringComparer.OrdinalIgnoreCase)
     {
-        [RunnerId.Vodka] = new("Vodka", "Vodka - Nvidia Only", NewBadgeKey: "vodka"),
-        [RunnerId.VodkaRdna] = new("Vodka-RDNA", "Vodka - AMD Radeon", NewBadgeKey: "vodkardna"),
-        [RunnerId.Bogdy] = new("VIctory - Bogdy", "Best with AMD", PortraitKey: "foxhound"),
-        [RunnerId.Lmb] = new("LMB", LmbFullName, PortraitKey: "revictory", AutomationName: LmbFullName)
+        [RunnerIds.Vodka] = new("Vodka - Nvidia Only", NewBadgeKey: "vodka"),
+        [RunnerIds.VodkaRdna] = new("Vodka - AMD Radeon", NewBadgeKey: "vodkardna"),
+        [RunnerIds.Bogdy] = new("Best with AMD", PortraitKey: RunnerIds.FoxHound),
+        [RunnerIds.Lmb] = new(BuiltInRunners.Lmb.Title, PortraitKey: RunnerIds.ReVictory, ShortTitle: "LMB")
     };
 
     internal LaunchGameCard(RunnerCard runner)
@@ -33,15 +32,15 @@ public partial class LaunchGameCard : Button
         InitializeComponent();
         Runner = runner;
         var appearance = AppearanceFor(runner);
-        TitleText.Text = appearance.Title;
+        TitleText.Text = appearance.ShortTitle ?? runner.Title;
         DescriptionText.Text = appearance.Description;
-        AutomationProperties.SetName(this, appearance.AutomationName ?? appearance.Title);
+        AutomationProperties.SetName(this, runner.Title);
         if (appearance.NewBadgeKey is { } key)
         {
             NewBadge.Tag = "new:" + key;
             NewBadge.Visibility = Visibility.Visible;
         }
-        _portraitKey = appearance.PortraitKey ?? runner.Definition.Id.Value;
+        _portraitKey = appearance.PortraitKey ?? runner.Definition.Id;
     }
 
     // Without cover art the status icon fills the tile. With a portrait the same
@@ -92,10 +91,9 @@ public partial class LaunchGameCard : Button
     {
         if (Appearances.TryGetValue(runner.Definition.Id, out var appearance)) return appearance;
         if (runner.Cnf is { } cnf)
-            return new(RunnerRegistry.CnfDisplayName(cnf), RunnerRegistry.CnfCardDescription(cnf),
-                PortraitKey: RunnerRegistry.CnfShortcutId(cnf));
+            return new(RunnerRegistry.CnfCardDescription(cnf));
 
         var profile = runner.Profile ?? throw new ArgumentException("Missing runner card text.", nameof(runner));
-        return new(profile.Name, profile.Author);
+        return new(profile.Author);
     }
 }

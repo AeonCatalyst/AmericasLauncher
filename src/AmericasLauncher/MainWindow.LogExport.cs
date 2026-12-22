@@ -12,17 +12,12 @@ namespace AmericasLauncher;
 
 public partial class MainWindow
 {
-    private string LogRunnerName(string key) => key switch
-    {
-        "lmb" => "Larp More Better",
-        _ => SessionCnf(key) is { } cnf ? CnfDisplayName(cnf) : InstallName(key)
-    };
-
     private void ExportLog(AnsiLogBox log)
     {
         if (log.RunnerKey is not { } key) return;
         // The session may belong to a different runner than the selected card.
-        var snapshot = LogExport.WithHeader(log.Snapshot(), LauncherUpdateService.CurrentVersionString, LogRunnerName(key));
+        var runnerName = _runnerRegistry.DisplayName(key);
+        var snapshot = LogExport.WithHeader(log.Snapshot(), LauncherUpdateService.CurrentVersionString, runnerName);
         var text = LogExport.Preview(snapshot, _config.GameFolder, Paths.Root,
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 

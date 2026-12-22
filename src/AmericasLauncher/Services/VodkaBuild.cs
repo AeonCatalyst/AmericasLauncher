@@ -13,10 +13,10 @@ internal static class VodkaBuild
     internal static IEnumerable<(string Command, bool UseV3)> Steps(RunnerProfile runner)
     {
         var commands = runner.BuildCommands;
-        var paired = runner.Id is "vodka" or "vodka-rdna" && commands.Count >= 2
+        var paired = runner.Id is RunnerIds.Vodka or RunnerIds.VodkaRdna && commands.Count >= 2
             && commands[0] == $"set \"RUSTFLAGS={Target}\""
             && commands[1] == "cargo build --release --locked -p larp"
-            || runner.Id == "kovak" && commands.Count >= 2
+            || runner.Id == RunnerIds.Kovak && commands.Count >= 2
             && commands[0] == $"set \"RUSTFLAGS={Target}\""
             && commands[1] == "cargo build --release --locked -p kovak --target x86_64-pc-windows-msvc";
         for (var i = paired ? 1 : 0; i < commands.Count; i++)

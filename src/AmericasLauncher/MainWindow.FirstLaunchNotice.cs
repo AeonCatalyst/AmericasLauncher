@@ -33,13 +33,13 @@ public partial class MainWindow
 
     private void MiniXsNoticeClose_Click(object sender, RoutedEventArgs e)
     {
-        DismissFirstLaunchNotice("minixs");
+        DismissFirstLaunchNotice(RunnerIds.MiniXs);
         MiniXsNotesCard.Visibility = Visibility.Collapsed;
     }
 
     private void CnfNoticeClose_Click(object sender, RoutedEventArgs e)
     {
-        DismissFirstLaunchNotice(PlayKey(CnfActive));
+        DismissFirstLaunchNotice(RunnerRegistry.CnfId(CnfActive));
         CnfFirstLaunchCard.Visibility = Visibility.Collapsed;
     }
 }

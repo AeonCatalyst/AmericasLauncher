@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
 using System.Windows;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -19,7 +20,7 @@ public partial class MainWindow
     {
         if (!DarnerInstalled)
         {
-            LocBox.Show("Install darner.exe first (Install last or Install old).", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Install darner.exe first (Install last or Install old).", BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         try
@@ -32,7 +33,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            LocBox.Show("Could not start darner.exe: " + ex.Message, "Darner", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Could not start darner.exe: " + ex.Message, BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -41,7 +42,7 @@ public partial class MainWindow
         var path = NvSettingsPath();
         if (!File.Exists(path))
         {
-            LocBox.Show("darner-settings.txt does not exist yet. Start Darner once: the game creates it.", "Darner", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("darner-settings.txt does not exist yet. Start Darner once: the game creates it.", BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         try
@@ -50,7 +51,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            LocBox.Show("Could not open the file: " + ex.Message, "Darner", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Could not open the file: " + ex.Message, BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

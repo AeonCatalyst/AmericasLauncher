@@ -40,7 +40,7 @@ internal static class VodkaSwapChecks
         using (var mutation = store.BeginPrivateMutation())
         {
             Reject(() => new SharedSaves(Path.Combine(temp, "shared")).BeginPrivateMutation(), "second save mutation blocked");
-            Reject(() => store.BeginPlay("vodka", "Vodka", () => save, requireLease: true), "custom Vodka play blocked");
+            Reject(() => store.BeginPlay("vodka", "Vodka", _ => save, requireLease: true), "custom Vodka play blocked");
         }
 
         var flat = MakeZip(temp, "flat.zip", "data/slot");

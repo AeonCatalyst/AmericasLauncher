@@ -274,7 +274,7 @@ public partial class MainWindow
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
-        CnfFirstLaunchCard.Visibility = FirstLaunchNoticeShown(PlayKey(CnfActive)) ? Visibility.Visible : Visibility.Collapsed;
+        CnfFirstLaunchCard.Visibility = FirstLaunchNoticeShown(RunnerRegistry.CnfId(CnfActive)) ? Visibility.Visible : Visibility.Collapsed;
         ApplyCnfConsoleThumb(animate: false);
         CnfStopButton.IsEnabled = runsHere;
         RefreshCnfLocationBar();
@@ -288,7 +288,7 @@ public partial class MainWindow
     {
         if (_cnfConfiguring) return;
         var runner = CnfActive;
-        await DeleteCnfFolderAsync(CnfStorageItem(CnfDisplayName(runner), CnfFolderFor(runner)));
+        await DeleteCnfFolderAsync(CnfStorageItem(runner));
     }
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
@@ -484,7 +484,7 @@ public partial class MainWindow
         return RunnerUpdateCheck.HasKnownTag(installedTag) && CnfIsNewerTag(release.Tag, installedTag);
     }
 
-    private void SetCardStatus(RunnerId id, bool installed, bool hasUpdate)
+    private void SetCardStatus(string id, bool installed, bool hasUpdate)
     {
         if (_launchGameCards.TryGetValue(id, out var card))
             card.SetStatus(_selection.Current == card.Runner, installed, hasUpdate);
@@ -513,9 +513,9 @@ public partial class MainWindow
             CnfRunner.Gimzzy => "Gimzzy - Based from Larp",
             _ => "Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
         });
-        if (_config.CnfSelected != runner.ToString())
+        if (_config.CnfSelected != RunnerRegistry.CnfId(runner))
         {
-            _config.CnfSelected = runner.ToString();
+            _config.CnfSelected = RunnerRegistry.CnfId(runner);
             _configService.Save(_config);
         }
         RefreshCnfPaths();
@@ -888,7 +888,7 @@ public partial class MainWindow
     {
         CnfInstallMenu.IsOpen = false;
         if (_cnfBusy || _cnfRunning) return;
-        var log = _runnerLogs.WriterFor(PlayKey(CnfActive));
+        var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfActive));
         if (_cnfLatestTag == null || _cnfLatestUrl == null)
         {
             // Busy while the release is looked up: no other version can be shown until the answer is back, so the
@@ -1060,7 +1060,7 @@ public partial class MainWindow
         var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + ".zip");
         var gimzzy = CnfActive == CnfRunner.Gimzzy;
         var dir = CnfFolderPath;
-        var log = _runnerLogs.WriterFor(PlayKey(CnfActive));
+        var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfActive));
         _cnfBusy = true;
         _cnfNote = "Downloading larp.zip...";
         UpdateCnfState();
@@ -1212,19 +1212,20 @@ public partial class MainWindow
     }
 
     private bool CnfConfigureIsPending(CnfRunner runner) =>
-        _config.CnfConfigurePending.Contains(runner.ToString(), StringComparer.OrdinalIgnoreCase);
+        _config.CnfConfigurePending.Contains(RunnerRegistry.CnfId(runner), StringComparer.OrdinalIgnoreCase);
 
     private void SetCnfConfigurePending(CnfRunner runner, bool pending)
     {
         if (CnfConfigureIsPending(runner) == pending) return;
-        _config.CnfConfigurePending.RemoveAll(name => string.Equals(name, runner.ToString(), StringComparison.OrdinalIgnoreCase));
-        if (pending) _config.CnfConfigurePending.Add(runner.ToString());
+        var id = RunnerRegistry.CnfId(runner);
+        _config.CnfConfigurePending.RemoveAll(saved => SameId(saved, id));
+        if (pending) _config.CnfConfigurePending.Add(id);
         _configService.Save(_config);
     }
 
     private async Task<bool> CnfRunConfigureAsync()
     {
-        var source = _runnerLogs.Get(PlayKey(CnfActive));
+        var source = _runnerLogs.Get(RunnerRegistry.CnfId(CnfActive));
         Action<string> log = source.Write;
         void SetCnfPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
 
@@ -1322,7 +1323,8 @@ public partial class MainWindow
             LocBox.Show($"{script} is not in the CNF folder. Install CNF again.", "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (!BeginSharedPlay(PlayKey(CnfActive), CnfDisplayName(CnfActive))) return;
+        var runner = RunnerRegistry.GetCnfRunner(CnfActive);
+        if (!BeginSharedPlay(runner)) return;
         var cts = new CancellationTokenSource();
         var watch = new CancellationTokenSource();
         _cnfCts = cts;
@@ -1331,10 +1333,9 @@ public partial class MainWindow
         var autoStopped = false;
         _cnfNote = null;
         UpdateCnfState();
-        DiscordRpcService.SetBuild(DiscordBuildName(CnfActive));
-        var playKey = PlayKey(CnfActive);
-        var log = _runnerLogs.WriterFor(playKey);
-        PlayTimeStart(playKey, CnfDisplayName(CnfActive));
+        DiscordRpcService.SetBuild(runner.Title);
+        var log = _runnerLogs.WriterFor(runner.Id);
+        PlayTimeStart(runner);
         log($"> {script}");
         HideRunProblem();
         // The launcher does not know which exe configure.cmd was given; the Game Exe of Settings is the same dump.
@@ -1392,7 +1393,7 @@ public partial class MainWindow
             _cnfPlaying = null;
             UpdateCnfState();
             DiscordRpcService.ClearBuild();
-            if (PlayTimeStop(playKey) is { } played) log(played);
+            if (PlayTimeStop(runner.Id) is { } played) log(played);
             // No exit code: the player pressed Stop.
             if (gameCode is { } ended) ShowRunProblem(diagnosis.Finish(ended), log);
             LoadCnfSettings();   // the game may have changed settings.ini: show what it holds now

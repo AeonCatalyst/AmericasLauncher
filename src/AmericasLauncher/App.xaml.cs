@@ -44,10 +44,14 @@ public partial class App : Application
                 return;
             }
         }
-        // Apply saved colour theme before the main window is created so there is no dark-to-light flash.
-        Services.ThemeService.Apply(new Services.ConfigService().Load().Theme);
+        // Migrate once before the window, services or shortcut handler use runner IDs.
+        var args = e.Args;
+        var profiles = Services.ConfigService.LoadProfiles();
+        var startup = Services.RunnerIdMigration.Run(Services.Paths.Root, profiles, args);
+        Services.ThemeService.Apply(startup.Config.Theme);
         Exit += (_, _) => Services.ThemeService.Shutdown();
         base.OnStartup(e);
+        new MainWindow(startup, profiles, args).Show();
     }
 
     private readonly List<DateTime> _recentErrors = new();

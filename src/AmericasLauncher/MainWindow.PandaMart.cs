@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows;
 using AmericasLauncher.Services;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher;
 
@@ -70,7 +71,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            _runnerLogs.Get("vodka").Write($"PandaMart check: {ex.Message}");
+            _runnerLogs.Get(RunnerIds.Vodka).Write($"PandaMart check: {ex.Message}");
             _pandaCheckError = "Could not check for updates: " + ex.Message;
         }
         finally
@@ -125,7 +126,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            _runnerLogs.Get("vodka").Write($"PandaMart install: {ex.Message}");
+            _runnerLogs.Get(RunnerIds.Vodka).Write($"PandaMart install: {ex.Message}");
             _pandaCheckError = "Install failed: " + ex.Message;
             LocBox.Show(ex.Message, "PandaMart", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -138,7 +139,7 @@ public partial class MainWindow
 
     private async Task PandaMartRunInstallAsync(PandaMartService.Release release, string folder, bool full, bool allowUnverified)
     {
-        void Show(string line) => _runnerLogs.Get("vodka").Write("PandaMart: " + line);
+        void Show(string line) => _runnerLogs.Get(RunnerIds.Vodka).Write("PandaMart: " + line);
         if (full) await PandaMartService.InstallFullAsync(release, folder, allowUnverified, Show);
         else await PandaMartService.InstallDllAsync(release, folder, allowUnverified, Show);
         _config.PandaMartInstalledTag = release.Tag;
@@ -169,11 +170,11 @@ public partial class MainWindow
             PandaMartService.Delete(folder);
             _config.PandaMartInstalledTag = "";
             _configService.Save(_config);
-            _runnerLogs.Get("vodka").Write("PandaMart removed.");
+            _runnerLogs.Get(RunnerIds.Vodka).Write("PandaMart removed.");
         }
         catch (Exception ex)
         {
-            _runnerLogs.Get("vodka").Write($"PandaMart remove: {ex.Message}");
+            _runnerLogs.Get(RunnerIds.Vodka).Write($"PandaMart remove: {ex.Message}");
             LocBox.Show(ex.Message, "PandaMart", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         RefreshPandaMartPanel();

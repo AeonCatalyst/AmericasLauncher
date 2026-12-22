@@ -12,7 +12,7 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private readonly Dictionary<RunnerId, LaunchGameCard> _launchGameCards = new();
+    private readonly Dictionary<string, LaunchGameCard> _launchGameCards = new(StringComparer.OrdinalIgnoreCase);
 
     private void InitializeLaunchGameCards()
     {
@@ -29,7 +29,7 @@ public partial class MainWindow
 
     // Always sort the original list so removing a star restores a card's default position.
     private IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder() =>
-        _runnerRegistry.LaunchGameCards.OrderByDescending(card => IsRunnerFavorite(card.FavoriteId));
+        _runnerRegistry.LaunchGameCards.OrderByDescending(card => IsRunnerFavorite(card.RunnerId));
 
     private bool IsRunnerFavorite(string id) => _config.FavoriteRunnerIds.Contains(id, StringComparer.OrdinalIgnoreCase);
 
@@ -39,7 +39,7 @@ public partial class MainWindow
         foreach (var runner in LaunchGameCardsInDisplayOrder())
         {
             var card = _launchGameCards[runner.Definition.Id];
-            card.SetFavorite(IsRunnerFavorite(runner.FavoriteId));
+            card.SetFavorite(IsRunnerFavorite(runner.RunnerId));
 
             // Move existing buttons so their click handlers and star controls stay attached.
             if (LaunchGameCardList.Children[index] != card)
@@ -53,7 +53,7 @@ public partial class MainWindow
 
     private void ToggleLaunchGameFavorite(RunnerCard runner)
     {
-        var isFavorite = ToggleRunnerFavorite(runner.FavoriteId);
+        var isFavorite = ToggleRunnerFavorite(runner.RunnerId);
         if (runner.Profile is { } profile) profile.IsFavorite = isFavorite;
         ApplyLaunchGameFavorites();
     }

@@ -89,29 +89,44 @@ public sealed class RunnerProfile : INotifyPropertyChanged
         }
     }
 
-    // Resolve the definition again after an ID change. Loading old settings can
-    // replace "nvidia" with "darner" after the profile has been deserialized.
+    // The definition is cached until the profile ID changes.
     internal RunnerDefinition Definition => _definition ??= RunnerRegistry.GetProfileDefinition(this);
     internal bool Supports(RunnerCapability capability) => Definition.Supports(capability);
     internal bool UsesSourceChannels => Definition.DefaultInstallationMethod == InstallationKind.ChannelSource;
 
-    private string _name = "";
+    // ConfigService compares the entire bundled runners.json with the previous
+    // version. Even a name change can trigger replacement of a hand-edited list.
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
 
-    [JsonPropertyName("name")]
-    public string Name
+    // The catalog supplies every built-in title. Only custom slots can be
+    // renamed in Settings. Profiles added by hand supply their own JSON name.
+    [JsonIgnore]
+    public string DisplayName
     {
-        get => _name;
-        set
+        get
         {
-            if (_name == value) return;
-            _name = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+            if (IsCustom && _customName != null) return _customName;
+            if (BuiltInRunners.Find(Id) is { } runner) return runner.Title;
+            return string.IsNullOrWhiteSpace(Name) ? Id : Name;
         }
     }
 
-    /// <summary>The three Custom Runner slots: their names can be changed on the Launch page.</summary>
+    private string? _customName;
+
+    // Renaming a slot changes config.json only. Clearing the override restores
+    // the slot's catalog title the next time it is added.
+    internal void SetCustomName(string? name)
+    {
+        if (!IsCustom) throw new InvalidOperationException("Only a custom slot can be renamed.");
+        if (string.IsNullOrWhiteSpace(name)) name = null;
+        if (_customName == name) return;
+        _customName = name;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayName)));
+    }
+
+    /// <summary>One of the three slots the player can rename in Other Runners.</summary>
     [JsonIgnore]
-    public bool IsCustom => Id.StartsWith("custom", StringComparison.OrdinalIgnoreCase);
+    public bool IsCustom => RunnerIds.IsCustomSlot(Id);
     /// <summary>Starred on the Launch page (from AppConfig.FavoriteRunnerIds; set when the list is built).</summary>
     private bool _isFavorite;
 
@@ -178,5 +193,5 @@ public sealed class RunnerProfile : INotifyPropertyChanged
 
     [JsonPropertyName("notes")] public string? Notes { get; set; }
 
-    public override string ToString() => Name;
+    public override string ToString() => DisplayName;
 }

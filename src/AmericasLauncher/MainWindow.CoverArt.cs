@@ -101,9 +101,9 @@ public static class CoverPortraits
 
     private static readonly Dictionary<string, int> Known = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["custom"] = 0, ["custom2"] = 1, ["custom3"] = 9, ["darner"] = 2, ["sandbar"] = 3, ["victory-bogdy"] = 7,
-        ["vodka"] = 5, ["vodka-rdna"] = 9, ["foxhound"] = 4, ["revictory"] = 8,
-        ["cnf-community"] = 6, ["cnf-amd"] = 9, ["cnf-gimzzy"] = 10, ["cnf-original"] = 0,
+        [RunnerIds.Custom] = 0, [RunnerIds.Custom2] = 1, [RunnerIds.Custom3] = 9, [RunnerIds.Darner] = 2, [RunnerIds.Sandbar] = 3, [RunnerIds.Bogdy] = 7,
+        [RunnerIds.Vodka] = 5, [RunnerIds.VodkaRdna] = 9, [RunnerIds.FoxHound] = 4, [RunnerIds.ReVictory] = 8,
+        [RunnerIds.CnfCommunity] = 6, [RunnerIds.CnfAmd] = 9, [RunnerIds.CnfGimzzy] = 10, [RunnerIds.CnfOriginal] = 0,
     };
 
     private static readonly Dictionary<string, ImageBrush> Cache = new(StringComparer.OrdinalIgnoreCase);

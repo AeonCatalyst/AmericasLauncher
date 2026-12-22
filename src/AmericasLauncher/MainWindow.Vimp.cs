@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using Microsoft.Win32;
 
@@ -134,23 +135,23 @@ public partial class MainWindow
     }
 
     /// <summary>Where VI:MP may have put its client for a runner: the runner's mods folder, or one beside its exe.</summary>
-    private IEnumerable<string> VimpModsCandidates(MenyooRunner runner, string exeDir)
+    private IEnumerable<string> VimpModsCandidates(MenyooTarget target, string exeDir)
     {
-        if (ModsDirFor(runner.Name) is { } mods) yield return mods;
+        if (ModsDirFor(target.Runner.Id) is { } mods) yield return mods;
         yield return Path.Combine(exeDir, "mods");
         if (Path.GetDirectoryName(exeDir) is { } parent) yield return Path.Combine(parent, "mods");
     }
 
     /// <summary>The runners VI:MP can be installed for: the mod runners with their game exe. Project-Kovak's kovak.exe is
     /// not one VI:MP knows yet.</summary>
-    private List<(MenyooRunner Runner, string Dir)> VimpRunners() =>
-        MenyooWhere((r, dir) => ModRunnerNames.Contains(r.Name) && r.Name != "Project-Kovak" && File.Exists(Path.Combine(dir, r.ExeName)));
+    private List<(MenyooTarget Target, string Dir)> VimpRunners() =>
+        MenyooWhere((r, dir) => r.Runner.Id != RunnerIds.Kovak && ModsDirFor(r.Runner.Id) != null && File.Exists(Path.Combine(dir, r.ExeName)));
 
     /// <summary>The runners whose mods folder holds VI:MP's client (vimp.asi).</summary>
-    private List<(MenyooRunner Runner, string Dir)> VimpInstalledRunners() =>
-        VimpRunners().Where(row => VimpModsCandidates(row.Runner, row.Dir).Any(m => File.Exists(Path.Combine(m, "vimp.asi")))).ToList();
+    private List<(MenyooTarget Target, string Dir)> VimpInstalledRunners() =>
+        VimpRunners().Where(row => VimpModsCandidates(row.Target, row.Dir).Any(m => File.Exists(Path.Combine(m, "vimp.asi")))).ToList();
 
-    private static string VimpProgram(MenyooRunner runner, string exeDir) => Path.Combine(exeDir, runner.ExeName);
+    private static string VimpProgram(MenyooTarget target, string exeDir) => Path.Combine(exeDir, target.ExeName);
 
     private void RefreshVimpState()
     {
@@ -158,7 +159,7 @@ public partial class MainWindow
         var installed = VimpInstalledRunners();
         VimpRunnersText.Text = installed.Count == 0
             ? "Not installed for any runner."
-            : "Installed for: " + string.Join(", ", installed.Select(row => row.Runner.Name));
+            : "Installed for: " + string.Join(", ", installed.Select(row => row.Target.Runner.Title));
         if (VimpInstalledVersion() is { } version) VimpRunnersText.Text += $" Version {version}.";
 
         // "Servers for VI:MP" is always shown, so players see what the mod brings, but it opens (and the mod's Servers
@@ -259,7 +260,7 @@ public partial class MainWindow
             VimpStatusText.Text = $"Switching VI:MP to {channel}...";
             var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(10), "update", "--to", channel);
             if (code != 0) { VimpStatusText.Text = "Install failed: " + LastLines(output, 2); return; }
-            await InstallVimpClientAsync(picked.Runner, picked.Dir);
+            await InstallVimpClientAsync(picked.Target, picked.Dir);
         }
         catch (Exception ex)
         {
@@ -296,7 +297,7 @@ public partial class MainWindow
                 if (code != 0) { VimpStatusText.Text = "Install failed: " + LastLines(output, 2); return; }
             }
             else if (!await DownloadVimpAsync(sel.Release)) return;
-            await InstallVimpClientAsync(picked.Runner, picked.Dir);
+            await InstallVimpClientAsync(picked.Target, picked.Dir);
         }
         catch (Exception ex)
         {
@@ -344,13 +345,13 @@ public partial class MainWindow
     }
 
     /// <summary><c>vimp install</c> for the runner: the client goes into its mods folder and stays there.</summary>
-    private async Task InstallVimpClientAsync(MenyooRunner runner, string exeDir)
+    private async Task InstallVimpClientAsync(MenyooTarget target, string exeDir)
     {
         if (VimpExe() is not { } exe) { VimpStatusText.Text = "vimp.exe is missing."; return; }
-        VimpStatusText.Text = $"Installing the client for {runner.Name}...";
-        var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(2), "install", "--larp", VimpProgram(runner, exeDir));
+        VimpStatusText.Text = $"Installing the client for {target.Runner.Title}...";
+        var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(2), "install", "--larp", VimpProgram(target, exeDir));
         VimpStatusText.Text = code == 0
-            ? $"Installed for {runner.Name}. Join a server from the Servers for VI:MP tab, or start the game and press F2."
+            ? $"Installed for {target.Runner.Title}. Join a server from the Servers for VI:MP tab, or start the game and press F2."
             : "Install failed: " + LastLines(output, 2);
     }
 
@@ -361,7 +362,7 @@ public partial class MainWindow
             "VI:MP is not installed for any runner.");
         if (target is not { } picked) return;
 
-        if (LocBox.Show($"Delete VI:MP from {picked.Runner.Name}?", "Delete VI:MP",
+        if (LocBox.Show($"Delete VI:MP from {picked.Target.Runner.Title}?", "Delete VI:MP",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         if (VimpExe() is not { } exe) { VimpStatusText.Text = "vimp.exe is missing, so the client cannot be removed."; return; }
@@ -370,9 +371,9 @@ public partial class MainWindow
         try
         {
             // `vimp remove` also puts back the files of other mods that `vimp play` set aside.
-            var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(2), "remove", "--larp", VimpProgram(picked.Runner, picked.Dir));
+            var (code, output) = await RunVimpAsync(exe, TimeSpan.FromMinutes(2), "remove", "--larp", VimpProgram(picked.Target, picked.Dir));
             if (code != 0) { VimpStatusText.Text = "Delete failed: " + LastLines(output, 2); return; }
-            VimpStatusText.Text = $"Removed from {picked.Runner.Name}.";
+            VimpStatusText.Text = $"Removed from {picked.Target.Runner.Title}.";
 
             // The last runner gone: the launcher's own copy of VI:MP can go too (never the one VI:MP's installer put here).
             var own = Path.Combine(VimpOwnDir, "vimp.exe");

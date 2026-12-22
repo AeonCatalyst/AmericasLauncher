@@ -68,7 +68,7 @@ public partial class MainWindow
     private void RefreshLocationBars()
     {
         if (LaunchLocationBar == null || CnfLocationBar == null || DarnerLocationBar == null) return;
-        FillLocationBar(LaunchLocationBar, SelectedProfile is { } p ? SpotOf(p) : null);
+        FillLocationBar(LaunchLocationBar, SelectedProfile is { } profile ? SpotOf(profile) : null);
         _cnfBarShown = null;
         RefreshCnfLocationBar();
         FillLocationBar(DarnerLocationBar, DarnerSpot());
@@ -88,15 +88,15 @@ public partial class MainWindow
         _cnfBarShown = shown;
     }
 
-    private Spot SpotOf(RunnerProfile p)
+    private Spot SpotOf(RunnerProfile profile)
     {
-        if (IsDarnerProfile(p)) return DarnerSpot();
-        if (IsFoxHound(p))
-            return FolderSpot("foxhound", "FoxHound", FoxHoundRoot, FoxHoundInstalled,
-                () => Pick("foxhound", "FoxHound", FoxHoundRoot), MoveFoxHoundFolder);
-        if (IsReVIctory(p))
-            return FolderSpot("revictory", "ReVIctory", _config.ReVIctoryFolder, ReVIctoryInstalled,
-                () => Pick("revictory", "ReVIctory", _config.ReVIctoryFolder),
+        if (IsDarnerProfile(profile)) return DarnerSpot();
+        if (IsFoxHound(profile))
+            return FolderSpot(profile.Id, profile.DisplayName, FoxHoundRoot, FoxHoundInstalled,
+                () => Pick(profile.Id, profile.DisplayName, FoxHoundRoot), MoveFoxHoundFolder);
+        if (IsReVIctory(profile))
+            return FolderSpot(profile.Id, profile.DisplayName, _config.ReVIctoryFolder, ReVIctoryInstalled,
+                () => Pick(profile.Id, profile.DisplayName, _config.ReVIctoryFolder),
                 () => MoveRunnerExe(_config.ReVIctoryFolder, "victory.exe", (folder, moved) =>
                 {
                     var owned = moved && OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe);
@@ -105,32 +105,34 @@ public partial class MainWindow
                     _config.LauncherInstalledReVIctoryExe = owned ? ReVIctoryExe : "";
                     if (moved && playerCopy) RememberPlayerRunnerFolder(folder);
                 }));
-        if (IsMiniXs(p))
+        if (IsMiniXs(profile))
         {
             var linked = MiniXsService.LinkedDir != "";
             var state = linked ? MiniXsService.IsInstalled ? SpotState.Linked : SpotState.LinkBroken
                 : MiniXsService.IsInstalled ? SpotState.Installed : SpotState.NotInstalled;
-            return new Spot("minixs", "MiniXS", MiniXsService.Dir, state, () => Pick("minixs", "MiniXS", MiniXsService.Dir),
+            return new Spot(profile.Id, profile.DisplayName, MiniXsService.Dir, state,
+                () => Pick(profile.Id, profile.DisplayName, MiniXsService.Dir),
                 linked ? () => UseMiniXsFolder("") : null,
                 linked || !MiniXsService.IsInstalled ? [] : [("Move folder…", MoveMiniXsFolder)]);
         }
 
         // VIctory - Bogdy is a package in its own folder: nothing is built from source.
-        if (IsBogdy(p))
-            return new Spot(p.Id, p.Name, BogdyPackage.Root,
+        if (IsBogdy(profile))
+            return new Spot(profile.Id, profile.DisplayName, BogdyPackage.Root,
                 File.Exists(BogdyPackage.ExePath) ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
 
         // Runners built from source. The player's own copy is only run: never built, updated or deleted.
-        var link = RunnerService.LinkedExe(p);
-        var spot = new Spot(p.Id, p.Name,
-            link != null ? InstallFinder.RootOf(link) : p.Definition.Id == RunnerId.Vodka ? RunnerService.VodkaReleaseDir : RunnerService.SourceDir(p),
+        var link = RunnerService.LinkedExe(profile);
+        var spot = new Spot(profile.Id, profile.DisplayName,
+            link != null ? InstallFinder.RootOf(link)
+                : profile.Definition.Id == RunnerIds.Vodka ? RunnerService.VodkaReleaseDir : RunnerService.SourceDir(profile),
             link != null ? File.Exists(link) ? SpotState.Linked : SpotState.LinkBroken
-                : _runners.IsInstalled(p) ? SpotState.Installed
+                : _runners.IsInstalled(profile) ? SpotState.Installed
                 // Downloaded but not built is not installed, and must not be called that.
-                : RunnerService.HasSource(p) ? SpotState.SourceOnly : SpotState.NotInstalled,
-            () => Pick(p.Id, p.Name, link ?? ""),
-            link != null ? () => SetLinkedRunner(p, null) : null,
-            GetDataFolderActions(p));
+                : RunnerService.HasSource(profile) ? SpotState.SourceOnly : SpotState.NotInstalled,
+            () => Pick(profile.Id, profile.DisplayName, link ?? ""),
+            link != null ? () => SetLinkedRunner(profile, null) : null,
+            GetDataFolderActions(profile));
         return spot;
     }
 
@@ -141,8 +143,9 @@ public partial class MainWindow
 
     private Spot DarnerSpot()
     {
-        var spot = FolderSpot("darner", "Darner", _config.DarnerFolder, DarnerInstalled,
-            () => Pick("darner", "Darner", _config.DarnerFolder),
+        var darner = BuiltInRunners.Darner;
+        var spot = FolderSpot(darner.Id, darner.Title, _config.DarnerFolder, DarnerInstalled,
+            () => Pick(darner.Id, darner.Title, _config.DarnerFolder),
             () => MoveRunnerExe(_config.DarnerFolder, "darner.exe", (folder, moved) =>
             {
                 var owned = moved && OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe);
@@ -163,11 +166,10 @@ public partial class MainWindow
         var folder = CnfFolderFor(runner);
         var installed = CnfFilesPresentIn(folder);
         var state = installed ? SpotState.Installed : SpotState.NotInstalled;
-        // Gimzzy reads its files from one fixed folder: there is nothing to choose.
-        if (runner == CnfRunner.Gimzzy) return new Spot("cnf-gimzzy", CnfDisplayName(runner), folder, state, null, null, []);
+        var id = RunnerRegistry.CnfId(runner);
+        // Gimzzy reads its files from one fixed folder. There is nothing to choose.
+        if (runner == CnfRunner.Gimzzy) return new Spot(id, CnfDisplayName(runner), folder, state, null, null, []);
 
-        var id = runner == CnfRunner.Community ? InstallFinder.CnfCommunity
-            : runner == CnfRunner.Amd ? InstallFinder.CnfAmd : InstallFinder.CnfOriginal;
         var more = new List<(string, Action)>();
         if (installed) more.Add(("Move folder…", () => CnfMoveFolder_Click(this, new RoutedEventArgs())));
         if (!folder.Equals(CnfDefaultFolderOf(runner), StringComparison.OrdinalIgnoreCase))
@@ -180,7 +182,7 @@ public partial class MainWindow
     {
         if (RunnerService.SeparateDataRoot(profile) is not { } root) return [];
         // Only Vodka supports moving its data folder. The other runners keep a fixed path.
-        if (profile.Definition.Id != RunnerId.Vodka) return [("Open saves and mods folder", () => Reveal(root))];
+        if (profile.Definition.Id != RunnerIds.Vodka) return [("Open saves and mods folder", () => Reveal(root))];
         var more = new List<(string, Action)>
         {
             ("Open saves and mods folder", () => Reveal(RunnerService.VodkaRootDirectory)),
@@ -316,8 +318,8 @@ public partial class MainWindow
         var found = InstallFinder.Find(runnerId, folder, RunnerRepositories());
         if (found != null) _ = Adopt(found);
         // Darner and ReVIctory download their exe into the chosen folder: an empty folder is a valid choice there.
-        else if (runnerId is "darner" or "revictory" or "foxhound") _ = Adopt(new FoundInstall(runnerId, folder, ""));
-        else if (InstallFinder.IsCustom(runnerId) && InstallFinder.Programs(folder) is { Count: > 0 } programs)
+        else if (runnerId is RunnerIds.Darner or RunnerIds.ReVictory or RunnerIds.FoxHound) _ = Adopt(new FoundInstall(runnerId, folder, ""));
+        else if (RunnerIds.IsCustomSlot(runnerId) && InstallFinder.Programs(folder) is { Count: > 0 } programs)
         {
             if (ChooseProgram(name, programs) is { } exe) _ = Adopt(new FoundInstall(runnerId, InstallFinder.RootOf(exe), exe));
         }
@@ -364,27 +366,27 @@ public partial class MainWindow
                 // Its setup (configure.cmd) writes into the CNF log: show that page.
                 if (!TryOpenCnfCard(runner) || !await AdoptCnfFolder(found.Folder)) return false;
                 break;
-            case "darner":
+            case RunnerIds.Darner:
                 RememberPlayerRunnerFolder(found.Folder);
                 _config.LauncherInstalledDarnerExe = "";
                 _config.DarnerFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateDarnerState();
                 break;
-            case "foxhound":
+            case RunnerIds.FoxHound:
                 RememberPlayerRunnerFolder(found.Folder);
                 FoxHoundFolderOverride = _config.FoxHoundFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateFoxHoundState();
                 break;
-            case "revictory":
+            case RunnerIds.ReVictory:
                 RememberPlayerRunnerFolder(found.Folder);
                 _config.LauncherInstalledReVIctoryExe = "";
                 _config.ReVIctoryFolder = found.Folder;
                 _configService.Save(_config);
                 UpdateReVIctoryState();
                 break;
-            case "minixs":
+            case RunnerIds.MiniXs:
                 UseMiniXsFolder(found.Folder);
                 break;
             default:
@@ -497,13 +499,9 @@ public partial class MainWindow
 
     private string InstallName(string id) => id switch
     {
-        InstallFinder.CnfOriginal => CnfDisplayName(CnfRunner.Original),
-        InstallFinder.CnfCommunity => CnfDisplayName(CnfRunner.Community),
-        InstallFinder.CnfAmd => CnfDisplayName(CnfRunner.Amd),
         InstallFinder.CnfOwn => Localizer.T("Larp build (not recognised)"),
         InstallFinder.VictoryOwn => Localizer.T("VIctory build (not recognised)"),
-        "darner" => "Darner",
-        _ => _runnerRegistry.FindProfile(id)?.Name ?? id
+        _ => _runnerRegistry.DisplayName(id)
     };
 
     private bool InUse(FoundInstall f)
@@ -518,12 +516,12 @@ public partial class MainWindow
             InstallFinder.CnfOriginal => CnfFolderFor(CnfRunner.Original),
             InstallFinder.CnfCommunity => CnfFolderFor(CnfRunner.Community),
             InstallFinder.CnfAmd => CnfFolderFor(CnfRunner.Amd),
-            "darner" => _config.DarnerFolder,
-            "foxhound" => FoxHoundRoot,
-            "revictory" => _config.ReVIctoryFolder,
-            "minixs" => MiniXsService.Dir,
-            _ => _runnerRegistry.FindProfile(f.RunnerId) is { } p
-                ? InstallFinder.RootOf(RunnerService.ExePath(p)) : ""
+            RunnerIds.Darner => _config.DarnerFolder,
+            RunnerIds.FoxHound => FoxHoundRoot,
+            RunnerIds.ReVictory => _config.ReVIctoryFolder,
+            RunnerIds.MiniXs => MiniXsService.Dir,
+            _ => _runnerRegistry.FindProfile(f.RunnerId) is { } profile
+                ? InstallFinder.RootOf(RunnerService.ExePath(profile)) : ""
         };
         return string.Equals(Path.TrimEndingDirectorySeparator(current), Path.TrimEndingDirectorySeparator(f.Folder),
             StringComparison.OrdinalIgnoreCase);

@@ -1,31 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 namespace AmericasLauncher.Models;
 
-// Normalize IDs for comparisons and dictionary keys. Keep the original string on RunnerProfile
-// so saving a custom entry from runners.json preserves its spelling. New profiles can supply
-// their own IDs without adding a constant here.
-internal readonly record struct RunnerId
-{
-    public string Value { get; }
-
-    public RunnerId(string value)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        Value = value.ToLowerInvariant();
-    }
-
-    public static readonly RunnerId Vodka = new("vodka");
-    public static readonly RunnerId VodkaRdna = new("vodka-rdna");
-    public static readonly RunnerId Kovak = new("kovak");
-    public static readonly RunnerId Bogdy = new("victory-bogdy");
-    public static readonly RunnerId Darner = new("darner");
-    public static readonly RunnerId FoxHound = new("foxhound");
-    public static readonly RunnerId ReVictory = new("revictory");
-    public static readonly RunnerId MiniXs = new("minixs");
-    public static readonly RunnerId Lmb = new("lmb");
-    public override string ToString() => Value;
-}
-
 // These names match the sidebar. Quick Play on Home can open a card on either page.
 internal enum RunnerPage { LaunchGame, OtherRunners }
 internal enum CnfRunner { Original, Community, Amd, Gimzzy }
@@ -78,7 +53,7 @@ internal enum LaunchOptionFormat { Default, Larp, Kovak }
 /// </summary>
 internal sealed class RunnerDefinition
 {
-    public RunnerId Id { get; }
+    public string Id { get; }
     public RunnerPage Page { get; }
 
     public LaunchOptionFormat LaunchOptions { get; }
@@ -93,13 +68,16 @@ internal sealed class RunnerDefinition
     public InstallationKind DefaultInstallationMethod => InstallationMethods[0];
     private readonly RunnerCapability _capabilities;
 
-    public RunnerDefinition(RunnerId id, RunnerPage page, InstallationKind[] methods,
+    public RunnerDefinition(string id, RunnerPage page, InstallationKind[] methods,
         RunnerCapability capabilities = RunnerCapability.None, CnfRunner? cnf = null,
         LaunchOptionFormat launchOptions = LaunchOptionFormat.Default)
     {
         if (methods.Length == 0 || methods.Distinct().Count() != methods.Length)
             throw new ArgumentException("Expected one or more distinct installation methods.", nameof(methods));
-        Id = id;
+        // The profile keeps the user's spelling for paths and settings. Definitions
+        // use lowercase IDs so comparisons against RunnerIds are case independent.
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        Id = id.ToLowerInvariant();
         Page = page;
         LaunchOptions = launchOptions;
         Cnf = cnf;

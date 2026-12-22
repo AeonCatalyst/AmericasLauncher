@@ -16,7 +16,7 @@ namespace AmericasLauncher;
 /// <summary>The MiniXS page under Launch: Play (Series S or X), the game exe, Install, Check for updates and Runtime.</summary>
 public partial class MainWindow
 {
-    private void MiniXsLog(string message) => _runnerLogs.Get(RunnerId.MiniXs.Value).Write(message);
+    private void MiniXsLog(string message) => _runnerLogs.Get(RunnerIds.MiniXs).Write(message);
 
     private bool _mxRunning;
 
@@ -56,7 +56,7 @@ public partial class MainWindow
         LaunchActionDock.Visibility = Visibility.Collapsed;
         RuntimeButton.Visibility = Visibility.Collapsed;
         MiniXsCardRows.Visibility = Visibility.Visible;
-        MiniXsNotesCard.Visibility = FirstLaunchNoticeShown("minixs") ? Visibility.Visible : Visibility.Collapsed;
+        MiniXsNotesCard.Visibility = FirstLaunchNoticeShown(RunnerIds.MiniXs) ? Visibility.Visible : Visibility.Collapsed;
         MiniXsLaunchRuntimeDot.Visibility = _mxReady ? Visibility.Collapsed : Visibility.Visible;
         MiniXsInstallButton.IsEnabled = idle;
         MiniXsCheckButton.IsEnabled = installed && idle;
@@ -92,9 +92,9 @@ public partial class MainWindow
     /// <summary>The runtime files of MiniXS, checked by SHA-256 against Vodka's runtime list (the same files Vodka's script downloads).</summary>
     private static async Task<RuntimeCheck.RuntimeResult?> MiniXsRuntimeStatusAsync()
     {
-        if (!RuntimeCheck.Manifest().TryGetValue("vodka", out var vodka)) return null;
+        if (!RuntimeCheck.Manifest().TryGetValue(RunnerIds.Vodka, out var vodka)) return null;
         var keys = MiniXsService.Runtimes.Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var set = new RuntimeCheck.RuntimeSet("minixs", vodka.Files.Where(f => keys.Contains(f.Component)).ToList());
+        var set = new RuntimeCheck.RuntimeSet(RunnerIds.MiniXs, vodka.Files.Where(f => keys.Contains(f.Component)).ToList());
         return await RuntimeCheck.VerifyAsync(set, MiniXsService.Dir);
     }
 
@@ -102,7 +102,7 @@ public partial class MainWindow
     {
         if (_mxRunning || _mxBusy || !MiniXsService.IsInstalled || !_mxReady || !File.Exists(MiniXsGameExe) || BlockedByRunningGame()) return;
         var state = MiniXsService.LoadState();
-        if (!BeginSharedPlay("minixs", "MiniXS")) return;
+        if (!BeginSharedPlay(BuiltInRunners.MiniXs)) return;
         _mxRunning = true;
         try
         {
@@ -127,7 +127,7 @@ public partial class MainWindow
         }
         finally
         {
-            EndSharedPlay("minixs");
+            EndSharedPlay(RunnerIds.MiniXs);
             _mxRunning = false;
             SaveBackupAfterGame();
             await RefreshMiniXsPageAsync();
@@ -253,7 +253,7 @@ public partial class MainWindow
         {
             bool stable = state.Channel == "stable";
             var update = MiniXsService.FindUpdate(await MiniXsService.GetReleasesAsync(), state.Tag, state.Channel);
-            if (_runnerRegistry.FindProfile(RunnerId.MiniXs) is { } profile)
+            if (_runnerRegistry.FindProfile(RunnerIds.MiniXs) is { } profile)
                 SetPageUpdate(profile, update != null);
             _mxCheckNote = update == null
                 ? (stable
@@ -330,7 +330,7 @@ public partial class MainWindow
             return;
         }
         Directory.CreateDirectory(MiniXsService.Dir);
-        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), MiniXsService.Dir, RunnerId.MiniXs.Value);
+        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), MiniXsService.Dir, RunnerIds.MiniXs);
     }
 
     private void ShowMiniXsRuntimeDialog()

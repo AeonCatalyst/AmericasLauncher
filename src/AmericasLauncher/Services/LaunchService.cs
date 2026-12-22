@@ -16,22 +16,36 @@ public sealed class LaunchService
         else env[prefix + "RESOLUTION"] = resolution;
     }
 
+    // Vodka's runtime downloads go beside the executable, including for a local build
+    // or an unpacked release without a marker. Presets can use either path spelling.
+    // User launch options are merged afterwards and keep their own {sourceDir} semantics.
+    internal static string? ResolvePresetValue(RunnerProfile profile, string value, string runDir, string workDir)
+    {
+        if (!value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase)) return value;
+        var vodka = profile.Definition.Id == RunnerIds.Vodka;
+        if (!vodka && RunnerService.LinkedExe(profile) == null) return value;
+
+        var path = value.Replace(@"{sourceDir}\target\release", workDir, StringComparison.OrdinalIgnoreCase)
+                        .Replace("{sourceDir}", vodka ? workDir : runDir, StringComparison.OrdinalIgnoreCase);
+        return File.Exists(path) || Directory.Exists(path) ? path : null;
+    }
+
     /// <summary>
     /// Starts the game with the runner's recommended settings for <paramref name="gpu"/> ("amd" or "nvidia"), under the
     /// user's own launch options (which win over the recommended ones).
     /// <paramref name="onExited"/> is called (possibly from a background thread) when the game process exits.
     /// </summary>
     internal async Task<Process> Launch(
-        RunnerProfile p, string gameFolder, string gameExe, Action<string> log,
+        RunnerProfile profile, string gameFolder, string gameExe, Action<string> log,
         Action? onExited = null, CancellationToken ct = default,
         RunnerLaunchOptions? options = null, string consoleMode = "x", string gpu = "amd", bool useRecommended = true,
         string resolution = "default", Action<RunProblem>? onProblem = null, GuardedGameJob? guarded = null)
     {
         // A Custom Runner that runs its installed release does not use its source folder.
-        if (!RunnerService.UsesRelease(p) && await RunnerService.CustomSourceProblemAsync(p, ct) is { } problem)
+        if (!RunnerService.UsesRelease(profile) && await RunnerService.CustomSourceProblemAsync(profile, ct) is { } problem)
             throw new InvalidOperationException(problem);
-        var exe = RunnerService.ExePath(p);
-        if (!File.Exists(exe)) throw new FileNotFoundException($"{p.Name} is not installed yet.", exe);
+        var exe = RunnerService.ExePath(profile);
+        if (!File.Exists(exe)) throw new FileNotFoundException($"{profile.DisplayName} is not installed yet.", exe);
         if (!Directory.Exists(gameFolder)) throw new DirectoryNotFoundException("Game folder not found: " + gameFolder);
         if (!File.Exists(gameExe)) throw new FileNotFoundException("Game exe not found.", gameExe);
 
@@ -49,26 +63,17 @@ public sealed class LaunchService
 
         // The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
         // Disabled when GPU is "off" or for Darner (manages its own settings).
-        var applyRecommended = useRecommended && gpu != "off" && p.Definition.Id != RunnerId.Darner;
-        var preset = applyRecommended ? p.PresetFor(gpu) : null;
-        var runDir = RunnerService.RunDir(p);
-        var linked = RunnerService.LinkedExe(p) != null;
+        var applyRecommended = useRecommended && gpu != "off" && profile.Definition.Id != RunnerIds.Darner;
+        var preset = applyRecommended ? profile.PresetFor(gpu) : null;
+        var runDir = RunnerService.RunDir(profile);
         var userOptions = options;
         var merged = new RunnerLaunchOptions();
         if (preset != null)
         {
-            foreach (var e in preset.Env)
+            foreach (var setting in preset.Env)
             {
-                var value = e.Value;
-                // The player's own copy may be a plain release folder: its files sit beside the exe, and a
-                // recommended file or folder it does not have is left unset rather than pointed at nothing.
-                // Vodka's runtimes (dlss, streamline, fsr, xess, mfg, SDL3) sit beside its exe in %LOCALAPPDATA%\vodka.
-                if ((linked || p.Definition.Id == RunnerId.Vodka) && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
-                {
-                    value = value.Replace(@"{sourceDir}\target\release", workDir).Replace("{sourceDir}", runDir);
-                    if (!File.Exists(value) && !Directory.Exists(value)) continue;
-                }
-                merged.Env[e.Name] = value;
+                if (ResolvePresetValue(profile, setting.Value, runDir, workDir) is { } value)
+                    merged.Env[setting.Name] = value;
             }
             merged.ExtraArgs = preset.Args ?? "";
         }
@@ -81,7 +86,7 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, runDir, gameFolder, gameExe, log);
-        var prefix = p.Definition.EnvironmentPrefix;
+        var prefix = profile.Definition.EnvironmentPrefix;
         if (prefix != null)
         {
             ApplyVodkaResolution(env, resolution, prefix);
@@ -89,15 +94,15 @@ public sealed class LaunchService
             // same persistent cache, data and mods folders that the launcher manages. Vodka and
             // Vodka-RDNA read LARP_* variables, Project-Kovak reads KOVAK_*. TryAdd preserves
             // any paths already supplied by a preset or the player's launch options.
-            if (RunnerService.SeparateDataRoot(p) is { } root)
+            if (RunnerService.SeparateDataRoot(profile) is { } root)
             {
                 env.TryAdd(prefix + "CACHE_DIR", Path.Combine(root, "cache"));
                 if (!env.ContainsKey(prefix + "DATA_DIR"))
-                    env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(p);
+                    env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(profile);
             }
-            if (RunnerService.SeparateModsFolder(p) is { } mods)
+            if (RunnerService.SeparateModsFolder(profile) is { } mods)
                 env.TryAdd(prefix + "MODS_DIR", mods);
-            if (p.Definition.LaunchOptions == LaunchOptionFormat.Larp)
+            if (profile.Definition.LaunchOptions == LaunchOptionFormat.Larp)
             {
                 env.TryAdd("LARP_DSTORAGE_CACHE_GB", "256");
                 env.TryAdd("LARP_LAZY_PIPELINES", "0");
@@ -120,21 +125,21 @@ public sealed class LaunchService
         // With a pipe, a slow reader (the launcher's UI) fills the small pipe buffer and the game's logging threads
         // block inside victory.exe. A file never blocks the game, and the game also survives the launcher closing.
         ct.ThrowIfCancellationRequested();
-        var args = FormatArgs(LaunchOptionsService.ComposeArgs(p.LaunchArgs, options), gameFolder, gameExe);
-        var envConsole = (p.UsesConsoleEnv && consoleMode != "off")
+        var args = FormatArgs(LaunchOptionsService.ComposeArgs(profile.LaunchArgs, options), gameFolder, gameExe);
+        var envConsole = (profile.UsesConsoleEnv && consoleMode != "off")
             ? (consoleMode == "s" ? "lockhart" : "anaconda")
             : null;
-        if (p.SupportsConsole && !p.UsesConsoleEnv && consoleMode != "off")
+        if (profile.SupportsConsole && !profile.UsesConsoleEnv && consoleMode != "off")
             args += consoleMode == "s" ? " --console series-s" : " --console series-x";
-        if (p.SupportsConsole)
+        if (profile.SupportsConsole)
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
         // Vodka reads its own options before "--"; everything after it goes to the game. -skipToIIS is a game argument,
         // so it must come after "--" (before it, the parser reads "-skipToIIS" as short flags and fails on "-s").
-        if (p.Definition.LaunchOptions != LaunchOptionFormat.Default && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)"))
+        if (profile.Definition.LaunchOptions != LaunchOptionFormat.Default && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)"))
         {
             args = Regex.Replace(args, @"(^|\s)-skipToIIS(?=\s|$)", " ").Trim() + " -- -skipToIIS";
             // Project-Kovak takes the skip only as a game argument after "--" (its CLI has no environment switch).
-            if (p.Definition.LaunchOptions == LaunchOptionFormat.Larp) env["LARP_SKIP_INTRO"] = "1";
+            if (profile.Definition.LaunchOptions == LaunchOptionFormat.Larp) env["LARP_SKIP_INTRO"] = "1";
         }
         log($"> {args}");
 

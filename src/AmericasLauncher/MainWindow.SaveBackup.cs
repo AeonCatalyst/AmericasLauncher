@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AmericasLauncher.Services;
 using Microsoft.Win32;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher;
 
@@ -21,9 +22,10 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>A place saves are looked for. <see cref="AutoSaveLabel"/> ties it to the Auto Save page, null when it has none.</summary>
-    private sealed record BackupSource(string Label, string? Saves, string Hint, bool Custom, string? AutoSaveLabel,
-        string? CustomPath = null, string? RunnerId = null, SharedSaves.State? Shared = null, bool RedirectedVodka = false);
+    // SaveSourceId identifies the Auto Save entry to clear after a restore.
+    // User-added folders and the combined Shared Saves folder have no such entry.
+    private sealed record BackupSource(string Label, string? Saves, string Hint, bool Custom,
+        string? CustomPath = null, string? SaveSourceId = null, SharedSaves.State? Shared = null, bool RedirectedVodka = false);
 
     private sealed record ScannedSource(BackupSource Source, SaveScanner.SaveSummary? Summary, string? Error)
     {
@@ -59,24 +61,30 @@ public partial class MainWindow
 
     private List<BackupSource> RunnerSaveSources()
     {
-        static BackupSource Runner(string id, string label, string data, string? autoLabel = null) =>
-            new(label, FindSavesFolderIn(data), data, false, autoLabel, RunnerId: id);
+        static BackupSource RunnerSource(BuiltInRunner runner, string? saves, string hint, bool redirected = false) =>
+            new(runner.Title, saves, hint, false, SaveSourceId: runner.Id, RedirectedVodka: redirected);
+
+        static BackupSource DataFolderSource(BuiltInRunner runner, string data) =>
+            RunnerSource(runner, FindSavesFolderIn(data), data);
+
+        var victory = Path.Combine(VictoryBasedHome(), "data");
+        var bogdyData = RuntimeBogdyProfile() is { } bogdy ? VodkaDataHome(bogdy) : null;
         var redirectedVodka = RedirectedVodkaRoot(RuntimeVodkaProfile());
         var vodka = redirectedVodka ?? VodkaDataHome();
         return
         [
-            new("Darner", FindSavesFolder(), Path.Combine(VictoryHome(), "data"), false, AutoSaveDarner, RunnerId: "darner"),
-            Runner("victory", "VIctory Based Runners", Path.Combine(VictoryBasedHome(), "data"), AutoSaveVictory),
-            new("Vodka", VodkaSavesFolder(), vodka ?? "Vodka's data folder (not set)", false, AutoSaveVodka, RunnerId: "vodka", RedirectedVodka: redirectedVodka != null),
-            Runner("vodka-rdna", "Vodka-RDNA", FamilyDataFolder("vodka-rdna")),
+            RunnerSource(BuiltInRunners.Darner, FindSavesFolder(), Path.Combine(VictoryHome(), "data")),
+            new("VIctory Based Runners", FindSavesFolderIn(victory), victory, false, SaveSourceId: SaveSourceIds.VictoryBased),
+            RunnerSource(BuiltInRunners.Vodka, VodkaSavesFolder(), vodka ?? "Vodka's data folder (not set)", redirectedVodka != null),
+            DataFolderSource(BuiltInRunners.VodkaRdna, FamilyDataFolder(RunnerIds.VodkaRdna)),
             // Bogdy is started with its own profile, so its data folder is the one that profile passes to the game.
-            Runner("victory-bogdy", "VIctory - Bogdy", RuntimeBogdyProfile() is { } bogdy ? VodkaDataHome(bogdy) ?? Path.Combine(BogdyPackage.Root, "data") : Path.Combine(BogdyPackage.Root, "data")),
-            Runner("lmb", "Larp More Better", Path.Combine(LmbService.Root, "data")),
-            Runner("revictory", "ReVIctory", Path.Combine(ReVIctoryLocalFolder, "data")),
-            Runner("cnf:original", "Original CNF", Path.Combine(CnfOriginalFolder, "data"), AutoSaveCnf),
-            Runner("cnf:community", "Larpcity (Community)", Path.Combine(CnfCommunityFolder, "data"), AutoSaveCommunity),
-            Runner("cnf:amd", "Larp-AMD", Path.Combine(CnfAmdFolder, "data"), AutoSaveAmd),
-            Runner("cnf:gimzzy", "Gimzzy", Path.Combine(GimzzyDataRoot, "data"), AutoSaveGimzzy),
+            DataFolderSource(BuiltInRunners.Bogdy, bogdyData ?? Path.Combine(BogdyPackage.Root, "data")),
+            DataFolderSource(BuiltInRunners.Lmb, Path.Combine(LmbService.Root, "data")),
+            DataFolderSource(BuiltInRunners.ReVictory, Path.Combine(ReVIctoryLocalFolder, "data")),
+            DataFolderSource(BuiltInRunners.CnfOriginal, Path.Combine(CnfOriginalFolder, "data")),
+            DataFolderSource(BuiltInRunners.CnfCommunity, Path.Combine(CnfCommunityFolder, "data")),
+            DataFolderSource(BuiltInRunners.CnfAmd, Path.Combine(CnfAmdFolder, "data")),
+            DataFolderSource(BuiltInRunners.CnfGimzzy, Path.Combine(GimzzyDataRoot, "data")),
         ];
     }
 
@@ -84,7 +92,7 @@ public partial class MainWindow
     {
         var list = RunnerSaveSources();
         foreach (var folder in _config.SaveBackupFolders)
-            list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, null, folder));
+            list.Add(new BackupSource(CustomFolderLabel(folder), ResolveSavesFolder(folder), folder, true, folder));
 
         // A shared slot belongs to the runner that wrote it, not the first junction scanned.
         var state = _sharedSaves.ReadAvailable();
@@ -103,7 +111,7 @@ public partial class MainWindow
     private static BackupSource SharedSource(SharedSaves.State state)
     {
         var folder = _sharedSaves.DataFolder(state);
-        return new("Shared saves", folder, folder, false, null, Shared: state);
+        return new("Shared saves", folder, folder, false, Shared: state);
     }
 
     private static string CustomFolderLabel(string folder)
@@ -826,7 +834,8 @@ public partial class MainWindow
                     return "Restore cancelled: a game or another operation started. " + safety;
                 await Task.Run(() => ReplaceSavesFolder(mutation, copy, target.Saves!, () => Dispatcher.Invoke(() => CanRestoreVodkaTarget(target))));
                 _saveBackupSeen.TryRemove(target.Saves!, out _);
-                if (target.AutoSaveLabel != null && _config.AutoSaveInstalled.Remove(target.AutoSaveLabel)) _configService.Save(_config);
+                if (target.SaveSourceId is { } sourceId && _config.AutoSaveInstalled.Remove(sourceId))
+                    _configService.Save(_config);
                 return "Restored \"" + (string.IsNullOrEmpty(e.Title) ? "save" : e.Title) + "\" into " + target.Label + ". " + safety;
             }
             finally
@@ -838,8 +847,8 @@ public partial class MainWindow
     }
 
     private bool CanRestoreVodkaTarget(BackupSource source) =>
-        source.RunnerId != "vodka"
-        || ConfirmSaveTarget(AutoSaveVodka, source.Saves, source.RedirectedVodka);
+        source.SaveSourceId != RunnerIds.Vodka
+        || ConfirmSaveTarget(RunnerIds.Vodka, source.Saves, source.RedirectedVodka);
 
     private BackupSource? PickRestoreTarget(List<BackupSource> targets, SaveBackupStore.Entry e)
     {

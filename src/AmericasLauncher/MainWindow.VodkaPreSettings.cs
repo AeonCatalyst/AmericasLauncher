@@ -29,7 +29,7 @@ public partial class MainWindow
 
     private void ShowVodkaPreSettings(RunnerProfile profile)
     {
-        var win = NewDialog("Use Pre-Settings - " + profile.Name, 500, 250);
+        var win = NewDialog("Use Pre-Settings - " + profile.DisplayName, 500, 250);
         var status = Txt("Choose your graphics card. The runtime files, launch options and game settings are set for it.",
             13, "Text.Body");
         status.TextWrapping = TextWrapping.Wrap;
@@ -153,7 +153,7 @@ public partial class MainWindow
             // Ultrawide and VSync are not part of the pre-settings. Fix road loading is on for AMD and NVIDIA alike.
             if (toggle.Key is "LARP_ULTRAWIDE" or "LARP_VSYNC") continue;
             // The rain fix box is only shown for Vodka, so it is left alone for Vodka-RDNA.
-            if (toggle.Key == "LARP_RAIN_FIX" && profile.Id != "vodka") continue;
+            if (toggle.Key == "LARP_RAIN_FIX" && profile.Id != RunnerIds.Vodka) continue;
             // VarIable Weather Everywhere is installed for Vodka: its weather would fight the weather fix, so that one stays as it is.
             if (toggle.Key == "LARP_WEATHER_FIX" && VarIableLocksVodkaWeatherFix()) continue;
             var key = ToggleVar(toggle, prefix);

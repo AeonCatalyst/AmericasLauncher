@@ -47,7 +47,7 @@ public partial class MainWindow
     private void SendRunnerInput(string key, string text)
     {
         // CNF prompts accept an empty line to select the default. LMB ignores it.
-        if (key == "lmb" && string.IsNullOrWhiteSpace(text)) return;
+        if (key == RunnerIds.Lmb && string.IsNullOrWhiteSpace(text)) return;
         var log = _runnerLogs.WriterFor(key);
         log($"> {text}");
         if (!TrySendRunnerInput(key, text)) log("(Nothing is running that can receive this.)");
@@ -55,11 +55,11 @@ public partial class MainWindow
 
     private bool TrySendRunnerInput(string key, string text)
     {
-        if (key == "lmb") return LmbProcess.SendLine(text);
+        if (key == RunnerIds.Lmb) return LmbProcess.SendLine(text);
         var send = key switch
         {
-            "darner" => _darnerSend,
-            "revictory" => _reviSend,
+            RunnerIds.Darner => _darnerSend,
+            RunnerIds.ReVictory => _reviSend,
             // Configure locks the CNF card. During play the user can browse other cards.
             _ when SessionCnf(key) is { } cnf => cnf == (_cnfPlaying ?? CnfActive) ? _cnfSend : null,
             _ => _launchProfile?.Id == key ? _sendLogInput : null
@@ -68,22 +68,4 @@ public partial class MainWindow
         send(text);
         return true;
     }
-
-    // Shortcuts, the runtime manifest and mod installers use aliases for some play-time keys.
-    internal static string RunnerLogKey(string id) => id switch
-    {
-        "original" => PlayKey(CnfRunner.Original),
-        "amd" => PlayKey(CnfRunner.Amd),
-        _ => RunnerRegistry.ParseCnfShortcut(id) is { } cnf ? PlayKey(cnf) : DarnerMigration.NormalizeId(id)
-    };
-
-    private RunnerLog ModLog(string name) => _runnerLogs.Get(name switch
-    {
-        "Larpcity (Community)" => PlayKey(CnfRunner.Community),
-        "Original CNF" => PlayKey(CnfRunner.Original),
-        "Larp More Better" => "lmb",
-        "Project-Kovak" => "kovak",
-        "VIctory - Bogdy" => "victory-bogdy",
-        _ => RunnerLogKey(name.ToLowerInvariant())
-    });
 }

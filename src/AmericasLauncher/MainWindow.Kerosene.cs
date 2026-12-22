@@ -8,6 +8,8 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AmericasLauncher.Services;
 
+using AmericasLauncher.Models;
+
 namespace AmericasLauncher;
 
 /// <summary>
@@ -24,19 +26,20 @@ public partial class MainWindow
     /// A runner Kerosene can be installed into. Folder is the folder the installer is given (for larp: the folder that
     /// holds bin, for MiniXS: the mods come from %LOCALAPPDATA%\larp, so the installer is given "minixs").
     /// </summary>
-    private sealed record KeroseneTarget(string Name, Func<string?> Folder, string Exe, KeroseneService.Kind Kind, bool ByName);
+    private sealed record KeroseneTarget(BuiltInRunner Runner, Func<string?> Folder, string Exe, KeroseneService.Kind Kind, bool ByName);
 
     private List<KeroseneTarget> KeroseneTargets() =>
     [
-        new("Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", KeroseneService.Kind.Larp, false),
-        new("Larpcity (Community)", () => CnfCommunityFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new("Larp More Better", () => LmbService.IsInstalled ? LmbService.Root : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new("Larp-AMD", () => CnfAmdFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new("Original CNF", () => CnfOriginalFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new("Gimzzy", () => CnfGimzzyFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
-        new("MiniXS", () => MiniXsService.Dir, "MiniXS.exe", KeroseneService.Kind.Larp, true),
-        new("Darner", () => _config.DarnerFolder, "darner.exe", KeroseneService.Kind.Victory, false),
-        new("ReVIctory", () => _config.ReVIctoryFolder, "victory.exe", KeroseneService.Kind.Victory, false),
+        new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null,
+            "vodka.exe", KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.Root : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.CnfAmd, () => CnfAmdFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.CnfOriginal, () => CnfOriginalFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder is { Length: > 0 } f ? f : null, Path.Combine("bin", "larp.exe"), KeroseneService.Kind.Larp, false),
+        new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe", KeroseneService.Kind.Larp, true),
+        new(BuiltInRunners.Darner, () => _config.DarnerFolder, "darner.exe", KeroseneService.Kind.Victory, false),
+        new(BuiltInRunners.ReVictory, () => _config.ReVIctoryFolder, "victory.exe", KeroseneService.Kind.Victory, false),
     ];
 
     /// <summary>Asks which runner to install Kerosene for. Null when cancelled or when no runner has its game exe.</summary>
@@ -58,7 +61,7 @@ public partial class MainWindow
 
         var radios = rows.Select((row, i) => new RadioButton
         {
-            Content = $"{row.T.Name}   ({row.F})",
+            Content = $"{row.T.Runner.Title}   ({row.F})",
             GroupName = "KeroseneRunner",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
@@ -216,7 +219,7 @@ public partial class MainWindow
         _keroseneBusy = false;   // KeroseneRun sets it again while the console runs
         var arg = target.ByName ? "minixs" : folder;
         KeroseneRun(dir, "install.bat", new[] { arg, "/y", "/nopause" },
-            $"Install Kerosene {release.Tag} for {target.Name} ({folder})", "Running the Kerosene installer...");
+            $"Install Kerosene {release.Tag} for {target.Runner.Title} ({folder})", "Running the Kerosene installer...");
     }
 
     /// <summary>
