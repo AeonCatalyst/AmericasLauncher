@@ -18,6 +18,7 @@ RunnerRegistryChecks.Run(shipped);
 var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
 try
 {
+    InstallationMatcherChecks.Run(root.FullName, shipped);
     RunnerRegistryChecks.CheckReservedIds(root.FullName, embedded);
     LeonidaChecks.Run(root.FullName);
     var path = Path.Combine(root.FullName, "runners.json");

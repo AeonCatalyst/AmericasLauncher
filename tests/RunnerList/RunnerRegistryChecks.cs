@@ -48,15 +48,34 @@ internal static class RunnerRegistryChecks
         var releaseRows = registry.DedicatedProfiles.Where(profile => profile.Definition.Cnf == null);
         CheckIds("dedicated release rows", releases, releaseRows.Select(profile => profile.Id));
         CheckIds("dedicated release handlers", releases, MainWindow.DedicatedReleaseIds);
+
+        // These are the only folder imports outside of the shared CNF panel.
+        // Each needs a dedicated factory for the path, adoption and move actions.
+        var folders = registry.ImportTargets.Where(entry => entry.Cnf == null &&
+            entry.ExistingInstallation.Kind == ExistingInstallationKind.Folder);
+        foreach (var target in folders)
+            if (!MainWindow.DedicatedReleaseIds.Contains(target.Id))
+                throw new Exception($"Missing dedicated folder handler for {target.Id}.");
+        foreach (var target in registry.ImportTargets)
+        {
+            var layout = target.ExistingInstallation;
+            if (string.IsNullOrEmpty(layout.RelativeExe) ||
+                layout.AllowEmptyFolder && layout.Kind != ExistingInstallationKind.Folder)
+                throw new Exception($"Invalid existing installation layout for {target.Id}.");
+        }
+        var preferred = registry.ImportTargets.Where(entry => entry.ExistingInstallation.PreferredForUnknownBuild)
+            .GroupBy(entry => entry.ExistingInstallation.RelativeExe, StringComparer.OrdinalIgnoreCase);
+        if (preferred.Any(group => group.Count() > 1))
+            throw new Exception("More than one runner is the default for an unidentified executable.");
         Console.WriteLine("Runner catalog, page and dedicated action checks passed.");
     }
 
     public static void CheckReservedIds(string root, string embedded)
     {
         var path = Path.Combine(root, "reserved.json");
-        string[] reserved = ["QuickPlay", "quickplay", "__ADD_CUSTOM", "cnf-own", "Victory-Own",
+        string[] reserved = ["QuickPlay", "quickplay", "__ADD_CUSTOM",
             "CNF:original", "cnf:future", "LMB", "cnf-community", "cnf-AMD"];
-        var extra = reserved.Append("Community").Select((id, index) => new { id, name = $"Profile {index}" });
+        var extra = reserved.Concat(["Community", "cnf-own", "Victory-Own"]).Select((id, index) => new { id, name = $"Profile {index}" });
         var edited = System.Text.Json.JsonSerializer.Serialize(extra);
         File.WriteAllText(path, edited);
 
@@ -76,7 +95,8 @@ internal static class RunnerRegistryChecks
                 || registry.SkippedProfiles.Any(profile => string.IsNullOrWhiteSpace(profile.Reason))
                 || registry.SkippedProfiles[0].Name != "Profile 0")
                 throw new Exception("Missing profile or explanation in the reserved ID warning.");
-            if (registry.ConfiguredProfiles.Single().Id != "Community" || registry.FindCard("quickplay") != null
+            if (!registry.ConfiguredProfiles.Select(profile => profile.Id).SequenceEqual(["Community", "cnf-own", "Victory-Own"])
+                || registry.FindCard("quickplay") != null
                 || registry.FindCard("cnf-community")?.Cnf != CnfRunner.Community
                 || registry.FindCard("lmb")?.IsLmb != true || registry.FindCard("cnf-original")?.Cnf != CnfRunner.Original)
                 throw new Exception("A rejected profile shadowed a launcher command or a built-in card.");

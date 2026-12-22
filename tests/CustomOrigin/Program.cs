@@ -54,6 +54,20 @@ try
         "An external executable was treated as a managed release.");
     RunnerService.Linked.Remove(slot.Id);
 
+    foreach (var id in new[] { "sandbar", "vodka", "vodka-rdna", "kovak", "hand-added" })
+    {
+        var linkedProfile = new RunnerProfile { Id = id };
+        RunnerService.Linked[id] = releaseExe;
+        Check(RunnerService.ExePath(linkedProfile) == releaseExe, $"{id} ignored a supported executable link.");
+        RunnerService.Linked.Remove(id);
+    }
+
+    // Older launchers could save a link for Bogdy even though Play always uses its package.
+    var bogdy = new RunnerProfile { Id = "victory-bogdy" };
+    RunnerService.Linked[bogdy.Id] = releaseExe;
+    Check(RunnerService.LinkedExe(bogdy) == null, "A stale link disabled managed actions for Bogdy.");
+    RunnerService.Linked.Remove(bogdy.Id);
+
     slot.GitUrl = next;
     Check(RunnerService.InstallationMethodForUpdate(slot) == InstallationKind.GitSource, "Reused an old repository's release.");
     slot.GitUrl = old;

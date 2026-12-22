@@ -31,13 +31,11 @@ internal static class RunnerIds
         id != null && CustomSlots.Contains(id, StringComparer.OrdinalIgnoreCase);
 }
 
-// These tokens select a launcher action or a kind of detected installation.
+// These tokens select a launcher action or a legacy shortcut.
 // A profile using the same ID could appear in a list but open a different target.
 internal static class ReservedRunnerIds
 {
     public const string QuickPlay = "quickplay";
     public const string AddCustomItem = "__add_custom";
-    public const string CnfOwn = "cnf-own";
-    public const string VictoryOwn = "victory-own";
     public const string LegacyCnfPrefix = "cnf:";
 }

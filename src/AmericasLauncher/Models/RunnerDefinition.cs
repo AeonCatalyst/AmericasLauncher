@@ -5,6 +5,22 @@ namespace AmericasLauncher.Models;
 internal enum RunnerPage { LaunchGame, OtherRunners }
 internal enum CnfRunner { Original, Community, Amd, Gimzzy }
 
+// How the launcher uses a copy the player already has. A folder-based runner
+// resolves its own files relative to that folder. An executable link stores the exact file.
+internal enum ExistingInstallationKind { None, Executable, Folder }
+
+// RelativeExe is resolved from the chosen folder for folder installs. An executable
+// link can also point to a source build in target/release. Custom profiles may
+// supply their own filename, so their layout has no fixed executable name.
+internal sealed record InstallationLayout(
+    ExistingInstallationKind Kind,
+    string? RelativeExe = null,
+    bool AllowEmptyFolder = false,
+    bool PreferredForUnknownBuild = false)
+{
+    public static readonly InstallationLayout Unsupported = new(ExistingInstallationKind.None);
+}
+
 internal enum InstallationKind
 {
     GitSource,        // Build from the profile's Git branch, e.g. SandBar.
@@ -64,13 +80,15 @@ internal sealed class RunnerDefinition
         _ => null
     };
     public CnfRunner? Cnf { get; }
+    public InstallationLayout ExistingInstallation { get; }
     public IReadOnlyList<InstallationKind> InstallationMethods { get; }
     public InstallationKind DefaultInstallationMethod => InstallationMethods[0];
     private readonly RunnerCapability _capabilities;
 
     public RunnerDefinition(string id, RunnerPage page, InstallationKind[] methods,
         RunnerCapability capabilities = RunnerCapability.None, CnfRunner? cnf = null,
-        LaunchOptionFormat launchOptions = LaunchOptionFormat.Default)
+        LaunchOptionFormat launchOptions = LaunchOptionFormat.Default,
+        InstallationLayout? existingInstallation = null)
     {
         if (methods.Length == 0 || methods.Distinct().Count() != methods.Length)
             throw new ArgumentException("Expected one or more distinct installation methods.", nameof(methods));
@@ -80,6 +98,7 @@ internal sealed class RunnerDefinition
         Id = id.ToLowerInvariant();
         Page = page;
         LaunchOptions = launchOptions;
+        ExistingInstallation = existingInstallation ?? InstallationLayout.Unsupported;
         Cnf = cnf;
         InstallationMethods = Array.AsReadOnly(methods.ToArray());
         _capabilities = capabilities;

@@ -318,9 +318,7 @@ public partial class MainWindow
             tag = "unknown";
         }
 
-        _config.ReVIctoryFolder = Path.GetDirectoryName(path)!;
-        RememberPlayerRunnerFolder(_config.ReVIctoryFolder);
-        _config.LauncherInstalledReVIctoryExe = "";
+        SetPlayerReVictoryFolder(Path.GetDirectoryName(path)!);
         _config.ReVIctoryTag = tag;
         _configService.Save(_config);
         _reviNote = null;

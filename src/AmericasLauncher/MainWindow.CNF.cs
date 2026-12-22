@@ -172,7 +172,7 @@ public partial class MainWindow
 
     private static bool CnfFilesPresentIn(string folder) => Directory.Exists(folder)
         && ((File.Exists(Path.Combine(folder, "bin", "larp.exe"))
-            && (File.Exists(Path.Combine(folder, "series-s.cmd")) || File.Exists(Path.Combine(folder, "series-x.cmd"))))
+            && InstallFinder.HasCnfScript(folder))
             // Gimzzy starts with play.cmd and has no series-*.cmd
             || (File.Exists(Path.Combine(folder, "bin", "launch.ps1")) && File.Exists(Path.Combine(folder, "play.cmd"))));
 
@@ -673,39 +673,11 @@ public partial class MainWindow
         RefreshLocationBars();
     }
 
-    private async void CnfCheckFolder_Click(object sender, RoutedEventArgs e)
-    {
-        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
-        var dlg = new Microsoft.Win32.OpenFolderDialog
-        {
-            Title = "Choose the CNF-Larp folder",
-            InitialDirectory = Directory.Exists(CnfFolderPath) ? CnfFolderPath : ""
-        };
-        if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
-
-        await AdoptCnfFolder(dlg.FolderName);
-    }
-
-    /// <summary>Uses a CNF-Larp folder for the version that is shown. False when it is not one, or the player declines.</summary>
+    // Discovery and manual folder selection both pass through InstallationMatcher.
+    // Only the active CNF panel can confirm a rename and run configure.cmd.
     private async Task<bool> AdoptCnfFolder(string folder)
     {
         if (!CanChangeCnfFolder()) return false;
-        var looksLikeCnf = File.Exists(Path.Combine(folder, "bin", "larp.exe"))
-            || File.Exists(Path.Combine(folder, "series-s.cmd"))
-            || File.Exists(Path.Combine(folder, "series-x.cmd"));
-        // Picking bin itself (where larp.exe is) means its parent folder.
-        if (!looksLikeCnf && string.Equals(Path.GetFileName(folder.TrimEnd('\\')), "bin", StringComparison.OrdinalIgnoreCase)
-            && File.Exists(Path.Combine(folder, "larp.exe")))
-        {
-            folder = Path.GetDirectoryName(folder.TrimEnd('\\'))!;
-            looksLikeCnf = true;
-        }
-        if (!looksLikeCnf)
-        {
-            LocBox.Show("This folder does not look like CNF-Larp. Pick the folder that contains bin\\larp.exe, series-s.cmd or series-x.cmd.",
-                "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
-        }
         // The original CNF folder is always used as CNF-Larp: rename it when it has another name.
         // Larpcity and Larp-AMD keep the chosen folder as it is.
         if (CnfActive == CnfRunner.Original && !string.Equals(Path.GetFileName(folder.TrimEnd('\\')), "CNF-Larp", StringComparison.OrdinalIgnoreCase))
@@ -778,7 +750,8 @@ public partial class MainWindow
 
     private async void CnfMoveFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (CnfActive == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
+        if (RunnerRegistry.GetCnfDefinition(CnfActive).ExistingInstallation.Kind != ExistingInstallationKind.Folder ||
+            !CanChangeCnfFolder()) return;
         var source = Path.TrimEndingDirectorySeparator(CnfFolderPath);
         if (!Directory.Exists(source))
         {
@@ -866,7 +839,8 @@ public partial class MainWindow
 
     private void ResetCnfFolder(CnfRunner runner)
     {
-        if (runner == CnfRunner.Gimzzy || !CanChangeCnfFolder()) return;
+        if (RunnerRegistry.GetCnfDefinition(runner).ExistingInstallation.Kind != ExistingInstallationKind.Folder ||
+            !CanChangeCnfFolder()) return;
         var target = CnfDefaultFolderOf(runner);
         if (LocBox.Show($"Use the default folder for {CnfDisplayName(runner)}?\n\n{target}\n\n" +
                 $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderFor(runner)}",

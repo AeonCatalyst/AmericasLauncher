@@ -77,7 +77,12 @@ public sealed class RunnerService
     /// with the launcher's own SourceDir, so nothing in the player's folder is ever touched by those.
     /// </summary>
     public static Dictionary<string, string> Linked { get; } = new(StringComparer.OrdinalIgnoreCase);
-    public static string? LinkedExe(RunnerProfile p) => Linked.TryGetValue(p.Id, out var exe) ? exe : null;
+
+    // Older launchers saved links even for package-only runners such as Bogdy.
+    // Keep those folders protected from cleanup, but ignore the links for Play and updates.
+    public static string? LinkedExe(RunnerProfile profile) =>
+        Linked.TryGetValue(profile.Id, out var exe) && profile.Definition.ExistingInstallation.Kind == ExistingInstallationKind.Executable
+            ? exe : null;
 
     /// <summary>
     /// The folder the runner runs from ({sourceDir} in launch options): the player's copy, else the installed release

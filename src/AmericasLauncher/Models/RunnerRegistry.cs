@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using static AmericasLauncher.Models.InstallationKind;
+using static AmericasLauncher.Models.ExistingInstallationKind;
 using static AmericasLauncher.Models.RunnerCapability;
 
 namespace AmericasLauncher.Models;
@@ -26,7 +27,8 @@ internal sealed class RunnerRegistry
     }.ToDictionary(variant => variant.Variant);
 
     private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page) =>
-        new(CnfId(runner), page, [CnfPackage], cnf: runner);
+        new(CnfId(runner), page, [CnfPackage], cnf: runner,
+            existingInstallation: runner == CnfRunner.Gimzzy ? null : new(Folder, @"bin\larp.exe"));
 
     // Default order before favourites. Moving a CNF entry between lists changes
     // which page checks it for updates. Both lists open the same Launch Game panel.
@@ -34,20 +36,27 @@ internal sealed class RunnerRegistry
     [
         new(RunnerIds.Vodka, RunnerPage.LaunchGame, [GitHubRelease],
             VodkaFamilyCapabilities | ProPreset | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
-            launchOptions: LaunchOptionFormat.Larp),
+            launchOptions: LaunchOptionFormat.Larp,
+            existingInstallation: new(Executable, "vodka.exe", PreferredForUnknownBuild: true)),
         new(RunnerIds.VodkaRdna, RunnerPage.LaunchGame, [ChannelSource],
             VodkaFamilyCapabilities | ShaderReplacement | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
-            launchOptions: LaunchOptionFormat.Larp),
+            launchOptions: LaunchOptionFormat.Larp, existingInstallation: new(Executable, "vodka.exe")),
         CnfEntry(CnfRunner.Community, RunnerPage.LaunchGame),
         CnfEntry(CnfRunner.Amd, RunnerPage.LaunchGame),
-        new(RunnerIds.Bogdy, RunnerPage.LaunchGame, [BogdyPackage], DirectRuntime | ConsolePicker | SharedQuickSetup),
+        new(RunnerIds.Bogdy, RunnerPage.LaunchGame, [BogdyPackage], DirectRuntime | ConsolePicker | SharedQuickSetup,
+            existingInstallation: new(ExistingInstallationKind.None, "victory-amd.exe")),
         new(RunnerIds.Lmb, RunnerPage.LaunchGame, [LmbPackage]),
 
-        new(RunnerIds.Sandbar, RunnerPage.OtherRunners, [GitSource], SharedQuickSetup),
-        new(RunnerIds.Darner, RunnerPage.OtherRunners, [DedicatedRelease]),
-        new(RunnerIds.FoxHound, RunnerPage.OtherRunners, [DedicatedRelease], ExternalConsole),
-        new(RunnerIds.ReVictory, RunnerPage.OtherRunners, [DedicatedRelease]),
-        new(RunnerIds.MiniXs, RunnerPage.OtherRunners, [DedicatedRelease]),
+        new(RunnerIds.Sandbar, RunnerPage.OtherRunners, [GitSource], SharedQuickSetup,
+            existingInstallation: new(Executable, "victory.exe")),
+        new(RunnerIds.Darner, RunnerPage.OtherRunners, [DedicatedRelease],
+            existingInstallation: new(Folder, "darner.exe", AllowEmptyFolder: true)),
+        new(RunnerIds.FoxHound, RunnerPage.OtherRunners, [DedicatedRelease], ExternalConsole,
+            existingInstallation: new(Folder, "Foxhound.exe", AllowEmptyFolder: true)),
+        new(RunnerIds.ReVictory, RunnerPage.OtherRunners, [DedicatedRelease],
+            existingInstallation: new(Folder, "victory.exe", AllowEmptyFolder: true)),
+        new(RunnerIds.MiniXs, RunnerPage.OtherRunners, [DedicatedRelease],
+            existingInstallation: new(Folder, "MiniXS.exe")),
 
         CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners),
         CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners)
@@ -61,7 +70,8 @@ internal sealed class RunnerRegistry
         // Old runners.json files may still contain Project-Kovak. Shortcuts can
         // open its panel, but it no longer has a row in either list.
         DefinitionsById.Add(RunnerIds.Kovak, new(RunnerIds.Kovak, RunnerPage.LaunchGame, [ChannelSource],
-            VodkaFamilyCapabilities | ShaderReplacement, launchOptions: LaunchOptionFormat.Kovak));
+            VodkaFamilyCapabilities | ShaderReplacement, launchOptions: LaunchOptionFormat.Kovak,
+            existingInstallation: new(Executable)));
     }
 
     public static RunnerDefinition Lmb => DefinitionsById[RunnerIds.Lmb];
@@ -104,9 +114,6 @@ internal sealed class RunnerRegistry
                 return "This ID starts the Quick Play selection on Home.";
             case ReservedRunnerIds.AddCustomItem:
                 return "This ID opens Add Custom Runner.";
-            case ReservedRunnerIds.CnfOwn:
-            case ReservedRunnerIds.VictoryOwn:
-                return "The launcher uses this ID to identify a runner folder with an unknown build.";
         }
 
         if (id.StartsWith(ReservedRunnerIds.LegacyCnfPrefix, StringComparison.OrdinalIgnoreCase))
@@ -126,9 +133,11 @@ internal sealed class RunnerRegistry
             throw new ArgumentException("Expected a profile with a non-reserved runner ID.", nameof(profile));
         if (DefinitionsById.TryGetValue(profile.Id, out var known)) return known;
 
-        // Profiles added by hand keep the original Git workflow. Custom slots also support
-        // releases. The card checks the repository for a Windows download before offering one.
-        return new RunnerDefinition(profile.Id, RunnerPage.OtherRunners, profile.IsCustom ? [GitSource, GitHubRelease] : [GitSource]);
+        // Hand-added Git profiles and custom slots can both run the player's own executable.
+        // Only custom slots also offer to install a release from the configured repository.
+        InstallationKind[] methods = profile.IsCustom ? [GitSource, GitHubRelease] : [GitSource];
+        return new RunnerDefinition(profile.Id, RunnerPage.OtherRunners, methods,
+            existingInstallation: new(Executable));
     }
 
     private readonly Dictionary<string, RunnerProfile> _profilesById = new(StringComparer.OrdinalIgnoreCase);
@@ -226,6 +235,22 @@ internal sealed class RunnerRegistry
             if (FindProfile(id) is { IsCustom: true } custom)
                 yield return custom;
     }
+
+    // Discovery recognizes a build even if the player removed its profile. Only
+    // configured profiles and the standalone CNF and LMB definitions can be used.
+    public static IEnumerable<(string Id, string Exe)> DetectableExecutables =>
+        ListedDefinitions.Where(entry => entry.Cnf == null && entry.ExistingInstallation.RelativeExe != null)
+            .Select(entry => (entry.Id, entry.ExistingInstallation.RelativeExe!));
+
+    public RunnerDefinition? FindDefinition(string? id)
+    {
+        var definition = FindBuiltInDefinition(id);
+        if (definition == Lmb || definition?.Cnf != null) return definition;
+        return FindProfile(id)?.Definition;
+    }
+
+    public IEnumerable<RunnerDefinition> ImportTargets => ListedDefinitions.Where(entry =>
+        entry.ExistingInstallation.Kind != ExistingInstallationKind.None && FindDefinition(entry.Id) != null);
 
     public RunnerProfile? FindCnfListRow(CnfRunner runner) =>
         FindProfile(CnfId(runner));

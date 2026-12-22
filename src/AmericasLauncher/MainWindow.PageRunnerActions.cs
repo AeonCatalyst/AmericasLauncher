@@ -26,6 +26,7 @@ public partial class MainWindow
         RoutedEventHandler? Stop = null,
         RoutedEventHandler? OpenReleases = null)
     {
+        public RunnerFolderActions? Folders { get; init; }
         public string? PlayLabel { get; init; }
         public string? ConsoleTip { get; init; }
         public string? InstallToolTip { get; init; }
@@ -59,9 +60,15 @@ public partial class MainWindow
         foreach (var profile in _runnerRegistry.DedicatedProfiles)
         {
             var definition = profile.Definition;
-            actions.Add(definition.Id, definition.Cnf is { } runner
+            var page = definition.Cnf is { } runner
                 ? CnfListActions(runner)
-                : DedicatedReleaseFactories[definition.Id](this));
+                : DedicatedReleaseFactories[definition.Id](this);
+            // CNF has a shared configuration flow. Every other folder-based card
+            // needs its own path and ownership handlers before it can accept imports.
+            var needsFolders = definition.Cnf == null && definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder;
+            if (needsFolders != (page.Folders != null))
+                throw new InvalidOperationException($"Folder actions do not match the definition for {definition.Id}.");
+            actions.Add(definition.Id, page);
         }
         return actions;
     }
@@ -81,6 +88,7 @@ public partial class MainWindow
         Stop: DarnerStop_Click,
         OpenReleases: DarnerReleases_Click)
     {
+        Folders = DarnerFolderActions(),
         CanUninstall = () => OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
     };
 
@@ -98,6 +106,7 @@ public partial class MainWindow
         OpenSettings: _ => FoxHoundSettings_Click(this, new RoutedEventArgs()),
         OpenReleases: FoxHoundReleases_Click)
     {
+        Folders = FoxHoundFolderActions(),
         ConsoleTip = "Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).",
         InstallToolTip = "Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included.",
         CanUninstall = () => !IsPlayerRunnerPath(FoxHoundRoot)
@@ -118,6 +127,7 @@ public partial class MainWindow
         Stop: ReVIctoryStop_Click,
         OpenReleases: ReVIctoryReleases_Click)
     {
+        Folders = ReVictoryFolderActions(),
         InstallToolTip = "Install last downloads the newest victory.exe. Install old lets you pick any release.",
         CanUninstall = () => OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe)
     };
@@ -136,6 +146,7 @@ public partial class MainWindow
         // MiniXS launches the Game Executable chosen in the launcher settings.
         OpenSettings: _ => ShowGameSettings())
     {
+        Folders = MiniXsFolderActions(),
         PlayLabel = "▶  Play"
     };
 

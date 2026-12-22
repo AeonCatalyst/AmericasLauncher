@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly AppConfig _config;
     private readonly IReadOnlyList<RunnerProfile> _profiles;
     private readonly RunnerRegistry _runnerRegistry;
+    private readonly InstallationMatcher _installationMatcher;
     private bool _portLoadedOnce;
     private string? _latestReleaseUrl;
     private LauncherUpdateResult? _latestUpdate;   // the newer release, when one was found
@@ -77,6 +78,7 @@ public partial class MainWindow : Window
         CnfAmdFolderOverride = _config.CnfAmdFolder;
         FoxHoundFolderOverride = _config.FoxHoundFolder;
         _runnerRegistry = new RunnerRegistry(profiles);
+        _installationMatcher = new InstallationMatcher(_runnerRegistry);
         _profiles = _runnerRegistry.ConfiguredProfiles;
         _pageRunnerActions = CreatePageRunnerActions();
         foreach (var id in RunnerIds.CustomSlots)
@@ -924,9 +926,7 @@ public partial class MainWindow : Window
             tag = "unknown";
         }
 
-        _config.DarnerFolder = Path.GetDirectoryName(path)!;
-        RememberPlayerRunnerFolder(_config.DarnerFolder);
-        _config.LauncherInstalledDarnerExe = "";
+        SetPlayerDarnerFolder(Path.GetDirectoryName(path)!);
         _config.DarnerTag = tag;
         _configService.Save(_config);
         if (!File.Exists(Path.Combine(_config.DarnerFolder, "game_scarlett_master.exe")))
