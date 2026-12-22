@@ -19,6 +19,7 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private const string ReVIctoryRepo = "ReTerryDavis/ReVIctory";
+    private const string ReVIctoryRepositoryUrl = $"https://github.com/{ReVIctoryRepo}";
     private const string ReVIctoryExeName = "victory.exe";
 
     private bool _reviBusy;
@@ -198,7 +199,7 @@ public partial class MainWindow
         }
     }
 
-    private async void ReVIctoryCheck_Click(object sender, RoutedEventArgs e)
+    private async Task CheckReVIctoryAsync()
     {
         if (_reviBusy || _reviRunning) return;
         _reviBusy = true;
@@ -223,9 +224,6 @@ public partial class MainWindow
             UpdateReVIctoryState();
         }
     }
-
-    private void ReVIctoryReleases_Click(object sender, RoutedEventArgs e) =>
-        AmericasLauncher.Services.ExternalLink.Open($"https://github.com/{ReVIctoryRepo}/releases");
 
     /// <summary>Play: starts victory.exe in the game folder it was downloaded to.</summary>
     private async void ReVIctoryPlay_Click(object sender, RoutedEventArgs e)

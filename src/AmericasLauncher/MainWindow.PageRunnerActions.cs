@@ -20,11 +20,11 @@ public partial class MainWindow
         Func<string, Task<UpdateStatus>> CheckInstalledVersionAsync,
         Action<bool> ShowStatus,
         Action Install,
-        RoutedEventHandler CheckForUpdates,
+        Func<Task> CheckForUpdatesAsync,
         RoutedEventHandler Play,
         Action<RunnerProfile> OpenSettings,
         RoutedEventHandler? Stop = null,
-        RoutedEventHandler? OpenReleases = null)
+        string? ReleasesUrl = null)
     {
         public RunnerFolderActions? Folders { get; init; }
         public string? PlayLabel { get; init; }
@@ -40,6 +40,9 @@ public partial class MainWindow
     }
 
     private readonly Dictionary<string, PageRunnerActions> _pageRunnerActions;
+
+    private PageRunnerActions? DedicatedActionsFor(RunnerProfile? profile) =>
+        profile == null ? null : _pageRunnerActions.GetValueOrDefault(profile.Definition.Id);
 
     private PageRunnerActions GetPageRunnerActions(RunnerProfile profile) => _pageRunnerActions[profile.Definition.Id];
 
@@ -60,7 +63,6 @@ public partial class MainWindow
         foreach (var profile in _runnerRegistry.DedicatedProfiles)
         {
             var definition = profile.Definition;
-            if (!definition.Offers(InstallationKind.DedicatedRelease)) continue;
             var page = DedicatedReleaseFactories[definition.Id](this);
             var needsFolders = definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder;
             if (needsFolders != (page.Folders != null))
@@ -79,11 +81,11 @@ public partial class MainWindow
         CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestDarnerAsync()).Tag),
         ShowStatus: ShowDarnerStatus,
         Install: () => DarnerInstall_Click(this, new RoutedEventArgs()),
-        CheckForUpdates: DarnerCheck_Click,
+        CheckForUpdatesAsync: CheckDarnerAsync,
         Play: DarnerFramegen_Click,
         OpenSettings: _ => DarnerGameSettings_Click(this, new RoutedEventArgs()),
         Stop: DarnerStop_Click,
-        OpenReleases: DarnerReleases_Click)
+        ReleasesUrl: DarnerReleasesUrl)
     {
         Folders = DarnerFolderActions(),
         CanUninstall = () => OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
@@ -98,10 +100,10 @@ public partial class MainWindow
         CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestFoxHoundAsync()).Tag),
         ShowStatus: _ => RunnerColorLegendText.Text = FoxHoundStatus,
         Install: () => ShowInstallMenu(FoxHoundInstallMenu),
-        CheckForUpdates: FoxHoundCheck_Click,
+        CheckForUpdatesAsync: CheckFoxHoundAsync,
         Play: FoxHoundOpen_Click,
         OpenSettings: _ => FoxHoundSettings_Click(this, new RoutedEventArgs()),
-        OpenReleases: FoxHoundReleases_Click)
+        ReleasesUrl: FoxHoundPage)
     {
         Folders = FoxHoundFolderActions(),
         ConsoleTip = "Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).",
@@ -118,11 +120,11 @@ public partial class MainWindow
         CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestReVIctoryAsync()).Tag),
         ShowStatus: _ => RunnerColorLegendText.Text = ReVIctoryStatus,
         Install: () => ShowInstallMenu(ReVIctoryInstallMenu),
-        CheckForUpdates: ReVIctoryCheck_Click,
+        CheckForUpdatesAsync: CheckReVIctoryAsync,
         Play: ReVIctoryPlay_Click,
         OpenSettings: ShowReVictorySettings,
         Stop: ReVIctoryStop_Click,
-        OpenReleases: ReVIctoryReleases_Click)
+        ReleasesUrl: $"{ReVIctoryRepositoryUrl}/releases")
     {
         Folders = ReVictoryFolderActions(),
         InstallToolTip = "Install last downloads the newest victory.exe. Install old lets you pick any release.",
@@ -138,7 +140,7 @@ public partial class MainWindow
         CheckInstalledVersionAsync: CheckMiniXsChannelAsync,
         ShowStatus: _ => BindMiniXsStatus(),
         Install: () => MiniXsInstallMenu.IsOpen = true,
-        CheckForUpdates: MiniXsCheck_Click,
+        CheckForUpdatesAsync: CheckMiniXsAsync,
         Play: MiniXsPlay_Click,
         // MiniXS launches the Game Executable chosen in the launcher settings.
         OpenSettings: _ => ShowGameSettings())
@@ -178,7 +180,6 @@ public partial class MainWindow
         menu.IsOpen = true;
     }
 
-    private void OpenPageRunnerSettings(RunnerProfile profile) => GetPageRunnerActions(profile).OpenSettings(profile);
 
     private void ShowReVictorySettings(RunnerProfile profile)
     {

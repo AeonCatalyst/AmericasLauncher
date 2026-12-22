@@ -147,14 +147,6 @@ public sealed class RunnerProfile : INotifyPropertyChanged
 
     [JsonIgnore] public bool IsAddItem => Id == AddCustomItemId;
 
-    /// <summary>
-    /// Rows managed outside the generic source/build workflow. Dedicated downloads have
-    /// their own action handlers. CNF rows open the same panel as their Quick Play cards.
-    /// </summary>
-    [JsonIgnore] public bool IsPageRunner => RunnerRegistry.FindBuiltInDefinition(Id) is { } definition
-        && definition.Page == RunnerPage.OtherRunners
-        && (definition.Offers(InstallationKind.DedicatedRelease) || definition.Cnf != null);
-
     /// <summary>Who made it, shown after the name on the Launch page ("  by ..."). Empty for most runners.</summary>
     [JsonIgnore] public string Author { get; set; } = "";
 

@@ -21,8 +21,8 @@ public partial class MainWindow
 
     // Quick Play and --update follow the copy that Play would launch. For example, a
     // custom runner can have a release in use and a source checkout waiting for review.
-    private ProfileInstaller InstallerForUpdate(RunnerProfile profile) =>
-        InstallerFor(profile, RunnerService.InstallationMethodForUpdate(profile));
+    private ProfileInstaller? InstallerForUpdate(RunnerProfile profile) =>
+        RunnerService.InstallationMethodForUpdate(profile) is { } method ? InstallerFor(profile, method) : null;
 
     // The main Install button uses the first method in the definition. A separate
     // action such as Install Release can request a different method for this click.
@@ -65,7 +65,7 @@ public partial class MainWindow
                 ConfigureButtons: ApplyBogdyButtons,
                 PrepareSetup: () => BogdyInstallAsync(null)),
 
-            InstallationKind.DedicatedRelease or InstallationKind.CnfPackage => new(
+            InstallationKind.DedicatedRelease => new(
                 InstallFromCard: () =>
                 {
                     BeginPageRunnerInstall(profile);
@@ -98,14 +98,15 @@ public partial class MainWindow
         // These buttons are shared. Discard the previous card's build indicator,
         // highlight and package-specific tooltip before applying the next method.
         VodkaBuildDot.Visibility = Visibility.Collapsed;
-        VodkaCheckButton.ToolTip = Localizer.T("Checks whether a newer release or commit is available.");
+        RunnerCheckButton.ToolTip = Localizer.T("Checks whether a newer release or commit is available.");
         InstallButton.ClearValue(OpacityProperty);
         InstallButton.ClearValue(Control.BackgroundProperty);
         InstallButton.ClearValue(Control.ForegroundProperty);
         InstallButton.Tag = "\uE896";
 
         UpdateSourceButton.Visibility = Visibility.Collapsed;
-        if (profile != null) InstallerFor(profile).ConfigureButtons?.Invoke();
+        if (profile != null && RunnerService.LinkedExe(profile) == null)
+            InstallerFor(profile).ConfigureButtons?.Invoke();
     }
 
     private void ApplyGitSourceButtons()
@@ -138,12 +139,14 @@ public partial class MainWindow
 
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile is { } profile) await InstallerFor(profile).InstallFromCard();
+        if (SelectedProfile is { } profile && RunnerService.LinkedExe(profile) == null)
+            await InstallerFor(profile).InstallFromCard();
     }
 
     private async void UpdateSource_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile is { } profile && InstallerFor(profile).UpdateSource is { } update)
+        if (SelectedProfile is { } profile && RunnerService.LinkedExe(profile) == null
+            && InstallerFor(profile).UpdateSource is { } update)
             await update();
     }
 
@@ -157,7 +160,7 @@ public partial class MainWindow
             _configService.Save(_config);
             if (!sourceUpdated) log("Source update did not finish. Check the messages above.");
 
-            await RefreshVersionAsync();
+            if (SelectedProfile == profile) await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
         }
         catch (Exception ex)
@@ -183,7 +186,7 @@ public partial class MainWindow
 
     private async Task BuildFromCardAsync(RunnerProfile profile)
     {
-        if (SelectedProfile != profile || _runnerBusy || _launchCts != null) return;
+        if (SelectedProfile != profile || RunnerOperationInProgress) return;
         if (!RequireGamePaths()) return;
         if (RunnerService.LinkedExe(profile) != null) return;
         if (profile.UsesSourceChannels)
@@ -229,7 +232,7 @@ public partial class MainWindow
                 log("Setup did not finish. Check the messages above.");
             }
 
-            await RefreshVersionAsync();
+            if (SelectedProfile == profile) await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
         }
         catch (Exception ex)

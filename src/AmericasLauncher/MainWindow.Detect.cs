@@ -49,7 +49,7 @@ public partial class MainWindow
         AddBuiltIn(BuiltInRunners.ReVictory, () => ReVIctoryExe);
         foreach (var cnf in Enum.GetValues<CnfRunner>())
             AddBuiltIn(RunnerRegistry.GetCnfRunner(cnf), () => Path.Combine(CnfFolderFor(cnf), "bin", "larp.exe"));
-        foreach (var profile in _profiles.Where(profile => !profile.IsPageRunner))   // Vodka and others are not all on the Launch list
+        foreach (var profile in _runnerRegistry.ExecutableProfiles)
             Add(profile.Id, DiscordBuildName(profile), () => RunnerService.ExePath(profile));
         // Larp More Better runs larp.exe, or the engine build its launcher picks from bin
         if (LmbService.IsInstalled)

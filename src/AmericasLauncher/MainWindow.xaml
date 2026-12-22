@@ -1324,10 +1324,7 @@
                                                         </Border>
                                                     </Popup>
 
-                                                    <!-- Vodka and VIctory-Bogdy: checks their release (or main) against the installed source -->
-                                                    <Button x:Name="VodkaCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
-                                                            Visibility="Collapsed" ToolTip="Checks whether a newer release or commit is available." Click="VodkaCheck_Click"/>
-                                                                                                        <Button x:Name="InstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;"
+                                                    <Button x:Name="InstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;"
                                                             Content="Install / Update" Click="Install_Click"/>
                                                     <!-- Vodka only: a yellow dot next to Build when a downloaded source is not built yet -->
                                                     <Ellipse x:Name="VodkaBuildDot" Width="8" Height="8" Fill="{DynamicResource Status.Attention}" Margin="-6,0,6,0"
@@ -1353,9 +1350,8 @@
                                                             </StackPanel>
                                                         </Border>
                                                     </Popup>
-                                                    <!-- Every runner but Vodka and VIctory-bogdy (they have their own): checks for a newer version -->
-                                                    <Button x:Name="PageRunnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
-                                                            Visibility="Collapsed" ToolTip="Checks whether the runner has a newer release." Click="PageRunnerCheck_Click"/>
+                                                    <Button x:Name="RunnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates"
+                                                            Visibility="Collapsed" ToolTip="Checks whether a newer release or commit is available." Click="RunnerCheck_Click"/>
                                                     <Button x:Name="UninstallButton" Style="{StaticResource DockButton}" Tag="&#xE74D;" Content="Uninstall"
                                                             Visibility="Collapsed" ToolTip="Uninstall this recomp from your device." Click="Uninstall_Click"/>
                                                     <!-- Vodka only: moves the saves from the old larp folder into the Vodka folder (MainWindow.Vodka.cs) -->
@@ -1384,7 +1380,7 @@
                                                                     </StackPanel>
                                                                 </Border>
                                                             </Popup>
-                                                            <Button x:Name="DarnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" ToolTip="Checks whether the runner has a newer release." Click="DarnerCheck_Click"/>
+                                                            <Button x:Name="DarnerCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" ToolTip="Checks whether the runner has a newer release." Click="RunnerCheck_Click"/>
                                                             <Button x:Name="DarnerPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
                                                             ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="DarnerPreload_Click"/>
                                                             <Button x:Name="DarnerGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="DarnerGameSettings_Click"/>
@@ -1415,7 +1411,7 @@
                                                             </StackPanel>
                                                         </Border>
                                                     </Popup>
-                                                    <Button x:Name="MiniXsCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="MiniXsCheck_Click"/>
+                                                    <Button x:Name="MiniXsCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="RunnerCheck_Click"/>
                                                 </WrapPanel>
                                             </Border>
                                         </StackPanel>
@@ -1437,7 +1433,7 @@
                                                         ToolTip="Open this runner's GitHub page in your browser."
                                                         Click="RunnerGithub_Click"/>
                                                 <Button x:Name="PageRunnerReleasesButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Content="Releases page"
-                                                        Visibility="Collapsed" Click="PageRunnerReleases_Click"/>
+                                                        Visibility="Collapsed" Click="RunnerReleases_Click"/>
                                                 <!-- ApplyPageRunnerUi controls this legacy link. Darner now exposes its actions on the card. -->
                                                 <Button x:Name="PageRunnerOpenButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Tag="Internal" Content="Open page"
                                                         Visibility="Collapsed" ToolTip="Open its page: settings, updates and the log."
@@ -1741,7 +1737,7 @@
                                                 <Button x:Name="CnfGitHubButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" Margin="-8,0,0,0"
                                                         FontSize="{StaticResource Type.Small}" Content="GitHub" ToolTip="https://git.gtahub.st/recklessfish/CNF-Larp/" Click="CnfGitHub_Click"/>
                                                 <Button x:Name="CnfReleasesButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0"
-                                                        FontSize="{StaticResource Type.Small}" Content="Releases page" Visibility="Collapsed" Click="CnfReleases_Click"/>
+                                                        FontSize="{StaticResource Type.Small}" Content="Releases page" Visibility="Collapsed" Click="RunnerReleases_Click"/>
                                             </WrapPanel>
                                         </StackPanel>
                                     </Grid>

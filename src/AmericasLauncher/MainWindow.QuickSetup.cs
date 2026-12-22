@@ -9,6 +9,7 @@ namespace AmericasLauncher;
 // Home > Quick Play > New Setup and the welcome wizard share this installation dialog.
 // Install downloads a ready-to-run package for Vodka and VIctory - Bogdy. For Vodka-RDNA
 // and SandBar it downloads the source and builds it before enabling "Save and finish setup".
+// A linked executable is already installed. Save its settings without changing the player's files.
 // Vodka and Vodka-RDNA also save the chosen console and resolution. MiniXS has its own dialog
 // below. CNF asks its setup questions in the console on Launch Game.
 public partial class MainWindow
@@ -27,9 +28,7 @@ public partial class MainWindow
     {
         var log = _runnerLogs.WriterFor(profile.Id);
         var showConsoleAndResolution = profile.Supports(RunnerCapability.VodkaSettings);
-        var method = profile.Definition.DefaultInstallationMethod;
-        var prepareInstallation = InstallerFor(profile).PrepareSetup
-            ?? throw new InvalidOperationException($"No Quick Setup installer for {profile.Id}.");
+        var method = RunnerService.InstallationMethodForUpdate(profile);
         var busy = false;
         var saved = false;
 
@@ -71,13 +70,24 @@ public partial class MainWindow
         if (owner != null) win.Owner = owner;
         win.Content = DialogLayout(body, install, save, cancel);
 
+        // A linked copy can be used as-is. If it moved, the player must fix the
+        // link on the runner card before this setup can launch the game.
+        if (RunnerService.LinkedExe(profile) is { } linked)
+        {
+            install.Visibility = Visibility.Collapsed;
+            save.IsEnabled = RunnerInstalled(profile);
+            status.Text = Localizer.T(save.IsEnabled ? "Using your copy" : "Your copy is no longer there") + "\n" + linked;
+        }
+
         install.Click += async (_, _) =>
         {
-            if (!RequireGamePaths()) return;
+            if (method is not { } installation || !RequireGamePaths()) return;
             busy = true;
             install.IsEnabled = cancel.IsEnabled = false;
             try
             {
+                var prepareInstallation = InstallerFor(profile, installation).PrepareSetup
+                    ?? throw new InvalidOperationException($"No Quick Setup installer for {profile.Id}.");
                 status.Text = Localizer.T("Installing");
                 if (!await prepareInstallation())
                 {
@@ -86,7 +96,7 @@ public partial class MainWindow
                     return;
                 }
                 status.Text = Localizer.T("Install Done");
-                if (method.RequiresBuild())
+                if (installation.RequiresBuild())
                 {
                     status.Text = Localizer.T("Building");
                     buildNote.Visibility = Visibility.Visible;
@@ -136,8 +146,9 @@ public partial class MainWindow
         win.ShowDialog();
 
         if (!saved) return;
+        OneClickStatusText.Text = "";
         FinishNewSetup();
-        _ = RefreshVersionAsync();
+        if (SelectedProfile == profile) _ = RefreshVersionAsync();
     }
 
     /// <summary>New Setup > MiniXS: Install, then Save and finish setup. MiniXS has nothing to build.</summary>

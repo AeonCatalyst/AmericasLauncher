@@ -339,7 +339,7 @@ public partial class MainWindow
     private void LmbShortcut_Requested(string selection)
     {
         var console = selection switch { "X" => "x", "PS5P" => "ps5p", "LOW8" => "low8", "HEPC" => "hepc", _ => "s" };
-        CreatePlayShortcut(RunnerIds.Lmb, BuiltInRunners.Lmb.Title + " - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: true);
+        CreatePlayShortcut(RunnerCard.Lmb, console, LmbPanel.LabelFor(selection));
     }
 
     /// <summary>--play lmb starts larp-launcher.exe with the requested preset or the last selection on the LMB card.</summary>

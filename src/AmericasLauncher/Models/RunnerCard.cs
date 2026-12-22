@@ -24,6 +24,9 @@ internal sealed record RunnerCard
     public bool IsLmb => Definition == RunnerRegistry.Lmb;
     public bool IsLaunchGameProfile => Page == RunnerPage.LaunchGame && Profile != null;
 
+    public bool AcceptsConsoleArgument => Cnf is { } variant ? variant != CnfRunner.Gimzzy
+        : IsLmb || Definition.Supports(RunnerCapability.ConsoleArgument);
+
     private RunnerCard(RunnerDefinition definition, RunnerProfile? profile = null)
     {
         Definition = definition;

@@ -40,21 +40,32 @@ public partial class MainWindow
     }
 
     private const string CnfSite = "https://git.gtahub.st";
-    private const string CnfRepo = "recklessfish/CNF-Larp";
-    private const string CnfPage = CnfSite + "/" + CnfRepo + "/";
     private const string CnfZipName = "larp.zip";
 
-    private static string CnfRepositoryUrl(CnfRunner runner) => runner switch
+    // Each variant has its own repository. Its page, release links and update
+    // feed all use the same host and repository path.
+    private static (string Site, string Repository) CnfRepository(CnfRunner runner) => runner switch
     {
-        CnfRunner.Original => CnfPage,
-        CnfRunner.Community => CommunityPage,
-        CnfRunner.Amd => AmdPage,
-        CnfRunner.Gimzzy => GimzzyPage,
+        CnfRunner.Original => (CnfSite, "recklessfish/CNF-Larp"),
+        CnfRunner.Community => ("https://git.larpcity.xyz", "larpcity/larp"),
+        CnfRunner.Amd => (CnfSite, "github/iceboerg00--larp-amd"),
+        CnfRunner.Gimzzy => (CnfSite, "gimzzy/GimzzyLarp"),
         _ => throw new ArgumentOutOfRangeException(nameof(runner))
     };
 
-    internal static string CnfReleasesUrl(CnfRunner runner) =>
-        CnfRepositoryUrl(runner).TrimEnd('/') + "/releases";
+    private static string CnfRepositoryUrl(CnfRunner runner)
+    {
+        var (site, repository) = CnfRepository(runner);
+        return $"{site}/{repository}";
+    }
+
+    internal static string CnfApiUrl(CnfRunner runner)
+    {
+        var (site, repository) = CnfRepository(runner);
+        return $"{site}/api/v1/repos/{repository}";
+    }
+
+    internal static string CnfReleasesUrl(CnfRunner runner) => CnfRepositoryUrl(runner) + "/releases";
 
     private bool _cnfBusy;
     private bool _cnfKeptFiles;   // the player declined to have their own folder overwritten
@@ -240,8 +251,7 @@ public partial class MainWindow
 
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
         if (CnfGitHubButton != null) CnfGitHubButton.ToolTip = CnfRepositoryUrl(CnfActive);
-        CnfReleasesButton.Visibility = RunnerRegistry.GetCnfDefinition(CnfActive).Supports(RunnerCapability.ReleasesButton)
-            ? Visibility.Visible : Visibility.Collapsed;
+        BindReleasesLink(CnfReleasesButton, CnfReleasesUrl(CnfActive));
         // Larpcity keeps the same two actions under the names Select Version (+ Pre-Release) and Stable Last.
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
@@ -271,7 +281,7 @@ public partial class MainWindow
 
     private static async Task<System.Text.Json.JsonElement> GetCnfApiAsync(string path)
     {
-        using var resp = await ApiHttp.GetAsync($"{CnfSite}/api/v1/repos/{CnfRepo}/{path}");
+        using var resp = await ApiHttp.GetAsync($"{CnfApiUrl(CnfRunner.Original)}/{path}");
         resp.EnsureSuccessStatusCode();
         using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         return doc.RootElement.Clone();
@@ -316,7 +326,7 @@ public partial class MainWindow
         _cnfUnreachable = IsNetworkError(ex);
         _cnfNote = runner == CnfRunner.Original
             ? CnfReadError("Could not read the CNF release page", ex)
-            : CnfReadError("Could not read the community releases", ex, CommunityApiFor(runner));
+            : CnfReadError("Could not read the community releases", ex, CnfApiUrl(runner));
     }
 
     private async void CnfCheck_Click(object sender, RoutedEventArgs e)
@@ -332,7 +342,7 @@ public partial class MainWindow
     {
         if (_selection.Current == card)
         {
-            ClickCheckForUpdates();
+            _ = CheckSelectedRunnerAsync(card);
             return;
         }
         if (CnfHoldsPage)
@@ -386,7 +396,7 @@ public partial class MainWindow
             else if (card.IsLmb) RefreshLmbCard();
         }
 
-        foreach (var profile in _runnerRegistry.DedicatedProfiles)
+        foreach (var profile in _runnerRegistry.CnfRows)
             if (profile.Definition.Cnf is { } runner) UpdateCnfCard(runner);
     }
 
@@ -769,9 +779,6 @@ public partial class MainWindow
         CnfSetFolder(runner, target);
     }
 
-    private void CnfReleases_Click(object sender, RoutedEventArgs e) =>
-        ExternalLink.Open(CnfReleasesUrl(CnfActive));
-
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>
         AmericasLauncher.Services.ExternalLink.Open(CnfRepositoryUrl(CnfActive));
 
@@ -855,7 +862,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             _cnfNote = CnfReadError("Could not load the CNF releases", ex,
-                CnfActive == CnfRunner.Amd ? AmdApi : CnfActive == CnfRunner.Gimzzy ? GimzzyApi : CnfActive == CnfRunner.Community ? CommunityApi : CnfSite);
+                CnfActive == CnfRunner.Original ? CnfSite : CnfApiUrl(CnfActive));
             _cnfUnreachable = IsNetworkError(ex);
         }
         finally

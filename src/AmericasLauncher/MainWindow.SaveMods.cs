@@ -263,7 +263,7 @@ public partial class MainWindow
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };
         return ModsFolder.IsDedicated(folder, roots, protectedPaths.Concat(
-                _profiles.Where(profile => !profile.IsPageRunner).Select(RunnerService.SourceDir).Concat(LinkedFolders())));
+                _runnerRegistry.ProfilesWithSourceFolders.Select(RunnerService.SourceDir).Concat(LinkedFolders())));
     }
 
     private bool ConfirmClearMods(string folder, string runner)

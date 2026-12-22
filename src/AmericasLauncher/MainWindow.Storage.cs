@@ -165,7 +165,7 @@ public partial class MainWindow
             ReVIctoryLocalFolder, RunnerService.VodkaRootDirectory, Path.Combine(local, "darner"),
             Path.Combine(local, "victory"), Path.Combine(local, "xcl") };
         var ownRoot = false;
-        foreach (var path in paths.Concat(_profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)))
+        foreach (var path in paths.Concat(_runnerRegistry.ProfilesWithSourceFolders.Select(RunnerService.SourceDir)))
         {
             var inside = AtOrUnder(folder, path);
             var contains = AtOrUnder(path, folder);

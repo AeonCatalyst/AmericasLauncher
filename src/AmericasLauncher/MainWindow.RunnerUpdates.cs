@@ -8,6 +8,105 @@ namespace AmericasLauncher;
 
 public partial class MainWindow
 {
+    private readonly HashSet<(RunnerProfile Profile, string Url)> _checkingProfiles = new();
+
+    private async void RunnerCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selection.Current is { } card) await CheckSelectedRunnerAsync(card);
+    }
+
+    private bool CanCheckProfile(RunnerProfile profile)
+    {
+        if (_checkingProfiles.Contains((profile, profile.GitUrl))) return false;
+        if (DedicatedActionsFor(profile) is { } actions)
+            return !actions.IsBusy() && !actions.IsRunning() && _launchCts == null;
+
+        return !RunnerOperationInProgress && !IsMissingCustomUrl(profile)
+            && RunnerService.LinkedExe(profile) == null;
+    }
+
+    // A card click can be queued while WPF changes the selection. Resolve the
+    // target once and keep the request attached to that profile across awaits.
+    private async Task CheckSelectedRunnerAsync(RunnerCard card)
+    {
+        if (_selection.Current != card) return;
+        if (card.Cnf is { } variant)
+        {
+            await CheckCnfCardAsync(variant, userInitiated: true);
+            return;
+        }
+
+        if (card.Profile is not { } profile || !CanCheckProfile(profile)) return;
+        var request = (profile, profile.GitUrl);
+        _checkingProfiles.Add(request);
+        try
+        {
+            SyncRunnerCheckButton();
+            await CheckProfileUpdatesAsync(profile);
+        }
+        catch (Exception ex) { _runnerLogs.Get(profile.Id).Write("ERROR: " + ex.Message); }
+        finally
+        {
+            _checkingProfiles.Remove(request);
+            if (SelectedProfile == profile) SyncRunnerCheckButton();
+        }
+    }
+
+    private Task CheckProfileUpdatesAsync(RunnerProfile profile)
+    {
+        if (DedicatedActionsFor(profile) is { } actions) return actions.CheckForUpdatesAsync();
+        // A custom slot checks for downloadable releases even while playing a local build.
+        if (profile.IsCustom) return CheckCustomRunnerAsync(profile);
+        return RunnerService.InstallationMethodForUpdate(profile) switch
+        {
+            InstallationKind.BogdyPackage => BogdyCheckAsync(),
+            InstallationKind.GitHubRelease => CheckVodkaReleaseAsync(profile),
+            InstallationKind.ChannelSource => CheckSourceChannelUpdatesAsync(profile),
+            InstallationKind.GitSource => RefreshVersionAsync(),
+            _ => Task.CompletedTask
+        };
+    }
+
+    private async Task CheckSourceChannelUpdatesAsync(RunnerProfile profile)
+    {
+        var log = _runnerLogs.WriterFor(profile.Id);
+        var url = profile.GitUrl;
+        var dir = RunnerService.SourceDir(profile);
+        if (!RunnerService.HasSource(profile))
+        {
+            log("Install the source before checking for updates.");
+            return;
+        }
+        var state = VodkaSource.ReadState(dir);
+        if (state.Channel != VodkaSource.Stable)
+        {
+            log("Only Stable releases are checked for updates. The installed source is not Stable.");
+            return;
+        }
+        var request = ++_refreshCounter;
+        var status = await _runners.CheckForUpdateAsync(profile);
+        if (profile.GitUrl != url || dir != RunnerService.SourceDir(profile) || state != VodkaSource.ReadState(dir)
+            || RunnerService.InstallationMethodForUpdate(profile) != InstallationKind.ChannelSource) return;
+
+        var showing = request == _refreshCounter && SelectedProfile == profile && !RunnerOperationInProgress;
+        if (status is not (UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable))
+        {
+            if (showing) SetStatus("Could not check for updates", "Text.StatusIdle");
+            log("Could not check for updates.");
+            return;
+        }
+
+        var newer = status == UpdateStatus.UpdateAvailable;
+        var needsBuild = HasUnbuiltChannelChanges(profile);
+        profile.HealthState = newer || needsBuild ? RunnerHealthState.UpdateAvailable
+            : RunnerInstalled(profile) ? RunnerHealthState.UpToDate : RunnerHealthState.NotInstalled;
+        RefreshLaunchGameProfileCard(profile);
+        log(newer ? "A newer version is available. Use Update Source to update." : "Up to date.");
+        if (!showing) return;
+        ShowRunnerUpdateStatus(newer, needsBuild);
+        UpdateRunnerLegendAndButtons(profile);
+    }
+
     private async void CheckLaunchGameUpdates_Click(object sender, RoutedEventArgs e) =>
         await LaunchGameUpdates.CheckAsync(InstalledUpdateChecks(LaunchGameCardsInDisplayOrder()));
 
@@ -22,15 +121,12 @@ public partial class MainWindow
     /// <summary>Choose the check for one installed card, independently of the page displaying it.</summary>
     private RunnerUpdateCheck? UpdateCheckFor(RunnerCard card)
     {
-        if (card.IsLmb)
-            return LmbService.IsInstalled ? new("LMB", CheckLmbCardAsync) : null;
-
-        if (card.Cnf is { } runner)
-            return CnfFilesPresentIn(CnfFolderFor(runner))
-                ? new(CnfDisplayName(runner), () => CheckCnfCardAsync(runner)) : null;
-
-        if (card.Profile is not { } profile || !RunnerInstalled(profile)) return null;
-        if (profile.IsPageRunner) return new(profile.DisplayName, () => CheckPageCardAsync(profile));
+        if (!CardInstalled(card)) return null;
+        if (card.IsLmb) return new("LMB", CheckLmbCardAsync);
+        if (card.Cnf is { } runner) return new(CnfDisplayName(runner), () => CheckCnfCardAsync(runner));
+        if (card.Profile is not { } profile) return null;
+        if (DedicatedActionsFor(profile) is { } actions)
+            return new(profile.DisplayName, () => CheckPageCardAsync(profile, actions));
         return new(profile.DisplayName, () => CheckRunnerCardAsync(profile));
     }
 
@@ -112,19 +208,20 @@ public partial class MainWindow
 
         // A Vodka release or Bogdy package can coexist with an old checkout.
         // Only a runner launched from source can have a pending build.
-        var method = RunnerService.InstallationMethodForUpdate(profile);
+        if (RunnerService.InstallationMethodForUpdate(profile) is not { } method) return UpdateStatus.NotChecked;
         var status = await _runners.CheckForUpdateAsync(profile);
         if (status is not (UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable)) return status;
         var needsBuild = method.RequiresBuild() && await NeedsRunnerBuildAsync(profile);
 
         // Discard a result for a repository or executable replaced during the check.
         if (profile.GitUrl != url || RunnerService.ExePath(profile) != exe) return UpdateStatus.NotChecked;
+        if (method != RunnerService.InstallationMethodForUpdate(profile)) return UpdateStatus.NotChecked;
         if (!RunnerInstalled(profile) || File.GetLastWriteTimeUtc(exe) != lastWrite) return UpdateStatus.NotChecked;
 
         var hasUpdate = status == UpdateStatus.UpdateAvailable;
         SyncCardInstallState(profile, installed: true, updateAvailable: hasUpdate || needsBuild, checkedUpstream: true);
         RefreshLaunchGameProfileCard(profile);
-        if (SelectedProfile == profile && _launchCts == null && !Progress.IsIndeterminate)
+        if (SelectedProfile == profile && !RunnerOperationInProgress)
             ShowRunnerUpdateStatus(hasUpdate, needsBuild);
 
         return status;
@@ -150,12 +247,12 @@ public partial class MainWindow
     }
 
     /// <summary>Applies a release check only if the installed executable path and tag still match the original request.</summary>
-    private async Task<UpdateStatus> CheckPageCardAsync(RunnerProfile profile)
+    private async Task<UpdateStatus> CheckPageCardAsync(RunnerProfile profile, PageRunnerActions actions)
     {
         var files = PageRunnerFiles(profile);
         if (!RunnerUpdateCheck.HasKnownTag(files.Tag)) return UpdateStatus.NotChecked;
 
-        var status = await GetPageRunnerActions(profile).CheckInstalledVersionAsync(files.Tag);
+        var status = await actions.CheckInstalledVersionAsync(files.Tag);
         if (!RunnerInstalled(profile) || files != PageRunnerFiles(profile)) return UpdateStatus.NotChecked;
 
         if (status is UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable)

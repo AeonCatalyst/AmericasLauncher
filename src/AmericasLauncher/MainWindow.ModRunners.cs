@@ -95,5 +95,5 @@ public partial class MainWindow
     }
 
     /// <summary>The mod can't write its files while the game runs (Vodka's build and the game hold them).</summary>
-    private bool ModBusy() => _launchCts != null || Progress.IsIndeterminate;
+    private bool ModBusy() => RunnerOperationInProgress;
 }

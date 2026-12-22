@@ -299,7 +299,7 @@ public partial class MainWindow
     private bool _quickPlayUpdateReady;   // the button says "Update" (a check found something)
 
     private static bool CanBuildFromQuickPlay(RunnerProfile profile) =>
-        RunnerService.LinkedExe(profile) == null && RunnerService.InstallationMethodForUpdate(profile).RequiresBuild();
+        RunnerService.InstallationMethodForUpdate(profile)?.RequiresBuild() == true;
 
     private void UpdateOneClickState()
     {
@@ -320,7 +320,14 @@ public partial class MainWindow
         };
 
         OneClickSetupButton.Visibility = hasSelection ? Visibility.Collapsed : Visibility.Visible;
-        OneClickCheckButton.Visibility = OneClickPlayButton.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        var linked = card?.Profile is { } selected && RunnerService.LinkedExe(selected) != null;
+        if (linked && card != null)
+        {
+            _quickPlayUpdateReady = false;
+            OneClickStatusText.Text = Localizer.T(CardInstalled(card) ? "Using your copy" : "Your copy is no longer there");
+        }
+        OneClickPlayButton.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        OneClickCheckButton.Visibility = hasSelection && !linked ? Visibility.Visible : Visibility.Collapsed;
         OneClickBuildButton.Visibility = canBuild ? Visibility.Visible : Visibility.Collapsed;
         OneClickCheckButton.Content = _quickPlayUpdateReady ? "Update" : "Check Update";
         OneClickBuildButton.IsEnabled = canBuild;
@@ -349,7 +356,7 @@ public partial class MainWindow
     {
         OneClickMenu.IsOpen = false;
         if (QuickPlayProfile is not { } profile) return;
-        if (profile.IsPageRunner && !IsDarnerProfile(profile)) OpenPageRunnerSettings(profile);
+        if (DedicatedActionsFor(profile) is { } actions && !IsDarnerProfile(profile)) actions.OpenSettings(profile);
         else ShowRunnerSettingsPopup(profile, finishSetup: false);
     }
 
@@ -607,7 +614,7 @@ public partial class MainWindow
             if (!IsDarnerProfile(profile) && _otherRunners.Contains(profile))
                 SelectOtherRunner(profile);
             UpdateOneClickState();
-            OneClickStatusText.Text = "Setup saved. Press Check Update.";
+            if (RunnerService.LinkedExe(profile) == null) OneClickStatusText.Text = "Setup saved. Press Check Update.";
         }
         return saved || removeRequested;
     }
@@ -701,13 +708,14 @@ public partial class MainWindow
             if (TryOpenCnfCard(runner)) await CheckCnfCardAsync(runner, userInitiated: true);
             return;
         }
-        if (QuickPlayProfile is not { } profile) return;
+        if (QuickPlayProfile is not { } profile || RunnerService.LinkedExe(profile) != null) return;
 
         // Darner reports the installed tag on Home and waits for a second click to
         // update. FoxHound, ReVIctory and MiniXS run their checks on their own cards.
-        if (profile.IsPageRunner && !IsDarnerProfile(profile))
+        if (DedicatedActionsFor(profile) != null && !IsDarnerProfile(profile))
         {
-            if (!IsQuickPlayRunnerBusy(profile) && TryShowRunnerProfile(profile)) GetPageRunnerActions(profile).CheckForUpdates(sender, e);
+            if (!IsQuickPlayRunnerBusy(profile) && TryShowRunnerProfile(profile))
+                await CheckSelectedRunnerAsync(RunnerCard.ForProfile(profile));
             return;
         }
 
@@ -723,7 +731,7 @@ public partial class MainWindow
             else
             {
                 if (!TryShowRunnerProfile(profile)) return;
-                var installer = InstallerForUpdate(profile);
+                if (InstallerForUpdate(profile) is not { } installer) return;
                 if (_config.ReviewBeforeBuild && installer.UpdateSource is { } update) await update();
                 else await installer.InstallFromCard();
             }
@@ -753,8 +761,9 @@ public partial class MainWindow
             }
             else
             {
+                var method = RunnerService.InstallationMethodForUpdate(profile);
                 var st = await _runners.CheckForUpdateAsync(profile);
-                if (QuickPlayProfile != profile) return;
+                if (QuickPlayProfile != profile || method != RunnerService.InstallationMethodForUpdate(profile)) return;
                 switch (st)
                 {
                     case UpdateStatus.NotChecked: OneClickStatusText.Text = Localizer.T("Installed"); break;
@@ -762,7 +771,7 @@ public partial class MainWindow
                     case UpdateStatus.UpdateAvailable: _quickPlayUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
                     case UpdateStatus.NotInstalled:
                         _quickPlayUpdateReady = true;
-                        OneClickStatusText.Text = profile.Definition.DefaultInstallationMethod.RequiresBuild()
+                        OneClickStatusText.Text = method?.RequiresBuild() == true
                             ? "Not installed yet. Press Update to download it, then Build." : "Not installed";
                         break;
                     default: OneClickStatusText.Text = "Could not check (offline or git missing)."; break;
@@ -787,9 +796,9 @@ public partial class MainWindow
     /// </summary>
     private bool IsQuickPlayRunnerBusy(RunnerProfile profile)
     {
-        var busy = profile.IsPageRunner
-            ? GetPageRunnerActions(profile).IsBusy() || GetPageRunnerActions(profile).IsRunning()
-            : Progress.IsIndeterminate || _launchCts != null;
+        var busy = DedicatedActionsFor(profile) is { } actions
+            ? actions.IsBusy() || actions.IsRunning()
+            : RunnerOperationInProgress;
         if (profile.Definition.Page == RunnerPage.LaunchGame) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;

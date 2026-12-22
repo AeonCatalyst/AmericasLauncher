@@ -6,6 +6,7 @@ internal static class RunnerUpdateChecks
 {
     public static async Task RunAsync()
     {
+        await CheckCustomRepositoryChangeAsync();
         await CheckOverlappingRequestsAsync();
         await CheckReleaseRetryAsync();
         await CheckInstallationChangesAsync();
@@ -20,6 +21,36 @@ internal static class RunnerUpdateChecks
             release.CompareWith("v2026.12.06-amd-4.7.4") != UpdateStatus.UpToDate ||
             release.CompareWith("amd-4.7.3") != UpdateStatus.UpdateAvailable)
             throw new Exception("Larp-AMD update badges must compare the build version, including date-prefixed tags.");
+    }
+
+    private static async Task CheckCustomRepositoryChangeAsync()
+    {
+        var slot = new RunnerProfile { Id = RunnerIds.Custom, GitUrl = "https://github.com/example/first" };
+        var first = new TaskCompletionSource<IReadOnlyList<GitHubReleases.Release>>();
+        var second = new TaskCompletionSource<IReadOnlyList<GitHubReleases.Release>>();
+        var requests = new Queue<Task<IReadOnlyList<GitHubReleases.Release>>>([first.Task, second.Task]);
+        var cache = new CustomReleaseCache(_ => requests.Dequeue());
+        var old = cache.ReadAsync(slot);
+        var picker = cache.ReadAsync(slot, force: true);
+        slot.GitUrl = "https://github.com/example/second";
+        var current = cache.ReadAsync(slot);
+        second.SetResult([new("new", false, null)]);
+        first.SetResult([new("old", false, null)]);
+        if (await old != null || await picker != null || (await current)?.Single().Tag != "new"
+            || cache.Cached(slot).Single().Tag != "new")
+            throw new Exception("The old repository populated the release picker for a reused slot.");
+
+        var retry = new TaskCompletionSource<IReadOnlyList<GitHubReleases.Release>>();
+        requests.Enqueue(retry.Task);
+        var pending = cache.ReadAsync(slot, force: true);
+        cache.Invalidate(slot.Id);
+        retry.SetException(new HttpRequestException("offline"));
+        if (await pending != null || cache.Cached(slot).Count != 0)
+            throw new Exception("Clearing a slot must invalidate pending requests even if the same URL is added again.");
+
+        requests.Enqueue(Task.FromResult<IReadOnlyList<GitHubReleases.Release>>([new("retry", false, null)]));
+        if ((await cache.ReadAsync(slot))?.Single().Tag != "retry" || (await cache.ReadAsync(slot))?.Single().Tag != "retry")
+            throw new Exception("The replacement slot did not cache its own releases.");
     }
 
     private static async Task CheckReleaseRetryAsync()

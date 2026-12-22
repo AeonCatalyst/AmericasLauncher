@@ -147,21 +147,21 @@ public partial class MainWindow
 
     private void LostSaves_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedProfile?.Definition.Id != RunnerIds.Vodka || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile is not { Definition.Id: RunnerIds.Vodka } profile || RunnerOperationInProgress) return;
         var destination = RunnerService.VodkaReleaseDir;
         try
         {
             using var lease = _sharedSaves.BeginPrivateMutation();
             VodkaReleaseSwap.Recover(destination, lease);
             if (!string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ||
-                VodkaOption(SelectedProfile!, "LARP_DATA_DIR") != null)
+                VodkaOption(profile, "LARP_DATA_DIR") != null)
                 throw new IOException("Use Vodka's default data location before recovering legacy saves.");
             var moved = VodkaFolderMigration.MovePlayerData(RunnerService.LegacyVodkaRoot, destination, lease, savesOnly: true);
             LocBox.Show(this, moved == 0 ? "No saves were found in the old larp folder."
                 : "Your saves were recovered.\n\nThey are now in " + Path.Combine(destination, "data") + ".",
                 "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
         {
             LocBox.Show(this, "Your saves could not be moved: " + ex.Message,
                 "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -200,7 +200,7 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> InstallVodkaReleaseAsync(RunnerProfile profile, GitHubReleases.Release? chosen = null, bool updateBeforePlay = false)
     {
-        if (Progress.IsIndeterminate || _launchCts != null || RunnerService.LinkedExe(profile) != null) return false;
+        if (RunnerOperationInProgress || RunnerService.LinkedExe(profile) != null) return false;
         var log = _runnerLogs.WriterFor(profile.Id);
         // Old shortcuts can still start a local build. Switching it to a release moves
         // user data and opens setup dialogs, so leave that decision on the runner card.
@@ -242,7 +242,7 @@ public partial class MainWindow
             log("--update: Up to date.");
             return true;
         }
-        if (Progress.IsIndeterminate || _launchCts != null) return false;
+        if (RunnerOperationInProgress) return false;
         var isFirstInstall = !_runners.IsInstalled(profile);
         try
         {
@@ -330,7 +330,7 @@ public partial class MainWindow
             log("[!!] Could not read the releases from GitHub: " + ex.Message);
             return;
         }
-        if (SelectedProfile != profile || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile != profile || RunnerOperationInProgress) return;
         if (tags.Count == 0)
         {
             log("[!!] No release has been published yet.");
@@ -353,26 +353,28 @@ public partial class MainWindow
         SetStatus("Checking for updates...", "Text.StatusIdle");
         var ticket = ++_refreshCounter;
         var status = await _runners.CheckForUpdateAsync(profile);
-        if (ticket != _refreshCounter || SelectedProfile != profile || RunnerService.GetActiveRelease(profile) != installed) return;
+        if (RunnerService.GetActiveRelease(profile) != installed) return;
+        var showing = ticket == _refreshCounter && SelectedProfile == profile && !RunnerOperationInProgress;
         SyncCardInstallState(profile, installed: true,
             updateAvailable: status == UpdateStatus.UpdateAvailable,
             checkedUpstream: status != UpdateStatus.Unknown);
+        RefreshLaunchGameProfileCard(profile);
         switch (status)
         {
             case UpdateStatus.UpToDate:
-                SetStatus("Up to date", "Status.SuccessVivid");
+                if (showing) SetStatus("Up to date", "Status.SuccessVivid");
                 log($"Up to date: {installed.Tag} is the newest stable release.");
                 break;
             case UpdateStatus.UpdateAvailable:
-                SetStatus("New release available", "Status.WarningVivid");
+                if (showing) SetStatus("New release available", "Status.WarningVivid");
                 log("A newer stable release is available. Use Install / Update to get it.");
                 break;
             case UpdateStatus.NotChecked:
-                SetStatus("Pre-release installed", "Text.StatusIdle");
+                if (showing) SetStatus("Pre-release installed", "Text.StatusIdle");
                 log("A pre-release is installed, so it is not compared with the stable releases.");
                 break;
             default:
-                SetStatus("Could not check for updates", "Text.StatusIdle");
+                if (showing) SetStatus("Could not check for updates", "Text.StatusIdle");
                 log("Could not check for updates.");
                 break;
         }
@@ -392,7 +394,7 @@ public partial class MainWindow
             log("[!!] Could not read the releases from GitHub: " + ex.Message);
             return;
         }
-        if (SelectedProfile != profile || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile != profile || RunnerOperationInProgress) return;
         var usable = releases.Where(r => r.Usable?.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) == true).ToList();
         if (usable.Count == 0)
         {
@@ -489,7 +491,7 @@ public partial class MainWindow
 
     private async Task RunVodkaSourceAsync(RunnerProfile profile, string channel, string? version)
     {
-        if (SelectedProfile != profile || !profile.UsesSourceChannels || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile != profile || !profile.UsesSourceChannels || RunnerOperationInProgress) return;
         var log = _runnerLogs.WriterFor(profile.Id);
         var state = VodkaSource.ReadState(RunnerService.SourceDir(profile));
         if (channel == VodkaSource.Version && RunnerService.HasSource(profile)
@@ -774,7 +776,7 @@ public partial class MainWindow
     private async Task<string> ApplyVodkaProfileAsync(Window owner, RunnerProfile profile)
     {
         var exe = VodkaProfileExe(profile);
-        if (exe == null || _launchCts != null || Progress.IsIndeterminate) return "Finish building Vodka and close the game first.";
+        if (exe == null || RunnerOperationInProgress) return "Finish building Vodka and close the game first.";
         if (!ConfirmVodkaProfile(owner, exe, false, profile.DisplayName)) return "Cancelled.";
         var dir = Path.GetDirectoryName(exe)!;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -886,7 +888,7 @@ public partial class MainWindow
 
         void Refresh()
         {
-            driver.IsEnabled = !busy && _launchCts == null && !Progress.IsIndeterminate && VodkaProfileExe(profile) != null;
+            driver.IsEnabled = !busy && !RunnerOperationInProgress && VodkaProfileExe(profile) != null;
             close.IsEnabled = !applyingProfile;
             rows.Children.Clear();
             var dir = VodkaOutputDir(profile);

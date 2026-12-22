@@ -59,6 +59,10 @@ try
         var linkedProfile = new RunnerProfile { Id = id };
         RunnerService.Linked[id] = releaseExe;
         Check(RunnerService.ExePath(linkedProfile) == releaseExe, $"{id} ignored a supported executable link.");
+        Check(RunnerService.InstallationMethodForUpdate(linkedProfile) == null &&
+            await runners.CheckForUpdateAsync(linkedProfile) == UpdateStatus.NotChecked &&
+            await runners.CheckHealthAsync(linkedProfile) == RunnerHealthState.Installed,
+            $"{id} should not update a linked executable from a managed checkout.");
         RunnerService.Linked.Remove(id);
     }
 
@@ -67,7 +71,7 @@ try
     RunnerService.Linked[bogdy.Id] = releaseExe;
     Check(RunnerService.LinkedExe(bogdy) == null, "A stale link disabled managed actions for Bogdy.");
     Check(RunnerService.InstallationMethodForUpdate(bogdy) == InstallationKind.BogdyPackage &&
-        !RunnerService.InstallationMethodForUpdate(bogdy).RequiresBuild() &&
+        RunnerService.InstallationMethodForUpdate(bogdy)?.RequiresBuild() == false &&
         RunnerService.ExePath(bogdy) == BogdyPackage.ExePath,
         "An old link or source checkout must not decide whether the Bogdy package needs an update.");
     RunnerService.Linked.Remove(bogdy.Id);
@@ -83,7 +87,7 @@ try
     File.Delete(releaseMarker);
 
     RunnerService.VodkaInstallDir = root.CreateSubdirectory("vodka-release").FullName;
-    var vodka = new RunnerProfile { Id = "vodka" };
+    var vodka = new RunnerProfile { Id = "vodka", Exe = "vodka.exe" };
     Check(RunnerService.SeparateDataRoot(slot) == null && RunnerService.SeparateModsFolder(slot) == null,
         "A custom slot inherited Vodka's data folders.");
     RunnerService.VodkaRoot = root.CreateSubdirectory("player-data").FullName;
@@ -117,6 +121,9 @@ try
             "Vodka accepted a standalone exe in the player data folder.");
     }
     File.WriteAllText(Path.Combine(RunnerService.VodkaInstallDir, "vodka.exe"), "fixture");
+    Check(await runners.CheckHealthAsync(vodka) == RunnerHealthState.Installed &&
+        await runners.CheckForUpdateAsync(vodka) == UpdateStatus.NotChecked,
+        "Quick Play offered to install Vodka even though its executable was present without a release record.");
     File.WriteAllLines(Path.Combine(RunnerService.VodkaInstallDir, ".al-release.txt"),
         ["tag=v3", "exe=vodka.exe", "prerelease=1", "active=1"]);
     Check(await runners.CheckForUpdateAsync(vodka) == UpdateStatus.NotChecked,
@@ -144,6 +151,10 @@ try
         File.WriteAllText(source, "local edits");
         File.WriteAllText(marker, "previous.exe");
         File.WriteAllText(Path.Combine(dir, "previous.exe"), "inert text");
+        RunnerService.Linked[profile.Id] = Path.Combine(dir, "previous.exe");
+        Check(await runners.GetInstalledVersionAsync(profile) == "",
+            "A linked executable inherited the revision of an existing checkout.");
+        RunnerService.Linked.Remove(profile.Id);
         profile.GitUrl = next;
         log.Clear();
         Check(!await runners.UpdateSourceAsync(profile, log.Enqueue) && File.ReadAllText(source) == "local edits",

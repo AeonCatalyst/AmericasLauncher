@@ -51,7 +51,7 @@ try
     File.WriteAllText(oldList, original);
     var profiles = ConfigService.LoadRunnerList(oldList, """[{"id":"darner"}]""");
     RunnerIdMigration.Run(root.FullName, profiles, []);
-    if (profiles.Single() is not { Id: "darner", Name: "My Darner", DisplayName: "Darner", IsPageRunner: true }
+    if (profiles.Single() is not { Id: "darner", Name: "My Darner", DisplayName: "Darner" }
         || File.ReadAllText(oldList) != original)
         throw new Exception("Reading an old runner list must preserve the file and profile edits.");
 
@@ -214,8 +214,18 @@ if (MainWindow.SelectCommunityRelease(releases.RootElement, runner, "Windows-AMD
     throw new Exception("The latest prerelease for the selected GPU should be used as a fallback.");
 Console.WriteLine("Community release channel and platform checks passed.");
 
-if (MainWindow.CnfReleasesUrl(CnfRunner.Original) != "https://git.gtahub.st/recklessfish/CNF-Larp/releases")
-    throw new Exception("Original CNF links to the wrong releases page.");
-if (MainWindow.CnfReleasesUrl(CnfRunner.Gimzzy) != "https://git.gtahub.st/gimzzy/GimzzyLarp/releases")
-    throw new Exception("Gimzzy links to the wrong releases page.");
+foreach (var variant in Enum.GetValues<CnfRunner>())
+{
+    var (site, repository) = variant switch
+    {
+        CnfRunner.Original => ("https://git.gtahub.st", "recklessfish/CNF-Larp"),
+        CnfRunner.Community => ("https://git.larpcity.xyz", "larpcity/larp"),
+        CnfRunner.Amd => ("https://git.gtahub.st", "github/iceboerg00--larp-amd"),
+        CnfRunner.Gimzzy => ("https://git.gtahub.st", "gimzzy/GimzzyLarp"),
+        _ => throw new Exception($"Missing repository check for {variant}.")
+    };
+    if (MainWindow.CnfReleasesUrl(variant) != $"{site}/{repository}/releases"
+        || MainWindow.CnfApiUrl(variant) != $"{site}/api/v1/repos/{repository}")
+        throw new Exception($"{variant} links to the wrong releases page or update feed.");
+}
 Console.WriteLine("CNF release links passed.");

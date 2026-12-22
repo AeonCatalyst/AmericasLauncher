@@ -54,13 +54,16 @@ internal enum RunnerCapability
     FirstInstallPresets = 512,
     RequiresD3D12 = 1024,    // Ensure the Agility SDK is present before starting the game.
     VodkaBuildTools = 2048,  // Use the MSVC and shader compiler requirements of the Vodka sources.
-    NvidiaProfile = 4096,    // The runner implements the nvprofile command.
-    ReleasesButton = 8192    // Show a direct link to the release list on the CNF panel.
+    NvidiaProfile = 4096     // The runner implements the nvprofile command.
 }
 
 // Launch arguments and environment variables follow the executable's option format.
 // Build tools and post-build steps are independent of these command-line conventions.
 internal enum LaunchOptionFormat { Default, Larp, Kovak }
+
+// Which launcher actions a shortcut may offer. The user's choices are stored
+// separately. CNF reports only when play ends. For LMB, SessionStarted detects the game.
+internal sealed record LauncherOptions(bool CanCloseOnStart, bool CanCloseOnExit);
 
 /// <summary>
 /// Describes one runner independently of what is installed on this machine. The order of
@@ -72,6 +75,7 @@ internal sealed class RunnerDefinition
 {
     public string Id { get; }
     public RunnerPage Page { get; }
+    public LauncherOptions LauncherOptions { get; }
 
     public LaunchOptionFormat LaunchOptions { get; }
     public string? EnvironmentPrefix => LaunchOptions switch
@@ -86,7 +90,7 @@ internal sealed class RunnerDefinition
     public InstallationKind DefaultInstallationMethod => InstallationMethods[0];
     private readonly RunnerCapability _capabilities;
 
-    public RunnerDefinition(string id, RunnerPage page, InstallationKind[] methods,
+    public RunnerDefinition(string id, RunnerPage page, InstallationKind[] methods, LauncherOptions launcherOptions,
         RunnerCapability capabilities = RunnerCapability.None, CnfRunner? cnf = null,
         LaunchOptionFormat launchOptions = LaunchOptionFormat.Default,
         InstallationLayout? existingInstallation = null)
@@ -98,6 +102,7 @@ internal sealed class RunnerDefinition
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         Id = id.ToLowerInvariant();
         Page = page;
+        LauncherOptions = launcherOptions ?? throw new ArgumentNullException(nameof(launcherOptions));
         LaunchOptions = launchOptions;
         ExistingInstallation = existingInstallation ?? InstallationLayout.Unsupported;
         Cnf = cnf;

@@ -16,24 +16,9 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private const string CommunityApi = "https://git.larpcity.xyz/api/v1/repos/larpcity/larp";
-    private const string CommunityPage = "https://git.larpcity.xyz/larpcity/larp";
-    private const string AmdApi = "https://git.gtahub.st/api/v1/repos/github/iceboerg00--larp-amd";
-    private const string AmdPage = "https://git.gtahub.st/github/iceboerg00--larp-amd";
-    private const string GimzzyApi = "https://git.gtahub.st/api/v1/repos/gimzzy/GimzzyLarp";
-    private const string GimzzyPage = "https://git.gtahub.st/gimzzy/GimzzyLarp";
-
-    /// <summary>Returns the release API base URL for the requested community runner.</summary>
-    private static string CommunityApiFor(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Amd => AmdApi,
-        CnfRunner.Gimzzy => GimzzyApi,
-        _ => CommunityApi,
-    };
-
     private static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
-        var api = CommunityApiFor(runner);
+        var api = CnfApiUrl(runner);
         using var resp = await ApiHttp.GetAsync($"{api}/{path}");
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());

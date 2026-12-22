@@ -93,7 +93,7 @@ public partial class MainWindow
 
     private RunnerProfile? SessionProfile(string key) =>
         _launchProfile?.Id == key ? _launchProfile
-        : _runnerRegistry.FindProfile(key) is { IsPageRunner: false } profile ? profile : null;
+        : _runnerRegistry.FindCard(key)?.Profile is { } profile && DedicatedActionsFor(profile) == null ? profile : null;
 
     private string SessionName(string key) =>
         _playRuns.TryGetValue(key, out var run) ? run.Name : key;

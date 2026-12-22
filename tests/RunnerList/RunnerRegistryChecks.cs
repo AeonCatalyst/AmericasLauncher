@@ -52,8 +52,7 @@ internal static class RunnerRegistryChecks
         // The CNF rows share one handler. Each dedicated release needs its own
         // install, play and update actions bound by MainWindow.
         var releases = ids.Where(id => RunnerRegistry.FindBuiltInDefinition(id)?.Offers(InstallationKind.DedicatedRelease) == true);
-        var releaseRows = registry.DedicatedProfiles.Where(profile => profile.Definition.Cnf == null);
-        CheckIds("dedicated release rows", releases, releaseRows.Select(profile => profile.Id));
+        CheckIds("dedicated release rows", releases, registry.DedicatedProfiles.Select(profile => profile.Id));
         CheckIds("dedicated release handlers", releases, MainWindow.DedicatedReleaseIds);
 
         // These are the only folder imports outside of the shared CNF panel.
@@ -74,7 +73,33 @@ internal static class RunnerRegistryChecks
             .GroupBy(entry => entry.ExistingInstallation.RelativeExe, StringComparer.OrdinalIgnoreCase);
         if (preferred.Any(group => group.Count() > 1))
             throw new Exception("More than one runner is the default for an unidentified executable.");
+        CheckShortcutArguments(registry);
         Console.WriteLine("Runner catalog, page and dedicated action checks passed.");
+    }
+
+    private static void CheckShortcutArguments(RunnerRegistry registry)
+    {
+        // Steam remembers both switches. If both are on, closing at launch takes
+        // precedence only when the chosen runner can report that the game started.
+        void Check(string id, string desktop, string? steam = null)
+        {
+            var card = registry.FindCard(id) ?? throw new Exception($"Missing card for {id}.");
+            string Arguments(LauncherOptions options) =>
+                MainWindow.PlayShortcutArguments(card, options, "s", closeOnStart: true, exitOnClose: true, tray: true);
+
+            if (Arguments(card.Definition.LauncherOptions) != desktop)
+                throw new Exception($"Unexpected Desktop shortcut for {id}.");
+            if (Arguments(MainWindow.SteamLauncherOptions(card)) != (steam ?? desktop))
+                throw new Exception($"Unexpected Steam shortcut for {id}.");
+        }
+
+        Check(RunnerIds.VodkaRdna, "--play vodka-rdna --console s --close-on-start --tray");
+        Check(RunnerIds.Bogdy, "--play victory-bogdy --close-on-start --tray");
+        Check(RunnerIds.CnfGimzzy, "--play cnf-gimzzy --exit-on-close --tray");
+        Check(RunnerIds.CnfAmd, "--play cnf-amd --console s --exit-on-close --tray");
+        Check(RunnerIds.Lmb, "--play lmb --console s --close-on-start --tray");
+        foreach (var id in new[] { RunnerIds.Darner, RunnerIds.FoxHound, RunnerIds.ReVictory, RunnerIds.MiniXs })
+            Check(id, desktop: $"--play {id} --tray", steam: $"--play {id} --exit-on-close --tray");
     }
 
     public static void CheckReservedIds(string root, string embedded)

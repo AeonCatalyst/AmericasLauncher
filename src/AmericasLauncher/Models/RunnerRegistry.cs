@@ -24,8 +24,9 @@ internal sealed class RunnerRegistry
         new(CnfRunner.Gimzzy, BuiltInRunners.CnfGimzzy, "Gimzzy - Based from Larp")
     }.ToDictionary(variant => variant.Variant);
 
-    private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page, RunnerCapability capabilities = RunnerCapability.None) =>
-        new(CnfId(runner), page, [CnfPackage], capabilities, cnf: runner,
+    private static RunnerDefinition CnfEntry(CnfRunner runner, RunnerPage page) =>
+        new(CnfId(runner), page, [CnfPackage],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: true), cnf: runner,
             existingInstallation: runner == CnfRunner.Gimzzy ? null : new(Folder, @"bin\larp.exe"));
 
     // Default order on each page before favourites. Moving a CNF entry between lists changes
@@ -33,31 +34,43 @@ internal sealed class RunnerRegistry
     private static readonly RunnerDefinition[] ListedDefinitions =
     [
         new(RunnerIds.Vodka, RunnerPage.LaunchGame, [GitHubRelease],
-            VodkaFamilyCapabilities | ProPreset | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            capabilities: VodkaFamilyCapabilities | ProPreset | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
             launchOptions: LaunchOptionFormat.Larp,
             existingInstallation: new(Executable, "vodka.exe", PreferredForUnknownBuild: true)),
         new(RunnerIds.VodkaRdna, RunnerPage.LaunchGame, [ChannelSource],
-            VodkaFamilyCapabilities | ShaderReplacement | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            capabilities: VodkaFamilyCapabilities | ShaderReplacement | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
             launchOptions: LaunchOptionFormat.Larp, existingInstallation: new(Executable, "vodka.exe")),
         CnfEntry(CnfRunner.Community, RunnerPage.LaunchGame),
         CnfEntry(CnfRunner.Amd, RunnerPage.LaunchGame),
-        new(RunnerIds.Bogdy, RunnerPage.LaunchGame, [BogdyPackage], DirectRuntime | ConsolePicker | SharedQuickSetup,
+        new(RunnerIds.Bogdy, RunnerPage.LaunchGame, [BogdyPackage],
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            capabilities: DirectRuntime | ConsolePicker | SharedQuickSetup,
             existingInstallation: new(ExistingInstallationKind.None, "victory-amd.exe")),
-        new(RunnerIds.Lmb, RunnerPage.LaunchGame, [LmbPackage]),
+        new(RunnerIds.Lmb, RunnerPage.LaunchGame, [LmbPackage],
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
 
-        new(RunnerIds.Sandbar, RunnerPage.OtherRunners, [GitSource], SharedQuickSetup,
+        new(RunnerIds.Sandbar, RunnerPage.OtherRunners, [GitSource],
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            capabilities: SharedQuickSetup,
             existingInstallation: new(Executable, "victory.exe")),
         new(RunnerIds.Darner, RunnerPage.OtherRunners, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false),
             existingInstallation: new(Folder, "darner.exe", AllowEmptyFolder: true)),
-        new(RunnerIds.FoxHound, RunnerPage.OtherRunners, [DedicatedRelease], ExternalConsole,
+        new(RunnerIds.FoxHound, RunnerPage.OtherRunners, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false),
+            capabilities: ExternalConsole,
             existingInstallation: new(Folder, "Foxhound.exe", AllowEmptyFolder: true)),
         new(RunnerIds.ReVictory, RunnerPage.OtherRunners, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false),
             existingInstallation: new(Folder, "victory.exe", AllowEmptyFolder: true)),
         new(RunnerIds.MiniXs, RunnerPage.OtherRunners, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false),
             existingInstallation: new(Folder, "MiniXS.exe")),
 
-        CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners, ReleasesButton),
-        CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners, ReleasesButton)
+        CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners),
+        CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners)
     ];
 
     private static readonly Dictionary<string, RunnerDefinition> DefinitionsById =
@@ -68,7 +81,8 @@ internal sealed class RunnerRegistry
         // Old runners.json files may still contain Project-Kovak. Shortcuts can
         // open its panel, but it no longer has a row in either list.
         DefinitionsById.Add(RunnerIds.Kovak, new(RunnerIds.Kovak, RunnerPage.LaunchGame, [ChannelSource],
-            VodkaFamilyCapabilities | ShaderReplacement, launchOptions: LaunchOptionFormat.Kovak,
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            capabilities: VodkaFamilyCapabilities | ShaderReplacement, launchOptions: LaunchOptionFormat.Kovak,
             existingInstallation: new(Executable)));
     }
 
@@ -135,6 +149,7 @@ internal sealed class RunnerRegistry
         // Only custom slots also offer to install a release from the configured repository.
         InstallationKind[] methods = profile.IsCustom ? [GitSource, GitHubRelease] : [GitSource];
         return new RunnerDefinition(profile.Id, RunnerPage.OtherRunners, methods,
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
             existingInstallation: new(Executable));
     }
 
@@ -143,17 +158,38 @@ internal sealed class RunnerRegistry
     public IReadOnlyList<SkippedProfile> SkippedProfiles { get; }
     public IReadOnlyList<RunnerProfile> ConfiguredProfiles { get; }
     public IReadOnlyList<RunnerProfile> DedicatedProfiles { get; }
+    public IReadOnlyList<RunnerProfile> CnfRows { get; }
     public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
 
-    /// <summary>
-    /// Home offers the CNF variants first, then LMB and the configured profiles in file order.
-    /// A hand-edited CNF row still uses its built-in setup, never a second profile setup.
-    /// </summary>
-    public IEnumerable<RunnerCard> QuickPlayCards =>
+    // List the standalone cards first, then profiles in file order. A built-in
+    // added by the launcher (such as MiniXS) is also eligible without a JSON row.
+    private IEnumerable<RunnerCard> SetupCards =>
         CnfVariants.Keys.Select(RunnerCard.ForCnf)
             .Append(RunnerCard.Lmb)
-            .Concat(ConfiguredProfiles.Where(profile => !profile.IsCustom && profile.Definition.Cnf == null)
+            .Concat(_profilesById.Values
+                .Where(profile => profile.Definition.Cnf == null && profile.Definition.Id != RunnerIds.Kovak)
                 .Select(RunnerCard.ForProfile));
+
+    // Darner and MiniXS have setup dialogs. The other dedicated downloads
+    // launch from their own cards and have no Home setup to save.
+    public IEnumerable<RunnerCard> QuickPlayCards => SetupCards.Where(card =>
+        card.Profile?.IsCustom != true && (!card.Definition.Offers(DedicatedRelease)
+            || card.Definition.Id is RunnerIds.Darner or RunnerIds.MiniXs));
+
+    public IEnumerable<RunnerCard> SteamCards(IEnumerable<string> addedCustomIds) =>
+        SetupCards.Where(card => card.Profile?.IsCustom != true
+            || addedCustomIds.Contains(card.RunnerId, StringComparer.OrdinalIgnoreCase));
+
+    // These profiles run via RunnerService. A CNF row only identifies a card in
+    // the list and dedicated downloads supply their own executable paths.
+    public IEnumerable<RunnerProfile> ExecutableProfiles => ConfiguredProfiles.Where(profile =>
+        profile.Definition.Cnf == null && !profile.Definition.Offers(DedicatedRelease));
+
+    // Older versions built Vodka and Bogdy from source. Keep their old directories
+    // in the ownership checks even after switching to packaged downloads.
+    public IEnumerable<RunnerProfile> ProfilesWithSourceFolders => ConfiguredProfiles.Where(profile =>
+        profile.Definition.InstallationMethods.Any(method => method.RequiresBuild())
+        || profile.Definition.Id is RunnerIds.Vodka or RunnerIds.Bogdy);
 
     public RunnerRegistry(IEnumerable<RunnerProfile> profiles)
     {
@@ -183,12 +219,11 @@ internal sealed class RunnerRegistry
             .OfType<RunnerCard>()
             .ToList().AsReadOnly();
 
-        DedicatedProfiles = ListedDefinitions
-            .Where(entry => entry.Page == RunnerPage.OtherRunners)
-            .Select(entry => FindProfile(entry.Id))
-            .OfType<RunnerProfile>()
-            .Where(profile => profile.IsPageRunner)
-            .ToList().AsReadOnly();
+        // Action registration follows the installer, independently of the card's page.
+        DedicatedProfiles = ListedDefinitions.Where(entry => entry.Offers(DedicatedRelease))
+            .Select(entry => FindProfile(entry.Id)).OfType<RunnerProfile>().ToList().AsReadOnly();
+        CnfRows = ListedDefinitions.Where(entry => entry.Cnf != null && entry.Page == RunnerPage.OtherRunners)
+            .Select(entry => FindProfile(entry.Id)).OfType<RunnerProfile>().ToList().AsReadOnly();
     }
 
     private void RegisterDedicatedProfiles()
@@ -235,11 +270,14 @@ internal sealed class RunnerRegistry
     /// </summary>
     public IEnumerable<RunnerProfile> OtherRunnerProfiles(IEnumerable<string> addedCustomIds)
     {
-        foreach (var profile in ConfiguredProfiles)
-            if (profile.Definition.Page == RunnerPage.OtherRunners && !profile.IsCustom && !profile.IsPageRunner)
+        foreach (var profile in ExecutableProfiles)
+            if (profile.Definition.Page == RunnerPage.OtherRunners && !profile.IsCustom)
                 yield return profile;
         foreach (var profile in DedicatedProfiles)
-            yield return profile;
+            if (profile.Definition.Page == RunnerPage.OtherRunners)
+                yield return profile;
+        foreach (var row in CnfRows)
+            yield return row;
         foreach (var id in addedCustomIds.Distinct(StringComparer.OrdinalIgnoreCase))
             if (FindProfile(id) is { IsCustom: true } custom)
                 yield return custom;

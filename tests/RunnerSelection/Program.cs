@@ -100,7 +100,8 @@ static void CheckRunnerNames()
             Check(row.DisplayName == runner!.Title, "The CNF link and its panel disagree.");
     }
 
-    Reject(() => new RunnerDefinition(" ", RunnerPage.OtherRunners, [InstallationKind.GitSource]));
+    Reject(() => new RunnerDefinition(" ", RunnerPage.OtherRunners, [InstallationKind.GitSource],
+        new(CanCloseOnStart: true, CanCloseOnExit: true)));
 }
 
 static void CheckRegistry()
@@ -111,10 +112,10 @@ static void CheckRegistry()
     var registry = new RunnerRegistry([darner, custom, userProfile]);
     Check(registry.FindProfile("DARNER") == darner && registry.FindProfile("unknown") == null, "Incorrect ID lookup.");
     Check(registry.DedicatedProfiles.Select(profile => profile.Id)
-        .SequenceEqual(["darner", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy"]),
+        .SequenceEqual(["darner", "foxhound", "revictory", "minixs"]),
         "Dedicated cards are missing or out of order.");
     foreach (var profile in registry.DedicatedProfiles)
-        Check(profile.IsPageRunner && registry.FindProfile(profile.Definition.Id) == profile, "Two instances of " + profile.Id);
+        Check(profile.Definition.Offers(InstallationKind.DedicatedRelease) && registry.FindProfile(profile.Definition.Id) == profile, "Two instances of " + profile.Id);
 
     foreach (var runner in new[] { CnfRunner.Original, CnfRunner.Gimzzy })
     {
@@ -131,13 +132,18 @@ static void CheckRegistry()
     var edited = new RunnerRegistry([Profile("cnf-original"), Profile("CNF-GIMZZY"), darner, custom, userProfile]);
     var choices = edited.QuickPlayCards.ToArray();
     Check(choices.Select(card => card.RunnerId).SequenceEqual(
-        ["cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy", "lmb", "darner", "hand-edited"]),
+        ["cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy", "lmb", "darner", "hand-edited", "minixs"]),
         "New Setup duplicated a CNF row, changed order or exposed a custom slot.");
     Check(choices.Take(4).All(card => card.Cnf != null && card.Profile == null),
         "An edited CNF row opened a generic profile setup.");
-    foreach (var runner in Enum.GetValues<CnfRunner>())
-        Check(RunnerRegistry.GetCnfDefinition(runner).Supports(RunnerCapability.ReleasesButton)
-            == (runner is CnfRunner.Original or CnfRunner.Gimzzy), "Unexpected CNF release button.");
+    var steam = edited.SteamCards([]).ToDictionary(card => card.RunnerId);
+    Check(steam.Count == choices.Length + 2 && steam.ContainsKey("foxhound") && steam.ContainsKey("revictory")
+        && choices.All(card => steam.ContainsKey(card.RunnerId)), "Steam and Home disagree on available runners.");
+    Check(!steam.ContainsKey(custom.Id) && edited.SteamCards(["CUSTOM2"]).Count(card => card.Profile == custom) == 1,
+        "Steam should only offer custom slots added to Other Runners.");
+    Check(steam["lmb"].AcceptsConsoleArgument, "LMB shortcuts must keep the console selection.");
+    Check(!steam["cnf-gimzzy"].AcceptsConsoleArgument && steam["cnf-amd"].AcceptsConsoleArgument,
+        "Steam passed a console argument to the wrong CNF script.");
 
     var customCard = RunnerCard.ForProfile(custom);
     custom.SetCustomName("Edited name");
@@ -190,10 +196,11 @@ static void CheckRegistry()
     var legacyProfile = Profile("nvidia");
     _ = legacyProfile.Definition;
     legacyProfile.Id = "darner";
-    Check(legacyProfile.IsPageRunner && legacyProfile.Definition.Id == RunnerIds.Darner && legacyProfile.DisplayName == "Darner", "ID migration retained a stale definition.");
-    Reject(() => new RunnerDefinition(RunnerIds.Vodka, RunnerPage.LaunchGame, []));
+    Check(legacyProfile.Definition.Offers(InstallationKind.DedicatedRelease) && legacyProfile.Definition.Id == RunnerIds.Darner && legacyProfile.DisplayName == "Darner", "ID migration retained a stale definition.");
+    var options = new LauncherOptions(CanCloseOnStart: true, CanCloseOnExit: true);
+    Reject(() => new RunnerDefinition(RunnerIds.Vodka, RunnerPage.LaunchGame, [], options));
     Reject(() => new RunnerDefinition(RunnerIds.Vodka, RunnerPage.LaunchGame,
-        [InstallationKind.GitSource, InstallationKind.GitSource]));
+        [InstallationKind.GitSource, InstallationKind.GitSource], options));
 }
 
 static void CheckRunnerLists()
@@ -202,6 +209,22 @@ static void CheckRunnerLists()
     {
         "custom", "custom2", "custom3", "darner", "sandbar", "victory-bogdy", "vodka", "vodka-rdna", "kovak", "hand-edited"
     }.Select(Profile));
+
+    // These are the choices offered by the original Desktop shortcut dialogs.
+    // They must survive moving a card or changing the way a runner is installed.
+    void CheckOptions(string id, bool canCloseOnStart, bool canCloseOnExit)
+    {
+        var card = registry.FindCard(id) ?? throw new Exception($"Missing card for {id}.");
+        var expected = new LauncherOptions(canCloseOnStart, canCloseOnExit);
+        Check(card.Definition.LauncherOptions == expected, $"Unexpected launcher options for {id}.");
+    }
+
+    foreach (var id in new[] { "vodka", "vodka-rdna", "victory-bogdy", "lmb", "sandbar", "kovak", "hand-edited", "custom", "custom2", "custom3" })
+        CheckOptions(id, canCloseOnStart: true, canCloseOnExit: true);
+    foreach (var id in new[] { "cnf-original", "cnf-community", "cnf-amd", "cnf-gimzzy" })
+        CheckOptions(id, canCloseOnStart: false, canCloseOnExit: true);
+    foreach (var id in new[] { "darner", "foxhound", "revictory", "minixs" })
+        CheckOptions(id, canCloseOnStart: false, canCloseOnExit: false);
 
     var launch = registry.LaunchGameCards;
     // A stale or duplicated ID in the added slots must not enqueue another check.

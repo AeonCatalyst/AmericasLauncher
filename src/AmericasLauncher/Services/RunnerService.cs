@@ -307,6 +307,7 @@ public sealed class RunnerService
         SharedSaves.PrivateMutation? vodkaLease = null)
     {
         if (RefuseLinked(profile, log)) return false;
+        var repository = profile.GitUrl;
         if (release.Usable is not { } asset)
         {
             log($"[!!] Release {release.Tag} has no Windows zip or exe to install.");
@@ -346,6 +347,7 @@ public sealed class RunnerService
                 log($"    {step * 10} %  ({FormatBytes(read)} of {FormatBytes(total.Value)})");
             }, ct);
             await DownloadCheck.EnsureFileAsync(http, asset.Url, downloadPath, ct);
+            if (profile.GitUrl != repository || RefuseLinked(profile, log)) return false;
 
             var exeName = asset.Name;
             if (isVodka)
@@ -355,7 +357,7 @@ public sealed class RunnerService
                 {
                     exeName = FindReleaseExe(profile, stage)
                         ?? throw new InvalidOperationException("The release ZIP has no Vodka executable.");
-                    WriteRelease(stage, new ReleaseState(release.Tag, exeName, asset.Name, release.Prerelease, true, profile.GitUrl));
+                    WriteRelease(stage, new ReleaseState(release.Tag, exeName, asset.Name, release.Prerelease, Active: true, repository));
                     return ReleaseStateFile;
                 }), ct);
             }
@@ -389,7 +391,7 @@ public sealed class RunnerService
             }
 
             if (!isVodka)
-                WriteRelease(profile, new ReleaseState(release.Tag, exeName, asset.Name, release.Prerelease, Active: true, profile.GitUrl));
+                WriteRelease(profile, new ReleaseState(release.Tag, exeName, asset.Name, release.Prerelease, Active: true, repository));
             if (AgilityService.Needed)
             {
                 if (AgilityService.HasExports(ExePath(profile))) await AgilityService.EnsureRuntimeAsync(ExePath(profile), log, ct);
@@ -438,9 +440,12 @@ public sealed class RunnerService
     /// Vodka follows stable Windows ZIPs. A custom runner follows its repository's releases,
     /// including pre-releases when the user has selected one.
     /// </summary>
-    public static async Task<UpdateStatus> CheckReleaseAsync(RunnerProfile profile, CancellationToken ct = default)
+    private async Task<UpdateStatus> CheckReleaseAsync(RunnerProfile profile, CancellationToken ct)
     {
-        if (GetActiveRelease(profile) is not { } installed) return UpdateStatus.NotInstalled;
+        // A manually unpacked Vodka or an older source build can still run without
+        // a release record. Quick Play needs a tag to compare versions.
+        if (GetActiveRelease(profile) is not { } installed)
+            return IsInstalled(profile) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
         if (profile.Definition.Id == RunnerIds.Vodka && installed.Prerelease) return UpdateStatus.NotChecked;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
@@ -525,25 +530,27 @@ public sealed class RunnerService
     }
 
     /// <summary>Short git revision of the installed source, or "" if unknown.</summary>
-    public Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default) =>
-        GetSourceVersionAsync(p, ct);
+    public Task<string> GetInstalledVersionAsync(RunnerProfile profile, CancellationToken ct = default) =>
+        InstallationMethodForUpdate(profile)?.RequiresBuild() == true
+            ? GetSourceVersionAsync(profile, ct)
+            : Task.FromResult("");
 
-    // A custom slot can hold a source checkout and a GitHub release at the same time.
-    // Update follows the active copy. Installing a release marks it active in .al-release.txt.
-    // Only a successful build switches Play back to source. Downloading source for review
-    // leaves the installed release active.
-    internal static InstallationKind InstallationMethodForUpdate(RunnerProfile profile)
+    /// <summary>
+    /// Update follows the copy used by Play. A linked executable has no managed update
+    /// method, even if a checkout or release still exists in the launcher's folders.
+    /// A custom slot switches back to source only after a successful build.
+    /// </summary>
+    internal static InstallationKind? InstallationMethodForUpdate(RunnerProfile profile)
     {
-        var definition = profile.Definition;
-        return definition.InstallationMethods.Count > 1 && UsesRelease(profile)
-            ? InstallationKind.GitHubRelease
-            : definition.DefaultInstallationMethod;
+        if (LinkedExe(profile) != null) return null;
+        return UsesRelease(profile) ? InstallationKind.GitHubRelease : profile.Definition.DefaultInstallationMethod;
     }
 
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile profile, CancellationToken ct = default, bool sourceOnly = false)
     {
-        if (LinkedExe(profile) != null) return IsInstalled(profile) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
-        var method = sourceOnly ? profile.Definition.DefaultInstallationMethod : InstallationMethodForUpdate(profile);
+        var method = InstallationMethodForUpdate(profile);
+        if (method == null) return IsInstalled(profile) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
+        if (sourceOnly) method = profile.Definition.DefaultInstallationMethod;
         try
         {
             switch (method)
@@ -629,8 +636,9 @@ public sealed class RunnerService
 
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile profile, CancellationToken ct = default)
     {
-        if (LinkedExe(profile) != null) return IsInstalled(profile) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
-        if (!InstallationMethodForUpdate(profile).RequiresBuild())
+        var method = InstallationMethodForUpdate(profile);
+        if (method == null) return IsInstalled(profile) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
+        if (!method.Value.RequiresBuild())
         {
             if (!IsInstalled(profile)) return RunnerHealthState.NotInstalled;
             return await CheckForUpdateAsync(profile, ct) switch

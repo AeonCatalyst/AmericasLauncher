@@ -24,7 +24,7 @@ public partial class MainWindow
             .ToDictionary(profile => profile.Id, profile => profile.GitUrl);
 
     private bool InstallsBusy =>
-        _switchingSaves || _launchCts != null || Progress.IsIndeterminate || _cnfRunning || _darnerRunning || _darnerBusy
+        _switchingSaves || RunnerOperationInProgress || _cnfRunning || _darnerRunning || _darnerBusy
         || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _vodkaMoving;
 
     private bool CanChangeInstall()
@@ -384,6 +384,12 @@ public partial class MainWindow
             UpdateRunnerLegendAndButtons(profile);
             _ = RefreshVersionAsync();
         }
+        if (QuickPlayProfile == profile)
+        {
+            _quickPlayUpdateReady = false;
+            OneClickStatusText.Text = "";
+            UpdateOneClickState();
+        }
         LoadLaunchOptionsEditor();
         _ = CheckAllRunnersHealthAsync();
         RefreshLocationBars();
@@ -395,8 +401,7 @@ public partial class MainWindow
         if (profile == null || RunnerService.LinkedExe(profile) == null) return;
         InstallButton.Visibility = Visibility.Collapsed;
         UpdateSourceButton.Visibility = Visibility.Collapsed;
-        VodkaCheckButton.Visibility = Visibility.Collapsed;
-        PageRunnerCheckButton.Visibility = Visibility.Collapsed;
+        RunnerCheckButton.Visibility = Visibility.Collapsed;
         VodkaBuildDot.Visibility = Visibility.Collapsed;
         VersionText.Visibility = Visibility.Collapsed;   // the launcher cannot tell which version a copy is
         SyncActionDock(LaunchActionDock);   // nothing left in it: the dock itself goes

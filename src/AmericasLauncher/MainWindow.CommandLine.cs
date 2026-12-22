@@ -16,7 +16,7 @@ namespace AmericasLauncher;
 //                      CNF shortcuts accept cnf-original, cnf-community (larpcity), cnf-amd (larp-amd)
 //                      and cnf-gimzzy (gimzzy).
 //   --console s|x      Choose Series S or Series X for this launch only. Applies to CNF (except Gimzzy),
-//                      Vodka, Vodka-RDNA and Project-Kovak. The saved console stays unchanged.
+//                      LMB, Vodka, Vodka-RDNA and Project-Kovak. The saved console stays unchanged.
 //   --exit-on-close    Close the launcher when the game has exited, so Steam sees the session end (CNF and the
 //                      runners on the Launch list; Darner, FoxHound and ReVIctory are started and the launcher stays).
 //   --update           Update before starting the game. If the download or build fails, cancel the launch.
@@ -29,9 +29,9 @@ namespace AmericasLauncher;
 //   --minimized        Start the launcher minimized. Only how it starts: nothing brings it back up by itself.
 //   --tray             Start the launcher hidden, with an icon in the notification area (MainWindow.Tray.cs).
 //                      Both also work without --play.
-//   --close-on-start   Close the launcher once the game process has started (the runners on the Launch list, the
-//                      Vodka family and Larp More Better, whose game is seen by game detection; CNF and the page
-//                      runners keep the launcher open). Wins over --exit-on-close.
+//   --close-on-start   Close when the runner reports that the game has started. For Larp More Better, wait for
+//                      game detection because larp-launcher.exe starts before the game. Runners without a start
+//                      notification ignore this flag. When supported, it takes precedence over --exit-on-close.
 //                      A guarded Vodka session (default saves, MainWindow.xaml.cs) does not hold the launcher open:
 //                      the game keeps writing its own saves, and the save lease ends with the launcher's process,
 //                      as when the launcher is closed by other means. A save operation still running does hold it.
@@ -129,7 +129,7 @@ public partial class MainWindow
             CommandLineProblem($"Could not select {profile.DisplayName}. Open its card in the launcher and try again.");
             return;
         }
-        if (profile.IsPageRunner)
+        if (DedicatedActionsFor(profile) != null)
         {
             InvokePageRunnerPrimaryAction(profile);
             return;
@@ -155,14 +155,13 @@ public partial class MainWindow
     /// </summary>
     private async Task<bool> UpdateFromCommandLineAsync(RunnerProfile profile)
     {
-        var update = InstallerForUpdate(profile).UpdateBeforePlay;
-        if (update == null) return true;
-        if (RunnerService.LinkedExe(profile) != null)
+        var installer = InstallerForUpdate(profile);
+        if (installer == null)
         {
             _runnerLogs.Get(profile.Id).Write("--update: Skipped. Using a linked executable.");
             return true;
         }
-        return await update();
+        return installer.UpdateBeforePlay == null || await installer.UpdateBeforePlay();
     }
 
     private async Task<bool> UpdateSourceChannelBeforePlayAsync(RunnerProfile profile)

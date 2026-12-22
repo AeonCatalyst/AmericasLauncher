@@ -70,7 +70,7 @@ public partial class MainWindow
 
     private bool CanChangeVodkaFolder()
     {
-        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
+        if (!_vodkaMoving && !RunnerOperationInProgress && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
         LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
             MessageBoxButton.OK, MessageBoxImage.Information);
         return false;

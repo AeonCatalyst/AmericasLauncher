@@ -253,7 +253,7 @@ public partial class MainWindow
                 await using var file = File.Create(zipPath);
                 await resp.Content.CopyToAsync(file);
             }
-            if (_playRuns.Count > 0 || LauncherBusyExcludingSaveOps || _saveBackupBusy || Progress.IsIndeterminate)
+            if (_playRuns.Count > 0 || LauncherBusyExcludingSaveOps || _saveBackupBusy)
             {
                 LocBox.Show("Install cancelled because a game, backup, or folder operation started while downloading.",
                     "Auto Save", MessageBoxButton.OK, MessageBoxImage.Information);

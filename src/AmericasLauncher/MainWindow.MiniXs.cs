@@ -242,7 +242,7 @@ public partial class MainWindow
         return picked;
     }
 
-    private async void MiniXsCheck_Click(object sender, RoutedEventArgs e)
+    private async Task CheckMiniXsAsync()
     {
         if (!MiniXsService.IsInstalled) { MiniXsStatusText.Text = "Not installed. Click Install."; return; }
         var state = MiniXsService.LoadState();

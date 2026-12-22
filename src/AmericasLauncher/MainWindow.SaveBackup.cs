@@ -761,7 +761,7 @@ public partial class MainWindow
     }
 
     private bool SaveRestoreBlockedByGameOrBusy() =>
-        _playRuns.Count > 0 || LauncherBusy || Progress.IsIndeterminate;
+        _playRuns.Count > 0 || LauncherBusy;
 
     private async Task RestoreBackupAsync(SaveBackupStore store, SaveBackupStore.Entry e)
     {
@@ -818,7 +818,7 @@ public partial class MainWindow
 
         await RunSaveBackupActionAsync("Restoring into " + target.Label + "...", async () =>
         {
-            if (_playRuns.Count > 0 || LauncherBusyExcludingSaveBackup || Progress.IsIndeterminate)
+            if (_playRuns.Count > 0 || LauncherBusyExcludingSaveBackup)
                 return "Restore cancelled: a game or another operation started.";
             // The safety backup may rotate the backup being restored away: restore from a copy of it.
             var copy = Path.Combine(Path.GetTempPath(), "AmericasLauncher-restore-" + Guid.NewGuid().ToString("N") + ".zip");
@@ -830,7 +830,7 @@ public partial class MainWindow
                 mutation.VerifyTarget(target.Saves!);
                 File.Copy(zip, copy, true);
                 var safety = await BackupSourceCoreAsync(target, manual: true, note: "Before restore");
-                if (_playRuns.Count > 0 || LauncherBusyExcludingSaveOps || Progress.IsIndeterminate)
+                if (_playRuns.Count > 0 || LauncherBusyExcludingSaveOps)
                     return "Restore cancelled: a game or another operation started. " + safety;
                 await Task.Run(() => ReplaceSavesFolder(mutation, copy, target.Saves!, () => Dispatcher.Invoke(() => CanRestoreVodkaTarget(target))));
                 _saveBackupSeen.TryRemove(target.Saves!, out _);

@@ -187,7 +187,7 @@ public partial class MainWindow
         }
     }
 
-    private async void FoxHoundCheck_Click(object sender, RoutedEventArgs e)
+    private async Task CheckFoxHoundAsync()
     {
         if (_foxBusy) return;
         _foxBusy = true;
@@ -227,9 +227,6 @@ public partial class MainWindow
             UpdateFoxHoundState();
         }
     }
-
-    private void FoxHoundReleases_Click(object sender, RoutedEventArgs e) =>
-        AmericasLauncher.Services.ExternalLink.Open(FoxHoundPage);
 }
 
 // ---- FoxHound settings: %LOCALAPPDATA%\foxhound\launcher.ini (the file its own window writes) ----
