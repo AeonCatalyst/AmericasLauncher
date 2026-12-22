@@ -5,14 +5,19 @@ using System.Windows.Controls;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Favourites on the Larp Based page: a star on each version card, and starred cards go to the top, as on the Launch
-/// list. The ids are the Launch list's (AppConfig.FavoriteRunnerIds), so Vodka and Vodka-RDNA are starred on both pages.
+/// Each card on Launch Game has a star. Clicking it moves the card into or out of the favourites
+/// at the top of the list without opening the card or switching the console.
+/// Both runner pages save stars in AppConfig.FavoriteRunnerIds. Their lists are independent,
+/// so starring Vodka here leaves the order and selection on Other Runners untouched.
 /// </summary>
 public partial class MainWindow
 {
     private readonly Dictionary<string, Button> _cnfStars = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>The version cards in their page order, with the id each one is starred under.</summary>
+    /// <summary>
+    /// The order below is the default for both groups. Removing a star puts the card back
+    /// in its original position among the other unstarred cards, regardless of click order.
+    /// </summary>
     private (Button Card, string Id)[] CnfFavoriteCards() =>
     [
         (CnfCardVodka, "vodka"),
@@ -20,12 +25,15 @@ public partial class MainWindow
         (CnfCardCommunity, "cnf:community"),
         (CnfCardAmd, "cnf:amd"),
         (CnfCardBogdy, "victory-bogdy"),
-        (CnfCardLmb, "cnf:lmb"),
+        (CnfCardLmb, "cnf:lmb"),   // Existing configs store "cnf:lmb" for the star even though the console uses "lmb".
     ];
 
     private bool IsCnfFavorite(string id) => _config.FavoriteRunnerIds.Contains(id, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Adds the stars once, then shows each star's state and puts the starred cards first.</summary>
+    /// <summary>
+    /// Launch Game uses buttons declared in XAML. Attach one star to each button on the first
+    /// refresh, then reuse it when a status update or a favourite change redraws the list.
+    /// </summary>
     private void ApplyCnfFavorites()
     {
         if (_config == null || CnfCardRow == null) return;
@@ -62,7 +70,7 @@ public partial class MainWindow
         ReorderCnfCards(cards);
     }
 
-    /// <summary>Starred cards first, each group in its page order. Only when the row holds just these cards.</summary>
+    // Move existing buttons so their click handlers and star controls stay attached.
     private void ReorderCnfCards((Button Card, string Id)[] cards)
     {
         if (CnfCardRow.Children.Count != cards.Length) return;
@@ -77,8 +85,8 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// The Launch list's star, for a Larp Based card: hidden until the card is hovered, selected or focused, and always
-    /// shown (gold) while the runner is a favourite. The card is the one the star sits in.
+    /// Hover, keyboard focus and selection belong to the parent card. The star reads its own
+    /// DataContext to stay visible and gold when the pointer leaves a favourite card.
     /// </summary>
     private Style CnfStarStyle(Button card)
     {
@@ -109,9 +117,7 @@ public partial class MainWindow
         if (now) _config.FavoriteRunnerIds.Add(id);
         _configService.Save(_config);
 
-        // Vodka and Vodka-RDNA are Launch runners too: their star and place follow there as well.
         if (_profiles?.FirstOrDefault(p => SameId(p.Id, id)) is { } profile) profile.IsFavorite = now;
-        RebuildLaunchList();
         ApplyCnfFavorites();
     }
 }

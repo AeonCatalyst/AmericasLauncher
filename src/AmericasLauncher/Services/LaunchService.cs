@@ -49,7 +49,7 @@ public sealed class LaunchService
 
         // The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
         // Disabled when GPU is "off" or for Darner (manages its own settings).
-        var applyRecommended = useRecommended && gpu != "off" && !string.Equals(p.Id, "darner", StringComparison.OrdinalIgnoreCase);
+        var applyRecommended = useRecommended && gpu != "off" && p.Definition.Id != RunnerId.Darner;
         var preset = applyRecommended ? p.PresetFor(gpu) : null;
         var runDir = RunnerService.RunDir(p);
         var linked = RunnerService.LinkedExe(p) != null;
@@ -63,7 +63,7 @@ public sealed class LaunchService
                 // The player's own copy may be a plain release folder: its files sit beside the exe, and a
                 // recommended file or folder it does not have is left unset rather than pointed at nothing.
                 // Vodka's runtimes (dlss, streamline, fsr, xess, mfg, SDL3) sit beside its exe in %LOCALAPPDATA%\vodka.
-                if ((linked || p.Id == "vodka") && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
+                if ((linked || p.Definition.Id == RunnerId.Vodka) && value.StartsWith("{sourceDir}", StringComparison.OrdinalIgnoreCase))
                 {
                     value = value.Replace(@"{sourceDir}\target\release", workDir).Replace("{sourceDir}", runDir);
                     if (!File.Exists(value) && !Directory.Exists(value)) continue;
@@ -81,29 +81,29 @@ public sealed class LaunchService
         options = merged;
 
         var env = LaunchOptionsService.ResolveEnv(options, runDir, gameFolder, gameExe, log);
-        if (p.Id is "vodka" or "vodka-rdna" or "kovak") ApplyVodkaResolution(env, resolution, p.Id == "kovak" ? "KOVAK_" : "LARP_");
-        // Vodka's own launcher defaults, written unless the player's launch options already set them.
-        if (p.Id is "vodka" or "vodka-rdna")
+        var prefix = p.Definition.EnvironmentPrefix;
+        if (prefix != null)
         {
-            if (!env.ContainsKey("LARP_DSTORAGE_CACHE_GB")) env["LARP_DSTORAGE_CACHE_GB"] = "256";
-            if (!env.ContainsKey("LARP_LAZY_PIPELINES")) env["LARP_LAZY_PIPELINES"] = "0";
+            ApplyVodkaResolution(env, resolution, prefix);
+            // A rebuild can replace everything beside the executable. Point the runner at the
+            // same persistent cache, data and mods folders that the launcher manages. Vodka and
+            // Vodka-RDNA read LARP_* variables, Project-Kovak reads KOVAK_*. TryAdd preserves
+            // any paths already supplied by a preset or the player's launch options.
+            if (RunnerService.SeparateDataRoot(p) is { } root)
+            {
+                env.TryAdd(prefix + "CACHE_DIR", Path.Combine(root, "cache"));
+                if (!env.ContainsKey(prefix + "DATA_DIR"))
+                    env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(p);
+            }
+            if (RunnerService.SeparateModsFolder(p) is { } mods)
+                env.TryAdd(prefix + "MODS_DIR", mods);
+            if (p.Definition.LaunchOptions == LaunchOptionFormat.Larp)
+            {
+                env.TryAdd("LARP_DSTORAGE_CACHE_GB", "256");
+                env.TryAdd("LARP_LAZY_PIPELINES", "0");
+                UseLocalVodkaShaders(workDir, env, log);
+            }
         }
-        // Vodka: data and cache are pinned to the runner's root (LARP_DATA_DIR / LARP_CACHE_DIR). With no custom root this is
-        // the game's own default, so it changes nothing; the shader translation cache stays out of the build folder.
-        if (p.Id is "vodka" or "vodka-rdna" or "kovak")
-        {
-            var prefix = p.Id == "kovak" ? "KOVAK_" : "LARP_";
-            if (!env.ContainsKey(prefix + "CACHE_DIR")) env[prefix + "CACHE_DIR"] = Path.Combine(RunnerService.VodkaRootFor(p), "cache");
-            if (!env.ContainsKey(prefix + "DATA_DIR")) env[prefix + "DATA_DIR"] = RunnerService.VodkaDataRootFor(p);
-        }
-        if (p.Id is "vodka" or "vodka-rdna") UseLocalVodkaShaders(workDir, env, log);
-        // Vodka: by itself it reads mods only from a mods folder beside vodka.exe (inside the build output). The
-        // launcher's mods folder is given with LARP_MODS_DIR, so the mods survive a rebuild and the Mods page finds them.
-        if (p.Id is "vodka" or "vodka-rdna" && !env.ContainsKey("LARP_MODS_DIR"))
-            env["LARP_MODS_DIR"] = RunnerService.VodkaModsFor(p);
-        // Project-Kovak reads its mods folder from KOVAK_MODS_DIR (the same folder the Mods page uses).
-        if (p.Id == "kovak" && !env.ContainsKey("KOVAK_MODS_DIR"))
-            env["KOVAK_MODS_DIR"] = RunnerService.VodkaModsFor(p);
         if ((Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot)) && !env.ContainsKey("VICTORY_CACHE_DIR"))
             env["VICTORY_CACHE_DIR"] = RunnerService.PipelineCacheDir;
         if (preset != null)
@@ -130,11 +130,11 @@ public sealed class LaunchService
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
         // Vodka reads its own options before "--"; everything after it goes to the game. -skipToIIS is a game argument,
         // so it must come after "--" (before it, the parser reads "-skipToIIS" as short flags and fails on "-s").
-        if (p.Id is "vodka" or "vodka-rdna" or "kovak" && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)"))
+        if (p.Definition.LaunchOptions != LaunchOptionFormat.Default && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)"))
         {
             args = Regex.Replace(args, @"(^|\s)-skipToIIS(?=\s|$)", " ").Trim() + " -- -skipToIIS";
             // Project-Kovak takes the skip only as a game argument after "--" (its CLI has no environment switch).
-            if (p.Id != "kovak") env["LARP_SKIP_INTRO"] = "1";
+            if (p.Definition.LaunchOptions == LaunchOptionFormat.Larp) env["LARP_SKIP_INTRO"] = "1";
         }
         log($"> {args}");
 

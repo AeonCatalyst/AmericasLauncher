@@ -511,7 +511,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <RadioButton x:Name="CnfNavButton" GroupName="Nav"
+                            <RadioButton x:Name="LaunchGameNavButton" GroupName="Nav"
                                          Style="{StaticResource NavRadioStyle}"
                                          HorizontalContentAlignment="Stretch"
                                          Checked="Nav_Checked">
@@ -533,10 +533,10 @@
                                 </TextBlock>
                             </Button>
                         </Grid>
-                        <!-- Launch's sub-pages: labels aligned under "Launch", a hairline under its icon ties them to it -->
+                        <!-- Runner pages below Launch Game -->
                         <Grid x:Name="LaunchSubItems" ClipToBounds="True">
                             <StackPanel>
-                            <RadioButton x:Name="LaunchNavButton" GroupName="Nav"
+                            <RadioButton x:Name="OtherRunnersNavButton" GroupName="Nav"
                                          Style="{StaticResource NavSubRadioStyle}"
                                          Checked="Nav_Checked">
                                 <Grid>
@@ -716,7 +716,7 @@
             <!-- RIGHT CONTENT AREA -->
             <Grid x:Name="PageArea" Grid.Column="1" Margin="24,20,0,20">
 
-                <!-- Launch and Larp Based share the detail area and a single console. -->
+                <!-- The two libraries alternate on the left. UpdateRunnerView binds the shared actions and console to the visible card on the right. -->
                 <Grid x:Name="RunnerView" Visibility="Collapsed" Margin="0,0,24,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
@@ -735,8 +735,8 @@
                                             Visibility="{Binding Visibility, ElementName=LarpLibrary}"/>
 
                     <!-- Runner library -->
-                    <ScrollViewer x:Name="LaunchLibrary" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <ListBox x:Name="RunnerBox"
+                    <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ListBox x:Name="OtherRunnersBox"
                                  Style="{StaticResource RunnerListStyle}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
@@ -972,8 +972,8 @@
                         </ListBox>
                     </ScrollViewer>
 
-                    <!-- Version list: the same rows as the Launch runner list (status tile, name, note) -->
-                    <ScrollViewer x:Name="LarpLibrary" Visibility="Collapsed" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- Launch Game declares its cards here. ApplyCnfFavorites moves these buttons when the user clicks a star. -->
+                    <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="CnfCardRow">
                             <Button x:Name="CnfCardVodka" Style="{StaticResource CnfVariantCard}" Click="CnfCardVodka_Click" AutomationProperties.Name="Vodka">
                                 <Grid>
@@ -1188,10 +1188,10 @@
                                         <!-- The name, then who made it (FoxHound and ReVIctory; empty for the others). Two TextBlocks, not Runs: the
                                              translator sets a TextBlock's Text, which would replace bound Runs for good. -->
                                         <WrapPanel HorizontalAlignment="Left">
-                                            <TextBlock Text="{Binding SelectedItem.Name, ElementName=RunnerBox}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}"
+                                            <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource Font.Display}" FontSize="{StaticResource Type.Display}"
                                                        FontWeight="Bold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap"
                                                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-                                            <TextBlock Text="{Binding SelectedItem.Author, ElementName=RunnerBox}" FontSize="{StaticResource Type.Small}"
+                                            <TextBlock Text="{Binding Author}" FontSize="{StaticResource Type.Small}"
                                                        Foreground="{DynamicResource Text.Secondary}" VerticalAlignment="Bottom" Margin="10,0,0,7"/>
                                         </WrapPanel>
                                         <DockPanel Margin="0,6,0,0">
@@ -1201,16 +1201,16 @@
                                                     <Style TargetType="Ellipse">
                                                         <Setter Property="Fill" Value="{DynamicResource Surface.Inset}"/>
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding SelectedItem.HealthState, ElementName=RunnerBox}" Value="Installed">
+                                                            <DataTrigger Binding="{Binding HealthState}" Value="Installed">
                                                                 <Setter Property="Fill" Value="{DynamicResource Text.StatusIdle}"/>
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding SelectedItem.HealthState, ElementName=RunnerBox}" Value="UpToDate">
+                                                            <DataTrigger Binding="{Binding HealthState}" Value="UpToDate">
                                                                 <Setter Property="Fill" Value="{DynamicResource Status.Success}"/>
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding SelectedItem.HealthState, ElementName=RunnerBox}" Value="UpdateAvailable">
+                                                            <DataTrigger Binding="{Binding HealthState}" Value="UpdateAvailable">
                                                                 <Setter Property="Fill" Value="{DynamicResource Status.Warning}"/>
                                                             </DataTrigger>
-                                                            <DataTrigger Binding="{Binding SelectedItem.HealthState, ElementName=RunnerBox}" Value="Broken">
+                                                            <DataTrigger Binding="{Binding HealthState}" Value="Broken">
                                                                 <Setter Property="Fill" Value="{DynamicResource Status.Danger}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -1226,7 +1226,7 @@
                                         </DockPanel>
                                     </StackPanel>
                                         <!-- Kept to the banner's darker left side (as on CNF) so it never runs over the bright art; the full text is the tooltip -->
-                                        <TextBlock Grid.Row="1" Text="{Binding SelectedItem.Notes, ElementName=RunnerBox}"
+                                        <TextBlock Grid.Row="1" Text="{Binding Notes}"
                                                    ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                                    FontSize="{StaticResource Type.Small}"
                                                    Foreground="{DynamicResource Text.BodyMuted}"
@@ -1558,7 +1558,7 @@
                                                         Click="RunnerGithub_Click"/>
                                                 <Button x:Name="PageRunnerReleasesButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Content="Releases page"
                                                         Visibility="Collapsed" Click="PageRunnerReleases_Click"/>
-                                                <!-- Darner only: its page keeps the settings and the install menu -->
+                                                <!-- ApplyPageRunnerUi controls this legacy link. Darner now exposes its actions on the card. -->
                                                 <Button x:Name="PageRunnerOpenButton" Style="{StaticResource LinkAction}" Height="28" Padding="8,0" FontSize="{StaticResource Type.Small}" Tag="Internal" Content="Open page"
                                                         Visibility="Collapsed" ToolTip="Open its page: settings, updates and the log."
                                                         Click="PageRunnerOpen_Click"/>
@@ -1582,7 +1582,7 @@
                                 <Button DockPanel.Dock="Right" Style="{StaticResource CardIconButton}" Padding="6,2" VerticalAlignment="Top" ToolTip="Hide this notice" AutomationProperties.Name="Hide this notice" Click="VodkaNoticeClose_Click"><TextBlock Text="&#xE8BB;" FontFamily="{DynamicResource Font.Icon}" FontSize="12"/></Button>
                                 
                                 <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.Attention}" Margin="0,1,12,0" VerticalAlignment="Top"/>
-                                <TextBlock x:Name="CnfFirstLaunchText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
+                                <TextBlock x:Name="VodkaFirstLaunchText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
                                 Text="First launch only: Vodka compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once."/>
                                 </DockPanel>
 <DockPanel Margin="0,10,0,0">
@@ -1878,7 +1878,7 @@
                                         <Button DockPanel.Dock="Right" Style="{StaticResource CardIconButton}" Padding="6,2" VerticalAlignment="Top" ToolTip="Hide this notice" AutomationProperties.Name="Hide this notice" Click="CnfNoticeClose_Click"><TextBlock Text="&#xE8BB;" FontFamily="{DynamicResource Font.Icon}" FontSize="12"/></Button>
 
                                         <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icon}" FontWeight="Normal" TextOptions.TextFormattingMode="Display" FontSize="16" Foreground="{DynamicResource Status.Attention}" Margin="0,1,12,0" VerticalAlignment="Top"/>
-                                        <TextBlock FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
+                                        <TextBlock x:Name="CnfFirstLaunchText" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,36,0"
                                                    Text="First launch only: CNF compiles shaders — this can take tens of minutes (about 30–40 min reported on a 16 GB card); loads are slow, don't close it. If the screen stays grey/idle after compiling, press Enter in the game window once."/>
                                     </DockPanel>
                                     <DockPanel Margin="0,10,0,0">
@@ -2172,7 +2172,7 @@
                     </Grid>
                 </ScrollViewer>
 
-<!-- Darner settings and actions. Its console is on Launch. -->
+<!-- Darner settings and actions. Its console is on Other Runners. -->
                 <Grid x:Name="DarnerView" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>

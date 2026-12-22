@@ -68,7 +68,7 @@ public partial class MainWindow
     private void RefreshLocationBars()
     {
         if (LaunchLocationBar == null || CnfLocationBar == null || DarnerLocationBar == null) return;
-        FillLocationBar(LaunchLocationBar, Selected is { } p && p.Id != RunnerProfile.AddCustomItemId ? SpotOf(p) : null);
+        FillLocationBar(LaunchLocationBar, SelectedProfile is { } p ? SpotOf(p) : null);
         _cnfBarShown = null;
         RefreshCnfLocationBar();
         FillLocationBar(DarnerLocationBar, DarnerSpot());
@@ -123,14 +123,14 @@ public partial class MainWindow
         // Runners built from source. The player's own copy is only run: never built, updated or deleted.
         var link = RunnerService.LinkedExe(p);
         var spot = new Spot(p.Id, p.Name,
-            link != null ? InstallFinder.RootOf(link) : p.Id == "vodka" ? RunnerService.VodkaReleaseDir : RunnerService.SourceDir(p),
+            link != null ? InstallFinder.RootOf(link) : p.Definition.Id == RunnerId.Vodka ? RunnerService.VodkaReleaseDir : RunnerService.SourceDir(p),
             link != null ? File.Exists(link) ? SpotState.Linked : SpotState.LinkBroken
                 : _runners.IsInstalled(p) ? SpotState.Installed
                 // Downloaded but not built is not installed, and must not be called that.
                 : RunnerService.HasSource(p) ? SpotState.SourceOnly : SpotState.NotInstalled,
             () => Pick(p.Id, p.Name, link ?? ""),
             link != null ? () => SetLinkedRunner(p, null) : null,
-            IsVodka(p) ? VodkaDataActions(p) : []);
+            GetDataFolderActions(p));
         return spot;
     }
 
@@ -176,11 +176,11 @@ public partial class MainWindow
     }
 
     /// <summary>Vodka keeps saves, cache and mods apart from the runner: that folder has its own entries.</summary>
-    private List<(string, Action)> VodkaDataActions(RunnerProfile profile)
+    private List<(string, Action)> GetDataFolderActions(RunnerProfile profile)
     {
-        // Vodka-RDNA keeps its saves in its own folder (not the one the Vodka folder buttons change).
-        var root = RunnerService.VodkaRootFor(profile);
-        if (profile.Id is "vodka-rdna" or "kovak") return [("Open saves and mods folder", () => Reveal(root))];
+        if (RunnerService.SeparateDataRoot(profile) is not { } root) return [];
+        // Only Vodka supports moving its data folder. The other runners keep a fixed path.
+        if (profile.Definition.Id != RunnerId.Vodka) return [("Open saves and mods folder", () => Reveal(root))];
         var more = new List<(string, Action)>
         {
             ("Open saves and mods folder", () => Reveal(RunnerService.VodkaRootDirectory)),
@@ -362,9 +362,7 @@ public partial class MainWindow
                 var runner = found.RunnerId == InstallFinder.CnfCommunity ? CnfRunner.Community
                     : found.RunnerId == InstallFinder.CnfAmd ? CnfRunner.Amd : CnfRunner.Original;
                 // Its setup (configure.cmd) writes into the CNF log: show that page.
-                CnfNavButton.IsChecked = true;
-                ShowCnfRunner(runner);
-                if (CnfActive != runner || !await AdoptCnfFolder(found.Folder)) return false;
+                if (!TryOpenCnfCard(runner) || !await AdoptCnfFolder(found.Folder)) return false;
                 break;
             case "darner":
                 RememberPlayerRunnerFolder(found.Folder);
@@ -390,9 +388,8 @@ public partial class MainWindow
                 UseMiniXsFolder(found.Folder);
                 break;
             default:
-                // VIctory - Bogdy runs its own package; a linked exe would be ignored, so it is never linked.
-                if (found.RunnerId == "victory-bogdy") return false;
-                if (_profiles.FirstOrDefault(p => p.Id == found.RunnerId) is not { } profile) return false;
+                if (_runnerRegistry.FindProfile(found.RunnerId) is not { } profile) return false;
+                if (profile.Definition.DefaultInstallationMethod == InstallationKind.BogdyPackage) return false;
                 SetLinkedRunner(profile, found.Exe);
                 break;
         }
@@ -419,7 +416,7 @@ public partial class MainWindow
 
         var installed = _runners.IsInstalled(profile);
         profile.HealthState = installed ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
-        if (Selected?.Id == profile.Id)
+        if (SelectedProfile?.Id == profile.Id)
         {
             UpdateRunnerLegendAndButtons(profile);
             _ = RefreshVersionAsync();
@@ -506,10 +503,7 @@ public partial class MainWindow
         InstallFinder.CnfOwn => Localizer.T("Larp build (not recognised)"),
         InstallFinder.VictoryOwn => Localizer.T("VIctory build (not recognised)"),
         "darner" => "Darner",
-        "foxhound" => "FoxHound",
-        "revictory" => "ReVIctory",
-        "minixs" => "MiniXS",
-        _ => _profiles.FirstOrDefault(p => p.Id == id)?.Name ?? id
+        _ => _runnerRegistry.FindProfile(id)?.Name ?? id
     };
 
     private bool InUse(FoundInstall f)
@@ -528,7 +522,7 @@ public partial class MainWindow
             "foxhound" => FoxHoundRoot,
             "revictory" => _config.ReVIctoryFolder,
             "minixs" => MiniXsService.Dir,
-            _ => _profiles.FirstOrDefault(p => p.Id == f.RunnerId) is { } p
+            _ => _runnerRegistry.FindProfile(f.RunnerId) is { } p
                 ? InstallFinder.RootOf(RunnerService.ExePath(p)) : ""
         };
         return string.Equals(Path.TrimEndingDirectorySeparator(current), Path.TrimEndingDirectorySeparator(f.Folder),

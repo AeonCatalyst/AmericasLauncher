@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+using AmericasLauncher.Models;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+public partial class MainWindow
+{
+    // Other Runners shares one set of controls across all cards. Read each runner's
+    // installation and process state when drawing the card or handling a click.
+    private sealed record PageRunnerActions(
+        Func<bool> IsInstalled,
+        Func<bool> IsBusy,
+        Func<bool> IsRunning,
+        Func<string> GetExecutablePath,
+        Func<string> GetVersionTag,
+        Func<string, Task<UpdateStatus>> CheckInstalledVersionAsync,
+        Action<bool> ShowStatus,
+        Action Install,
+        RoutedEventHandler CheckForUpdates,
+        RoutedEventHandler Play,
+        Action<RunnerProfile> OpenSettings,
+        RoutedEventHandler? Stop = null,
+        RoutedEventHandler? OpenReleases = null)
+    {
+        public string? ConsoleTip { get; init; }
+        public string? InstallToolTip { get; init; }
+        public Func<bool>? CanUninstall { get; init; }
+    }
+
+    private readonly Dictionary<RunnerId, PageRunnerActions> _pageRunnerActions;
+
+    private PageRunnerActions GetPageRunnerActions(RunnerProfile profile) => _pageRunnerActions[profile.Definition.Id];
+
+    private Dictionary<RunnerId, PageRunnerActions> CreatePageRunnerActions() => new()
+    {
+        [new RunnerId(RunnerRegistry.CnfShortcutId(CnfRunner.Original))] = CnfListActions(CnfRunner.Original),
+        [new RunnerId(RunnerRegistry.CnfShortcutId(CnfRunner.Gimzzy))] = CnfListActions(CnfRunner.Gimzzy),
+        [RunnerId.Darner] = new(
+            IsInstalled: () => DarnerInstalled,
+            IsBusy: () => _darnerBusy,
+            IsRunning: () => _darnerRunning,
+            GetExecutablePath: () => DarnerExe,
+            GetVersionTag: () => _config.DarnerTag,
+            CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestDarnerAsync()).Tag),
+            ShowStatus: ShowDarnerStatus,
+            Install: () => DarnerInstall_Click(this, new RoutedEventArgs()),
+            CheckForUpdates: DarnerCheck_Click,
+            Play: DarnerFramegen_Click,
+            OpenSettings: _ => DarnerGameSettings_Click(this, new RoutedEventArgs()),
+            Stop: DarnerStop_Click,
+            OpenReleases: DarnerReleases_Click)
+        {
+            CanUninstall = () => OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
+        },
+        [RunnerId.FoxHound] = new(
+            IsInstalled: () => FoxHoundInstalled,
+            IsBusy: () => _foxBusy,
+            IsRunning: () => false, // FoxHound owns its window.
+            GetExecutablePath: () => FoxHoundExe,
+            GetVersionTag: () => _config.FoxHoundTag,
+            CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestFoxHoundAsync()).Tag),
+            ShowStatus: _ => RunnerColorLegendText.Text = FoxHoundStatus,
+            Install: () => ShowInstallMenu(FoxHoundInstallMenu),
+            CheckForUpdates: FoxHoundCheck_Click,
+            Play: FoxHoundOpen_Click,
+            OpenSettings: _ => FoxHoundSettings_Click(this, new RoutedEventArgs()),
+            OpenReleases: FoxHoundReleases_Click)
+        {
+            ConsoleTip = "Tip: once you are inside the game, press F1 to open the game's own settings menu (DLSS, frame generation, frame rate cap and more).",
+            InstallToolTip = "Install last downloads the newest stable FoxHound. Install old lets you pick any release, experimental ones included.",
+            CanUninstall = () => !IsPlayerRunnerPath(FoxHoundRoot)
+        },
+        [RunnerId.ReVictory] = new(
+            IsInstalled: () => ReVIctoryInstalled,
+            IsBusy: () => _reviBusy,
+            IsRunning: () => _reviRunning,
+            GetExecutablePath: () => ReVIctoryExe,
+            GetVersionTag: () => _config.ReVIctoryTag,
+            CheckInstalledVersionAsync: async tag => RunnerUpdateCheck.CompareTags(tag, (await GetLatestReVIctoryAsync()).Tag),
+            ShowStatus: _ => RunnerColorLegendText.Text = ReVIctoryStatus,
+            Install: () => ShowInstallMenu(ReVIctoryInstallMenu),
+            CheckForUpdates: ReVIctoryCheck_Click,
+            Play: ReVIctoryPlay_Click,
+            OpenSettings: ShowReVictorySettings,
+            Stop: ReVIctoryStop_Click,
+            OpenReleases: ReVIctoryReleases_Click)
+        {
+            InstallToolTip = "Install last downloads the newest victory.exe. Install old lets you pick any release.",
+            CanUninstall = () => OwnsRunnerExecutable(ReVIctoryExe, _config.LauncherInstalledReVIctoryExe)
+        },
+        [RunnerId.MiniXs] = new(
+            IsInstalled: () => MiniXsService.IsInstalled,
+            IsBusy: () => _mxBusy || _mxRunning,
+            IsRunning: () => false, // MiniXS has no Stop action.
+            GetExecutablePath: () => MiniXsService.Exe,
+            GetVersionTag: () => MiniXsService.LoadState().Tag ?? "",
+            CheckInstalledVersionAsync: CheckMiniXsChannelAsync,
+            ShowStatus: _ => BindMiniXsStatus(),
+            Install: () => MiniXsInstallMenu.IsOpen = true,
+            CheckForUpdates: MiniXsCheck_Click,
+            Play: MiniXsPlay_Click,
+            // MiniXS launches the Game Executable chosen in the launcher settings.
+            OpenSettings: _ => ShowGameSettings())
+    };
+
+    // The CNF panel can still show a different runner. Use the row's runner for
+    // release links and update checks. Only Install, Play and Settings switch panels.
+    private PageRunnerActions CnfListActions(CnfRunner runner) => new(
+        IsInstalled: () => CnfFilesPresentIn(CnfFolderFor(runner)),
+        IsBusy: () => _cnfBusy || _cnfRunning,
+        IsRunning: () => false,
+        GetExecutablePath: () => System.IO.Path.Combine(CnfFolderFor(runner), "bin", runner == CnfRunner.Gimzzy ? "launch.ps1" : "larp.exe"),
+        GetVersionTag: () => CnfInstalledTag(runner),
+        CheckInstalledVersionAsync: _ => CheckCnfCardAsync(runner),
+        ShowStatus: _ => RunnerColorLegendText.Text = CnfDisplayName(runner),
+        Install: () => CnfSelectRunner(runner),
+        CheckForUpdates: async (_, _) => await CheckCnfListRowAsync(runner),
+        Play: (_, _) => CnfSelectRunner(runner),
+        OpenSettings: _ => CnfSelectRunner(runner),
+        OpenReleases: (_, _) => ExternalLink.Open(CnfReleasesUrl(runner)));
+
+    // The main button installs a missing runner. Once installed it starts the runner,
+    // and switches to Stop Game for the two processes we control, Darner and ReVIctory.
+    private void InvokePageRunnerPrimaryAction(RunnerProfile profile)
+    {
+        var actions = GetPageRunnerActions(profile);
+        if (!actions.IsInstalled()) BeginPageRunnerInstall(profile);
+        else if (actions.IsRunning()) actions.Stop?.Invoke(this, new RoutedEventArgs());
+        else actions.Play(this, new RoutedEventArgs());
+    }
+
+    private void BeginPageRunnerInstall(RunnerProfile profile)
+    {
+        // A CNF link only navigates. The destination validates paths before installing.
+        if (profile.Definition.Cnf == null && !RequireGamePaths()) return;
+        // On first install the main button is visible. Later installs use the action
+        // bar. A shortcut can select a card and request installation before WPF has
+        // positioned either button. Wait for layout and recheck the selected card.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (SelectedProfile == profile) GetPageRunnerActions(profile).Install();
+        });
+    }
+
+    private void ShowInstallMenu(Popup menu)
+    {
+        menu.PlacementTarget = InstallButton.IsVisible ? InstallButton : LaunchButton;
+        menu.IsOpen = true;
+    }
+
+    private void OpenPageRunnerSettings(RunnerProfile profile) => GetPageRunnerActions(profile).OpenSettings(profile);
+
+    private void ShowReVictorySettings(RunnerProfile profile)
+    {
+        // ReVIctory keeps its options in the card banner. A request from Home
+        // must reveal the card before the gear menu has a visible anchor.
+        SelectOtherRunner(profile);
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (SelectedProfile == profile && RunnerGearButton.IsVisible) ReVIctoryGearMenu.IsOpen = true;
+        });
+    }
+}

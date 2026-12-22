@@ -5,27 +5,30 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
 /// <summary>
-/// CNF page: Larp More Better (LMB). Its card shows <see cref="LmbPanel"/> in the detail area, the same place as Vodka's
-/// and Larpcity's panels. Other CNF cards give that area back.
+/// Larp More Better (LMB) supplies its own controls in the shared detail area on Launch Game.
+/// Leaving the page keeps the panel alive so returning to it preserves work in progress.
 /// </summary>
 public partial class MainWindow
 {
     private LmbPanel? _lmbPanel;
 
-    private void CnfCardLmb_Click(object sender, RoutedEventArgs e)
+    private void CnfCardLmb_Click(object sender, RoutedEventArgs e) => SelectLmbRunner();
+
+    private void SelectLmbRunner()
     {
+        if (CnfHoldsPage || _lmbPanel?.IsBusy == true) LaunchGameNavButton.IsChecked = true;
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
         if (_cnfChecking || CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (_vodkaOnCnf) SetVodkaOnCnf(false);
         ShowLmbPanel();
     }
 
@@ -34,15 +37,10 @@ public partial class MainWindow
     /// <summary>The card: green when installed, yellow when a newer release exists, dimmed when not installed.</summary>
     private void RefreshLmbCard()
     {
-        if (CnfCardLmbTint != null)
-        {
-            var installed = LmbService.IsInstalled;
-            var installedVersion = LmbService.InstalledVersion();
-            var latest = LmbService.LatestVersion;
-            var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
-            SetCnfBadge(CnfCardLmbTint, CnfCardLmbIcon, installed, hasUpdate);
-        }
-        if (CnfCardLmb != null) CnfCardLmb.Tag = _lmbPanel != null ? "Selected" : null;
+        var installedVersion = LmbService.InstalledVersion();
+        var latest = LmbService.LatestVersion;
+        var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
+        SetCardStatus(RunnerId.Lmb, CnfCardLmb, CnfCardLmbTint, CnfCardLmbIcon, LmbService.IsInstalled, hasUpdate);
         if (!_lmbLatestRequested && LmbService.LatestVersion == null)
         {
             _lmbLatestRequested = true;
@@ -64,15 +62,16 @@ public partial class MainWindow
     private static void LmbBusyNotice() =>
         LocBox.Show("Wait until LMB has finished.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
 
-    /// <summary>Called when another CNF card is opened: gives the detail area back to the normal CNF panel.</summary>
+    /// <summary>
+    /// Release the LMB panel when switching to another Launch Game card. If LMB is still busy,
+    /// return false so the caller leaves its controls and console accessible.
+    /// </summary>
     private bool HideLmbPanel()
     {
         if (_lmbPanel == null) return true;
         if (_lmbPanel.IsBusy) { LmbBusyNotice(); return false; }
         _lmbPanel = null;
         CnfLmbHost.Content = null;
-        UpdateRunnerView();
-        RefreshLmbCard();
         return true;
     }
 
@@ -86,8 +85,7 @@ public partial class MainWindow
         panel.ShortcutRequested += LmbShortcut_Requested;
         _lmbPanel = panel;
         CnfLmbHost.Content = panel;
-        UpdateRunnerView();
-        RefreshLmbCard();
+        OpenLaunchGameCard(RunnerCard.Lmb);
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>

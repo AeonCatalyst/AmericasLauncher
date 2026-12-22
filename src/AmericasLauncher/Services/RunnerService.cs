@@ -19,39 +19,53 @@ public sealed class RunnerService
     public static string VodkaRoot { get; set; } = "";
     public static string DefaultVodkaRoot => VodkaReleaseDir;
 
-    /// <summary>The folder Vodka used before the release install: %LOCALAPPDATA%\larp. Moved into the Vodka folder once.</summary>
+    /// <summary>The first Vodka release install can import cache and data from this older folder.</summary>
     public static string LegacyVodkaRoot => Path.Combine(Paths.DataHome, "larp");
     public static string VodkaRootDirectory => string.IsNullOrWhiteSpace(VodkaRoot) ? DefaultVodkaRoot : VodkaRoot;
 
-    /// <summary>Vodka's mods folder: sources\vodka\target\release\mods, beside vodka.exe (the game loads the mods there;
-    /// LaunchService sets LARP_MODS_DIR to it).</summary>
+    /// <summary>The Mods page and LARP_MODS_DIR both point to the mods folder beside the Vodka release.</summary>
     public static string VodkaModsDirectory => Path.Combine(VodkaReleaseDir, "mods");
 
     /// <summary>Vodka-RDNA keeps its saves, cache and mods in its own folder, as its launcher does (the fork's README).</summary>
     public static string VodkaRdnaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.vglalala.vodka-rdna");
 
-    /// <summary>The root folder of a Vodka family runner: Vodka's chosen folder, or Vodka-RDNA's own.</summary>
-    public static string VodkaRootFor(RunnerProfile? p) => p?.Id switch
+    // A profile with a separate data folder can expose it in the installation menu.
+    // Unknown profiles must never inherit actions that move Vodka's files.
+    internal static string? SeparateDataRoot(RunnerProfile profile)
     {
-        "vodka-rdna" => VodkaRdnaRoot,
-        "kovak" => KovakRoot,
-        _ => VodkaRootDirectory,
-    };
+        var id = profile.Definition.Id;
+        if (id == RunnerId.Vodka) return VodkaRootDirectory;
+        if (id == RunnerId.VodkaRdna) return VodkaRdnaRoot;
+        if (id == RunnerId.Kovak) return KovakRoot;
+        return null;
+    }
+
+    // Vodka-specific dialogs can open before the user selects a card.
+    public static string VodkaRootFor(RunnerProfile? p) =>
+        p == null ? VodkaRootDirectory : SeparateDataRoot(p) ?? VodkaRootDirectory;
 
     /// <summary>Project-Kovak keeps its data, cache and mods in its own folder (KOVAK_DATA_DIR, KOVAK_CACHE_DIR, KOVAK_MODS_DIR).</summary>
     public static string KovakRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "app.kovak");
 
-    /// <summary>The mods folder of a Vodka family runner (LARP_MODS_DIR).</summary>
+    /// <summary>Use legacy saves until the first Vodka release has moved them to the new data folder.</summary>
     internal static string VodkaDataRootFor(RunnerProfile? profile)
     {
         var normal = Path.Combine(VodkaRootFor(profile), "data");
         var legacy = Path.Combine(LegacyVodkaRoot, "data");
-        return (profile == null || profile.Id == "vodka") && string.IsNullOrWhiteSpace(VodkaRoot)
+        return (profile == null || profile.Definition.Id == RunnerId.Vodka) && string.IsNullOrWhiteSpace(VodkaRoot)
             ? VodkaFolderMigration.EffectiveDataRoot(legacy, normal)
             : normal;
     }
 
-    public static string VodkaModsFor(RunnerProfile? p) => p?.Id == "vodka" ? VodkaModsDirectory : Path.Combine(VodkaRootFor(p), "mods");
+    /// <summary>Vodka keeps mods beside the release even when the player moves its cache and data elsewhere.</summary>
+    internal static string? SeparateModsFolder(RunnerProfile profile)
+    {
+        if (profile.Definition.Id == RunnerId.Vodka) return VodkaModsDirectory;
+        return SeparateDataRoot(profile) is { } root ? Path.Combine(root, "mods") : null;
+    }
+
+    public static string VodkaModsFor(RunnerProfile? p) =>
+        (p == null ? null : SeparateModsFolder(p)) ?? Path.Combine(VodkaRootDirectory, "mods");
 
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
@@ -69,8 +83,12 @@ public sealed class RunnerService
     /// The folder the runner runs from ({sourceDir} in launch options): the player's copy, else the installed release
     /// (<see cref="UsesRelease"/>), else the launcher's source folder.
     /// </summary>
-    public static string RunDir(RunnerProfile p) =>
-        p.Id == "victory-bogdy" ? BogdyPackage.Root : LinkedExe(p) is { } exe ? InstallFinder.RootOf(exe) : UsesRelease(p) ? ReleaseDir(p) : SourceDir(p);
+    public static string RunDir(RunnerProfile p)
+    {
+        if (p.Definition.DefaultInstallationMethod == InstallationKind.BogdyPackage) return BogdyPackage.Root;
+        if (LinkedExe(p) is { } exe) return InstallFinder.RootOf(exe);
+        return UsesRelease(p) ? ReleaseDir(p) : SourceDir(p);
+    }
 
     private static bool RefuseLinked(RunnerProfile p, Action<string> log)
     {
@@ -82,10 +100,12 @@ public sealed class RunnerService
 
     /// <summary>The runner's exe: the player's copy, else the installed release's when that is in use
     /// (<see cref="UsesRelease"/>), else the built one (<see cref="SourceExePath"/> returns the player's copy first).</summary>
-    public static string ExePath(RunnerProfile p) =>
-        p.Id == "victory-bogdy" ? BogdyPackage.ExePath
-        : UsesRelease(p) ? Path.Combine(ReleaseDir(p), ReadRelease(p)!.Exe)
-        : VodkaFolderExe(p) ?? SourceExePath(p);
+    public static string ExePath(RunnerProfile p)
+    {
+        if (p.Definition.DefaultInstallationMethod == InstallationKind.BogdyPackage) return BogdyPackage.ExePath;
+        return GetActiveRelease(p) is { } release ? Path.Combine(ReleaseDir(p), release.Exe)
+            : VodkaFolderExe(p) ?? SourceExePath(p);
+    }
 
     /// <summary>
     /// Vodka's release folder holds a vodka.exe with no release record (unpacked by hand, or the record is gone): that
@@ -191,10 +211,12 @@ public sealed class RunnerService
 
     public bool IsInstalled(RunnerProfile p) => File.Exists(ExePath(p));
 
-    // ---- Installed from a GitHub release (Custom Runners) ----------------------------------------------------------
+    // ---- Installed from a GitHub release (Vodka and Custom Runners) ----------------------------------------------------------
 
-    /// <summary>Where a runner's release is unpacked: beside the source folder, under "releases".</summary>
-    public static string ReleaseDir(RunnerProfile p) => p.Id == "vodka" ? VodkaReleaseDir : Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
+    /// <summary>Vodka has its own data folder. Each custom slot has a separate directory under releases.</summary>
+    public static string ReleaseDir(RunnerProfile p) => p.Definition.Id == RunnerId.Vodka
+        ? VodkaReleaseDir
+        : Path.Combine(EffectiveRunnersRoot, "releases", p.Id);
 
     /// <summary>Where Vodka's runner folder was moved to (Move runner folder). Empty: the default folder below.</summary>
     public static string VodkaInstallDir { get; set; } = "";
@@ -259,8 +281,14 @@ public sealed class RunnerService
         });
 
     /// <summary>True when Launch Game starts the installed release (not a build from source).</summary>
-    public static bool UsesRelease(RunnerProfile p) =>
-        LinkedExe(p) == null && ReadRelease(p) is { Active: true } r && File.Exists(Path.Combine(ReleaseDir(p), r.Exe));
+    public static bool UsesRelease(RunnerProfile p) => GetActiveRelease(p) != null;
+
+    internal static ReleaseState? GetActiveRelease(RunnerProfile p)
+    {
+        if (!p.Definition.Offers(InstallationKind.GitHubRelease) || LinkedExe(p) != null) return null;
+        if (ReadRelease(p) is not { Active: true } release) return null;
+        return File.Exists(Path.Combine(ReleaseDir(p), release.Exe)) ? release : null;
+    }
 
     /// <summary>
     /// Downloads a release file and installs it into <see cref="ReleaseDir"/>: a zip is unpacked (one wrapping folder
@@ -268,33 +296,43 @@ public sealed class RunnerService
     /// (its cache, data, logs ...) are kept. Afterwards Launch Game starts this release. Nothing is built.
     /// Returns true when the runner is ready to launch.
     /// </summary>
-    internal async Task<bool> InstallReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
+    internal async Task<bool> InstallReleaseAsync(RunnerProfile profile, GitHubReleases.Release release,
         System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default,
         SharedSaves.PrivateMutation? vodkaLease = null)
     {
-        if (RefuseLinked(p, log)) return false;
+        if (RefuseLinked(profile, log)) return false;
         if (release.Usable is not { } asset)
         {
             log($"[!!] Release {release.Tag} has no Windows zip or exe to install.");
             return false;
         }
 
-        var root = ReleaseDir(p);
-        if (p.Id == "vodka")
-            VodkaReleaseSwap.Recover(root, vodkaLease ?? throw new IOException("Vodka installation requires the save lease."));
-        Directory.CreateDirectory(Path.GetDirectoryName(root)!);
-        var zip = asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
-        // Downloaded beside the release folder (same drive), so a large zip does not fill the system drive's temp folder.
-        var download = p.Id == "vodka"
-            ? root + ".download." + Guid.NewGuid().ToString("N")
-            : Path.Combine(Path.GetDirectoryName(root)!, $"{p.Id}-download{(zip ? ".zip" : ".exe")}");
-        var size = asset.Size > 0 ? " (" + FormatBytes(asset.Size) + ")" : "";
-        var old = ReadRelease(p);   // null: nothing of this repository is in the folder, so nothing of it is kept
-        log($"=== Downloading release {release.Tag}: {asset.Name}{size} ===");
+        var isZip = asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+        // Only a custom slot has a disposable release directory. Vodka keeps player
+        // data next to the executable and must go through the ZIP merge below.
+        if (!isZip && !profile.IsCustom)
+        {
+            log("[!!] Expected a Windows zip for this runner.");
+            return false;
+        }
+        var releaseDir = ReleaseDir(profile);
+        var isVodka = profile.Definition.Id == RunnerId.Vodka;
+        if (isVodka)
+            VodkaReleaseSwap.Recover(releaseDir, vodkaLease ?? throw new IOException("Vodka installation requires the save lease."));
+
+        // The entire release directory can be swapped. Download beside it on the same drive.
+        var parent = Path.GetDirectoryName(releaseDir)!;
+        Directory.CreateDirectory(parent);
+        var downloadPath = isVodka
+            ? releaseDir + ".download." + Guid.NewGuid().ToString("N")
+            : Path.Combine(parent, $"{profile.Id}-download{(isZip ? ".zip" : ".exe")}");
+        var sizeLabel = asset.Size > 0 ? " (" + FormatBytes(asset.Size) + ")" : "";
+        var previousRelease = ReadRelease(profile);
+        log($"=== Downloading release {release.Tag}: {asset.Name}{sizeLabel} ===");
         try
         {
             var lastStep = -1;
-            await ReleaseDownload.DownloadAsync(http, asset.Url, download, (read, total) =>
+            await ReleaseDownload.DownloadAsync(http, asset.Url, downloadPath, (read, total) =>
             {
                 if (total is not > 0) return;
                 var step = (int)(read * 10 / total.Value);   // a line every 10 %
@@ -302,56 +340,59 @@ public sealed class RunnerService
                 lastStep = step;
                 log($"    {step * 10} %  ({FormatBytes(read)} of {FormatBytes(total.Value)})");
             }, ct);
-            await DownloadCheck.EnsureFileAsync(http, asset.Url, download, ct);
+            await DownloadCheck.EnsureFileAsync(http, asset.Url, downloadPath, ct);
 
-            string exe = asset.Name;
-            if (p.Id == "vodka")
+            var exeName = asset.Name;
+            if (isVodka)
             {
-                await Task.Run(() => VodkaReleaseSwap.Install(download, zip, asset.Name, root, vodkaLease!, stage =>
+                // Commit the marker with the staged files so recovery sees a complete release.
+                await Task.Run(() => VodkaReleaseSwap.Install(downloadPath, isZip, asset.Name, releaseDir, vodkaLease!, stage =>
                 {
-                    exe = zip ? FindReleaseExe(p, stage)
-                        ?? throw new InvalidOperationException("The release ZIP has no Vodka executable.") : asset.Name;
-                    WriteRelease(stage, new ReleaseState(release.Tag, exe, asset.Name, release.Prerelease, true, p.GitUrl));
+                    exeName = FindReleaseExe(profile, stage)
+                        ?? throw new InvalidOperationException("The release ZIP has no Vodka executable.");
+                    WriteRelease(stage, new ReleaseState(release.Tag, exeName, asset.Name, release.Prerelease, true, profile.GitUrl));
                     return ReleaseStateFile;
                 }), ct);
             }
-            else if (zip)
+            else if (isZip)
             {
                 log("Unpacking...");
-                // A zip that holds only one folder (Larp\...) is unpacked one level down.
-                await Task.Run(() => ReleaseDownload.UnpackInto(download, root,
+                // Carry files over only when the custom slot still points to the same repository.
+                static bool KeepFile(string name) =>
+                    !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
+                    && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+
+                // Skip a single wrapper folder such as Larp\ at the top of the archive.
+                await Task.Run(() => ReleaseDownload.UnpackInto(downloadPath, releaseDir,
                     dir => !(Directory.GetFileSystemEntries(dir) is [var only] && Directory.Exists(only)),
                     "The zip is empty.",
-                    // The player's files are carried over; programs come only from the new release.
-                    keepFromOld: old == null ? null : name => !string.Equals(name, ReleaseStateFile, StringComparison.OrdinalIgnoreCase)
-                                                              && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)), ct);
-                exe = FindReleaseExe(p, root)
+                    keepFromOld: previousRelease == null ? null : KeepFile), ct);
+                exeName = FindReleaseExe(profile, releaseDir)
                       ?? throw new InvalidOperationException("the release zip has no .exe in it.");
             }
             else
             {
-                if (old == null && Directory.Exists(root)) DeleteDirectorySafe(root);   // another repository's files
-                Directory.CreateDirectory(root);
-                var target = Path.Combine(root, asset.Name);
-                if (File.Exists(target)) File.Delete(target);
-                File.Move(download, target);
+                if (previousRelease == null && Directory.Exists(releaseDir)) DeleteDirectorySafe(releaseDir);   // another repository's files
+                Directory.CreateDirectory(releaseDir);
+                var targetPath = Path.Combine(releaseDir, asset.Name);
+                if (File.Exists(targetPath)) File.Delete(targetPath);
+                File.Move(downloadPath, targetPath);
                 // An exe from an older release under another name would be started by nothing: remove it.
-                if (old != null && !string.Equals(old.Exe, asset.Name, StringComparison.OrdinalIgnoreCase)
-                    && File.Exists(Path.Combine(root, old.Exe)))
-                    File.Delete(Path.Combine(root, old.Exe));
-                exe = asset.Name;
+                if (previousRelease != null && !string.Equals(previousRelease.Exe, asset.Name, StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(Path.Combine(releaseDir, previousRelease.Exe)))
+                    File.Delete(Path.Combine(releaseDir, previousRelease.Exe));
             }
 
-            if (p.Id != "vodka")
-                WriteRelease(p, new ReleaseState(release.Tag, exe, asset.Name, release.Prerelease, Active: true, p.GitUrl));
+            if (!isVodka)
+                WriteRelease(profile, new ReleaseState(release.Tag, exeName, asset.Name, release.Prerelease, Active: true, profile.GitUrl));
             if (AgilityService.Needed)
             {
-                if (AgilityService.HasExports(ExePath(p))) await AgilityService.EnsureRuntimeAsync(ExePath(p), log, ct);
+                if (AgilityService.HasExports(ExePath(profile))) await AgilityService.EnsureRuntimeAsync(ExePath(profile), log, ct);
                 else log("[!!] Windows 10: this release's exe has no D3D12 Agility SDK exports; it may fail with " +
                          "\"the device supports SM 0x65 only\".");
             }
-            log($"[ok] Installed release {release.Tag} in {root}.");
-            log($"     Launch Game starts {exe}. Nothing was built.");
+            log($"[ok] Installed release {release.Tag} in {releaseDir}.");
+            log($"     Launch Game starts {exeName}. Nothing was built.");
             return true;
         }
         catch (OperationCanceledException) { throw; }
@@ -362,7 +403,7 @@ public sealed class RunnerService
         }
         finally
         {
-            try { if (File.Exists(download)) File.Delete(download); } catch (IOException) { }
+            try { if (File.Exists(downloadPath)) File.Delete(downloadPath); } catch (IOException) { }
         }
     }
 
@@ -384,27 +425,24 @@ public sealed class RunnerService
         return Path.GetRelativePath(root, pick.FullName);
     }
 
+    internal static GitHubReleases.Release? FindLatestStableVodkaRelease(IEnumerable<GitHubReleases.Release> releases) =>
+        releases.FirstOrDefault(release => !release.Prerelease &&
+            release.Usable?.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) == true);
+
     /// <summary>
-    /// Compares the installed release with the latest one. A pre-release that is installed is compared with the newest
-    /// release of any kind; a stable one with the newest stable release.
+    /// Vodka follows stable Windows ZIPs. A custom runner follows its repository's releases,
+    /// including pre-releases when the user has selected one.
     /// </summary>
     public static async Task<UpdateStatus> CheckReleaseAsync(RunnerProfile p, CancellationToken ct = default)
     {
-        if (ReadRelease(p) is not { } installed) return UpdateStatus.NotInstalled;
+        if (GetActiveRelease(p) is not { } installed) return UpdateStatus.NotInstalled;
+        if (p.Definition.Id == RunnerId.Vodka && installed.Prerelease) return UpdateStatus.NotChecked;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(20));
         var releases = await GitHubReleases.ListAsync(p.GitUrl, cts.Token);
-        // Vodka: only the newest stable release is checked, and a pre-release installed is not compared with it.
-        if (p.Id == "vodka")
-        {
-            if (installed.Prerelease) return UpdateStatus.NotChecked;
-            var stable = releases.FirstOrDefault(r => !r.Prerelease && r.Usable != null);
-            if (stable == null) return UpdateStatus.Unknown;
-            return string.Equals(stable.Tag, installed.Tag, StringComparison.OrdinalIgnoreCase)
-                ? UpdateStatus.UpToDate
-                : UpdateStatus.UpdateAvailable;
-        }
-        var latest = GitHubReleases.Latest(releases, installed.Prerelease);
+        var latest = p.Definition.Id == RunnerId.Vodka
+            ? FindLatestStableVodkaRelease(releases)
+            : GitHubReleases.Latest(releases, installed.Prerelease);
         if (latest == null) return UpdateStatus.Unknown;
         return string.Equals(latest.Tag, installed.Tag, StringComparison.OrdinalIgnoreCase)
             ? UpdateStatus.UpToDate
@@ -485,27 +523,54 @@ public sealed class RunnerService
     public Task<string> GetInstalledVersionAsync(RunnerProfile p, CancellationToken ct = default) =>
         GetSourceVersionAsync(p, ct);
 
-    /// <summary>Compares the installed revision with the remote default branch (needs internet).</summary>
+    // A custom slot can hold a source checkout and a GitHub release at the same time.
+    // Update follows the active copy. Installing a release marks it active in .al-release.txt.
+    // Only a successful build switches Play back to source. Downloading source for review
+    // leaves the installed release active.
+    internal static InstallationKind InstallationMethodForUpdate(RunnerProfile profile)
+    {
+        var definition = profile.Definition;
+        return definition.InstallationMethods.Count > 1 && UsesRelease(profile)
+            ? InstallationKind.GitHubRelease
+            : definition.DefaultInstallationMethod;
+    }
+
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
         if (LinkedExe(p) != null) return IsInstalled(p) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
-        // VIctory - Bogdy is a downloaded package, not a git source: compare its installed tag with the newest release.
-        if (p.Id == "victory-bogdy") return await BogdyUpdateStatusAsync(ct);
-        // Vodka installed from a release is checked against the releases, not the source channel.
-        if (IsChannelRunner(p) && !(p.Id == "vodka" && UsesRelease(p)))
+        var method = sourceOnly ? p.Definition.DefaultInstallationMethod : InstallationMethodForUpdate(p);
+        try
         {
-            try { return await CheckVodkaAsync(p, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
+            switch (method)
+            {
+                case InstallationKind.ChannelSource:
+                    return await CheckSourceChannelAsync(p, ct);
+                case InstallationKind.GitHubRelease:
+                    return await CheckReleaseAsync(p, ct);
+                case InstallationKind.BogdyPackage:
+                    return await CheckBogdyPackageAsync(ct);
+                case InstallationKind.GitSource:
+                    return await CheckGitSourceAsync(p, sourceOnly, ct);
+                default:
+                    return UpdateStatus.NotChecked;
+            }
         }
+        // An HTTP timeout leaves the version unknown. Only caller cancellation should stop a health refresh.
+        catch (Exception) when (!ct.IsCancellationRequested) { return UpdateStatus.Unknown; }
+    }
 
-        // Installed from a release: compared with the latest release, not with the source.
-        if (!sourceOnly && UsesRelease(p))
-        {
-            try { return await CheckReleaseAsync(p, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
-        }
+    private static async Task<UpdateStatus> CheckBogdyPackageAsync(CancellationToken ct)
+    {
+        if (!File.Exists(BogdyPackage.ExePath)) return UpdateStatus.NotInstalled;
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(TimeSpan.FromSeconds(20));
+        var latest = (await BogdyPackage.ListAsync(cts.Token)).FirstOrDefault();
+        return RunnerUpdateCheck.CompareTags(BogdyPackage.InstalledTag, latest?.Tag);
+    }
 
-        // sourceOnly: runners without a built exe (Darner page) count as installed when the git clone exists.
+    private async Task<UpdateStatus> CheckGitSourceAsync(RunnerProfile p, bool sourceOnly, CancellationToken ct)
+    {
+        // A source-only check can run before the first successful build.
         if (sourceOnly ? !HasSource(p) : !IsInstalled(p)) return UpdateStatus.NotInstalled;
         if (await CustomSourceProblemAsync(p, ct) != null) return UpdateStatus.NotInstalled;
         try
@@ -540,37 +605,20 @@ public sealed class RunnerService
         }
     }
 
-    /// <summary>
-    /// VIctory - Bogdy's update status: its installed tag (installed-version.txt) against the newest release. The git
-    /// source under sources\victory-bogdy is not used, so a leftover clone from an older build cannot show an update.
-    /// </summary>
-    private static async Task<UpdateStatus> BogdyUpdateStatusAsync(CancellationToken ct)
-    {
-        if (!File.Exists(BogdyPackage.ExePath)) return UpdateStatus.NotInstalled;
-        try
-        {
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(TimeSpan.FromSeconds(20));
-            var releases = await BogdyPackage.ListAsync(cts.Token);
-            return RunnerUpdateCheck.CompareTags(BogdyPackage.InstalledTag, releases.FirstOrDefault()?.Tag);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
-    }
-
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
         if (LinkedExe(p) != null) return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
-        if (p.Id == "victory-bogdy")
+        if (!InstallationMethodForUpdate(p).RequiresBuild())
         {
-            if (!File.Exists(BogdyPackage.ExePath)) return RunnerHealthState.NotInstalled;
-            return await BogdyUpdateStatusAsync(ct) switch
+            if (!IsInstalled(p)) return RunnerHealthState.NotInstalled;
+            return await CheckForUpdateAsync(p, ct) switch
             {
                 UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
                 UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
                 _ => RunnerHealthState.Installed
             };
         }
-        if (!UsesRelease(p) && await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
+        if (await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -594,18 +642,9 @@ public sealed class RunnerService
             if (!IsInstalled(p))
                 return RunnerHealthState.NotInstalled;
 
-            if (UsesRelease(p))
+            if (p.UsesSourceChannels)
             {
-                var releaseStatus = await CheckReleaseAsync(p, cts.Token);
-                return releaseStatus == UpdateStatus.UpdateAvailable
-                    ? RunnerHealthState.UpdateAvailable
-                    : RunnerHealthState.UpToDate;
-            }
-
-            if (IsChannelRunner(p))
-            {
-                var vodkaStatus = await CheckVodkaAsync(p, cts.Token);
-                return vodkaStatus switch
+                return await CheckSourceChannelAsync(p, cts.Token) switch
                 {
                     UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
                     UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
@@ -632,7 +671,7 @@ public sealed class RunnerService
     }
 
     /// <summary>Only the Stable channel follows GitHub's latest release.</summary>
-    private async Task<UpdateStatus> CheckVodkaAsync(RunnerProfile p, CancellationToken ct)
+    private async Task<UpdateStatus> CheckSourceChannelAsync(RunnerProfile p, CancellationToken ct)
     {
         if (!HasSource(p)) return IsInstalled(p) ? UpdateStatus.Unknown : UpdateStatus.NotInstalled;
         var state = VodkaSource.ReadState(SourceDir(p));
@@ -647,8 +686,9 @@ public sealed class RunnerService
     }
 
     /// <summary>
-    /// Vodka: installs or updates the source on the Stable (commit of the latest release) or Experimental
-    /// (main) channel. Nothing is built. Returns true when the source is there and on the chosen commit.
+    /// Prepare a Vodka-RDNA or Project-Kovak checkout for a separate build. Stable follows
+    /// the latest release tag, Experimental follows the branch, and Select Version pins a tag.
+    /// Return true once the requested source is on disk.
     /// </summary>
     public async Task<bool> UpdateVodkaSourceAsync(
         RunnerProfile p, string channel, Action<string> log, CancellationToken ct = default, string? version = null)
@@ -738,9 +778,6 @@ public sealed class RunnerService
         return true;
     }
 
-    /// <summary>Runners that use the Stable / Experimental source channels (Vodka and VIctory-Bogdy).</summary>
-    public static bool IsChannelRunner(RunnerProfile? p) => p?.Id is "vodka" or "vodka-rdna" or "kovak";
-
     /// <summary>
     /// True for the lines git prints when the server answered that the repository does not exist (or, for a deleted or
     /// private one, asked for a sign-in that the launcher never gives).
@@ -751,7 +788,8 @@ public sealed class RunnerService
         || line.Contains("could not read Username", StringComparison.OrdinalIgnoreCase)
         || line.Contains("does not appear to be a git repository", StringComparison.OrdinalIgnoreCase);
 
-    public static bool HasSource(RunnerProfile p) => p.Id != "victory-bogdy" && Directory.Exists(Path.Combine(SourceDir(p), ".git"));
+    public static bool HasSource(RunnerProfile p) =>
+        p.Definition.DefaultInstallationMethod != InstallationKind.BogdyPackage && Directory.Exists(Path.Combine(SourceDir(p), ".git"));
 
     // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
@@ -839,7 +877,7 @@ public sealed class RunnerService
             log("[!!] Could not update the source. Check the Git output and any staged changes in " + dir);
             return false;
         }
-        if (IsChannelRunner(p))
+        if (p.Supports(RunnerCapability.VodkaBuildTools))
         {
             try { await VodkaShaderFix.UndoForUpdateAsync(dir, target, log, ct); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1015,6 +1053,26 @@ public sealed class RunnerService
         return true;
     }
 
+    // For ordinary Git profiles, both New Setup and Review Before Build prepare a checkout
+    // first. Fetching again could change the code the player just reviewed. Channel profiles
+    // always build the commit selected by the channel menu, setup wizard or shortcut.
+    internal async Task<bool> BuildSourceAsync(RunnerProfile profile, AppConfig config, Action<string> log, bool useExistingSource)
+    {
+        switch (profile.Definition.DefaultInstallationMethod)
+        {
+            case InstallationKind.GitSource:
+                return useExistingSource
+                    ? await BuildAsync(profile, config, log)
+                    : await InstallOrUpdateAsync(profile, config, log);
+            case InstallationKind.ChannelSource:
+                if (!await BuildAsync(profile, config, log)) return false;
+                VodkaSource.MarkBuilt(SourceDir(profile));
+                return true;
+            default:
+                return false;
+        }
+    }
+
     /// <summary>
     /// "Install / Update" (Review Before Build off): downloads or updates the source, then builds it.
     /// Returns true when the runner is built and ready to launch.
@@ -1049,7 +1107,7 @@ public sealed class RunnerService
         VodkaToolset? vodkaTools = null;
         foreach (var dependency in p.Dependencies)
         {
-            if (p.Id is "vodka" or "vodka-rdna" or "kovak" && dependency.Check == "vsbuildtools")
+            if (p.Supports(RunnerCapability.VodkaBuildTools) && dependency.Check == "vsbuildtools")
             {
                 // An old C++ workload is installed, but it cannot compile libdeflate. Do not silently modify it.
                 if (!await _dependencies.IsInstalledAsync(dependency, ct)
@@ -1109,14 +1167,15 @@ public sealed class RunnerService
         var buildScript = Path.Combine(Path.GetTempPath(), "AmericasLauncher-build.cmd");
         // Vodka and VIctory-Bogdy both compile the same replacement HLSL shaders, which name a variable 'matrix'
         // (a reserved word in HLSL) and need a dxc that accepts -HV 2021.
-        var isVodka = IsChannelRunner(p);
+        var useVodkaTools = p.Supports(RunnerCapability.VodkaBuildTools);
         // Vodka's build reads the shaders once, so the rename is undone when the build ends, however it ends.
         // VIctory-Bogdy's own scripts may read them again later: there it stays until the next Update Source.
-        using var shaderEdits = p.Id == "vodka" ? VodkaShaderFix.ApplyForBuild(dir, log) : null;
-        if (p.Id == "victory-bogdy") VodkaShaderFix.Apply(dir, log);
+        using var shaderEdits = p.Definition.Id == RunnerId.Vodka ? VodkaShaderFix.ApplyForBuild(dir, log) : null;
+        var isBogdyBuild = p.Definition.Id == RunnerId.Bogdy;
+        if (isBogdyBuild) VodkaShaderFix.Apply(dir, log);
         // Vodka's shader build needs a dxc that accepts -HV 2021. Name one for the build (unless DXC is already set).
         string? dxcLine = null;
-        if (isVodka && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DXC")))
+        if (useVodkaTools && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DXC")))
         {
             var dxc = await DxcService.FindCompatibleAsync(log, ct);
             // Always named, also when it is "dxc" from PATH: build.rs would otherwise pick the newest Windows Kits dxc,
@@ -1138,7 +1197,7 @@ public sealed class RunnerService
             lines.Add("if defined CARGO_HOME set \"AL_CARGO_BIN=%CARGO_HOME%\\bin\"");
             lines.Add("if exist \"%AL_CARGO_BIN%\\rustup.exe\" set \"PATH=%AL_CARGO_BIN%;%PATH%\"");
             // libmimalloc-sys writes a UTF-8 #include with an absolute Cargo registry path and no BOM.
-            if (isVodka) lines.Add("set \"CL=%CL% /source-charset:utf-8\"");
+            if (useVodkaTools) lines.Add("set \"CL=%CL% /source-charset:utf-8\"");
             // vcvars64.bat can leave a non-zero ERRORLEVEL behind. A command such as "set" does not reset it, so the
             // script would report that old error as a failed build. "ver" sets ERRORLEVEL back to 0 first.
             lines.Add("ver >NUL");
@@ -1149,7 +1208,7 @@ public sealed class RunnerService
             var duplicateSymbols = false;
             void BuildLog(string line)
             {
-                if (p.Id == "victory-bogdy" && BogdyBuild.OutputDirectory(line) is { } output)
+                if (isBogdyBuild && BogdyBuild.OutputDirectory(line) is { } output)
                     bogdyOutput = output;
                 if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
                     duplicateSymbols = true;
@@ -1177,7 +1236,7 @@ public sealed class RunnerService
             }
         }
 
-        if (p.Id == "victory-bogdy")
+        if (isBogdyBuild)
         {
             if (BogdyBuild.RelativeExe(dir, bogdyOutput) is not { } relative)
             {
@@ -1227,12 +1286,12 @@ public sealed class RunnerService
         RunnerProfile p, bool alreadyBuilt, Action<string> log, CancellationToken ct)
     {
         var source = SourceDir(p);
-        if (p.Id == "vodka-rdna")
+        if (p.Definition.Id == RunnerId.VodkaRdna)
         {
             var output = Path.GetDirectoryName(SourceExePath(p))!;
             return await VodkaShaderPack.InstallRdnaAsync(source, output, log, ct);
         }
-        if (p.Id == "vodka")
+        if (p.Definition.Id == RunnerId.Vodka)
         {
             var pack = Path.Combine(source, "target", "shader-replace");
             if (alreadyBuilt && !Directory.Exists(pack)) return true;

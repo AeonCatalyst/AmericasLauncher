@@ -38,6 +38,70 @@ try
     var next = Repo("new runner");
     RunnerService.CustomRunnersRoot = root.CreateSubdirectory("launcher").FullName;
     var runners = new RunnerService();
+
+    // Simulate the release marker independently of network access. The source checkout
+    // remains available, but a release from the previous repository must never win.
+    var slot = new RunnerProfile { Id = "custom", GitUrl = old };
+    var releaseDir = Directory.CreateDirectory(RunnerService.ReleaseDir(slot)).FullName;
+    var releaseExe = Path.Combine(releaseDir, "runner.exe");
+    var releaseMarker = Path.Combine(releaseDir, ".al-release.txt");
+    File.WriteAllText(releaseExe, "fixture");
+    File.WriteAllText(releaseMarker, $"exe=runner.exe\nurl={old}\nactive=1");
+    Check(RunnerService.InstallationMethodForUpdate(slot) == InstallationKind.GitHubRelease &&
+        RunnerService.ExePath(slot) == releaseExe, "Update and Play disagree on the active release.");
+    RunnerService.Linked[slot.Id] = releaseExe;
+    Check(!RunnerService.UsesRelease(slot) && await runners.CheckForUpdateAsync(slot) == UpdateStatus.NotChecked,
+        "An external executable was treated as a managed release.");
+    RunnerService.Linked.Remove(slot.Id);
+
+    slot.GitUrl = next;
+    Check(RunnerService.InstallationMethodForUpdate(slot) == InstallationKind.GitSource, "Reused an old repository's release.");
+    slot.GitUrl = old;
+    File.AppendAllText(releaseMarker, "\nactive=0");
+    Check(RunnerService.InstallationMethodForUpdate(slot) == InstallationKind.GitSource, "A later build did not take precedence.");
+    File.AppendAllText(releaseMarker, "\nactive=1");
+    File.Delete(releaseExe);
+    Check(RunnerService.InstallationMethodForUpdate(slot) == InstallationKind.GitSource, "Missing release executable was treated as active.");
+    File.Delete(releaseMarker);
+
+    RunnerService.VodkaInstallDir = root.CreateSubdirectory("vodka-release").FullName;
+    var vodka = new RunnerProfile { Id = "vodka" };
+    Check(RunnerService.SeparateDataRoot(slot) == null && RunnerService.SeparateModsFolder(slot) == null,
+        "A custom slot inherited Vodka's data folders.");
+    RunnerService.VodkaRoot = root.CreateSubdirectory("player-data").FullName;
+    Check(RunnerService.SeparateDataRoot(vodka) == RunnerService.VodkaRoot &&
+        RunnerService.SeparateModsFolder(vodka) == Path.Combine(RunnerService.VodkaInstallDir, "mods"),
+        "Moving Vodka's saves also moved its mods.");
+    RunnerService.VodkaRoot = "";
+    Check(await runners.CheckForUpdateAsync(vodka) == UpdateStatus.NotInstalled, "Queried a source for uninstalled Vodka.");
+    var zip = new GitHubReleases.Asset("windows.ZIP", "https://example.invalid/windows.zip", 1);
+    var standalone = new GitHubReleases.Release("v2", false, new("runner.exe", "https://example.invalid/runner.exe", 1));
+    GitHubReleases.Release[] releases = [new("v3", true, zip), standalone, new("v1", false, zip)];
+    Check(RunnerService.FindLatestStableVodkaRelease(releases)?.Tag == "v1" && GitHubReleases.Latest(releases) == standalone,
+        "Vodka and custom slots require different release filters.");
+    var playerFile = Path.Combine(RunnerService.VodkaInstallDir, "player-data.txt");
+    File.WriteAllText(playerFile, "fixture");
+    using (var http = new System.Net.Http.HttpClient())
+    {
+        var messages = new List<string>();
+        Check(!await runners.InstallReleaseAsync(vodka, standalone, http, messages.Add) &&
+            messages.Any(line => line.Contains("Windows zip")) && File.Exists(playerFile),
+            "Vodka accepted a standalone exe in the player data folder.");
+    }
+    File.WriteAllText(Path.Combine(RunnerService.VodkaInstallDir, "vodka.exe"), "fixture");
+    File.WriteAllLines(Path.Combine(RunnerService.VodkaInstallDir, ".al-release.txt"),
+        ["tag=v3", "exe=vodka.exe", "prerelease=1", "active=1"]);
+    Check(await runners.CheckForUpdateAsync(vodka) == UpdateStatus.NotChecked,
+        "An explicitly selected Vodka pre-release must not be compared with the stable channel.");
+
+    foreach (var id in new[] { "vodka", "victory-bogdy", "darner" })
+    {
+        var p = new RunnerProfile { Id = id };
+        var messages = new List<string>();
+        Check(!await runners.BuildSourceAsync(p, new AppConfig(), messages.Add, useExistingSource: false)
+            && messages.Count == 0 && !Directory.Exists(RunnerService.SourceDir(p)),
+            "A release-only runner attempted a source installation: " + id);
+    }
     var log = new ConcurrentQueue<string>();
     foreach (var id in new[] { "custom", "custom2", "custom3" })
     {

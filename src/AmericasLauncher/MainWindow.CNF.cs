@@ -11,9 +11,9 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// CNF (git.gtahub.st/recklessfish/CNF-Larp), a sub-page of Launch after ReVIctory. Install downloads larp.zip from a
-/// release, extracts it into %LOCALAPPDATA%\CNF-Larp and then runs configure.cmd in the log.
-/// Play Series S / Play Series X run series-s.cmd / series-x.cmd in that folder, and their output shows in the log.
+/// Launch Game groups Original CNF, Larpcity, Larp-AMD and Gimzzy in one panel. Each version
+/// has its own installation folder, release tag and console history. After extraction the launcher
+/// runs bin\configure.ps1 when present. Play starts series-s.cmd or series-x.cmd, or play.cmd for Gimzzy.
 /// </summary>
 public partial class MainWindow
 {
@@ -44,14 +44,29 @@ public partial class MainWindow
     private const string CnfPage = CnfSite + "/" + CnfRepo + "/";
     private const string CnfZipName = "larp.zip";
 
+    private static string CnfRepositoryUrl(CnfRunner runner) => runner switch
+    {
+        CnfRunner.Original => CnfPage,
+        CnfRunner.Community => CommunityPage,
+        CnfRunner.Amd => AmdPage,
+        CnfRunner.Gimzzy => GimzzyPage,
+        _ => throw new ArgumentOutOfRangeException(nameof(runner))
+    };
+
+    internal static string CnfReleasesUrl(CnfRunner runner) =>
+        CnfRepositoryUrl(runner).TrimEnd('/') + "/releases";
+
     private bool _cnfBusy;
     private bool _cnfKeptFiles;   // the player declined to have their own folder overwritten
     private bool _cnfRunning;
     /// <summary>The version whose game is running; null while no game runs (also while configure runs).</summary>
     private CnfRunner? _cnfPlaying;
 
-    /// <summary>Installing and configuring read the shown version, so it must stay shown. A running game does not: the
-    /// other versions can be looked at, only Play is locked.</summary>
+    /// <summary>
+    /// A check, install or configure step reads the folder and tag through CnfActive. Switching CNF
+    /// versions mid-operation could send the next step to a different folder. Users can still visit Home.
+    /// Once a game starts, _cnfPlaying identifies its version and other cards can be browsed again.
+    /// </summary>
     private bool CnfHoldsPage => _cnfBusy || (_cnfRunning && _cnfPlaying == null);
     private bool _cnfConfiguring;
     private bool _cnfRecoveryRequired;
@@ -71,7 +86,7 @@ public partial class MainWindow
     private static string CnfDefaultFolder =>
         Path.Combine(Paths.DataHome, "CNF-Larp");
 
-    private static string CnfFolderPath => CnfFolderFor(CnfActive);
+    private string CnfFolderPath => CnfFolderFor(CnfActive);
 
     /// <summary>The folder of the given CNF version (its override, else its default folder).</summary>
     private static string CnfFolderFor(CnfRunner runner) => runner switch
@@ -81,9 +96,6 @@ public partial class MainWindow
         CnfRunner.Gimzzy => CnfGimzzyFolder,
         _ => string.IsNullOrWhiteSpace(CnfFolderOverride) ? CnfDefaultFolder : CnfFolderOverride,
     };
-
-    /// <summary>Which runner the CNF page shows: the original CNF, the Community CNF-Larp or the Larp-AMD.</summary>
-    internal enum CnfRunner { Original, Community, Amd, Gimzzy }
 
     /// <summary>Canonical display name for a CNF runner (used by Discord RPC, Quick Play and storage views).</summary>
     internal static string CnfDisplayName(CnfRunner runner) => runner switch
@@ -96,9 +108,11 @@ public partial class MainWindow
     };
 
     /// <summary>True for the community runners (their own folder, releases and settings path).</summary>
-    private static bool CnfIsCommunity => CnfActive != CnfRunner.Original;
+    private bool CnfIsCommunity => CnfActive != CnfRunner.Original;
 
-    private static CnfRunner CnfActive = CnfRunner.Original;
+    // This is the last CNF version, even when another page is open. Use _selection.Current?.Cnf
+    // to highlight a visible card and _cnfPlaying to route input to a running game.
+    private CnfRunner CnfActive => _selection.LastCnf;
 
     /// <summary>The Larpcity / Larp-AMD folder the user chose or moved it to. Empty means its default folder.</summary>
     internal static string CnfCommunityFolderOverride = "";
@@ -128,10 +142,10 @@ public partial class MainWindow
         _ => CnfDefaultFolder,
     };
 
-    private static string CnfActiveDefaultFolder => CnfDefaultFolderOf(CnfActive);
+    private string CnfActiveDefaultFolder => CnfDefaultFolderOf(CnfActive);
 
     /// <summary>The folder name of the runner that is shown: CNF-Larp, CNF-Larp-Community or CNF-Larp-AMD.</summary>
-    private static string CnfActiveFolderName => Path.GetFileName(CnfActiveDefaultFolder);
+    private string CnfActiveFolderName => Path.GetFileName(CnfActiveDefaultFolder);
 
     /// <summary>
     /// Reads the installed tag for any CNF variant without changing the selected card: the saved one, and for Larp-AMD the
@@ -148,16 +162,16 @@ public partial class MainWindow
     private string CnfActiveTag
     {
         get => CnfInstalledTag(CnfActive);
-        set
-        {
-            if (CnfActive == CnfRunner.Community) _config.CnfCommunityTag = value;
-            else if (CnfActive == CnfRunner.Amd) _config.CnfAmdTag = value;
-            else if (CnfActive == CnfRunner.Gimzzy) _config.CnfGimzzyTag = value;
-            else _config.CnfTag = value;
-        }
+        set => SetCnfTag(CnfActive, value);
     }
 
-    private bool _cnfExpanded;
+    private void SetCnfTag(CnfRunner runner, string value)
+    {
+        if (runner == CnfRunner.Community) _config.CnfCommunityTag = value;
+        else if (runner == CnfRunner.Amd) _config.CnfAmdTag = value;
+        else if (runner == CnfRunner.Gimzzy) _config.CnfGimzzyTag = value;
+        else _config.CnfTag = value;
+    }
 
     /// <summary>CNF files are present. The launcher's own Install also records a tag in the
     /// config, but a manual zip extract (see the manual-install hint) may not have one.</summary>
@@ -256,7 +270,7 @@ public partial class MainWindow
         CnfStatusLineDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dot);
 
         CnfInstallButton.IsEnabled = !_cnfBusy && !_cnfRunning;
-        if (CnfGitHubButton != null) CnfGitHubButton.ToolTip = CnfIsCommunity ? CommunityPageFor(CnfActive) : CnfPage;
+        if (CnfGitHubButton != null) CnfGitHubButton.ToolTip = CnfRepositoryUrl(CnfActive);
         // Larpcity keeps the same two actions under the names Select Version (+ Pre-Release) and Stable Last.
         CnfInstallOldButton.Content = Localizer.T("Select Version (+ Pre-Release)");
         CnfInstallLastButton.Content = Localizer.T("Stable Last");
@@ -366,7 +380,8 @@ public partial class MainWindow
             UpdateCnfState();
             var next = _cnfAfterCheck;
             _cnfAfterCheck = null;
-            next?.Invoke();
+            // A delayed click must not pull the user back from Home or Other Runners when the check ends.
+            if (_selection.Current?.Page == RunnerPage.LaunchGame) next?.Invoke();
         }
     }
 
@@ -376,69 +391,41 @@ public partial class MainWindow
     private Action? _cnfAfterCheck;
 
 
-    /// <summary>True when a Vodka family card on Larp Based uses the shared profile actions and log.</summary>
-    private bool _vodkaOnCnf;
+    private void CnfCardVodka_Click(object sender, RoutedEventArgs e) => OpenLaunchGameProfile(RunnerId.Vodka);
 
-    private void CnfCardVodka_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka", sender, e);
+    private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenLaunchGameProfile(RunnerId.VodkaRdna);
 
-    private void CnfCardVodkaRdna_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("vodka-rdna", sender, e);
+    private void CnfCardBogdy_Click(object sender, RoutedEventArgs e) => OpenLaunchGameProfile(RunnerId.Bogdy);
 
-    private void CnfCardBogdy_Click(object sender, RoutedEventArgs e) => OpenVodkaFamily("victory-bogdy", sender, e);
-
-    /// <summary>Shows one Vodka family card (Vodka or Vodka-RDNA). Clicking the card that is already shown looks for updates.</summary>
-    private void OpenVodkaFamily(string id, object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Open Vodka, Vodka-RDNA or Bogdy in the shared profile panel. Clicking the same card
+    /// checks for updates. During a CNF release check only the latest requested card is queued.
+    /// </summary>
+    private void OpenLaunchGameProfile(RunnerId id)
     {
-        if (!HideLmbPanel()) return;
         _cnfAfterCheck = null;
-        if (_cnfChecking) { _cnfAfterCheck = () => OpenVodkaFamily(id, sender, e); return; }
-        if (_vodkaOnCnf && _vodkaFamilyId == id) { ClickCheckForUpdates(); return; }
+        if (_cnfChecking)
+        {
+            _cnfAfterCheck = () => OpenLaunchGameProfile(id);
+            return;
+        }
+        if (_selection.Current?.Definition.Id == id)
+        {
+            ClickCheckForUpdates();
+            return;
+        }
         if (CnfHoldsPage)
         {
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        _vodkaFamilyId = id;
-        if (_vodkaOnCnf)
-        {
-            // Already on the page: the other Vodka card takes over the panel.
-            RebuildLaunchList(id);
-            ApplyVodkaFamilyTexts();
-            UpdateRunnerLegendAndButtons(Selected);
-            UpdateCnfCards();
-            _ = RefreshVersionAsync();
-        }
-        else SetVodkaOnCnf(true);
-        VersionOpened();
+        if (_runnerRegistry.FindProfile(id) is { } profile && HideLmbPanel())
+            OpenLaunchGameCard(RunnerCard.ForProfile(profile));
     }
 
-    /// <summary>Include the selected Vodka family profile in the shared list while its Larp Based card is open.</summary>
-    private void SetVodkaOnCnf(bool on)
-    {
-        if (RunnerView == null || LaunchSummary == null) return;
-        if (on == _vodkaOnCnf)
-        {
-            if (on) _ = RefreshVersionAsync();
-            return;
-        }
-        _vodkaOnCnf = on;
-        if (on)
-        {
-            UpdateVodkaNoticeVisibility();
-            VodkaNoteBorder.Visibility = Visibility.Collapsed;
-            ApplyVodkaFamilyTexts();
-        }
-        LaunchSummary.ScrollToTop();
-        // Vodka replaces the shown CNF version: none is selected then, so clicking one of them selects it again.
-        if (on) _cnfExpanded = false;
-        RebuildLaunchList(on ? _vodkaFamilyId : _config.SelectedRunnerId);   // back on Launch: the card that was selected there
-        // Rebuilding the list skips SelectionChanged, so refresh the card actions here.
-        // While a game runs the primary button stays Stop Game (UpdatePageRunnerUi sees to that).
-        UpdateRunnerLegendAndButtons(Selected);
-        UpdateCnfCards();
-        if (on || (_launchCts == null && !Progress.IsIndeterminate)) _ = RefreshVersionAsync();   // version line and pill of the card that is shown now
-    }
+    private void CnfCardCommunity_Click(object sender, RoutedEventArgs e) => SelectCommunityRunner();
 
-    private void CnfCardCommunity_Click(object sender, RoutedEventArgs e)
+    private void SelectCommunityRunner()
     {
         CnfSelectRunner(CnfRunner.Community);
         SyncCnfPlatformBox();
@@ -479,75 +466,55 @@ public partial class MainWindow
     private void CnfCardAmd_Click(object sender, RoutedEventArgs e) => CnfSelectRunner(CnfRunner.Amd);
 
 
-    /// <summary>A runner chip on the Home page: opens the Larp Based page with that runner's card open.</summary>
-    private void HomeRunnerChip_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not System.Windows.Controls.Button { Tag: string runner }) return;
-        if (runner == "minixs")
-        {
-            // MiniXS lives on the Launch page, so open that and select its card
-            LaunchNavButton.IsChecked = true;
-            if (RunnerBox.Items.OfType<RunnerProfile>().FirstOrDefault(IsMiniXs) is { } mini)
-                RunnerBox.SelectedItem = mini;
-            return;
-        }
-        CnfNavButton.IsChecked = true;
-        switch (runner)
-        {
-            case "vodka": CnfCardVodka_Click(sender, e); break;
-            case "vodka-rdna": CnfCardVodkaRdna_Click(sender, e); break;
-            case "community": CnfCardCommunity_Click(sender, e); break;
-            case "original": CnfSelectRunner(CnfRunner.Original); break;
-            case "amd": CnfSelectRunner(CnfRunner.Amd); break;
-            case "gimzzy": CnfSelectRunner(CnfRunner.Gimzzy); break;
-            case "victory-bogdy": CnfCardBogdy_Click(sender, e); break;
-            case "lmb": CnfCardLmb_Click(sender, e); break;
-        }
-    }
-
     /// <summary>Refreshes selection and installation badges across Launch Game, including runners outside the active panel.</summary>
     private void UpdateCnfCards()
     {
         ApplyCnfFavorites();
         RefreshLmbCard();
 
-        UpdateProfileCard("vodka");
-        UpdateProfileCard("vodka-rdna");
-        UpdateProfileCard("victory-bogdy");
-
+        RefreshLaunchGameProfileCards();
         foreach (var runner in Enum.GetValues<CnfRunner>())
             UpdateCnfCard(runner);
     }
 
-    /// <summary>Uses the profile's latest health state for the Vodka, Vodka-RDNA and Bogdy badges.</summary>
-    private void UpdateProfileCard(string id)
+    // Only these profiles have a row on Launch Game. Use the same rows for the
+    // batch update check so it never reports a runner the player cannot see here.
+    private IEnumerable<(RunnerId Id, Button Card, Border Tint, TextBlock Icon)> LaunchGameProfileCards()
     {
-        var (profile, card, tint, icon) = id switch
+        yield return (RunnerId.Vodka, CnfCardVodka, CnfCardVodkaTint, CnfCardVodkaIcon);
+        yield return (RunnerId.VodkaRdna, CnfCardVodkaRdna, CnfCardVodkaRdnaTint, CnfCardVodkaRdnaIcon);
+        yield return (RunnerId.Bogdy, CnfCardBogdy, CnfCardBogdyTint, CnfCardBogdyIcon);
+    }
+
+    private void RefreshLaunchGameProfileCards(RunnerId? changedRunner = null)
+    {
+        foreach (var (id, card, tint, icon) in LaunchGameProfileCards())
         {
-            "vodka" => (RuntimeVodkaProfile(), CnfCardVodka, CnfCardVodkaTint, CnfCardVodkaIcon),
-            "vodka-rdna" => (RuntimeRdnaProfile(), CnfCardVodkaRdna, CnfCardVodkaRdnaTint, CnfCardVodkaRdnaIcon),
-            "victory-bogdy" => (RuntimeBogdyProfile(), CnfCardBogdy, CnfCardBogdyTint, CnfCardBogdyIcon),
-            _ => (null, null, null, null)
-        };
-        if (card == null) return;
-        card.Tag = _vodkaOnCnf && _vodkaFamilyId == profile?.Id ? "Selected" : null;
-        var installed = profile != null && _runners.IsInstalled(profile);
-        SetCnfBadge(tint, icon, installed, profile?.HealthState == RunnerHealthState.UpdateAvailable);
+            if (changedRunner.HasValue && changedRunner != id) continue;
+            var profile = _runnerRegistry.FindProfile(id);
+            var installed = profile != null && RunnerInstalled(profile);
+            SetCardStatus(id, card, tint, icon, installed, profile?.HealthState == RunnerHealthState.UpdateAvailable);
+        }
     }
 
     /// <summary>Refreshes a CNF card from its local files and the last release check for that variant.</summary>
     private void UpdateCnfCard(CnfRunner runner)
     {
-        if (runner is CnfRunner.Gimzzy or CnfRunner.Original) return;   // their cards are on Other Runners
+        if (_runnerRegistry.FindCnfListRow(runner) is { } row)
+        {
+            RefreshPageCardState(row);
+            // A check on the CNF panel also disables the actions in Other Runners.
+            if (SelectedProfile == row) UpdatePageRunnerUi();
+            return;
+        }
         var (card, tint, icon) = runner switch
         {
             CnfRunner.Community => (CnfCardCommunity, CnfCardCommunityTint, CnfCardCommunityIcon),
             CnfRunner.Amd => (CnfCardAmd, CnfCardAmdTint, CnfCardAmdIcon),
             _ => throw new ArgumentOutOfRangeException(nameof(runner))
         };
-        card.Tag = _cnfExpanded && CnfActive == runner ? "Selected" : null;
         var installed = CnfFilesPresentIn(CnfFolderFor(runner));
-        SetCnfBadge(tint, icon, installed, installed && HasCnfUpdate(runner));
+        SetCardStatus(RunnerRegistry.GetCnfDefinition(runner).Id, card, tint, icon, installed, installed && HasCnfUpdate(runner));
     }
 
     /// <summary>Compares the installed tag with a cached release only when the selected platform still matches.</summary>
@@ -564,38 +531,31 @@ public partial class MainWindow
     /// Shows a download arrow for a missing installation, a check mark for an installed runner
     /// or refresh arrows for a pending update.
     /// </summary>
-    private static void SetCnfBadge(Border? tint, TextBlock? icon, bool installed, bool hasUpdate)
+    private void SetCardStatus(RunnerId id, Button? card, Border? tint, TextBlock? icon, bool installed, bool hasUpdate)
     {
-        if (tint == null || icon == null) return;
-        DimPortrait(tint, installed);
-        if (!installed)
+        if (card != null) card.Tag = _selection.Current?.Definition.Id == id ? "Selected" : null;
+        if (tint != null)
         {
-            tint.Background = System.Windows.Media.Brushes.Transparent;
-            icon.Text = "\uE896";
-            icon.SetResourceReference(TextBlock.ForegroundProperty, "Text.Muted");
-            return;
+            if (installed) tint.SetResourceReference(Border.BackgroundProperty, hasUpdate ? "Status.Warning" : "Status.Success");
+            else tint.Background = System.Windows.Media.Brushes.Transparent;
+            DimPortrait(tint, installed);
         }
-
-        tint.SetResourceReference(Border.BackgroundProperty, hasUpdate ? "Status.Warning" : "Status.Success");
-        icon.Text = hasUpdate ? "\uE895" : "\uE73E";
-        icon.SetResourceReference(TextBlock.ForegroundProperty, "Text.Heading");
+        if (icon == null) return;
+        icon.Text = !installed ? "\uE896" : hasUpdate ? "\uE895" : "\uE73E";
+        icon.SetResourceReference(TextBlock.ForegroundProperty, installed ? "Text.Heading" : "Text.Muted");
     }
 
     private void CnfGear_Click(object sender, RoutedEventArgs e) => CnfGearMenu.IsOpen = true;
 
     /// <summary>
     /// Shows the given version on the right: its state, actions, notices, settings and log all work on its folder from now on.
-    /// Save the selected CNF version independently of the default card on Larp Based.
+    /// Remember the CNF version independently of the default card on Launch Game.
     /// </summary>
     private void ShowCnfRunner(CnfRunner runner, bool clearUpdateUrl = true)
     {
-        if (!_cnfExpanded || CnfActive != runner) RevealBannerText(CnfBannerText);
-        SetVodkaOnCnf(false);   // a CNF version replaces Vodka's panel
-        CnfActive = runner;
-        UpdateRunnerView();
-        _cnfExpanded = true;
+        if (_selection.Current?.Cnf != runner) RevealBannerText(CnfBannerText);
+        OpenLaunchGameCard(RunnerCard.ForCnf(runner));
         _cnfNote = null;
-        VersionOpened();
         _cnfUnreachable = false;
         _cnfLatestTag = null;
         _cnfLatestUrl = null;
@@ -618,55 +578,31 @@ public partial class MainWindow
         UpdateCnfState();
     }
 
-    /// <summary>Keep LMB or an active CNF operation visible. Otherwise open Larp Based on Vodka.</summary>
-    private void OpenLarpPage()
-    {
-        if (_lmbPanel != null) return;
-
-        if (CnfHoldsPage && !_cnfExpanded)
-        {
-            ShowCnfRunner(CnfActive);
-            return;
-        }
-        if (!CnfHoldsPage && !_vodkaOnCnf)
-        {
-            _vodkaFamilyId = "vodka";
-            SetVodkaOnCnf(true);
-            return;
-        }
-
-        UpdateCnfState();
-        LoadCnfSettings();
-    }
-
     /// <summary>
-    /// True when the CNF page may work on the given version now. While CNF is installing, configuring or running, the
-    /// work in progress reads the shown version for its folder and its tag, so another version must not be shown
-    /// under it: that is refused with a message.
+    /// Quick Play, shortcuts and install discovery need the exact CNF version they requested.
+    /// If another CNF version is busy, show its pending operation and return false. A busy LMB
+    /// panel also blocks the switch. In both cases the caller must stop before issuing commands.
     /// </summary>
-    private bool CnfCanWorkOn(CnfRunner runner)
+    private bool TryOpenCnfCard(CnfRunner runner)
     {
-        if (!CnfHoldsPage) return true;
-        if (_cnfExpanded && CnfActive == runner) return true;
+        if (!HideLmbPanel()) return false;
+        if (!CnfHoldsPage)
+        {
+            ShowCnfRunner(runner, clearUpdateUrl: false);
+            return true;
+        }
+
+        // Returning to a busy version must preserve its release information and any pending prompt.
+        LaunchGameNavButton.IsChecked = true;
+        if (CnfActive == runner) return true;
         LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
     }
 
-    /// <summary>Opens the given CNF section on the CNF page (as clicking its card does), so Quick Play works in that section.</summary>
-    /// <remarks>False, with the CNF page shown, when CNF is busy with another version. The version CNF is busy with is
-    /// shown as it is: its note and its release are not reset under the work in progress.</remarks>
-    private bool OpenCnfSection(CnfRunner runner)
-    {
-        if (!HideLmbPanel()) return false;
-        var working = CnfHoldsPage;
-        // Navigation can select the default card. Apply the requested runner afterwards.
-        CnfNavButton.IsChecked = true;
-        if (!CnfCanWorkOn(runner)) return false;
-        if (!working) ShowCnfRunner(runner, clearUpdateUrl: false);
-        return true;
-    }
-
-    /// <summary>A click on a version selects it. Clicking the shown one again keeps it: one version is always selected.</summary>
+    /// <summary>
+    /// Select a CNF version and check it for updates. Clicking the selected version checks it
+    /// again without resetting the panel. Ignore the second click of a double-click.
+    /// </summary>
     private void CnfSelectRunner(CnfRunner runner)
     {
         if (!HideLmbPanel()) return;
@@ -676,7 +612,10 @@ public partial class MainWindow
         var repeated = _cnfLastClick.Runner == runner && now - _cnfLastClick.At < DoubleClickMs;
         _cnfLastClick = (runner, now);
         _cnfAfterCheck = null;
-        if (_cnfExpanded && CnfActive == runner)
+        // Settings in Other Runners can request a different CNF version during a check.
+        // Show the panel now so the pending switch is cancelled only if the user leaves it.
+        if (_cnfChecking) LaunchGameNavButton.IsChecked = true;
+        if (_selection.Current?.Cnf == runner)
         {
             if (!repeated) CnfCheck_Click(this, new RoutedEventArgs());
             return;
@@ -692,21 +631,25 @@ public partial class MainWindow
         CnfCheck_Click(this, new RoutedEventArgs());
     }
 
+    // The card opens settings for CnfActive. SessionSettings_Click passes the running game's version.
+    private void CnfGameSettings_Click(object sender, RoutedEventArgs e) => ShowCnfGameSettings(CnfActive);
+
     /// <summary>
-    /// Game Settings: the shown version's settings in a pop-up. As in ShowRunnerSettingsPopup, the controls are moved into
-    /// the pop-up and put back when it closes; each one still saves as it changes.
+    /// The session can belong to Community while the user is browsing AMD. Populate the shared
+    /// settings controls for the requested runner before moving them into the dialog. On close,
+    /// return them to the card and reload its settings if the versions differ.
     /// </summary>
-    private void CnfGameSettings_Click(object sender, RoutedEventArgs e)
+    private void ShowCnfGameSettings(CnfRunner runner)
     {
         CnfGearMenu.IsOpen = false;
-        LoadCnfSettings();
         if (CnfSettingsExpander.Content is not UIElement content) return;
+        PopulateCnfSettings(runner);
         CnfSettingsExpander.Content = null;
 
         var scroller = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Padding = new Thickness(0, 0, 8, 0), Content = CnfActive == CnfRunner.Gimzzy ? WithGimzzyResolution(content) : content
+            Padding = new Thickness(0, 0, 8, 0), Content = runner == CnfRunner.Gimzzy ? WithGimzzyResolution(content) : content
         };
         var heading = new TextBlock
         {
@@ -715,12 +658,12 @@ public partial class MainWindow
         };
         var subtitle = new TextBlock
         {
-            Text = CnfDisplayName(CnfActive), FontSize = (double)FindResource("Type.Small"), Foreground = Themed("Text.Muted"),
+            Text = CnfDisplayName(runner), FontSize = (double)FindResource("Type.Small"), Foreground = Themed("Text.Muted"),
             Margin = new Thickness(0, 2, 0, 16)
         };
         var close = new Button { Content = "Close", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), IsCancel = true };
 
-        var win = NewDialog($"{Localizer.T(CnfDisplayName(CnfActive))}: {Localizer.T("Game Settings")}", 980, 800);
+        var win = NewDialog($"{Localizer.T(CnfDisplayName(runner))}: {Localizer.T("Game Settings")}", 980, 800);
         win.MinWidth = 700;
         win.MinHeight = 460;
         var grid = new Grid { Margin = new Thickness(24, 20, 20, 20) };
@@ -747,15 +690,20 @@ public partial class MainWindow
             // or they cannot go back and Game Settings never opens again, for any version.
             if (content is FrameworkElement { Parent: Panel wrap }) wrap.Children.Remove(content);
             CnfSettingsExpander.Content = content;
+            if (runner != CnfActive) LoadCnfSettings();
         };
         win.ShowDialog();
     }
 
-    /// <summary>Remembers the folder of the runner that is shown (its default folder is stored as empty) and refreshes everything that uses it.</summary>
-    private void CnfSetFolder(string folder)
+    /// <summary>
+    /// Settings can reset the folder of a runner whose card is hidden. Update the requested version
+    /// without changing the selection. Store an empty override for the default folder so it follows
+    /// the launcher data directory if that directory moves.
+    /// </summary>
+    private void CnfSetFolder(CnfRunner runner, string folder)
     {
-        var value = string.Equals(folder.TrimEnd('\\'), CnfActiveDefaultFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? "" : folder;
-        switch (CnfActive)
+        var value = string.Equals(folder.TrimEnd('\\'), CnfDefaultFolderOf(runner).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ? "" : folder;
+        switch (runner)
         {
             case CnfRunner.Community:
                 CnfCommunityFolderOverride = value;
@@ -840,8 +788,8 @@ public partial class MainWindow
         }
         if (!folder.Equals(CnfFolderPath, StringComparison.OrdinalIgnoreCase)) CnfActiveTag = "";
         RememberPlayerRunnerFolder(folder);
-        CnfSetFolder(folder);
-        // A folder added by hand counts as a first install: Play needs a tag, and configure.cmd runs in the log.
+        CnfSetFolder(CnfActive, folder);
+        // Treat a manually added folder as a first install. Play needs a tag and setup may prompt for input.
         if (string.IsNullOrEmpty(CnfActiveTag))
         {
             // Larpcity folders have a BUILD.txt whose first line names the version, e.g. "LarpCity v1.2.4 - Windows NVIDIA (UPDATE)".
@@ -955,7 +903,7 @@ public partial class MainWindow
             return;
         }
         // The copy in the new place is complete, so the new place is the active CNF folder either way.
-        CnfSetFolder(target);
+        CnfSetFolder(CnfActive, target);
         if (leftover != null)
         {
             LocBox.Show("CNF-Larp was copied to " + target + ", and CNF now uses that folder. " + leftover, "CNF", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -978,13 +926,12 @@ public partial class MainWindow
         if (LocBox.Show($"Use the default folder for {CnfDisplayName(runner)}?\n\n{target}\n\n" +
                 $"All files, including saves and mods, will stay in the old folder.\n\n{CnfFolderFor(runner)}",
                 "Folders", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes || !CanChangeCnfFolder()) return;
-        ShowCnfRunner(runner);
-        CnfActiveTag = "";
-        CnfSetFolder(target);
+        SetCnfTag(runner, "");
+        CnfSetFolder(runner, target);
     }
 
     private void CnfGitHub_Click(object sender, RoutedEventArgs e) =>
-        AmericasLauncher.Services.ExternalLink.Open(CnfIsCommunity ? CommunityPageFor(CnfActive) : CnfPage);
+        AmericasLauncher.Services.ExternalLink.Open(CnfRepositoryUrl(CnfActive));
 
     private void CnfInstall_Click(object sender, RoutedEventArgs e)
     {
@@ -1138,8 +1085,9 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Downloads the zip, extracts it into the CNF folder, then runs configure.cmd.
-    /// Returns true once the files and the tag are in place, also when configure.cmd fails after that.
+    /// Extract the release into its CNF folder and run the setup script when present.
+    /// A successful install means the files and release tag are in place. Setup can still fail
+    /// afterwards, in which case Quick Play needs to retry configuration.
     /// </summary>
     private async Task<bool> CnfInstallAsync(string tag, string url)
     {
@@ -1269,7 +1217,7 @@ public partial class MainWindow
             _config.OneClickCnfConsole = isX ? "x" : "s";
             try { _configService.Save(_config); } catch { }
             // Game Settings shows menu_style.ini's console: keep it in step with the switch now, not only at the next Play.
-            if (CnfActive == CnfRunner.Community && CnfTitleFolder() is { } title)
+            if (CnfActive == CnfRunner.Community && CnfTitleFolder(CnfRunner.Community) is { } title)
                 try { LarpCitySettings.SelectLaunchConsole(Path.Combine(title, "menu_style.ini"), seriesS: !isX); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
         ApplyCnfConsoleThumb(animate: true);
@@ -1370,6 +1318,8 @@ public partial class MainWindow
         _cnfConfiguring = true;
         _cnfNote = null;
         UpdateCnfState();
+        // Use the entry point players recognise in the log. Running its PowerShell script directly
+        // avoids the final pause in configure.cmd, which cannot read a key from the launcher.
         log("> configure.cmd");
         string? lastShown = null;
         var configured = false;
@@ -1447,7 +1397,7 @@ public partial class MainWindow
         int? gameCode = null;
         try
         {
-            if (CnfActive == CnfRunner.Community && CnfTitleFolder() is { } title)
+            if (CnfActive == CnfRunner.Community && CnfTitleFolder(CnfRunner.Community) is { } title)
                 LarpCitySettings.SelectLaunchConsole(Path.Combine(title, "menu_style.ini"), script == "series-s.cmd");
             // The script prints "exit N" when the game has closed and then waits at a pause. The pause prompt has no line
             // break, so ProcessRunner does not emit it as a line: the "exit N" line is what stops the cmd window.

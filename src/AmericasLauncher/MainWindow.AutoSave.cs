@@ -353,7 +353,7 @@ public partial class MainWindow
     }
 
     private bool IsRedirectedSaveTarget(string label) => label == AutoSaveVodka &&
-        RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)) != null;
+        RedirectedVodkaRoot(RuntimeVodkaProfile()) != null;
 
     private bool ConfirmSaveTarget(string label, string? saves, bool redirected) => saves != null
         && redirected == IsRedirectedSaveTarget(label)

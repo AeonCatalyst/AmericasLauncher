@@ -66,7 +66,7 @@ public partial class MainWindow
         var root = Path.TrimEndingDirectorySeparator(dir.FullName);
         if (AtOrUnder(root, MiniXsService.Dir) || AtOrUnder(MiniXsService.Dir, root) || OverlapsDarnerFiles(root)) return true;
         if (VodkaDefaultSaves.ProtectsStorage(root, VodkaDataHome(),
-            RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)))) return true;
+            RedirectedVodkaRoot(RuntimeVodkaProfile()))) return true;
         // Launch Options are also supplied to the runner as environment variables.
         foreach (var profile in _profiles)
         {

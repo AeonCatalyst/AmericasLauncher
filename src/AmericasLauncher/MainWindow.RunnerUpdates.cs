@@ -13,9 +13,9 @@ public partial class MainWindow
     private async void CheckRunnerUpdates_Click(object sender, RoutedEventArgs e)
     {
         var panel = (RunnerUpdates)sender;
-        var checks = panel == CnfUpdates ? CnfUpdateChecks() : ProfileUpdateChecks(_launchProfiles);
+        var checks = panel == CnfUpdates ? CnfUpdateChecks() : ProfileUpdateChecks(_otherRunners);
 
-        // Switching pages rebuilds _launchProfiles, so capture the list before starting any requests.
+        // Switching pages rebuilds _otherRunners, so capture the list before starting any requests.
         await panel.CheckAsync(checks.ToList());
     }
 
@@ -24,11 +24,13 @@ public partial class MainWindow
     {
         foreach (var runner in Enum.GetValues<CnfRunner>())
         {
-            if (!CnfFilesPresentIn(CnfFolderFor(runner))) continue;
+            if (_runnerRegistry.FindCnfListRow(runner) != null || !CnfFilesPresentIn(CnfFolderFor(runner))) continue;
             yield return new(CnfDisplayName(runner), () => CheckCnfCardAsync(runner));
         }
 
-        var profiles = _profiles.Where(p => p.Id is "vodka" or "vodka-rdna" or "victory-bogdy");
+        var profiles = LaunchGameProfileCards()
+            .Select(card => _runnerRegistry.FindProfile(card.Id))
+            .OfType<RunnerProfile>();
         foreach (var check in ProfileUpdateChecks(profiles))
             yield return check;
 
@@ -50,6 +52,12 @@ public partial class MainWindow
         }
     }
 
+    private async Task CheckCnfListRowAsync(CnfRunner runner)
+    {
+        try { await CheckCnfCardAsync(runner); }
+        catch (Exception ex) { _runnerLogs.Get(PlayKey(runner)).Write("[!!] " + ex.Message); }
+    }
+
     /// <summary>
     /// Checks one CNF installation and caches the release for its card.
     /// Discards the result if the folder, installed tag or platform changed during the request.
@@ -69,7 +77,7 @@ public partial class MainWindow
 
         _cnfReleases[runner] = (platform, release.Tag);
         UpdateCnfCard(runner);
-        if (_cnfExpanded && CnfActive == runner && !_cnfBusy && !_cnfRunning)
+        if (_selection.Current?.Cnf == runner && !_cnfBusy && !_cnfRunning)
         {
             (_cnfLatestTag, _cnfLatestUrl, _cnfLatestUpdateUrl) = release;
             _cnfUnreachable = false;
@@ -103,7 +111,7 @@ public partial class MainWindow
         if (RuntimeBogdyProfile() is not { } profile) return status;
 
         SyncCardInstallState(profile, RunnerInstalled(profile), status == UpdateStatus.UpdateAvailable, checkedUpstream: true);
-        UpdateProfileCard(profile.Id);
+        RefreshLaunchGameProfileCards(profile.Definition.Id);
         return status;
     }
 
@@ -131,8 +139,8 @@ public partial class MainWindow
 
         var hasUpdate = status == UpdateStatus.UpdateAvailable;
         SyncCardInstallState(profile, installed: true, updateAvailable: hasUpdate || needsBuild, checkedUpstream: true);
-        if (IsVodka(profile)) UpdateProfileCard(profile.Id);
-        if (Selected == profile && _launchCts == null && !Progress.IsIndeterminate)
+        if (profile.Definition.Page == RunnerPage.LaunchGame) RefreshLaunchGameProfileCards(profile.Definition.Id);
+        if (SelectedProfile == profile && _launchCts == null && !Progress.IsIndeterminate)
             ShowRunnerUpdateStatus(hasUpdate, needsBuild);
 
         return status;
@@ -141,7 +149,7 @@ public partial class MainWindow
     /// <summary>Checks whether the downloaded source revision differs from the one used for the installed build.</summary>
     private async Task<bool> NeedsRunnerBuildAsync(RunnerProfile profile)
     {
-        if (RunnerService.IsChannelRunner(profile)) return VodkaBuildPending(profile);
+        if (profile.UsesSourceChannels) return HasUnbuiltChannelChanges(profile);
         var built = BuiltVersion(profile);
         if (built == null) return false;
 
@@ -163,27 +171,14 @@ public partial class MainWindow
         var files = PageRunnerFiles(profile);
         if (!RunnerUpdateCheck.HasKnownTag(files.Tag)) return UpdateStatus.NotChecked;
 
-        var status = await ReadPageUpdateAsync(profile, files.Tag);
-        if (!PageRunnerInstalled(profile) || files != PageRunnerFiles(profile)) return UpdateStatus.NotChecked;
+        var status = await GetPageRunnerActions(profile).CheckInstalledVersionAsync(files.Tag);
+        if (!RunnerInstalled(profile) || files != PageRunnerFiles(profile)) return UpdateStatus.NotChecked;
 
-        if (status is UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable)
+        // CNF keeps its own release cache and refreshes the matching row in CheckCnfCardAsync.
+        if (profile.Definition.Cnf == null && status is (UpdateStatus.UpToDate or UpdateStatus.UpdateAvailable))
             SetPageUpdate(profile, status == UpdateStatus.UpdateAvailable);
 
         return status;
-    }
-
-    /// <summary>Uses the runner's own release feed and delegates MiniXS to its channel-specific version comparison.</summary>
-    private static async Task<UpdateStatus> ReadPageUpdateAsync(RunnerProfile profile, string installedTag)
-    {
-        if (IsMiniXs(profile)) return await CheckMiniXsChannelAsync(installedTag);
-
-        string latestTag;
-        if (IsDarnerProfile(profile)) latestTag = (await GetLatestDarnerAsync()).Tag;
-        else if (IsFoxHound(profile)) latestTag = (await GetLatestFoxHoundAsync()).Tag;
-        else if (IsReVIctory(profile)) latestTag = (await GetLatestReVIctoryAsync()).Tag;
-        else return UpdateStatus.NotChecked;
-
-        return RunnerUpdateCheck.CompareTags(installedTag, latestTag);
     }
 
     /// <summary>

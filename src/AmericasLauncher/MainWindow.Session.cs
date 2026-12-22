@@ -89,11 +89,11 @@ public partial class MainWindow
     // ---- What is running ------------------------------------------------------------------------------------------
 
     private static CnfRunner? SessionCnf(string key) =>
-        Enum.GetValues<CnfRunner>().Cast<CnfRunner?>().FirstOrDefault(r => PlayKey(r!.Value) == key);
+        RunnerCard.CnfFromId(key);
 
     private RunnerProfile? SessionProfile(string key) =>
         _launchProfile?.Id == key ? _launchProfile
-        : _profiles.FirstOrDefault(p => !p.IsPageRunner && string.Equals(p.Id, key, StringComparison.OrdinalIgnoreCase));
+        : _runnerRegistry.FindProfile(key) is { IsPageRunner: false } profile ? profile : null;
 
     private string SessionName(string key) =>
         _playRuns.TryGetValue(key, out var run) ? run.Name : key;
@@ -109,7 +109,12 @@ public partial class MainWindow
 
     private string? SessionConsole(string key)
     {
-        if (!_detected.ContainsKey(key) && SessionProfile(key) is { } profile && IsVodka(profile))   // a found game: not known
+        // For a game discovered after it started, the saved console may differ from
+        // the one actually in use. Only label sessions the launcher started itself.
+        if (_detected.ContainsKey(key)) return null;
+        // Bogdy maps the picker to a picture mode. Only a console argument tells us
+        // which Xbox console to name in the session details.
+        if (SessionProfile(key) is { } profile && profile.Supports(RunnerCapability.ConsoleArgument))
             return ConsoleModeFor(profile) == "x" ? "Xbox Series X" : "Xbox Series S";
         return null;
     }
@@ -346,7 +351,7 @@ public partial class MainWindow
     {
         if (_sessionKey is not { } key) return;
         if (key == "darner") DarnerGameSettings_Click(sender, e);
-        else if (SessionCnf(key) != null) CnfGameSettings_Click(sender, e);
+        else if (SessionCnf(key) is { } runner) ShowCnfGameSettings(runner);
     }
 
     private void SessionExport_Click(object sender, RoutedEventArgs e) => ExportLog(SessionLogBox);
@@ -374,7 +379,7 @@ public partial class MainWindow
         if (key == "darner") return Path.Combine(VictoryHome(), "mods");
         if (SessionCnf(key) is { } cnf) return Path.Combine(CnfFolderFor(cnf), "mods");
         if (SessionProfile(key) is not { IsCustom: false } profile) return null;
-        return IsVodka(profile) ? RunnerService.VodkaModsFor(profile) : Path.Combine(VictoryBasedHome(), "mods");
+        return RunnerService.SeparateModsFolder(profile) ?? Path.Combine(VictoryBasedHome(), "mods");
     }
 
     private async void SessionBackup_Click(object sender, RoutedEventArgs e)

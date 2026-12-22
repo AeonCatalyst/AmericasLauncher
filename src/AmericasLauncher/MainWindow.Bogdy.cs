@@ -64,10 +64,10 @@ public partial class MainWindow
     }
 
     /// <summary>Installs the chosen release, or the newest one when none is chosen.</summary>
-    private async Task BogdyInstallAsync(BogdyPackage.Release? chosen)
+    private async Task<bool> BogdyInstallAsync(BogdyPackage.Release? chosen)
     {
-        if (_bogdyBusy || _launchCts != null) return;
-        if (!RequireGamePaths()) return;
+        if (_bogdyBusy || _launchCts != null) return false;
+        if (!RequireGamePaths()) return false;
         _bogdyBusy = true;
         SetBusy(true);
         try
@@ -76,22 +76,24 @@ public partial class MainWindow
             if (release == null)
             {
                 BogdyLog("[!!] No release with a zip was found.");
-                return;
+                return false;
             }
             BogdyLog($"=== Installing release {release.Tag} ===");
             await BogdyPackage.InstallAsync(release, _config.GameFolder, BogdyLog);
             UpdateBogdyCard(release.Tag);
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.Root}.");
+            return true;
         }
         catch (Exception ex)
         {
             BogdyLog("[!!] Installation failed: " + ex.Message);
+            return false;
         }
         finally
         {
             _bogdyBusy = false;
             SetBusy(false);
-            UpdateRunnerLegendAndButtons(Selected);
+            UpdateRunnerLegendAndButtons(SelectedProfile);
         }
     }
 
@@ -120,25 +122,16 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The Install, Check for updates and console buttons of VIctory - Bogdy. Build, Update Source and Runtime are not used.</summary>
-    private void ApplyBogdyButtons(RunnerProfile profile)
+    // Bogdy installs runtimes from the Runtime page. The card only offers its package menu.
+    private void ApplyBogdyButtons()
     {
-        ApplyVodkaConsoleThumb(ConsoleModeFor(profile) != "x");
         RuntimeButton.Visibility = Visibility.Collapsed;
-        VodkaNoteBorder.Visibility = Visibility.Collapsed;
-        VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
-        UpdateSourceButton.Visibility = Visibility.Collapsed;
-        VodkaBuildDot.Visibility = Visibility.Collapsed;
-        VodkaCheckButton.Visibility = Visibility.Visible;
         VodkaCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
         BogdyGameSettingsButton.IsEnabled = true;
         var installed = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.Root +
             ". Your saves, settings, data and mods are kept.";
-        InstallButton.ClearValue(OpacityProperty);
-        InstallButton.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
-        InstallButton.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
     }
 
     /// <summary>Starts the game with the package's own PLAY.cmd. Its output goes to the launcher's log, with no console window.</summary>

@@ -101,30 +101,12 @@ public partial class MainWindow
 
     // ---- Home > Quick Play --------------------------------------------------------------------------------------
 
-    // Quick Play for the CNF runners: the setup stores "cnf:original", "cnf:community" or "cnf:amd" as the runner id.
-    private static CnfRunner? QuickCnfRunner(string id) => id switch
-    {
-        "cnf:original" => CnfRunner.Original,
-        "cnf:community" => CnfRunner.Community,
-        "cnf:amd" => CnfRunner.Amd,
-        "cnf:gimzzy" => CnfRunner.Gimzzy,
-        _ => null
-    };
-
-    private static string QuickCnfId(CnfRunner r) => r switch
-    {
-        CnfRunner.Community => "cnf:community",
-        CnfRunner.Amd => "cnf:amd",
-        CnfRunner.Gimzzy => "cnf:gimzzy",
-        _ => "cnf:original"
-    };
-
-    private static string QuickCnfName(CnfRunner r) => CnfDisplayName(r);
-
-    private CnfRunner? OneClickCnf => QuickCnfRunner(_config.OneClickRunnerId);
-
-    /// <summary>Quick Play runs Larp More Better (its own panel, not a runner profile).</summary>
-    private bool OneClickLmb => _config.OneClickRunnerId == "lmb";
+    // Home stores a card ID. CNF versions and Larp More Better have a card and a
+    // dedicated panel, so a saved Quick Play choice can be valid without a profile.
+    private RunnerCard? QuickPlayCard => _runnerRegistry.FindCard(_config.OneClickRunnerId);
+    private CnfRunner? QuickPlayCnfRunner => QuickPlayCard?.Cnf;
+    private RunnerProfile? QuickPlayProfile => QuickPlayCard?.Profile;
+    private bool IsQuickPlayLmb => QuickPlayCard?.IsLmb == true;
 
     /// <summary>The selected executable exists inside the selected game folder.</summary>
     private bool GameSetupDone => GamePathProblem() == null;
@@ -278,7 +260,7 @@ public partial class MainWindow
     /// <summary>The Home banner: the game picture (xbs_splash.png in the Game Folder) once Quick Play is set up, else the launcher's own.</summary>
     private void UpdateQuickPlayImage()
     {
-        var setupDone = OneClickProfile != null || OneClickCnf != null;
+        var setupDone = QuickPlayCard != null;
         var cover = LoadCoverArt();
         bool found = false;
         var bmp = cover == null || (GameSetupDone && setupDone) ? LoadGameSplash(out found) : null;
@@ -314,37 +296,42 @@ public partial class MainWindow
             new Uri("pack://application:,,,/AmericasLauncher;component/assets/background.jpg")))
         { Stretch = System.Windows.Media.Stretch.UniformToFill });
 
-    private bool _oneClickUpdateReady;   // the button says "Update" (a check found something)
+    private bool _quickPlayUpdateReady;   // the button says "Update" (a check found something)
 
-    private RunnerProfile? OneClickProfile =>
-        string.IsNullOrEmpty(_config.OneClickRunnerId) ? null : _profiles.FirstOrDefault(p => p.Id == _config.OneClickRunnerId);
+    private static bool CanBuildFromQuickPlay(RunnerProfile profile) =>
+        RunnerService.LinkedExe(profile) == null && RunnerService.InstallationMethodForUpdate(profile).RequiresBuild();
 
     private void UpdateOneClickState()
     {
         if (OneClickInfoText == null) return;
-        var p = OneClickProfile;
-        var cnf = OneClickCnf;
-        var lmb = OneClickLmb;
-        var has = p != null || cnf != null || lmb;
-        var darner = p != null && IsDarnerProfile(p);
-        if (QuickPlayRunnerName != null)
-            QuickPlayRunnerName.Text = !has ? "" : cnf is { } rc ? QuickCnfName(rc) : lmb ? "Larp More Better" : p!.Name;
-        OneClickInfoText.Text = has
-            ? cnf is { } c
-                ? $"Runner: {QuickCnfName(c)}. Check Update, then Play Series S or Series X."
-                : lmb
-                    ? "Runner: Larp More Better. Check Update, then Play with the console shown on the Larp Based page."
-                    : $"Runner: {p!.Name}. Check Update, Build, then Play."
-            : "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.";
-        OneClickSetupButton.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
-        OneClickCheckButton.Visibility = OneClickPlayButton.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
-        OneClickBuildButton.Visibility = has && cnf == null && !lmb ? Visibility.Visible : Visibility.Collapsed;
-        OneClickCheckButton.Content = _oneClickUpdateReady ? "Update" : "Check Update";
-        OneClickBuildButton.IsEnabled = has && !darner;
-        OneClickBuildButton.ToolTip = darner ? "Darner has nothing to build: Update downloads darner.exe." : null;
-        OneClickChangeButton.IsEnabled = p != null;
-        OneClickDeleteButton.IsEnabled = has;
-        if (!has) OneClickStatusText.Text = "";
+        var card = QuickPlayCard;
+        var hasSelection = card != null;
+        var canBuild = card?.Profile is { } profile && CanBuildFromQuickPlay(profile);
+        var name = card switch
+        {
+            { Cnf: { } runner } => CnfDisplayName(runner),
+            { IsLmb: true } => "Larp More Better",
+            _ => card?.Profile?.Name ?? ""
+        };
+        if (QuickPlayRunnerName != null) QuickPlayRunnerName.Text = name;
+
+        OneClickInfoText.Text = card switch
+        {
+            null => "Set up once: pick a runner and its settings. After that it is just Check Update, Build and Play.",
+            { Cnf: not null } => $"Runner: {name}. Check Update, then Play Series S or Series X.",
+            { IsLmb: true } => "Runner: Larp More Better. Check Update, then Play with the console shown on the Larp Based page.",
+            _ when canBuild => $"Runner: {name}. Check Update, Build, then Play.",
+            _ => name
+        };
+
+        OneClickSetupButton.Visibility = hasSelection ? Visibility.Collapsed : Visibility.Visible;
+        OneClickCheckButton.Visibility = OneClickPlayButton.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        OneClickBuildButton.Visibility = canBuild ? Visibility.Visible : Visibility.Collapsed;
+        OneClickCheckButton.Content = _quickPlayUpdateReady ? "Update" : "Check Update";
+        OneClickBuildButton.IsEnabled = canBuild;
+        OneClickChangeButton.IsEnabled = card?.Profile != null;
+        OneClickDeleteButton.IsEnabled = hasSelection;
+        if (!hasSelection) OneClickStatusText.Text = "";
         UpdateQuickPlayImage();
         UpdateGameSetupIndicators();
     }
@@ -354,26 +341,28 @@ public partial class MainWindow
     private void OneClickDelete_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
-        if (OneClickProfile == null && OneClickCnf == null && !OneClickLmb) return;
+        if (QuickPlayCard == null) return;
         if (LocBox.Show("Delete the Quick Play setup? Installed runners and their settings are kept.", "Delete Setup",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         _config.OneClickRunnerId = "";
         _configService.Save(_config);
-        _oneClickUpdateReady = false;
+        _quickPlayUpdateReady = false;
         UpdateOneClickState();
     }
 
     private void OneClickChange_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
-        if (OneClickProfile is { } p) ShowRunnerSettingsPopup(p, finishSetup: false);
+        if (QuickPlayProfile is not { } p) return;
+        if (p.IsPageRunner && !IsDarnerProfile(p)) OpenPageRunnerSettings(p);
+        else ShowRunnerSettingsPopup(p, finishSetup: false);
     }
 
     /// <summary>New Setup from Home: asks before it replaces an existing setup, then shows the list.</summary>
     private void OneClickNewSetup_Click(object sender, RoutedEventArgs e)
     {
         OneClickMenu.IsOpen = false;
-        if (OneClickProfile != null || OneClickCnf != null || OneClickLmb)
+        if (QuickPlayCard != null)
         {
             if (LocBox.Show("Start a new setup? It replaces the current one.", "New Setup", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
                 return;
@@ -429,15 +418,15 @@ public partial class MainWindow
                 LocBox.Show("Install Larp More Better first, on the Larp Based page. Then choose it here.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            _config.OneClickRunnerId = "lmb";
+            _config.OneClickRunnerId = RunnerCard.Lmb.RunnerId;
             _configService.Save(_config);
-            _oneClickUpdateReady = false;
+            _quickPlayUpdateReady = false;
             UpdateOneClickState();
             return;
         }
         if (picked is not RunnerProfile profile) return;
-        if (profile.Id is "vodka" or "vodka-rdna" or "sandbar" or "victory-bogdy") ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
-        else if (profile.Id == "minixs") ShowMiniXsQuickSetup(owner);
+        if (profile.Supports(RunnerCapability.SharedQuickSetup)) ShowQuickSetupDialog(profile, owner);   // MainWindow.QuickSetup.cs
+        else if (IsMiniXs(profile)) ShowMiniXsQuickSetup(owner);
         else ShowRunnerSettingsPopup(profile, finishSetup: true, owner: owner);
     }
 
@@ -465,7 +454,7 @@ public partial class MainWindow
             ShowGameSettings();
             return;
         }
-        if (!OpenCnfSection(r)) return;   // CNF is busy with another version: that one stays the shown one
+        if (!TryOpenCnfCard(r)) return;   // CNF is busy with another version: that one stays the shown one
         if (CnfFilesPresent && !CnfConfigureIsPending(r))
         {
             FinishQuickSetupCnf(r);   // already installed and configured: nothing to download or configure
@@ -525,9 +514,9 @@ public partial class MainWindow
     private void FinishQuickSetupCnf(CnfRunner r)
     {
         _quickSetupCnf = null;
-        _config.OneClickRunnerId = QuickCnfId(r);
+        _config.OneClickRunnerId = RunnerCard.CnfId(r);
         _configService.Save(_config);
-        _oneClickUpdateReady = false;
+        _quickPlayUpdateReady = false;
         UpdateOneClickState();
         LocBox.Show("Setup completed.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
         HomeNavButton.IsChecked = true;
@@ -640,9 +629,9 @@ public partial class MainWindow
         {
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);
-            _oneClickUpdateReady = false;
-            if (!IsDarnerProfile(profile) && !IsVodka(profile))
-                RunnerBox.SelectedItem = _launchProfiles.FirstOrDefault(p => p.Id == profile.Id);
+            _quickPlayUpdateReady = false;
+            if (!IsDarnerProfile(profile) && _otherRunners.Contains(profile))
+                SelectOtherRunner(profile);
             UpdateOneClickState();
             OneClickStatusText.Text = "Setup saved. Press Check Update.";
         }
@@ -727,25 +716,32 @@ public partial class MainWindow
 
     private async void OneClickCheck_Click(object sender, RoutedEventArgs e)
     {
-        if (OneClickLmb)
+        if (IsQuickPlayLmb)
         {
-            // Larp More Better checks its update on its own panel, on the Larp Based page
-            CnfNavButton.IsChecked = true;
-            CnfCardLmb_Click(this, new RoutedEventArgs());
+            // LMB checks for updates when its card opens on Launch Game.
+            SelectLmbRunner();
             return;
         }
-        if (OneClickCnf is { } cr)
+        if (QuickPlayCnfRunner is { } cr)
         {
-            if (!OpenCnfSection(cr)) return;   // the CNF page checks for the update and shows the result there
+            if (!TryOpenCnfCard(cr)) return;   // the CNF page checks for the update and shows the result there
             CnfCheck_Click(this, new RoutedEventArgs());
             return;
         }
-        if (OneClickProfile is not { } p) return;
+        if (QuickPlayProfile is not { } p) return;
 
-        if (_oneClickUpdateReady)
+        // Darner reports the installed tag on Home and waits for a second click to
+        // update. FoxHound, ReVIctory and MiniXS run their checks on their own cards.
+        if (p.IsPageRunner && !IsDarnerProfile(p))
         {
-            if (OneClickBusy(p)) return;
-            _oneClickUpdateReady = false;
+            if (!IsQuickPlayRunnerBusy(p) && TryShowRunnerProfile(p)) GetPageRunnerActions(p).CheckForUpdates(sender, e);
+            return;
+        }
+
+        if (_quickPlayUpdateReady)
+        {
+            if (IsQuickPlayRunnerBusy(p)) return;
+            _quickPlayUpdateReady = false;
             UpdateOneClickState();
             if (IsDarnerProfile(p))
             {
@@ -753,9 +749,10 @@ public partial class MainWindow
             }
             else
             {
-                if (!ShowLaunchRunner(p)) return;
-                if ((_config.ReviewBeforeBuild || RunnerService.IsChannelRunner(p)) && !IsBogdy(p)) UpdateSource_Click(this, new RoutedEventArgs());
-                else Install_Click(this, new RoutedEventArgs());
+                if (!TryShowRunnerProfile(p)) return;
+                var installer = InstallerForUpdate(p);
+                if (_config.ReviewBeforeBuild && installer.UpdateSource is { } update) await update();
+                else await installer.InstallFromCard();
             }
             return;
         }
@@ -766,14 +763,14 @@ public partial class MainWindow
         {
             if (IsDarnerProfile(p))
             {
-                if (!DarnerInstalled) { _oneClickUpdateReady = true; OneClickStatusText.Text = "darner.exe is not downloaded yet. Press Update."; }
+                if (!DarnerInstalled) { _quickPlayUpdateReady = true; OneClickStatusText.Text = "darner.exe is not downloaded yet. Press Update."; }
                 else
                 {
                     var latest = (await GetLatestDarnerAsync()).Tag;
-                    if (OneClickProfile != p) return;
+                    if (QuickPlayProfile != p) return;
                     if (latest.Length == 0) OneClickStatusText.Text = "Could not read the latest release.";
                     else if (!string.Equals(latest, _config.DarnerTag, StringComparison.OrdinalIgnoreCase))
-                    { _oneClickUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
+                    { _quickPlayUpdateReady = true; OneClickStatusText.Text = $"A new release is available ({latest}). Press Update."; }
                     else OneClickStatusText.Text = $"Up to date (release {latest}).";
                 }
             }
@@ -784,20 +781,24 @@ public partial class MainWindow
             else
             {
                 var st = await _runners.CheckForUpdateAsync(p);
-                if (OneClickProfile != p) return;
+                if (QuickPlayProfile != p) return;
                 switch (st)
                 {
                     case UpdateStatus.NotChecked: OneClickStatusText.Text = Localizer.T("Installed"); break;
                     case UpdateStatus.UpToDate: OneClickStatusText.Text = "Up to date."; break;
-                    case UpdateStatus.UpdateAvailable: _oneClickUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
-                    case UpdateStatus.NotInstalled: _oneClickUpdateReady = true; OneClickStatusText.Text = "Not installed yet. Press Update to download it, then Build."; break;
+                    case UpdateStatus.UpdateAvailable: _quickPlayUpdateReady = true; OneClickStatusText.Text = "A new release is available. Press Update."; break;
+                    case UpdateStatus.NotInstalled:
+                        _quickPlayUpdateReady = true;
+                        OneClickStatusText.Text = p.Definition.DefaultInstallationMethod.RequiresBuild()
+                            ? "Not installed yet. Press Update to download it, then Build." : "Not installed";
+                        break;
                     default: OneClickStatusText.Text = "Could not check (offline or git missing)."; break;
                 }
             }
         }
         catch (Exception ex)
         {
-            if (OneClickProfile == p) OneClickStatusText.Text = "Could not check: " + ex.Message;
+            if (QuickPlayProfile == p) OneClickStatusText.Text = "Could not check: " + ex.Message;
         }
         finally
         {
@@ -811,80 +812,54 @@ public partial class MainWindow
     /// Quick Play calls the handlers of that page directly, so its buttons being greyed out there does not stop it:
     /// without this, Build started a second build and Play stopped the game that was running.
     /// </summary>
-    private bool OneClickBusy(RunnerProfile p)
+    private bool IsQuickPlayRunnerBusy(RunnerProfile p)
     {
-        var busy = IsDarnerProfile(p) ? _darnerBusy || _darnerRunning : Progress.IsIndeterminate || _launchCts != null;
-        if (IsVodka(p)) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
+        var busy = p.IsPageRunner
+            ? GetPageRunnerActions(p).IsBusy() || GetPageRunnerActions(p).IsRunning()
+            : Progress.IsIndeterminate || _launchCts != null;
+        if (p.Definition.Page == RunnerPage.LaunchGame) busy |= _cnfBusy || _cnfRunning || _vodkaMoving;
         if (busy) OneClickStatusText.Text = "Something is still running for this runner. Wait until it has finished, or stop the game on its page.";
         return busy;
     }
 
-    // Quick Play and --play must open the right page before using its buttons. Vodka is only in the
-    // runner list while its Larp Based card is shown. Never act on a fallback card.
-    private bool ShowLaunchRunner(RunnerProfile profile)
+    private async void OneClickBuild_Click(object sender, RoutedEventArgs e)
     {
-        if (IsVodka(profile) || IsBogdy(profile))
-        {
-            if (_cnfBusy || _cnfRunning || _vodkaMoving) return false;
-            CnfNavButton.IsChecked = true;   // opens on the Vodka card
-            SetVodkaOnCnf(true);
-            if (!SameId(Selected?.Id, profile.Id))
-            {
-                // Vodka-RDNA, Project-Kovak or VIctory - Bogdy: that card takes over the panel, as clicking it does.
-                _vodkaFamilyId = profile.Id;
-                RebuildLaunchList(profile.Id);
-                ApplyVodkaFamilyTexts();
-                UpdateRunnerLegendAndButtons(Selected);
-                UpdateCnfCards();
-                _ = RefreshVersionAsync();
-            }
-        }
-        else
-        {
-            LaunchNavButton.IsChecked = true;
-            var item = _launchProfiles.FirstOrDefault(x => SameId(x.Id, profile.Id));
-            if (item == null) return false;
-            RunnerBox.SelectedItem = item;
-        }
-        return SameId(Selected?.Id, profile.Id);
-    }
-
-    private void OneClickBuild_Click(object sender, RoutedEventArgs e)
-    {
-        if (OneClickProfile is not { } p || IsDarnerProfile(p)) return;
-        if (OneClickBusy(p)) return;
-        if (!ShowLaunchRunner(p)) return;
-        Install_Click(this, new RoutedEventArgs());   // Build with Review Before Build on, else download and build
+        if (QuickPlayProfile is not { } p || !CanBuildFromQuickPlay(p)) return;
+        if (IsQuickPlayRunnerBusy(p)) return;
+        if (!TryShowRunnerProfile(p)) return;
+        // Reuse the card's Build action. With Review Before Build off, the same
+        // button runs Install / Update, including the channel picker when needed.
+        await InstallerFor(p).InstallFromCard();
     }
 
     private void OneClickPlay_Click(object sender, RoutedEventArgs e)
     {
-        if (OneClickLmb)
+        if (IsQuickPlayLmb)
         {
             _ = PlayQuickLmbAsync();   // MainWindow.Lmb.cs
             return;
         }
-        if (OneClickCnf == CnfRunner.Gimzzy)
+        if (QuickPlayCnfRunner == CnfRunner.Gimzzy)
         {
             // Gimzzy keeps its own console choice and starts with play.cmd.
-            if (OpenCnfSection(CnfRunner.Gimzzy)) CnfPlay_Click(this, new RoutedEventArgs());
+            if (TryOpenCnfCard(CnfRunner.Gimzzy)) CnfPlay_Click(this, new RoutedEventArgs());
             return;
         }
-        if (OneClickCnf != null)
+        if (QuickPlayCnfRunner != null)
         {
-            if (_config.OneClickCnfConsole == "s") { PlayOneClickCnf(true); return; }
-            if (_config.OneClickCnfConsole == "x") { PlayOneClickCnf(false); return; }
+            if (_config.OneClickCnfConsole == "s") { LaunchCnfFromQuickPlay(true); return; }
+            if (_config.OneClickCnfConsole == "x") { LaunchCnfFromQuickPlay(false); return; }
             OneClickPlayMenu.IsOpen = !OneClickPlayMenu.IsOpen;   // First time: ask Series S / Series X
             return;
         }
-        if (OneClickProfile is not { } p) return;
-        if (OneClickBusy(p)) return;
+        if (QuickPlayProfile is not { } p) return;
+        if (IsQuickPlayRunnerBusy(p)) return;
         if (IsDarnerProfile(p))
         {
             DarnerFramegen_Click(this, new RoutedEventArgs());
             return;
         }
-        if (!ShowLaunchRunner(p)) return;
+        if (!TryShowRunnerProfile(p)) return;
         Launch_Click(this, new RoutedEventArgs());
     }
 
@@ -898,23 +873,23 @@ public partial class MainWindow
     {
         _config.OneClickCnfConsole = "s";
         _configService.Save(_config);
-        PlayOneClickCnf(true);
+        LaunchCnfFromQuickPlay(true);
     }
 
     private void OneClickPlayX_Click(object sender, RoutedEventArgs e)
     {
         _config.OneClickCnfConsole = "x";
         _configService.Save(_config);
-        PlayOneClickCnf(false);
+        LaunchCnfFromQuickPlay(false);
     }
 
     /// <summary>Starts Series S or Series X of the Quick Play CNF version, on the CNF page so its log is visible.</summary>
-    private void PlayOneClickCnf(bool seriesS)
+    private void LaunchCnfFromQuickPlay(bool seriesS)
     {
         OneClickPlayMenu.IsOpen = false;
-        if (OneClickCnf is not { } r) return;
-        if (!OpenCnfSection(r)) return;
-        if (r == CnfRunner.Gimzzy)
+        if (QuickPlayCnfRunner is not { } cnfRunner) return;
+        if (!TryOpenCnfCard(cnfRunner)) return;
+        if (cnfRunner == CnfRunner.Gimzzy)
         {
             WriteGimzzyChoice(console: seriesS ? 1 : 0, size: null);
             CnfPlay_Click(this, new RoutedEventArgs());

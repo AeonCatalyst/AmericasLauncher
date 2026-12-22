@@ -136,7 +136,7 @@ public partial class MainWindow
         var list = new List<SteamRunnerChoice> { new("", "Americas Launcher only", false, false) };
         foreach (var cnf in new[] { CnfRunner.Original, CnfRunner.Community, CnfRunner.Amd, CnfRunner.Gimzzy })
         {
-            var id = CnfPlayId(cnf);
+            var id = RunnerRegistry.CnfShortcutId(cnf);
             if (installedOnly ? CnfFilesPresentIn(CnfFolderFor(cnf)) : SameId(id, _config.SteamRunnerId))
                 list.Add(new(id, CnfDisplayName(cnf), cnf != CnfRunner.Gimzzy, false));   // CNF: no --close-on-start
         }
@@ -144,7 +144,7 @@ public partial class MainWindow
         {
             if (p.IsAddItem || list.Any(c => SameId(c.Id, p.Id))) continue;
             if (installedOnly ? !RunnerInstalled(p) : !SameId(p.Id, _config.SteamRunnerId)) continue;
-            list.Add(new(p.Id, p.Name, IsVodka(p), !p.IsPageRunner));
+            list.Add(new(p.Id, p.Name, p.Supports(RunnerCapability.ConsoleArgument), !p.IsPageRunner));
         }
         return list;
     }

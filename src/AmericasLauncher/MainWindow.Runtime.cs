@@ -27,9 +27,9 @@ public partial class MainWindow
         new("larpcity", "Larpcity (Community)", () => CnfCommunityFolder, @"bin\larp.exe", "bin"),
         new("amd", "Larp-AMD", () => CnfAmdFolder, @"bin\larp.exe", "bin"),
         new("gimzzy", "Gimzzy", () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
-        new("vodka", "Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", ""),
-        new("vodka-rdna", "Vodka-RDNA", () => { var p = RuntimeRdnaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe", ""),
-        new("victory-bogdy", "VIctory - Bogdy", () => { var p = RuntimeBogdyProfile(); return p == null ? null : VodkaOutputDir(p); }, "victory-amd.exe", ""),
+        new("vodka", "Vodka", () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
+        new("vodka-rdna", "Vodka-RDNA", () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
+        new("victory-bogdy", "VIctory - Bogdy", () => RuntimeBogdyProfile() is { } profile ? VodkaOutputDir(profile) : null, "victory-amd.exe", ""),
         new("minixs", "MiniXS", () => MiniXsService.Dir, "MiniXS.exe", ""),
         // LMB: its bin folder is the runtime folder (larp.exe is in bin).
         new("lmb", "Larp More Better", () => LmbService.BinDir, "larp.exe", ""),
@@ -65,7 +65,7 @@ public partial class MainWindow
             {
                 var root = string.IsNullOrEmpty(runner.RootInFolder) ? folder! : Path.Combine(folder!, runner.RootInFolder);
                 // Vodka: every file is checked against its SHA-256. The other runners: only that the file is there.
-                result = IsVodkaId(runner.Id) ? await RuntimeCheck.VerifyAsync(set, root) : PresenceResult(set, root);
+                result = UsesDirectRuntime(runner.Id) ? await RuntimeCheck.VerifyAsync(set, root) : PresenceResult(set, root);
                 var complete = result.Components.Count(c => c.Ok == c.Total);
                 (state, badge) = complete == result.Components.Count && complete > 0 ? ("green", $"All {complete} components")
                     : complete == 0 ? ("yellow", "No runtime")
@@ -137,14 +137,16 @@ public partial class MainWindow
                 bool done = c.Ok == c.Total;
                 var mark = ThemeBrushes.Bind(new TextBlock { Text = done ? "✓" : "✗", FontSize = 13, FontWeight = FontWeights.Bold }, TextBlock.ForegroundProperty, done ? "Status.Success" : "Status.Attention");
                 line.Children.Add(mark);
-                var label = IsVodkaId(runner.Id) || !RuntimeLabels.TryGetValue(c.Name, out var l) ? c.Name : l;
+                var label = UsesDirectRuntime(runner.Id) || !RuntimeLabels.TryGetValue(c.Name, out var displayName) ? c.Name : displayName;
                 var name = ThemeBrushes.Bind(new TextBlock { Text = $"{label}  ({c.Ok}/{c.Total} files)", FontSize = 13, VerticalAlignment = VerticalAlignment.Center }, TextBlock.ForegroundProperty, "Text.Body");
                 Grid.SetColumn(name, 1);
                 line.Children.Add(name);
                 if (!done)
                 {
                     var install = new Button { Content = "Install", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(12, 3, 12, 4), FontSize = 12 };
-                    install.ToolTip = "Download " + c.Name + " with the Vodka runtime script and put it in " + (IsVodkaId(runner.Id) ? "the Vodka folder" : "the bin folder");
+                    // The runtime row already knows the exact target, including installations
+                    // the player moved. A direct download can belong to several runners.
+                    install.ToolTip = $"{runner.Name} / {c.Name}\n{Path.Combine(folder!, runner.RootInFolder)}";
                     var component = c.Name;
                     install.Click += async (_, _) =>
                     {
@@ -180,19 +182,14 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Installs one missing component. Vodka's files go straight into its folder. For the other runners the same
-    /// script (same URLs, same pinned SHA-256) downloads into a temporary folder, and every file whose hash matches
-    /// a manifest file of that component is copied into the runner's bin folder at the manifest path.
+    /// Install one missing runtime component. DirectRuntime profiles use their own output
+    /// folder. LMB runs its bundled script, and MiniXS supplies a destination to Vodka's script.
+    /// CNF needs a different folder layout, so download to a temporary directory first and
+    /// copy the verified files to the paths listed in the CNF manifest.
     /// </summary>
     private async Task<bool> InstallRuntimeComponentAsync(RuntimeRunner runner, string component, Action<string> show)
     {
-        var profile = runner.Id switch
-        {
-            "vodka-rdna" => RuntimeRdnaProfile(),
-            "kovak" => RuntimeKovakProfile(),
-            "victory-bogdy" => RuntimeBogdyProfile(),
-            _ => RuntimeVodkaProfile()
-        };
+        var profile = UsesDirectRuntime(runner.Id) ? _runnerRegistry.FindProfile(runner.Id) : RuntimeVodkaProfile();
         if (profile == null) { show("Vodka profile not found; its source supplies the runtime script."); return false; }
         if (runner.Id == "lmb")
         {
@@ -221,7 +218,7 @@ public partial class MainWindow
         var folder = runner.Folder();
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) { show("The runner folder was not found."); return false; }
 
-        if (IsVodkaId(runner.Id))
+        if (UsesDirectRuntime(runner.Id))
             return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show);
 
         if (!TryRuntimeSet(runner.Id, RuntimeCheck.Manifest(), out var set)) { show("No runtime list for this runner."); return false; }
@@ -353,23 +350,22 @@ public partial class MainWindow
         catch { /* logging must never crash the app */ }
     }
 
-    // Vodka sits in _launchProfiles when it is not in the runner list (same fallback as MainWindow.CNF.cs).
     private RunnerProfile? RuntimeVodkaProfile() =>
-        _profiles.FirstOrDefault(IsVodkaOnly) ?? _launchProfiles.FirstOrDefault(IsVodkaOnly);
+        _runnerRegistry.FindProfile(RunnerId.Vodka);
 
     /// <summary>Vodka-RDNA: its own source supplies its runtime script and build output.</summary>
-    private RunnerProfile? RuntimeRdnaProfile() =>
-        _profiles.FirstOrDefault(p => p.Id == "vodka-rdna") ?? _launchProfiles.FirstOrDefault(p => p.Id == "vodka-rdna");
+    private RunnerProfile? RuntimeVodkaRdnaProfile() =>
+        _runnerRegistry.FindProfile(RunnerId.VodkaRdna);
 
-    /// <summary>True for the Vodka family runner ids (Vodka, Vodka-RDNA, Kovak, VIctory-Bogdy).</summary>
-    private static bool IsVodkaId(string? id) => id is "vodka" or "vodka-rdna" or "kovak" or "victory-bogdy";
+    /// <summary>Use the runner's own profile to resolve and verify runtimes beside its executable.</summary>
+    private static bool UsesDirectRuntime(string id) => RunnerRegistry.FindBuiltInDefinition(id)?.Supports(RunnerCapability.DirectRuntime) == true;
 
     private RunnerProfile? RuntimeBogdyProfile() =>
-        _profiles.FirstOrDefault(p => p.Id == "victory-bogdy") ?? _launchProfiles.FirstOrDefault(p => p.Id == "victory-bogdy");
+        _runnerRegistry.FindProfile(RunnerId.Bogdy);
 
     /// <summary>Project-Kovak: its own source supplies its runtime script and build output.</summary>
     private RunnerProfile? RuntimeKovakProfile() =>
-        _profiles.FirstOrDefault(p => p.Id == "kovak") ?? _launchProfiles.FirstOrDefault(p => p.Id == "kovak");
+        _runnerRegistry.FindProfile(RunnerId.Kovak);
 
     private static string RuntimeSummary(int ok, int total) => $"{ok} of {total}";
 

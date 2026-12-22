@@ -23,7 +23,7 @@ public partial class MainWindow
 
     private void VodkaPreSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile || !IsVodka(profile)) return;
+        if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.VodkaSettings)) return;
         ShowVodkaPreSettings(profile);
     }
 

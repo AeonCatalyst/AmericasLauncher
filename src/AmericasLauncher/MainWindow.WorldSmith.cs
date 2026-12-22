@@ -51,8 +51,8 @@ public partial class MainWindow
         WorldSmithKeyCommunity => CnfCommunityModsPath,
         WorldSmithKeyLmb => LmbModsPath,
         WorldSmithKeyAmd => CnfAmdModsPath,
-        WorldSmithKeyVodka => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "vodka")),
-        WorldSmithKeyVodkaRdna => RunnerService.VodkaModsFor(_profiles.FirstOrDefault(p => p.Id == "vodka-rdna")),
+        WorldSmithKeyVodka => RunnerService.VodkaModsFor(RuntimeVodkaProfile()),
+        WorldSmithKeyVodkaRdna => RunnerService.VodkaModsFor(RuntimeVodkaRdnaProfile()),
         WorldSmithKeyBogdy => Path.Combine(BogdyPackage.Root, "mods"),
         _ => Path.Combine(VictoryBasedHome(), "mods")
     };

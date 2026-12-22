@@ -6,6 +6,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using AmericasLauncher.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -206,7 +207,8 @@ public partial class MainWindow
         try
         {
             var (tag, _) = await GetLatestReVIctoryAsync();
-            UpdatePageRelease(_reVIctoryItem, tag);
+            if (_runnerRegistry.FindProfile(RunnerId.ReVictory) is { } profile)
+                UpdatePageRelease(profile, tag);
             _reviNote = string.IsNullOrEmpty(_config.ReVIctoryTag) ? $"Latest release: {tag}. Click Install to download it."
                 : string.Equals(tag, _config.ReVIctoryTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date (release {tag})."
                 : $"A new release is available ({_config.ReVIctoryTag} -> {tag}). Click Install to update.";

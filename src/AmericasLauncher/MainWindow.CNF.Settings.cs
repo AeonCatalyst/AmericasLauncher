@@ -22,11 +22,11 @@ public partial class MainWindow
         if (ReferenceEquals(sender, e.OriginalSource)) LoadCnfSettings();
     }
 
-    private string? CnfTitleFolder()
+    private string? CnfTitleFolder(CnfRunner runner)
     {
-        var data = Path.Combine(CnfFolderPath, "data");
+        var data = Path.Combine(CnfFolderFor(runner), "data");
         var communityTitle = Path.Combine(data, "7952987A");
-        if (CnfActive == CnfRunner.Community && Directory.Exists(communityTitle)) return communityTitle;
+        if (runner == CnfRunner.Community && Directory.Exists(communityTitle)) return communityTitle;
         var saves = FindSavesFolderIn(data);
         if (saves != null) return Path.GetDirectoryName(saves);
         if (!Directory.Exists(data)) return null;
@@ -37,6 +37,13 @@ public partial class MainWindow
     }
 
     private void LoadCnfSettings()
+    {
+        // A session dialog can borrow these controls for a different version.
+        // Background refreshes must leave its settings and save handlers intact.
+        if (CnfSettingsExpander?.Content != null) PopulateCnfSettings(CnfActive);
+    }
+
+    private void PopulateCnfSettings(CnfRunner runner)
     {
         if (CnfSettingsStatusText == null) return;
         CnfPicturePanel.Children.Clear();
@@ -49,9 +56,9 @@ public partial class MainWindow
         CnfLaunchExpander.Visibility = Visibility.Collapsed;
         try
         {
-            var title = CnfTitleFolder();
+            var title = CnfTitleFolder(runner);
             var file = title == null ? null : Path.Combine(title, "settings.ini");
-            var community = CnfActive == CnfRunner.Community;
+            var community = runner == CnfRunner.Community;
             var canEdit = file != null && (!community || File.Exists(file));
             CnfSettingsStatusText.Text = canEdit ? "The game reads these changes at its next start. Title settings: " + file
                 : "Start the game once to generate its title settings.";
@@ -64,8 +71,8 @@ public partial class MainWindow
                 packageSetsRate = AddLarpCityPackageSettings(tabs, title);
                 if (canEdit) AddLarpCityInputAndMenu(title!, tabs);
             }
-            AddLaunchOptions(tabs);
-            if (canEdit) AddTitleSettings(file!, tabs, packageSetsRate);
+            AddLaunchOptions(runner, tabs);
+            if (canEdit) AddTitleSettings(runner, file!, tabs, packageSetsRate);
             if (tabs != null)
             {
                 tabs.Render(CnfRunnerSettings, selectedTab);
@@ -89,9 +96,9 @@ public partial class MainWindow
     /// comment names. Larpcity's frame rate and streaming budget keep their own controls in the tabs; its other keys and all of
     /// Larp-AMD's and Gimzzy's are added here, so a key a new package adds is shown without a launcher update.
     /// </summary>
-    private void AddLaunchOptions(LarpCitySettingsTabs? tabs)
+    private void AddLaunchOptions(CnfRunner runner, LarpCitySettingsTabs? tabs)
     {
-        var file = Path.Combine(CnfFolderPath, "options.ini");
+        var file = Path.Combine(CnfFolderFor(runner), "options.ini");
         if (!File.Exists(file)) return;
         foreach (var option in CnfLaunchOptions.Read(File.ReadAllText(file)))
         {
@@ -106,7 +113,7 @@ public partial class MainWindow
         }
     }
 
-    private void AddTitleSettings(string file, LarpCitySettingsTabs? tabs, bool packageSetsRate)
+    private void AddTitleSettings(CnfRunner runner, string file, LarpCitySettingsTabs? tabs, bool packageSetsRate)
     {
         var rows = ReadCnfRows(file);
         var legacy = CnfSettings.Picture.Select(s => ("picture", s)).Concat(CnfSettings.Untested.Select(s => ("untested", s)));
@@ -131,7 +138,7 @@ public partial class MainWindow
         {
             if (packageSetsRate && key == "frame_rate") continue;
             // Gimzzy starts the game at the resolution set above the settings (LARP_RESOLUTION), which wins over the file.
-            if (CnfActive == CnfRunner.Gimzzy && key == "resolution") continue;
+            if (runner == CnfRunner.Gimzzy && key == "resolution") continue;
             var panel = tabs?.For(key, section) ?? (section == "picture" ? CnfPicturePanel : CnfOtherPanel);
             var stored = rows.LastOrDefault(r => r.Section == section && r.Key == key)?.Value;
             var save = CnfWriter(file, section, key, stored);
@@ -300,8 +307,8 @@ public partial class MainWindow
 
     private bool AddLarpCityPackageSettings(LarpCitySettingsTabs tabs, string? title)
     {
-        var file = Path.Combine(CnfFolderPath, "options.ini");
-        var script = Path.Combine(CnfFolderPath, "bin", "launch.ps1");
+        var file = Path.Combine(CnfCommunityFolder, "options.ini");
+        var script = Path.Combine(CnfCommunityFolder, "bin", "launch.ps1");
         var package = File.Exists(file) || (File.Exists(script) && File.ReadLines(script).Any(line => line.Contains("options.ini", StringComparison.OrdinalIgnoreCase)));
         var menu = title == null ? null : Path.Combine(title, "menu_style.ini");
         if (!package && menu == null) return false;
@@ -361,7 +368,7 @@ public partial class MainWindow
     {
         var file = Path.Combine(title, "menu_style.ini");
         var rows = ReadCnfRows(file);
-        var script = Path.Combine(CnfFolderPath, "bin", "launch.ps1");
+        var script = Path.Combine(CnfCommunityFolder, "bin", "launch.ps1");
         var packageSettings = File.Exists(script) ? File.ReadAllText(script) : "";
         foreach (var setting in LarpCitySettings.Menu)
         {

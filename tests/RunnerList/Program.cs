@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Text.Json;
 using AmericasLauncher;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 var root = Directory.CreateTempSubdirectory("AmericasLauncher-runner-list-");
@@ -79,9 +80,15 @@ using var releases = JsonDocument.Parse("""
       {"prerelease":false,"assets":[{"name":"old-windows-FULL.zip","browser_download_url":"stable"}]}
     ]
     """);
-var runner = MainWindow.CnfRunner.Community;
+var runner = CnfRunner.Community;
 if (MainWindow.SelectCommunityRelease(releases.RootElement, runner, "Windows-Nvidia").Url != "stable")
     throw new Exception("A prerelease was chosen instead of an available stable build.");
 if (MainWindow.SelectCommunityRelease(releases.RootElement, runner, "Windows-AMD").Url != "amd-preview")
     throw new Exception("The latest prerelease for the selected GPU should be used as a fallback.");
 Console.WriteLine("Community release channel and platform checks passed.");
+
+if (MainWindow.CnfReleasesUrl(CnfRunner.Original) != "https://git.gtahub.st/recklessfish/CNF-Larp/releases")
+    throw new Exception("Original CNF links to the wrong releases page.");
+if (MainWindow.CnfReleasesUrl(CnfRunner.Gimzzy) != "https://git.gtahub.st/gimzzy/GimzzyLarp/releases")
+    throw new Exception("Gimzzy links to the wrong releases page.");
+Console.WriteLine("CNF release links passed.");

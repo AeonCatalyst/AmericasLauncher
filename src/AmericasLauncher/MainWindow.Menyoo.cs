@@ -26,9 +26,9 @@ public partial class MainWindow
 
     private List<MenyooRunner> MenyooRunners() =>
     [
-        new("Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe"),
-        new("Vodka-RDNA", () => { var p = RuntimeRdnaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe"),
-        new("Project-Kovak", () => { var p = RuntimeKovakProfile(); return p == null ? null : VodkaOutputDir(p); }, "kovak.exe"),
+        new("Vodka", () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
+        new("Vodka-RDNA", () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
+        new("Project-Kovak", () => RuntimeKovakProfile() is { } profile ? VodkaOutputDir(profile) : null, "kovak.exe"),
         new("VIctory - Bogdy", () => BogdyPackage.Root, "victory-amd.exe"),
         new("Larpcity (Community)", () => CnfCommunityFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
         new("Larp More Better", () => LmbService.IsInstalled ? LmbService.BinDir : null, "larp.exe"),

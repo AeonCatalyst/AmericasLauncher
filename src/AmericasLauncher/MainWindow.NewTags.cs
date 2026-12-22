@@ -8,8 +8,8 @@ using AmericasLauncher.Models;
 namespace AmericasLauncher;
 
 /// <summary>
-/// "New" tags: each one shows until the player opens what it marks, then stays away. The tag on a section (Launch,
-/// Larp Based) stays while anything under it is still new. A badge in XAML is marked with Tag="new:key". To tag
+/// "New" tags: each one shows until the player opens what it marks, then stays away. A section keeps its tag while
+/// any runner in it is still new. A badge in XAML is marked with Tag="new:key". To tag
 /// something as new again in a later release, give it a new key (for example "new:mods2").
 /// </summary>
 public partial class MainWindow
@@ -32,9 +32,7 @@ public partial class MainWindow
                 page.Checked += (_, _) => Opened(key);   // a page opened from code
             }
         }
-        RunnerBox.SelectionChanged += (_, _) => RunnerOpened();
-        LaunchNavButton.Checked += (_, _) => Dispatcher.BeginInvoke(RunnerOpened, DispatcherPriority.Background);
-        CnfNavButton.Checked += (_, _) => VersionOpened();
+        _selection.CurrentChanged += () => Dispatcher.BeginInvoke(RunnerOpened, DispatcherPriority.Background);
         UpdateNewTags();
 
         void Collect(DependencyObject node)
@@ -50,7 +48,8 @@ public partial class MainWindow
 
     private bool IsStillNew(string key) => key switch
     {
-        "launch" => IsStillNew("larp") || _launchProfiles.Any(p => p.IsNew && !IsVodka(p)),   // Vodka is counted under Larp Based
+        // Keep the original badge keys so existing profiles retain their read status.
+        "launch" => IsStillNew("larp") || _otherRunners.Any(p => p.IsNew),
         "larp" => IsStillNew("vodka") || IsStillNew("vodkardna") || IsStillNew("gimzzy"),
         _ => !_config.SeenNewTags.Contains(key),
     };
@@ -74,21 +73,24 @@ public partial class MainWindow
         UpdateNewTags();
     }
 
-    /// <summary>A Larp Based version counts as opened once its details are on the screen.</summary>
-    private void VersionOpened() => Dispatcher.BeginInvoke(() =>
-    {
-        if (CnfNavButton.IsChecked != true) return;
-        if (_vodkaOnCnf) Opened(_vodkaFamilyId == "vodka-rdna" ? "vodkardna" : "vodka");
-        else if (_cnfExpanded && CnfActive == CnfRunner.Gimzzy) Opened("gimzzy");
-    }, DispatcherPriority.Background);
-
-    /// <summary>A runner tagged "New" in the Launch list loses the tag once it is the one shown there.</summary>
+    /// <summary>
+    /// Mark only the card the user can see. Restoring a saved selection while Home is open
+    /// must leave its New badge intact until the user actually visits the runner page.
+    /// </summary>
     private void RunnerOpened()
     {
-        if (LaunchNavButton.IsChecked != true) return;
-        if (RunnerBox.SelectedItem is not RunnerProfile { IsNew: true } runner || IsVodka(runner)) return;
+        if (_selection.Current is not { } card) return;
+        if (card.Page == RunnerPage.LaunchGame)
+        {
+            if (card.RunnerId == "vodka-rdna") Opened("vodkardna");
+            else if (card.RunnerId == "vodka") Opened("vodka");
+            else if (card.Cnf == CnfRunner.Gimzzy) Opened("gimzzy");
+            return;
+        }
+
+        if (card.Profile is not { IsNew: true } runner) return;
         runner.IsNew = false;
-        if (RunnerBox.ItemContainerGenerator.ContainerFromItem(runner) is { } row && FindRunnerBadge(row) is { } badge)
+        if (OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(runner) is { } row && FindRunnerBadge(row) is { } badge)
             badge.Visibility = Visibility.Collapsed;
         Opened("runner:" + runner.Id);
     }

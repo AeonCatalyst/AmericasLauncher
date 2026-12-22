@@ -41,7 +41,7 @@ public partial class MainWindow
         if (!p.IsCustom) return;
         try { await CustomReleasesAsync(p, force); }
         catch { /* offline or rate-limited: the card offers what it offered before */ }
-        if (ReferenceEquals(Selected, p)) UpdateRunnerLegendAndButtons(p);
+        if (ReferenceEquals(SelectedProfile, p)) UpdateRunnerLegendAndButtons(p);
     }
 
     /// <summary>
@@ -51,9 +51,10 @@ public partial class MainWindow
     private void ApplyCustomReleaseButton()
     {
         if (CustomReleaseButton == null) return;
-        var p = Selected;
+        var p = SelectedProfile;
         var installed = p is { IsCustom: true } ? RunnerService.ReadRelease(p) : null;
-        var show = p is { IsCustom: true } && !IsMissingCustomUrl(p) && (CustomHasReleases(p) || installed != null);
+        var show = p is { IsCustom: true } && p.Definition.Offers(InstallationKind.GitHubRelease)
+            && !IsMissingCustomUrl(p) && (CustomHasReleases(p) || installed != null);
         CustomReleaseButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show) return;
         CustomReleaseButton.Content = installed != null ? "Update Release ▾" : "Install Release ▾";
@@ -69,29 +70,35 @@ public partial class MainWindow
     private void SyncCustomReleaseButton()
     {
         if (CustomReleaseButton != null)
-            CustomReleaseButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null && !IsMissingCustomUrl(Selected);
+            CustomReleaseButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null && !IsMissingCustomUrl(SelectedProfile);
     }
 
-    private void CustomRelease_Click(object sender, RoutedEventArgs e)
+    private async void CustomRelease_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { IsCustom: true } p) return;
-        var installed = RunnerService.ReadRelease(p);
-        var latest = _customReleases.TryGetValue(p.Id, out var c)
-            ? GitHubReleases.Latest(c.List, installed?.Prerelease ?? false)
+        if (SelectedProfile is { IsCustom: true } profile)
+            await InstallerFor(profile, InstallationKind.GitHubRelease).InstallFromCard();
+    }
+
+    private Task ShowCustomReleaseMenuAsync(RunnerProfile profile)
+    {
+        var installedRelease = RunnerService.ReadRelease(profile);
+        var latestRelease = _customReleases.TryGetValue(profile.Id, out var cachedReleases) && cachedReleases.Url == profile.GitUrl
+            ? GitHubReleases.Latest(cachedReleases.List, installedRelease?.Prerelease ?? false)
             : null;
-        CustomReleaseLatestButton.Content = latest == null ? "Install latest release"
-            : installed != null && string.Equals(latest.Tag, installed.Tag, StringComparison.OrdinalIgnoreCase)
-                ? $"Reinstall latest release ({latest.Tag})"
-                : $"Install latest release ({latest.Tag})";
+        CustomReleaseLatestButton.Content = latestRelease == null ? "Install latest release"
+            : installedRelease != null && string.Equals(latestRelease.Tag, installedRelease.Tag, StringComparison.OrdinalIgnoreCase)
+                ? $"Reinstall latest release ({latestRelease.Tag})"
+                : $"Install latest release ({latestRelease.Tag})";
         CustomReleaseMenu.PlacementTarget = CustomReleaseButton.IsVisible ? CustomReleaseButton : LaunchButton;
         CustomReleaseMenu.IsOpen = true;
+        return Task.CompletedTask;
     }
 
     /// <summary>The latest release: stable, or the newest of any kind when a pre-release is installed (or there is no stable one).</summary>
     private async void CustomReleaseLatest_Click(object sender, RoutedEventArgs e)
     {
         CustomReleaseMenu.IsOpen = false;
-        if (Selected is not { IsCustom: true } p) return;
+        if (SelectedProfile is not { IsCustom: true } p) return;
         var log = _runnerLogs.WriterFor(p.Id);
         GitHubReleases.Release? latest;
         try
@@ -108,14 +115,14 @@ public partial class MainWindow
             log("The repository has no release with a Windows zip or exe. Use Update Source, then Build.");
             return;
         }
-        await InstallCustomReleaseAsync(p, latest);
+        await InstallGitHubReleaseAsync(p, latest);
     }
 
     /// <summary>Choose a release: every release with a Windows zip or exe, pre-releases included.</summary>
     private async void CustomReleasePick_Click(object sender, RoutedEventArgs e)
     {
         CustomReleaseMenu.IsOpen = false;
-        if (Selected is not { IsCustom: true } p) return;
+        if (SelectedProfile is not { IsCustom: true } p) return;
         var log = _runnerLogs.WriterFor(p.Id);
         IReadOnlyList<GitHubReleases.Release> releases;
         try { releases = await CustomReleasesAsync(p, force: true); }
@@ -151,7 +158,7 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                await InstallCustomReleaseAsync(p, release);
+                await InstallGitHubReleaseAsync(p, release);
             };
             list.Children.Add(button);
         }
@@ -161,16 +168,15 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    private async Task<bool> InstallCustomReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
+    private async Task<bool> InstallGitHubReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
         SharedSaves.PrivateMutation? vodkaLease = null)
     {
         var log = _runnerLogs.WriterFor(p.Id);
-        if (Progress.IsIndeterminate || _launchCts != null) return false;
+        if (!p.Definition.Offers(InstallationKind.GitHubRelease) || Progress.IsIndeterminate || _launchCts != null) return false;
         SetBusy(true);
         try
         {
             var ok = await _runners.InstallReleaseAsync(p, release, DownloadHttp, log, vodkaLease: vodkaLease);
-            _config.SelectedRunnerId = p.Id;
             _configService.Save(_config);
             if (ok)
             {
@@ -193,20 +199,22 @@ public partial class MainWindow
         finally
         {
             SetBusy(false);
-            UpdateRunnerLegendAndButtons(Selected);
+            UpdateRunnerLegendAndButtons(SelectedProfile);
         }
     }
 
     /// <summary>
-    /// The version line and pill of a Custom Runner that runs its installed release: the release, and whether a newer
-    /// one is out. Returns false when the runner does not run a release (the git check applies then).
+    /// Show the installed GitHub release tag and update status for Vodka or a custom slot.
+    /// Return false when no release is active so the caller can check a checkout or a local
+    /// executable. A stale response still counts as handled to avoid updating another card.
     /// </summary>
     private async Task<bool> RefreshReleaseVersionAsync(RunnerProfile profile, int ticket)
     {
-        var vodka = IsVodkaPlain(profile);
-        if ((!profile.IsCustom && !vodka) || !RunnerService.UsesRelease(profile) || RunnerService.ReadRelease(profile) is not { } rel)
+        if (RunnerService.GetActiveRelease(profile) is not { } rel)
             return false;
-        VersionText.Text = vodka ? $"Version: {rel.Tag}" : ($"Release: {rel.Tag}" + (rel.Prerelease ? " (pre-release)" : ""));
+        VersionText.Text = profile.Definition.Id == RunnerId.Vodka
+            ? $"Version: {rel.Tag}"
+            : $"Release: {rel.Tag}" + (rel.Prerelease ? " (pre-release)" : "");
         SetStatus("Checking for updates...", "Text.StatusIdle");
         var status = await _runners.CheckForUpdateAsync(profile);
         if (ticket != _refreshCounter) return true;
@@ -220,6 +228,9 @@ public partial class MainWindow
                 break;
             case UpdateStatus.UpdateAvailable:
                 SetStatus("New release available", "Status.WarningVivid");
+                break;
+            case UpdateStatus.NotChecked when rel.Prerelease:
+                SetStatus("Pre-release installed", "Text.StatusIdle");
                 break;
             default:
                 SetStatus("Could not check for updates", "Text.StatusIdle");
@@ -236,7 +247,7 @@ public partial class MainWindow
         try { releases = await CustomReleasesAsync(p, force: true); }
         catch (Exception ex) { log("Could not read the releases from GitHub: " + ex.Message); }
         await RefreshVersionAsync();
-        if (!ReferenceEquals(Selected, p)) return;
+        if (!ReferenceEquals(SelectedProfile, p)) return;
 
         var installed = RunnerService.ReadRelease(p);
         var latest = GitHubReleases.Latest(releases, installed?.Prerelease ?? false);

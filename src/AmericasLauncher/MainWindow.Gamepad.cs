@@ -41,7 +41,7 @@ public partial class MainWindow
         // The selected runner page can be hidden inside a folded Launch group.
         var items = VisibleNavItems().ToList();
         return items.FirstOrDefault(b => b.IsChecked == true)
-            ?? items.FirstOrDefault(b => b == CnfNavButton)
+            ?? items.FirstOrDefault(b => b == LaunchGameNavButton)
             ?? items.FirstOrDefault();
     }
 
@@ -108,9 +108,9 @@ public partial class MainWindow
         radio.IsChecked = true;
         PageArea.UpdateLayout();
         // The update footer precedes the runner lists in the XAML, but is below them on screen.
-        if (RunnerBox.IsVisible && RunnerBox.ItemContainerGenerator.ContainerFromItem(RunnerBox.SelectedItem)
+        if (OtherRunnersBox.IsVisible && OtherRunnersBox.ItemContainerGenerator.ContainerFromItem(OtherRunnersBox.SelectedItem)
             is ListBoxItem { IsEnabled: true, Focusable: true } runner && runner.Focus()) return;
-        var area = LarpLibrary.IsVisible ? (FrameworkElement)LarpLibrary : PageArea;
+        var area = LaunchGameLibrary.IsVisible ? (FrameworkElement)LaunchGameLibrary : PageArea;
         FindVisual<Control>(area, c => c.IsEnabled && c.IsVisible && c.Focusable && c.IsTabStop
             && c is ButtonBase or ListBoxItem or ComboBox or TabItem or TextBox or Slider)?.Focus();
     }
@@ -207,7 +207,7 @@ public partial class MainWindow
         var items = VisibleNavItems().Where(b => b.GroupName == "Nav").ToList();
         if (items.Count == 0) return;
         var current = items.FindIndex(b => b.IsChecked == true);
-        if (current < 0) current = items.IndexOf(CnfNavButton);
+        if (current < 0) current = items.IndexOf(LaunchGameNavButton);
         var next = items[(Math.Max(current, 0) + step + items.Count) % items.Count];
         next.IsChecked = true;   // Nav_Checked loads the page
         next.Focus();

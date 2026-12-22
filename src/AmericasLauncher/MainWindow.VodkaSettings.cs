@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -74,7 +75,7 @@ public partial class MainWindow
     ];
 
     // Do not fall back to a stale settings file if the selected data folder has no settings yet.
-    private string? VodkaGameSettingsPath => VodkaSettingsFile(Selected is { } s && IsVodka(s) ? s : null);
+    private string? VodkaGameSettingsPath => VodkaSettingsFile(SelectedProfile is { } s && s.Supports(RunnerCapability.VodkaSettings) ? s : null);
 
     private static string? ReadGameValue(string text, string key)
     {
@@ -85,7 +86,7 @@ public partial class MainWindow
     /// <summary>Changes one key's value and keeps the file's comments and other lines.</summary>
     private void WriteWithVodkaLease(Models.RunnerProfile? profile, string path, Func<bool> confirmed, Action write)
     {
-        bool vodka = IsVodkaOnly(profile);
+        bool vodka = profile?.Definition.Id == Models.RunnerId.Vodka;
         using var lease = vodka && !_sharedGames.ContainsKey("vodka") ? _sharedSaves.BeginPrivateMutation() : null;
         if (!confirmed()) throw new IOException("The selected Vodka settings file changed.");
         if (vodka)
@@ -110,8 +111,11 @@ public partial class MainWindow
     private void VodkaGameSettings_Click(object sender, RoutedEventArgs e)
     {
         Opened("vodkasettings");   // the New badge beside the button goes away once it is opened
-        var profile = Selected is { } selected && IsVodka(selected) ? selected : _profiles.FirstOrDefault(IsVodkaOnly);
-        var log = _runnerLogs.WriterFor(VodkaKey(profile));
+        var profile = SelectedProfile is { } selected && selected.Supports(RunnerCapability.VodkaSettings) ? selected : RuntimeVodkaProfile();
+        // The settings dialog can outlive the card that opened it. Keep the resolution
+        // and log attached to the same profile as the settings file.
+        var settingsKey = profile?.Definition.Id.Value ?? RunnerId.Vodka.Value;
+        var log = _runnerLogs.WriterFor(settingsKey);
         var redirected = RedirectedVodkaRoot(profile);
         var path = VodkaGameSettingsPath;
         if (path == null)
@@ -134,7 +138,7 @@ public partial class MainWindow
         stack.Children.Add(Txt("Graphics (settings.ini)", 13, "Text.Heading"));
         stack.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
 
-        if (Selected is { } vodkaProfile && IsVodka(vodkaProfile))
+        if (SelectedProfile is { } vodkaProfile && vodkaProfile.Supports(RunnerCapability.VodkaSettings))
         {
             // Skip intro is the last toggle; the two budget fields follow it, and Resolution comes after them.
             AddVodkaToggles(stack, vodkaProfile);
@@ -147,15 +151,15 @@ public partial class MainWindow
             stack.Children.Add(Txt("Resolution", 13, "Text.Body"));
             var resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
-            var savedResolution = _config.Resolution.GetValueOrDefault(VodkaKey(Selected), "default");
+            var savedResolution = _config.Resolution.GetValueOrDefault(settingsKey, "default");
             resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
                 ?? resolution.Items[0];
             resolution.SelectionChanged += (_, _) =>
             {
                 if (!ready || resolution.SelectedItem is not ComboBoxItem item || item.Tag is not string value) return;
-                if (_config.Resolution.GetValueOrDefault(VodkaKey(Selected), "default") == value) return;
-                _config.Resolution[VodkaKey(Selected)] = value;
+                if (_config.Resolution.GetValueOrDefault(settingsKey, "default") == value) return;
+                _config.Resolution[settingsKey] = value;
                 _configService.Save(_config);
                 log($"Resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
             };

@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -21,13 +22,6 @@ public partial class MainWindow
     private const string AmdPage = "https://git.gtahub.st/github/iceboerg00--larp-amd";
     private const string GimzzyApi = "https://git.gtahub.st/api/v1/repos/gimzzy/GimzzyLarp";
     private const string GimzzyPage = "https://git.gtahub.st/gimzzy/GimzzyLarp";
-
-    private static string CommunityPageFor(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Amd => AmdPage,
-        CnfRunner.Gimzzy => GimzzyPage,
-        _ => CommunityPage,
-    };
 
     /// <summary>Returns the release API base URL for the requested community runner.</summary>
     private static string CommunityApiFor(CnfRunner runner) => runner switch

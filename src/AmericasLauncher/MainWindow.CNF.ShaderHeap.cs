@@ -17,7 +17,7 @@ public partial class MainWindow
 
     private void AddShaderHeap(LarpCitySettingsTabs tabs)
     {
-        var bin = Path.Combine(CnfFolderPath, "bin");
+        var bin = Path.Combine(CnfCommunityFolder, "bin");
         var exe = Path.Combine(bin, "larp.exe");
         if (!File.Exists(exe)) return;
         var (row, caption) = CnfLabel(tabs.For("shader_heap"), "NVIDIA shader heap",

@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using System.Windows.Controls;
 
@@ -195,7 +196,8 @@ public partial class MainWindow
         try
         {
             var (tag, _) = await GetLatestFoxHoundAsync();
-            UpdatePageRelease(_foxHoundItem, tag);
+            if (_runnerRegistry.FindProfile(RunnerId.FoxHound) is { } profile)
+                UpdatePageRelease(profile, tag);
             _foxNote = tag.Length == 0 ? "Could not read the latest release."
                 : string.Equals(tag, _config.FoxHoundTag, StringComparison.OrdinalIgnoreCase) ? $"Up to date (release {tag})."
                 : string.IsNullOrEmpty(_config.FoxHoundTag) ? $"Latest release: {tag}. Click Install to download it."

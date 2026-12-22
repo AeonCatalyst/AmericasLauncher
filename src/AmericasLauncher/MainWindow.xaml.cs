@@ -21,8 +21,8 @@ public partial class MainWindow : Window
     private readonly LauncherUpdateService _launcherUpdates = new();
     private readonly PortStatusService _portStatus = new();
     private readonly AppConfig _config;
-    private readonly List<RunnerProfile> _profiles;
-    private readonly List<RunnerProfile> _launchProfiles = new();   // the runners on the Launch list, in display order (see RebuildLaunchList)
+    private readonly IReadOnlyList<RunnerProfile> _profiles;
+    private readonly RunnerRegistry _runnerRegistry;
     private bool _portLoadedOnce;
     private string? _latestReleaseUrl;
     private LauncherUpdateResult? _latestUpdate;   // the newer release, when one was found
@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     // Non-null from the moment Launch is clicked  until the game has exited or was stopped.
     private CancellationTokenSource? _launchCts;
     private RunnerProfile? _launchProfile;
-    /// <summary>An Install, Build or Update Source of the Launch page is running.</summary>
+    /// <summary>A profile install, build or source update is running.</summary>
     private bool _runnerBusy;
     /// <summary>Stop Game was clicked and the launch has not ended yet.</summary>
     private bool _stopRequested;
@@ -76,10 +76,12 @@ public partial class MainWindow : Window
         CnfCommunityFolderOverride = _config.CnfCommunityFolder;
         CnfAmdFolderOverride = _config.CnfAmdFolder;
         FoxHoundFolderOverride = _config.FoxHoundFolder;
-        _profiles = ConfigService.LoadProfiles();
+        _runnerRegistry = new RunnerRegistry(ConfigService.LoadProfiles());
+        _profiles = _runnerRegistry.ConfiguredProfiles;
+        _pageRunnerActions = CreatePageRunnerActions();
         foreach (var id in CustomIds)
         {
-            var customProfile = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+            var customProfile = _runnerRegistry.FindProfile(id);
             var url = CustomUrl(id);
             if (customProfile != null && !string.IsNullOrWhiteSpace(url))
                 customProfile.GitUrl = url;
@@ -88,7 +90,6 @@ public partial class MainWindow : Window
         }
         _launchStore = LaunchOptionsStore.Load();   // never throws; an unreadable file is set aside
 
-        // Darner, FoxHound and ReVIctory are release downloads with a card on the Launch list (MainWindow.RunnerList.cs); only Darner has a page too.
         foreach (var custom in _profiles.Where(p => p.IsCustom)) _defaultCustomNames[custom.Id] = custom.Name;
         ApplyCustomRunnerNames();
         RunnerService.CustomRunnersRoot = _config.CustomRunnersDir;
@@ -97,9 +98,9 @@ public partial class MainWindow : Window
         RunnerService.VodkaInstallDir = _config.VodkaInstallDir;
 
         MigrateAddedCustomRunners();
-        // Fills the Launch list and selects its top runner (favourites first), the one Launch Game starts.
-        RebuildLaunchList(selectFirst: true);
-        _ = OnRunnerSelectionChangedAsync();
+        _selection.CurrentChanged += UpdateRunnerView;
+        RebuildOtherRunnersList(selectFirst: true);
+        SaveOtherRunnerSelection();
         GameFolderBox.Text = _config.GameFolder;
         GameExeBox.Text = _config.GameExe;
         AutoUpdateToggle.IsChecked = _config.AutoUpdate;
@@ -164,21 +165,13 @@ public partial class MainWindow : Window
         Loaded += (_, _) => StartSaveBackupTimers();
         Loaded += (_, _) => RefreshVimpState();   // Servers shows only once VI:MP is installed (MainWindow.Vimp.cs)
         Activated += (_, _) => RefreshVimpState();   // ...also when it was installed from VI:MP's own launcher meanwhile
-        UpdateRunnerLegendAndButtons(Selected);
+        UpdateRunnerLegendAndButtons(SelectedProfile);
 
         InitNewTags();
 
         // Attached after the initial selection so it does not fire during setup.
-        RunnerBox.PreviewMouseLeftButtonDown += RunnerBox_CardClicked;
-        RunnerBox.SelectionChanged += async (_, _) =>
-        {
-            if (Selected?.Id is { } shown && shown != _revealedRunnerId)
-            {
-                _revealedRunnerId = shown;
-                RevealBannerText(LaunchBannerText);
-            }
-            await OnRunnerSelectionChangedAsync();
-        };
+        OtherRunnersBox.PreviewMouseLeftButtonDown += OtherRunnersBox_CardClicked;
+        OtherRunnersBox.SelectionChanged += OtherRunnersSelectionChanged;
         Loaded += async (_, _) => await RefreshVersionAsync();
         Loaded += (_, _) => StartGameDetection();
         Closing += (_, e) =>
@@ -223,8 +216,6 @@ public partial class MainWindow : Window
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
-    private RunnerProfile? Selected => RunnerBox.SelectedItem as RunnerProfile;
 
     private int _refreshCounter;
 
@@ -334,7 +325,7 @@ public partial class MainWindow : Window
         SetCustomUrl(id, url);
         _configService.Save(_config);
 
-        var custom = _profiles.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+        var custom = _runnerRegistry.FindProfile(id);
         if (custom != null && custom.GitUrl != url)
         {
             custom.GitUrl = url;
@@ -349,13 +340,13 @@ public partial class MainWindow : Window
             status.SetResourceReference(TextBlock.ForegroundProperty, string.IsNullOrWhiteSpace(url) ? "Status.WarningVivid" : "Status.SuccessVivid");
         }
 
-        UpdateRunnerLegendAndButtons(Selected);
+        UpdateRunnerLegendAndButtons(SelectedProfile);
 
         // The health check (git ls-remote) that colours the card and gates its buttons only runs at
         // startup or after Update Source / Build / Delete. Without this, a slot saved after an earlier
         // failed check (e.g. the URL was empty before) stays red forever, even though it now builds fine.
         if (custom != null) _ = CheckAllRunnersHealthAsync();
-        if (custom != null && Selected == custom) _ = RefreshVersionAsync();
+        if (custom != null && SelectedProfile == custom) _ = RefreshVersionAsync();
         return true;
     }
 
@@ -501,9 +492,14 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>The console a launch uses: Vodka's own choice (Series S by default), other runners keep none.</summary>
-    private string ConsoleModeFor(RunnerProfile profile) =>
-        IsVodka(profile) || IsBogdy(profile) ? (IsVodka(profile) ? CommandLineConsoleFor(profile) : null) ?? (_config.ConsoleMode.GetValueOrDefault(VodkaKey(profile)) is ("x" or "pro") ? "x" : "s") : "off";
+    // The game accepts Series S or Series X. Vodka's Pro preset starts from Series X
+    // and applies extra settings separately. A shortcut can override the saved console once.
+    private string ConsoleModeFor(RunnerProfile profile)
+    {
+        if (!profile.Supports(RunnerCapability.ConsolePicker)) return "off";
+        if (CommandLineConsoleFor(profile) is { } requested) return requested;
+        return _config.ConsoleMode.GetValueOrDefault(profile.Definition.Id.Value) is "x" or "pro" ? "x" : "s";
+    }
 
     /// <summary>Shows the current page after the title, e.g. "Americas Launcher - CNF".</summary>
     private RadioButton? _titleNav;
@@ -531,7 +527,7 @@ public partial class MainWindow : Window
 
     // ---- Darner page ----------------------------------------------------------------------------
 
-    private static bool IsDarnerProfile(RunnerProfile p) => string.Equals(p.Id, "darner", StringComparison.OrdinalIgnoreCase);
+    private static bool IsDarnerProfile(RunnerProfile p) => p.Definition.Id == RunnerId.Darner;
 
     private const string DarnerSite = "https://git.gtahub.st";
     private const string DarnerRepo = "TrustNo1/Darner";
@@ -577,7 +573,7 @@ public partial class MainWindow : Window
     {
         if (DarnerStatusText == null) return;
         UpdateDarnerButtons();
-        SyncPageRunnerStates();   // its card and panel on the Launch page
+        SyncPageRunnerStates();   // its card on Other Runners
     }
 
     /// <summary>Darner's status line, pill and buttons. Also used by the Launch card, which has no sync of its own.</summary>
@@ -983,7 +979,7 @@ public partial class MainWindow : Window
         try
         {
             var latest = (await GetLatestDarnerAsync()).Tag;
-            if (_profiles.FirstOrDefault(IsDarnerProfile) is { } darner)
+            if (_runnerRegistry.FindProfile(RunnerId.Darner) is { } darner)
                 UpdatePageRelease(darner, latest);
             if (latest.Length == 0) message = "Could not read the latest release.";
             else if (string.IsNullOrEmpty(_config.DarnerTag)) message = $"Latest release: {latest}. The installed version is unknown: click Install to update.";
@@ -1482,12 +1478,9 @@ public partial class MainWindow : Window
         if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
         if (ModsNavButton.IsChecked == true && ModsServersTab.IsChecked == true) _ = OpenServersPageAsync();   // VI:MP's servers, a tab of Mods
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
-        if (LaunchNavButton.IsChecked == true) SyncPageRunnerStates();   // FoxHound and ReVIctory have no page of their own to refresh them
         DarnerView.Visibility = DarnerNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (DarnerNavButton.IsChecked == true) { UpdateDarnerState(); LoadDarnerSettings(); }
-        if (CnfNavButton.IsChecked == true) OpenLarpPage();
-        else SetVodkaOnCnf(false);
-        UpdateRunnerView();
+        SyncRunnerNavigation();
         PortStatusView.Visibility = PortStatusNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SettingsView.Visibility = SettingsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (Localizer.Translating) Localizer.ApplyAll();
@@ -1517,29 +1510,24 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Fills the runner dropdown with the installed runners and shows one runner's settings: the one already
-    /// shown if it is still installed, else the runner selected on the Launch page, else the first installed one.
+    /// shown if it is still installed, else the selection on Other Runners, else the first installed one.
     /// </summary>
     private void LoadLaunchOptionsEditor()
     {
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
-        var installed = _launchProfiles.Where(p => !p.IsPageRunner && RunnerInstalled(p)).ToList();   // page runners have their own settings, not launch options
-        if (!_vodkaOnCnf && _profiles.FirstOrDefault(IsVodkaOnly) is { } vodka && RunnerInstalled(vodka))
-            installed.Add(vodka);
-        // Vodka-RDNA is listed here too, whether or not it is on Launch.
-        foreach (var family in new[] { "vodka-rdna", "victory-bogdy" })
-            if (_profiles.FirstOrDefault(p => p.Id == family) is { } member && RunnerInstalled(member) && installed.All(p => p.Id != family))
-                installed.Add(member);
+        var installed = _otherRunners.Concat(_profiles.Where(p => p.Definition.Page == RunnerPage.LaunchGame))
+            .Where(p => !p.IsPageRunner && RunnerInstalled(p))
+            .ToList();
         var requested = _launchOptionsTarget;
         _launchOptionsTarget = null;
-        // Quick Play sets a runner up before it is installed: it is listed anyway. So is a runner whose gear was
-        // clicked while it is not in the Launch list (Vodka, shown on Larp Based).
+        // Quick Play and a card's settings button can both target an uninstalled runner.
         if (requested is { IsPageRunner: false } && installed.All(p => p.Id != requested.Id))
             installed.Add(requested);
         var target = installed.FirstOrDefault(p => p.Id == requested?.Id)
                      ?? installed.FirstOrDefault(p => p.Id == _launchOptionsRunner?.Id)
-                     ?? installed.FirstOrDefault(p => p.Id == Selected?.Id)
+                     ?? installed.FirstOrDefault(p => p.Id == _selection.OtherRunnersCard?.RunnerId)
                      ?? installed.FirstOrDefault();
 
         _loadingLaunchOptions = true;
@@ -1597,9 +1585,9 @@ public partial class MainWindow : Window
     /// <summary>The gear on the Launch banner: the same as the gear on the selected runner's card.</summary>
     private void RunnerGear_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
+        if (SelectedProfile is not { } profile) return;
         // Vodka family: the gear offers Use Pre-Settings and Launch options
-        if (IsVodka(profile)) { RunnerGearMenu.IsOpen = true; return; }
+        if (profile.Supports(RunnerCapability.VodkaSettings)) { RunnerGearMenu.IsOpen = true; return; }
         OpenRunnerSettings(profile);
     }
 
@@ -1612,7 +1600,7 @@ public partial class MainWindow : Window
     private void RunnerGearLaunchOptions_Click(object sender, RoutedEventArgs e)
     {
         RunnerGearMenu.IsOpen = false;
-        if (Selected is { } profile) OpenRunnerSettings(profile);
+        if (SelectedProfile is { } profile) OpenRunnerSettings(profile);
     }
 
     private void OpenRunnerSettings(RunnerProfile profile)
@@ -1992,13 +1980,14 @@ public partial class MainWindow : Window
                 RunnerService.LinkedExe(profile) == null && path.Equals(getPath(profile), StringComparison.OrdinalIgnoreCase)
                 && !IsPlayerRunnerPath(path);
             var removed = false;
-            // Vodka and Vodka-RDNA: the whole source folder goes. Their saves and data are not inside it.
-            var complete = RunnerService.IsChannelRunner(profile);
+            // Offer to keep saves and mods when the source folder can contain them.
+        // Vodka, Vodka-RDNA and Project-Kovak keep player data in separate directories.
+            var dataOutsideSource = RunnerService.SeparateDataRoot(profile) != null;
             if (Directory.Exists(dir) && StillOwned(dir, RunnerService.SourceDir))
                 removed |= await RemoveStorageFolderAsync(dir,
-                    complete ? $"Delete {profile.Name}'s whole source folder: the source, the builds and anything left in it?"
+                    dataOutsideSource ? $"Delete {profile.Name}'s whole source folder: the source, the builds and anything left in it?"
                         : $"Delete {profile.Name}'s source and builds? Clearing the checkbox also removes saves, backups and mods.",
-                    offerKeep: !complete, stillOwned: () => StillOwned(dir, RunnerService.SourceDir));
+                    offerKeep: !dataOutsideSource, stillOwned: () => StillOwned(dir, RunnerService.SourceDir));
             // A Custom Runner's release from GitHub (releases\<id>) is its own folder.
             if (Directory.Exists(release) && StillOwned(release, RunnerService.ReleaseDir))
                 removed |= await RemoveStorageFolderAsync(release,
@@ -2061,14 +2050,15 @@ public partial class MainWindow : Window
 
     private async void Uninstall_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile || RunnerService.LinkedExe(profile) != null
+        if (SelectedProfile is not { } profile || RunnerService.LinkedExe(profile) != null
             || Progress.IsIndeterminate || !StorageIdle()) return;
         if (!profile.IsPageRunner)
         {
             if (_runners.IsInstalled(profile)) await DeleteManagedBuildAsync(profile);
             return;
         }
-        if (PageRunnerBusy(profile) || PageRunnerRunning(profile)) return;
+        var actions = GetPageRunnerActions(profile);
+        if (actions.IsBusy() || actions.IsRunning()) return;
         if (IsDarnerProfile(profile)) { DarnerDeleteExe_Click(sender, e); return; }
         if (IsReVIctory(profile)) { ReVIctoryDeleteExe_Click(sender, e); return; }
         if (!IsFoxHound(profile) || !FoxHoundInstalled) return;
@@ -2419,7 +2409,7 @@ public partial class MainWindow : Window
         RefreshReleaseNotesTheme();
         UpdateCnfCards();
         RefreshCnfLocationBar();
-        UpdateRunnerLegendAndButtons(Selected);
+        UpdateRunnerLegendAndButtons(SelectedProfile);
         _ = RefreshSaveBackupPageIfShownAsync();
     }
 
@@ -2566,8 +2556,7 @@ public partial class MainWindow : Window
     {
         var review = _config.ReviewBeforeBuild;
         ReviewBeforeBuildToggle.Content = review ? "Review Before Build: ON" : "Review Before Build: OFF";
-        ApplyActionButtons(Selected);
-        UpdateRunnerLegendAndButtons(Selected);   // Update Source and Build follow the switch (UpdatePageRunnerUi)
+        UpdateRunnerLegendAndButtons(SelectedProfile);
     }
 
     /// <summary>One line of the Runners card: the runner's name, its address and the page it opens.</summary>
@@ -2630,7 +2619,7 @@ public partial class MainWindow : Window
         else if (before is not (RunnerHealthState.UpdateAvailable or RunnerHealthState.Broken))
             profile.HealthState = RunnerHealthState.Installed;
 
-        if (profile.HealthState != before && Selected?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
+        if (profile.HealthState != before && SelectedProfile?.Id == profile.Id) UpdateRunnerLegendAndButtons(profile);
     }
 
     private Task<bool> CanCheckRunnerUpdatesAsync()
@@ -2647,7 +2636,7 @@ public partial class MainWindow : Window
         var ticket = ++_refreshCounter;   // ignore results if the selection changed meanwhile
         UpdatePlayTimeViews();
 
-        if (Selected is not { } profile)
+        if (SelectedProfile is not { } profile)
         {
             VersionText.Text = "Emulator version: -";
             SetStatus("", "Text.StatusNone");
@@ -2662,7 +2651,7 @@ public partial class MainWindow : Window
         // git takes a moment to answer: the card shown before must not leave its pill and version line on this one.
         VersionText.Text = "";
         SetStatus("", "Text.StatusNone");
-        if (IsVodkaPlain(profile) && !RunnerService.UsesRelease(profile))
+        if (profile.Definition.Id == RunnerId.Vodka && !RunnerInstalled(profile))
         {
             VersionText.Text = "Version: not installed";
             SetStatus("Not installed", "Text.StatusIdle");
@@ -2673,8 +2662,18 @@ public partial class MainWindow : Window
 
         try
         {
-            // A Custom Runner that runs its installed GitHub release: checked against the latest release (no git needed).
             if (await RefreshReleaseVersionAsync(profile, ticket)) return;
+            if (!profile.Definition.DefaultInstallationMethod.RequiresBuild())
+            {
+                // Bogdy tracks its own package tag. Vodka may still launch an old build
+                // or a linked executable without a release marker. In each case the file
+                // on disk tells us whether the runner is playable without querying Git.
+                var installed = RunnerInstalled(profile);
+                SyncCardInstallState(profile, installed);
+                VersionText.Text = IsBogdy(profile) && BogdyPackage.InstalledTag is { } tag ? $"Release: {tag}" : "";
+                SetStatus(installed ? "Installed" : "Not installed", installed ? "Status.SuccessVivid" : "Text.StatusIdle");
+                return;
+            }
 
             var gitAvailable = await CanCheckRunnerUpdatesAsync();
             if (ticket != _refreshCounter) return;
@@ -2781,8 +2780,8 @@ public partial class MainWindow : Window
     private void SyncGitCheckButton()
     {
         if (VodkaCheckButton != null)
-            VodkaCheckButton.IsEnabled = !_checkingChannel && !Progress.IsIndeterminate && _launchCts == null;
-        if (PageRunnerCheckButton != null && Selected is { IsPageRunner: false } p && !RunnerService.IsChannelRunner(p))
+            VodkaCheckButton.IsEnabled = !_checkingSourceChannel && !Progress.IsIndeterminate && _launchCts == null;
+        if (PageRunnerCheckButton != null && SelectedProfile is { IsPageRunner: false } p && p.Definition.Page == RunnerPage.OtherRunners)
             PageRunnerCheckButton.IsEnabled = !Progress.IsIndeterminate && _launchCts == null;
         SyncCustomReleaseButton();
     }
@@ -2796,16 +2795,16 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The one place that enables or disables the buttons, the runner list and the progress bar of the Launch page
+    /// The one place that enables or disables the buttons, the runner list and the shared progress bar
     /// for the git runners. It reads what is really going on (a build, a running game, a Stop that was clicked) and
     /// never what the controls show, so it gives the same answer whoever calls it: a settings change or a health
     /// check during a game leaves Stop Game clickable. A page runner keeps its own rules (UpdatePageRunnerUi).
     /// </summary>
     private void ApplyRunnerButtons()
     {
-        var profile = Selected;
+        var profile = SelectedProfile;
         var idle = !_runnerBusy && _launchCts == null;
-        RunnerBox.IsEnabled = idle;
+        OtherRunnersBox.IsEnabled = idle;
         RuntimeButton.IsEnabled = idle;
         Progress.IsIndeterminate = !idle;
         if (profile is { IsPageRunner: true })
@@ -2829,7 +2828,7 @@ public partial class MainWindow : Window
     {
         if (_launchCts != null) return !_stopRequested;
         if (_runnerBusy || IsMissingCustomUrl(profile)) return false;
-        return (!RunnerService.IsChannelRunner(profile) && !IsBogdy(profile)) || (profile != null && _runners.IsInstalled(profile));
+        return profile != null && (profile.Definition.DefaultInstallationMethod == InstallationKind.GitSource || _runners.IsInstalled(profile));
     }
 
     private void EndLaunch(CancellationTokenSource cts)
@@ -2850,7 +2849,7 @@ public partial class MainWindow : Window
         SetLogInputSender(null);
         cts.Dispose();
         SetLaunchUi(false);
-        UpdateRunnerLegendAndButtons(Selected);   // the card that is shown may be another one than the game's by now
+        UpdateRunnerLegendAndButtons(SelectedProfile);   // the card that is shown may be another one than the game's by now
         DiscordRpcService.ClearBuild();
         CommandLineGameEnded();
     }
@@ -2928,16 +2927,20 @@ public partial class MainWindow : Window
     {
         var request = ++_healthRequest;
         SyncPageRunnerStates();   // their own installed check, no git
-        if (!await CanCheckRunnerUpdatesAsync()) return;
+        var gitAvailable = await CanCheckRunnerUpdatesAsync();
 
-        var tasks = _launchProfiles.Where(p => !p.IsPageRunner).Select(async p =>
+        var profiles = _otherRunners.Where(p => !p.IsPageRunner);
+        if (_selection.Current is { IsLaunchGameProfile: true, Profile: { } active }) profiles = profiles.Append(active);
+        var tasks = profiles.Select(async p =>
         {
+            var checksSource = RunnerService.InstallationMethodForUpdate(p).RequiresBuild();
+            if (checksSource && !gitAvailable) return;
             var url = p.GitUrl;
             var before = p.HealthState;
             var dir = RunnerService.SourceDir(p);
             var state = await _runners.CheckHealthAsync(p);
             // Source already updated but not built yet: show it like an update (yellow). Not for a runner that runs its release.
-            if (state is RunnerHealthState.UpToDate or RunnerHealthState.Installed && !RunnerService.UsesRelease(p) && !IsBogdy(p) && BuiltVersion(p) is { } built)
+            if (state is RunnerHealthState.UpToDate or RunnerHealthState.Installed && checksSource && BuiltVersion(p) is { } built)
             {
                 var source = await _runners.GetSourceVersionAsync(p);
                 if (source != "" && !string.Equals(source, built, StringComparison.OrdinalIgnoreCase))
@@ -2949,7 +2952,7 @@ public partial class MainWindow : Window
                 if (request != _healthRequest || dir != RunnerService.SourceDir(p) || before != p.HealthState) return;
                 if (state == RunnerHealthState.Installed && before == RunnerHealthState.UpdateAvailable) return;
                 p.HealthState = state;
-                if (Selected?.Id == p.Id)
+                if (SelectedProfile?.Id == p.Id)
                     UpdateRunnerLegendAndButtons(p);
             });
         });
@@ -2965,7 +2968,7 @@ public partial class MainWindow : Window
 
     private void ApplyRunnerLegendAndButtons(RunnerProfile? profile)
     {
-        ApplyActionButtons(profile);
+        ConfigureRunnerCardActions(profile);
         if (profile == null)
         {
             RunnerColorLegendText.Text = "Please select a runner";
@@ -2979,8 +2982,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var review = _config.ReviewBeforeBuild;
-        var release = profile.IsCustom && RunnerService.UsesRelease(profile);
+        var review = _config.ReviewBeforeBuild && profile.Definition.DefaultInstallationMethod.RequiresBuild();
+        var release = RunnerService.UsesRelease(profile);
         var canRelease = CustomHasReleases(profile);
         RunnerColorLegendText.Text = profile.HealthState switch
         {
@@ -3076,119 +3079,6 @@ public partial class MainWindow : Window
         UpdateMissingPathsBanner();
     }
 
-    private async void UpdateSource_Click(object sender, RoutedEventArgs e)
-    {
-        if (Selected is not { } profile || profile.IsPageRunner) return;   // hidden for page runners
-        if (RunnerService.IsChannelRunner(profile)) { VodkaSourceMenu.IsOpen = true; return; }   // Stable / Experimental menu
-        var log = _runnerLogs.WriterFor(profile.Id);
-        SetBusy(true);
-        try
-        {
-            var ok = await _runners.UpdateSourceAsync(profile, log);
-            _config.SelectedRunnerId = profile.Id;
-            _configService.Save(_config);
-            if (!ok) log("Source update did not finish. Check the messages above.");
-
-            await RefreshVersionAsync();
-            await CheckAllRunnersHealthAsync();
-        }
-        catch (Exception ex)
-        {
-            log("ERROR: " + ex.Message);
-        }
-        finally
-        {
-            SetBusy(false);
-        }
-    }
-
-    /// <summary>"Install / Update" (download and build), or "Build" (build only) with Review Before Build on.</summary>
-    private async void Install_Click(object sender, RoutedEventArgs e)
-    {
-        if (Selected is not { } profile) return;
-        // Vodka's release: Install Stable (newest stable) or Select Version (any release), from the same menu as the source
-        if (IsVodkaPlain(profile))
-        {
-            VodkaSourceMenu.PlacementTarget = InstallButton;
-            VodkaSourceMenu.IsOpen = true;
-            return;
-        }
-        if (IsBogdy(profile))   // a ready-made package: Install last or Select Version
-        {
-            BogdyInstallMenu.PlacementTarget = InstallButton;
-            BogdyInstallMenu.IsOpen = true;
-            return;
-        }
-        if (profile.IsPageRunner) { PageRunnerInstall(profile); return; }   // its own Install menu
-        if (RunnerService.IsChannelRunner(profile) && !_config.ReviewBeforeBuild && !_vodkaBuildingAfterDownload)
-        {
-            // Review Before Build off: Install / Update opens the Stable / Select Version menu; the build follows the download.
-            VodkaSourceMenu.PlacementTarget = InstallButton;
-            VodkaSourceMenu.IsOpen = true;
-            return;
-        }
-        if (!RequireGamePaths()) return;
-        if (RunnerService.LinkedExe(profile) != null) return;
-        if (RunnerService.IsChannelRunner(profile))
-        {
-            if (!RunnerService.HasSource(profile))
-            {
-                _runnerLogs.Get(profile.Id).Write("To download the source, pick 'Install Stable' in the 'Install Source' menu, then click 'Build'.");
-                VodkaSourceMenu.IsOpen = true;
-                return;
-            }
-            // Grey Build: nothing new to build. A source whose exe is missing (failed or deleted build) can still be built.
-            if (!VodkaBuildPending(profile) && _runners.IsInstalled(profile)) return;
-        }
-        await BuildRunnerAsync(profile);
-    }
-
-    /// <summary>The build behind Install / Update and Build. Returns true when it finished.</summary>
-    private async Task<bool> BuildRunnerAsync(RunnerProfile profile)
-    {
-        var log = _runnerLogs.WriterFor(profile.Id);
-        // A first download and first build of Vodka or Vodka-RDNA: Use Pre-Settings opens by itself when the build is done.
-        var firstBuild = !_runners.IsInstalled(profile);
-        var ok = false;
-        SetBusy(true);
-        try
-        {
-            ok = _config.ReviewBeforeBuild || RunnerService.IsChannelRunner(profile)
-                ? await _runners.BuildAsync(profile, _config, log)
-                : await _runners.InstallOrUpdateAsync(profile, _config, log);
-            _config.SelectedRunnerId = profile.Id;
-            _configService.Save(_config);
-            if (ok && RunnerService.IsChannelRunner(profile)) VodkaSource.MarkBuilt(RunnerService.SourceDir(profile));
-            if (ok && firstBuild && profile.Id is "vodka" or "vodka-rdna")
-                _ = Dispatcher.BeginInvoke(new Action(() => ShowVodkaPreSettings(profile)),
-                    System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-
-            if (ok)
-            {
-                if (!profile.IsCustom) log("Done. You can launch the game now.");
-                if (!string.IsNullOrWhiteSpace(profile.Notes)) log("NOTE: " + profile.Notes);
-            }
-            else
-            {
-                log("Setup did not finish. Check the messages above.");
-            }
-
-            await RefreshVersionAsync();
-            await CheckAllRunnersHealthAsync();   // recolours the cards (yellow -> green after an update)
-        }
-        catch (Exception ex)
-        {
-            log("ERROR: " + ex.Message);
-        }
-        finally
-        {
-            SetBusy(false);
-            if (RunnerService.IsChannelRunner(profile)) UpdateRunnerLegendAndButtons(Selected);
-            UpdateCnfCards();   // the green tick on the Vodka card follows the build at once
-        }
-        return ok;
-    }
-
     private async void Launch_Click(object sender, RoutedEventArgs e)
     {
         // The button is "Stop Game" from the first moment of the launch.
@@ -3199,21 +3089,26 @@ public partial class MainWindow : Window
         }
         if (_vodkaMoving) return;   // Vodka's saves and cache are between two folders (location bar)
 
-        if (Selected is not { } profile) return;
+        if (SelectedProfile is not { } profile) return;
         if (!profile.IsPageRunner && BlockedByRunningGame()) return;
-        if (profile.IsPageRunner) { PageRunnerPrimary(profile); return; }   // Install or start, by its own handlers
+        if (profile.IsPageRunner) { InvokePageRunnerPrimaryAction(profile); return; }   // Install or start, by its own handlers
         var log = _runnerLogs.WriterFor(profile.Id);
         FlushLaunchOptionsSave();
 
         if (profile.IsCustom && !RunnerService.UsesRelease(profile))   // a runner that runs its release does not use the source folder
         {
             var problem = await RunnerService.CustomSourceProblemAsync(profile);
-            if (Selected != profile || _launchCts != null || Progress.IsIndeterminate) return;
+            if (SelectedProfile != profile || _launchCts != null || Progress.IsIndeterminate) return;
             if (problem != null) { log("[!!] " + problem); return; }
         }
         if (!RunnerInstalled(profile))
         {
-            if (RunnerService.IsChannelRunner(profile) && !RunnerService.HasSource(profile))
+            if (!profile.Definition.DefaultInstallationMethod.RequiresBuild())
+            {
+                log("Click 'Install / Update' first.");
+                return;
+            }
+            if (profile.UsesSourceChannels && !RunnerService.HasSource(profile))
             {
                 // Nothing downloaded yet: open the menu the first step is in, rather than only naming it.
                 log("Pick 'Install Stable' in the 'Install Source' menu, then click 'Build'.");
@@ -3226,10 +3121,10 @@ public partial class MainWindow : Window
                 log(_config.ReviewBeforeBuild
                     ? "Click 'Install Release' first (a ready-made build from GitHub), or 'Update Source', then 'Build'."
                     : "Click 'Install Release' first (a ready-made build from GitHub), or 'Install / Update' to build it.");
-                CustomRelease_Click(this, new RoutedEventArgs());
+                await InstallerFor(profile, InstallationKind.GitHubRelease).InstallFromCard();
                 return;
             }
-            log(RunnerService.IsChannelRunner(profile) ? "The source is downloaded but not built. Click 'Build' first."
+            log(profile.UsesSourceChannels ? "The source is downloaded but not built. Click 'Build' first."
                 : _config.ReviewBeforeBuild ? "Click 'Update Source', then 'Build' first." : "Click 'Install / Update' first.");
             return;
         }
@@ -3244,7 +3139,7 @@ public partial class MainWindow : Window
         var exe = Path.GetFullPath(configuredExe);
 
         // Vodka cannot start without the Direct3D 12 runtime next to vodka.exe: get it first (#625, #647).
-        if (IsVodka(profile) && !await EnsureVodkaD3D12Async(profile)) return;
+        if (profile.Supports(RunnerCapability.RequiresD3D12) && !await EnsureVodkaD3D12Async(profile)) return;
         if (IsBogdy(profile) && !File.Exists(BogdyPackage.ExePath))
         {
             LocBox.Show("Install VIctory - Bogdy first (Install / Update).", "Not Installed", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -3259,7 +3154,7 @@ public partial class MainWindow : Window
             return;
         }
         if (!BeginSharedPlay(profile.Id, DiscordBuildName(profile), guardedRoot, exe)) return;
-        var guarded = _guardedGame = IsVodkaPlain(profile) ? new GuardedGameJob() : null;
+        var guarded = _guardedGame = profile.Definition.Id == RunnerId.Vodka ? new GuardedGameJob() : null;
 
         var cts = new CancellationTokenSource();
         _launchCts = cts;
@@ -3277,7 +3172,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            if (IsVodkaPlain(profile) && SavedVodkaConsole(profile) == "pro") ApplyVodkaProSettings(profile, on: true);
+            if (profile.Supports(RunnerCapability.ProPreset) && SavedVodkaConsole(profile) == "pro") ApplyVodkaProSettings(profile, on: true);
             var options = _launchStore.Get(profile.Id);
             var process = await _launcher.Launch(
                 profile, _config.GameFolder, exe, log,
@@ -3346,7 +3241,7 @@ public partial class MainWindow : Window
 
     private void RunnerGithub_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
+        if (SelectedProfile is not { } profile) return;
         var url = (profile.GitUrl ?? "").Trim();
         if (string.IsNullOrWhiteSpace(url))
         {

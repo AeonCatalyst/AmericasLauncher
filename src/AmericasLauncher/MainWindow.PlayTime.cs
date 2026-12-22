@@ -22,7 +22,7 @@ public partial class MainWindow
     private static readonly TimeSpan PlayTick = TimeSpan.FromMinutes(1);
 
     /// <summary>The key a CNF version's play time is saved under.</summary>
-    private static string PlayKey(CnfRunner runner) => "cnf:" + runner.ToString().ToLowerInvariant();
+    private static string PlayKey(CnfRunner runner) => RunnerCard.CnfId(runner);
 
     /// <summary>Starts counting for a runner. <paramref name="name"/> is shown on Home.</summary>
     private void PlayTimeStart(string key, string name)
@@ -112,12 +112,12 @@ public partial class MainWindow
         return text;
     }
 
-    /// <summary>The play time line on the Launch page (selected runner) and the Play time card on Home.</summary>
+    /// <summary>Play time for the visible runner and the summary on Home.</summary>
     private void UpdatePlayTimeViews()
     {
         if (PlayTimeText != null)
         {
-            var key = Selected?.Id;
+            var key = _selection.Current?.RunnerId;
             PlayTimeText.Text = key != null && _config.PlayTime.TryGetValue(key, out var e) && e is { Seconds: > 0 }
                 ? Localizer.T($"Played: {FormatPlayTime(e.Seconds)}")
                 : "";

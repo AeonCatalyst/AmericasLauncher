@@ -61,7 +61,7 @@ public partial class MainWindow
     {
         static BackupSource Runner(string id, string label, string data, string? autoLabel = null) =>
             new(label, FindSavesFolderIn(data), data, false, autoLabel, RunnerId: id);
-        var redirectedVodka = RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly));
+        var redirectedVodka = RedirectedVodkaRoot(RuntimeVodkaProfile());
         var vodka = redirectedVodka ?? VodkaDataHome();
         return
         [

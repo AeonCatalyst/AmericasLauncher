@@ -23,8 +23,10 @@ public partial class MainWindow
     /// <summary>Beside Launch: the runner the panel shows (Launch list or a Vodka family card).</summary>
     private void LaunchShortcut_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { IsAddItem: false } p) return;
-        var console = IsVodka(p) ? ConsoleModeFor(p) : null;   // --console only reaches the Vodka family
+        if (SelectedProfile is not { } p) return;
+        // Bogdy also has a console switch, but only Vodka, Vodka-RDNA and Project-Kovak
+        // read --console when launched by profile ID. CNF shortcuts are handled separately.
+        var console = p.Supports(RunnerCapability.ConsoleArgument) ? ConsoleModeFor(p) : null;
         CreatePlayShortcut(p.Id, p.Name, console, closeApplies: !p.IsPageRunner, closeOnStartApplies: !p.IsPageRunner);
     }
 
@@ -34,16 +36,8 @@ public partial class MainWindow
         var runner = CnfActive;
         var console = runner == CnfRunner.Gimzzy ? null : CnfSelectedIsX() ? "x" : "s";   // Gimzzy keeps its own choice
         // CNF runs through its script window, so there is no point at which the game has started: no --close-on-start.
-        CreatePlayShortcut(CnfPlayId(runner), CnfDisplayName(runner), console, closeApplies: true, closeOnStartApplies: false);
+        CreatePlayShortcut(RunnerRegistry.CnfShortcutId(runner), CnfDisplayName(runner), console, closeApplies: true, closeOnStartApplies: false);
     }
-
-    private static string CnfPlayId(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Community => "cnf-community",
-        CnfRunner.Amd => "cnf-amd",
-        CnfRunner.Gimzzy => "cnf-gimzzy",
-        _ => "cnf-original"
-    };
 
     /// <summary>The game name for shortcut names: the one set for Steam, else the default.</summary>
     private string ShortcutGameName() =>

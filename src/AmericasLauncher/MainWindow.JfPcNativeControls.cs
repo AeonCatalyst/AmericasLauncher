@@ -31,10 +31,10 @@ public partial class MainWindow
         if (vodkaFolder != null && File.Exists(Path.Combine(vodkaFolder, "vodka.exe")))
             list.Add(new JfTarget("Vodka", vodkaFolder, Path.Combine(vodkaFolder, "mods"), false));
 
-        var rdna = RuntimeRdnaProfile();
-        var rdnaFolder = rdna == null ? null : VodkaOutputDir(rdna);
-        if (rdnaFolder != null && File.Exists(Path.Combine(rdnaFolder, "vodka.exe")))
-            list.Add(new JfTarget("Vodka-RDNA", rdnaFolder, Path.Combine(rdnaFolder, "mods"), false));
+        var vodkaRdna = RuntimeVodkaRdnaProfile();
+        var vodkaRdnaFolder = vodkaRdna == null ? null : VodkaOutputDir(vodkaRdna);
+        if (vodkaRdnaFolder != null && File.Exists(Path.Combine(vodkaRdnaFolder, "vodka.exe")))
+            list.Add(new JfTarget("Vodka-RDNA", vodkaRdnaFolder, Path.Combine(vodkaRdnaFolder, "mods"), false));
 
         var community = CnfCommunityFolder;
         if (File.Exists(Path.Combine(community, "bin", "larp.exe")))

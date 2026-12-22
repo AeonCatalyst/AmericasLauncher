@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Windows;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher;
 
@@ -23,11 +24,10 @@ public partial class MainWindow
     }
 
     /// <summary>The Vodka notice follows the Vodka family card on screen: Vodka or Vodka-RDNA.</summary>
-    private string VodkaNoticeKey() => _vodkaOnCnf ? _vodkaFamilyId : (Selected?.Id ?? "vodka");
-
     private void VodkaNoticeClose_Click(object sender, RoutedEventArgs e)
     {
-        DismissFirstLaunchNotice(VodkaNoticeKey());
+        if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.FirstLaunchNotice)) return;
+        DismissFirstLaunchNotice(profile.Id);
         VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
     }
 

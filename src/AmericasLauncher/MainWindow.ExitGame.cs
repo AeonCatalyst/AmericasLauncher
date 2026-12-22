@@ -31,7 +31,7 @@ public partial class MainWindow
         if (vodkaFolder != null && File.Exists(Path.Combine(vodkaFolder, "vodka.exe")))
             list.Add(new ExitGameTarget("Vodka", Path.Combine(vodkaFolder, "mods")));
 
-        var rdna = RuntimeRdnaProfile();
+        var rdna = RuntimeVodkaRdnaProfile();
         var rdnaFolder = rdna == null ? null : VodkaOutputDir(rdna);
         if (rdnaFolder != null && File.Exists(Path.Combine(rdnaFolder, "vodka.exe")))
             list.Add(new ExitGameTarget("Vodka-RDNA", Path.Combine(rdnaFolder, "mods")));

@@ -16,7 +16,7 @@ namespace AmericasLauncher;
 /// <summary>The MiniXS page under Launch: Play (Series S or X), the game exe, Install, Check for updates and Runtime.</summary>
 public partial class MainWindow
 {
-    private void MiniXsLog(string message) => _runnerLogs.Get(_miniXsItem.Id).Write(message);
+    private void MiniXsLog(string message) => _runnerLogs.Get(RunnerId.MiniXs.Value).Write(message);
 
     private bool _mxRunning;
 
@@ -44,7 +44,7 @@ public partial class MainWindow
         else MiniXsStatusText.Text = $"Installed: {state.Tag ?? "unknown"} ({(state.Channel == "stable" ? "Stable" : "Selected version")})";
         if (_mxCheckNote != null) MiniXsStatusText.Text = _mxCheckNote;
 
-        if (Selected is { } shown && IsMiniXs(shown)) UpdatePageRunnerUi();
+        if (SelectedProfile is { } shown && IsMiniXs(shown)) UpdatePageRunnerUi();
     }
 
     /// <summary>The Launch panel's buttons for MiniXS: Play (or Install), Check, Runtime with its yellow dot, and its status.</summary>
@@ -53,7 +53,6 @@ public partial class MainWindow
         bool playable = installed && _mxReady && File.Exists(MiniXsGameExe);
         LaunchButton.Content = installed ? "▶  Play" : "Install";
         LaunchButton.IsEnabled = installed ? idle && playable : idle;
-        PageRunnerReleasesButton.Visibility = Visibility.Collapsed;   // MiniXS releases are in Install ▾
         // MiniXS's own rows (Runtime, Install, Check for updates) sit under Play; the shared dock and Runtime button stay hidden.
         LaunchActionDock.Visibility = Visibility.Collapsed;
         RuntimeButton.Visibility = Visibility.Collapsed;
@@ -64,8 +63,11 @@ public partial class MainWindow
         MiniXsCheckButton.IsEnabled = installed && idle;
         MiniXsConsoleSwitch.Visibility = Visibility.Visible;
         ApplyMiniXsConsoleThumb(MiniXsService.LoadState().SeriesS);
-        RunnerColorLegendText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(TextBlock.Text)) { Source = MiniXsStatusText });
     }
+
+    private void BindMiniXsStatus() =>
+        RunnerColorLegendText.SetBinding(TextBlock.TextProperty,
+            new System.Windows.Data.Binding(nameof(TextBlock.Text)) { Source = MiniXsStatusText });
 
     /// <summary>Slides the Series S / Series X thumb to the console the switch shows (same travel as Larpcity's switch).</summary>
     private void ApplyMiniXsConsoleThumb(bool seriesS)
@@ -252,7 +254,8 @@ public partial class MainWindow
         {
             bool stable = state.Channel == "stable";
             var update = MiniXsService.FindUpdate(await MiniXsService.GetReleasesAsync(), state.Tag, state.Channel);
-            SetPageUpdate(_miniXsItem, update != null);
+            if (_runnerRegistry.FindProfile(RunnerId.MiniXs) is { } profile)
+                SetPageUpdate(profile, update != null);
             _mxCheckNote = update == null
                 ? (stable
                     ? $"Up to date: {state.Tag} is the newest stable release."
@@ -274,7 +277,7 @@ public partial class MainWindow
 
     private void MiniXsRuntime_Click(object sender, RoutedEventArgs e)
     {
-        if (IsMiniXs(Selected)) ShowMiniXsRuntimeDialog();
+        if (IsMiniXs(SelectedProfile)) ShowMiniXsRuntimeDialog();
     }
 
     /// <summary>Folders: Move folder. The minixs folder (MiniXS.exe, its runtimes and logs) moves into the folder picked.</summary>
@@ -328,7 +331,7 @@ public partial class MainWindow
             return;
         }
         Directory.CreateDirectory(MiniXsService.Dir);
-        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), MiniXsService.Dir, _miniXsItem.Id);
+        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), MiniXsService.Dir, RunnerId.MiniXs.Value);
     }
 
     private void ShowMiniXsRuntimeDialog()

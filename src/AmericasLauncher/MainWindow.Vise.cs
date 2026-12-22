@@ -29,11 +29,11 @@ public partial class MainWindow
     private List<ViseTarget> ViseTargets()
     {
         var vodka = RuntimeVodkaProfile();
-        var rdna = RuntimeRdnaProfile();
+        var vodkaRdna = RuntimeVodkaRdnaProfile();
         return
         [
             new("Vodka", vodka == null ? null : ViseJoin(VodkaOutputDir(vodka), "vodka.exe")),
-            new("Vodka-RDNA", rdna == null ? null : ViseJoin(VodkaOutputDir(rdna), "vodka.exe")),
+            new("Vodka-RDNA", vodkaRdna == null ? null : ViseJoin(VodkaOutputDir(vodkaRdna), "vodka.exe")),
             new("Larpcity (Community)", ViseJoin(CnfCommunityFolder, "bin", "larp.exe")),
             new("Larp More Better", LmbService.IsInstalled ? Path.Combine(LmbService.BinDir, "larp.exe") : null),
             new("Larp-AMD", ViseJoin(CnfAmdFolder, "bin", "larp.exe")),

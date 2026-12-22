@@ -29,7 +29,7 @@ public partial class MainWindow
                 "revictory" => (ReVIctoryExe, _config.ReVIctoryTag),
                 "minixs" => (MiniXsService.Exe, ""),
                 "cnf:community" => (CnfCommunityFolder, _config.CnfCommunityTag),
-                "cnf:amd" => (CnfAmdFolder, CnfInstalledTag(CnfRunner.Amd)),
+                "cnf:amd" => (CnfAmdFolder, CnfInstalledTag(Models.CnfRunner.Amd)),
                 "cnf:gimzzy" => (CnfGimzzyFolder, _config.CnfGimzzyTag),
                 "cnf:original" => (CnfOriginalFolder, _config.CnfTag),
                 _ when _launchProfile?.Id == key =>

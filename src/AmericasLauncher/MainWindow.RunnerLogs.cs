@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Windows;
 using System.Windows.Threading;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -9,21 +10,20 @@ public partial class MainWindow
 {
     private readonly RunnerLogService _runnerLogs = new();
 
-    private void BindRunnerConsole(RunnerPanel panel)
+    // Switching cards changes which log the shared console reads. Background tasks keep writing
+    // to the log they captured at startup, and SessionLogBox stays bound to the running game.
+    private void BindRunnerConsole(RunnerCard card)
     {
-        var runnerKey = panel switch
-        {
-            RunnerPanel.Profile => Selected?.Id,
-            RunnerPanel.Cnf => PlayKey(CnfActive),
-            RunnerPanel.Lmb => "lmb",
-            RunnerPanel.FoxHound => null,
-            _ => throw new ArgumentOutOfRangeException(nameof(panel))
-        };
+        var logKey = card.EmbeddedLogKey;
+        RunnerConsole.Visibility = logKey == null ? Visibility.Collapsed : Visibility.Visible;
+        RunnerConsole.BindLog(logKey == null ? null : _runnerLogs.Get(logKey));
 
-        var usesExternalConsole = panel == RunnerPanel.FoxHound;
-        PageRunnerEmptyState.Visibility = usesExternalConsole ? Visibility.Visible : Visibility.Collapsed;
-        RunnerConsole.Visibility = usesExternalConsole ? Visibility.Collapsed : Visibility.Visible;
-        RunnerConsole.BindLog(runnerKey == null ? null : _runnerLogs.Get(runnerKey));
+        // An external window can have a runner-specific tip in place of the log.
+        // Clear it on every switch, including switches between two external windows.
+        var consoleTip = logKey == null && _pageRunnerActions.TryGetValue(card.Definition.Id, out var actions)
+            ? actions.ConsoleTip : null;
+        PageRunnerEmptyText.Text = consoleTip == null ? "" : Localizer.T(consoleTip);
+        PageRunnerEmptyState.Visibility = consoleTip == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void StartLogTimer()
@@ -74,7 +74,7 @@ public partial class MainWindow
     {
         "original" => PlayKey(CnfRunner.Original),
         "amd" => PlayKey(CnfRunner.Amd),
-        _ => CommandLineCnf(id) is { } cnf ? PlayKey(cnf) : DarnerMigration.NormalizeId(id)
+        _ => RunnerRegistry.ParseCnfShortcut(id) is { } cnf ? PlayKey(cnf) : DarnerMigration.NormalizeId(id)
     };
 
     private RunnerLog ModLog(string name) => _runnerLogs.Get(name switch
