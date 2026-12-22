@@ -443,6 +443,8 @@ public sealed class RunnerService
     public async Task<UpdateStatus> CheckForUpdateAsync(RunnerProfile p, CancellationToken ct = default, bool sourceOnly = false)
     {
         if (LinkedExe(p) != null) return IsInstalled(p) ? UpdateStatus.NotChecked : UpdateStatus.NotInstalled;
+        // VIctory - Bogdy is a downloaded package, not a git source: compare its installed tag with the newest release.
+        if (p.Id == "victory-bogdy") return await BogdyUpdateStatusAsync(ct);
         // Vodka installed from a release is checked against the releases, not the source channel.
         if (IsChannelRunner(p) && !(p.Id == "vodka" && UsesRelease(p)))
         {
@@ -492,9 +494,36 @@ public sealed class RunnerService
         }
     }
 
+    /// <summary>
+    /// VIctory - Bogdy's update status: its installed tag (installed-version.txt) against the newest release. The git
+    /// source under sources\victory-bogdy is not used, so a leftover clone from an older build cannot show an update.
+    /// </summary>
+    private static async Task<UpdateStatus> BogdyUpdateStatusAsync(CancellationToken ct)
+    {
+        if (!File.Exists(BogdyPackage.ExePath)) return UpdateStatus.NotInstalled;
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(20));
+            var releases = await BogdyPackage.ListAsync(cts.Token);
+            return RunnerUpdateCheck.CompareTags(BogdyPackage.InstalledTag, releases.FirstOrDefault()?.Tag);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return UpdateStatus.Unknown; }
+    }
+
     public async Task<RunnerHealthState> CheckHealthAsync(RunnerProfile p, CancellationToken ct = default)
     {
         if (LinkedExe(p) != null) return IsInstalled(p) ? RunnerHealthState.Installed : RunnerHealthState.NotInstalled;
+        if (p.Id == "victory-bogdy")
+        {
+            if (!File.Exists(BogdyPackage.ExePath)) return RunnerHealthState.NotInstalled;
+            return await BogdyUpdateStatusAsync(ct) switch
+            {
+                UpdateStatus.UpdateAvailable => RunnerHealthState.UpdateAvailable,
+                UpdateStatus.UpToDate => RunnerHealthState.UpToDate,
+                _ => RunnerHealthState.Installed
+            };
+        }
         if (!UsesRelease(p) && await CustomSourceProblemAsync(p, ct) != null) return RunnerHealthState.NotInstalled;
         try
         {
