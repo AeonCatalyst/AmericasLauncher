@@ -22,8 +22,9 @@ namespace AmericasLauncher;
 //   --minimized        Start the launcher minimized. Only how it starts: nothing brings it back up by itself.
 //   --tray             Start the launcher hidden, with an icon in the notification area (MainWindow.Tray.cs).
 //                      Both also work without --play.
-//   --close-on-start   Close the launcher once the game process has started (the runners on the Launch list and the
-//                      Vodka family; CNF and the page runners keep the launcher open). Wins over --exit-on-close.
+//   --close-on-start   Close the launcher once the game process has started (the runners on the Launch list, the
+//                      Vodka family and Larp More Better, whose game is seen by game detection; CNF and the page
+//                      runners keep the launcher open). Wins over --exit-on-close.
 //                      A guarded Vodka session (default saves, MainWindow.xaml.cs) does not hold the launcher open:
 //                      the game keeps writing its own saves, and the save lease ends with the launcher's process,
 //                      as when the launcher is closed by other means. A save operation still running does hold it.
