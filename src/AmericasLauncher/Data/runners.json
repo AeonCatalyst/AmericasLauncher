@@ -202,7 +202,7 @@
           },
           {
             "name": "LARP_FSR_PATH",
-            "value": "{sourceDir}\\target\\release\\fsr",
+            "value": "{sourceDir}\\fsr",
             "desc": "AMD FidelityFX files from the Runtime download."
           },
           {
