@@ -1047,7 +1047,7 @@ Select Version (+ Pre-Release) ||| Derleme seç (tümü)
 Stable Last ||| Son kararlı
 Controller Navigation: ON ||| Kumanda ile gezinme: AÇIK
 Controller Navigation: OFF ||| Kumanda ile gezinme: KAPALI
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Launcher'da Xbox (XInput) kumandasıyla gezin: yön tuşları veya sol analog ile hareket, A ile seç, B ile geri dön, LB/RB ile sayfa değiştir. Bir oyun çalışırken duraklatılır. PlayStation kumandaları Steam Input veya DS4Windows ile çalışır.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense (USB veya Bluetooth). Yön tuşları veya sol çubukla gezinin, A/× ile seçin, B/○ ile geri dönün, LB/RB veya L1/R1 ile sayfa değiştirin, Start/Options ile hızlı başlatın. Oyun sırasında duraklatılır.
 Delete the selected local save. GitHub saves cannot be deleted. ||| Seçili yerel kaydı siler. GitHub kayıtları silinemez.
 Only local saves can be deleted. Saves from GitHub are not affected. ||| Yalnızca yerel kayıtlar silinebilir. GitHub kayıtları etkilenmez.
 Delete this local save? This cannot be undone. ||| Bu yerel kayıt silinsin mi? Bu işlem geri alınamaz.

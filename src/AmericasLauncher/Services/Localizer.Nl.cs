@@ -1048,7 +1048,7 @@ Select Version (+ Pre-Release) ||| Build(All) selecteren
 Stable Last ||| Stabiel, laatste
 Controller Navigation: ON ||| Controllernavigatie: AAN
 Controller Navigation: OFF ||| Controllernavigatie: UIT
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Navigeer door de launcher met een Xbox (XInput)-controller: D-pad of linker stick om te bewegen, A om te selecteren, B om terug te gaan, LB/RB om van pagina te wisselen. Gepauzeerd terwijl een spel draait. PlayStation-pads werken via Steam Input of DS4Windows.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense (USB of Bluetooth). Navigeer met het D-pad of de linker stick, kies met A/×, ga terug met B/○, wissel van pagina met LB/RB of L1/R1 en start snel met Start/Options. Gepauzeerd tijdens het spelen.
 Delete the selected local save. GitHub saves cannot be deleted. ||| Verwijder de geselecteerde lokale opslag. GitHub-opslag kan niet worden verwijderd.
 Only local saves can be deleted. Saves from GitHub are not affected. ||| Alleen lokale opslag kan worden verwijderd. Opslag van GitHub wordt niet beïnvloed.
 Delete this local save? This cannot be undone. ||| Deze lokale opslag verwijderen? Dit kan niet ongedaan worden gemaakt.

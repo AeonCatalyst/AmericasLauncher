@@ -1149,7 +1149,7 @@ Select Version (+ Pre-Release) ||| انتخاب نسخه (همه)
 Stable Last ||| آخرین نسخهٔ پایدار
 Controller Navigation: ON ||| ناوبری با کنترلر: روشن
 Controller Navigation: OFF ||| ناوبری با کنترلر: خاموش
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| با کنترلر Xbox (XInput) در لانچر حرکت کنید: دکمه‌های جهت‌نما یا آنالوگ چپ برای حرکت، A برای انتخاب، B برای بازگشت، LB/RB برای تغییر صفحه. هنگام اجرای بازی متوقف می‌شود. کنترلرهای PlayStation از طریق Steam Input یا DS4Windows کار می‌کنند.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense ‏(USB یا بلوتوث). برای حرکت از کلیدهای جهت یا آنالوگ چپ، برای انتخاب از A/×، برای بازگشت از B/○، برای تغییر صفحه از LB/RB یا L1/R1 و برای اجرای سریع از Start/Options استفاده کنید. هنگام بازی پیمایش متوقف می‌شود.
 Delete the selected local save. GitHub saves cannot be deleted. ||| ذخیره محلی انتخاب‌شده را حذف می‌کند. ذخیره‌های GitHub قابل حذف نیستند.
 Only local saves can be deleted. Saves from GitHub are not affected. ||| فقط ذخیره‌های محلی قابل حذف‌اند. ذخیره‌های GitHub تغییر نمی‌کنند.
 Delete this local save? This cannot be undone. ||| این ذخیره محلی حذف شود؟ این کار قابل بازگشت نیست.

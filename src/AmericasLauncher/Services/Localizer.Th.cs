@@ -730,7 +730,7 @@ Select Version (+ Pre-Release) ||| เลือกบิลด์ (ทั้ง�
 Stable Last ||| เวอร์ชันเสถียรล่าสุด
 Controller Navigation: ON ||| นำทางด้วยจอย: เปิด
 Controller Navigation: OFF ||| นำทางด้วยจอย: ปิด
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| ใช้จอย Xbox (XInput) เลื่อนดูในลอนเชอร์: ปุ่มทิศทางหรือสติกซ้ายเพื่อเลื่อน A เลือก B ย้อนกลับ LB/RB สลับหน้า หยุดชั่วคราวขณะเกมทำงาน จอย PlayStation ใช้ได้ผ่าน Steam Input หรือ DS4Windows
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense (USB หรือ Bluetooth) ใช้ปุ่มทิศทางหรือก้านซ้ายเพื่อเลื่อน A/× เพื่อเลือก B/○ เพื่อย้อนกลับ LB/RB หรือ L1/R1 เพื่อเปลี่ยนหน้า และ Start/Options เพื่อเริ่มเกมอย่างรวดเร็ว หยุดการนำทางขณะเล่นเกม
 Delete the selected local save. GitHub saves cannot be deleted. ||| ลบเซฟในเครื่องที่เลือก เซฟจาก GitHub ลบไม่ได้
 Only local saves can be deleted. Saves from GitHub are not affected. ||| ลบได้เฉพาะเซฟในเครื่องเท่านั้น เซฟจาก GitHub ไม่ได้รับผลกระทบ
 Delete this local save? This cannot be undone. ||| ลบเซฟในเครื่องนี้ใช่ไหม? ไม่สามารถย้อนกลับได้

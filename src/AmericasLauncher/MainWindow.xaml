@@ -714,7 +714,7 @@
             </Border>
 
             <!-- RIGHT CONTENT AREA -->
-            <Grid Grid.Column="1" Margin="24,20,0,20">
+            <Grid x:Name="PageArea" Grid.Column="1" Margin="24,20,0,20">
 
                 <!-- Launch and Larp Based share the detail area and a single console. -->
                 <Grid x:Name="RunnerView" Visibility="Collapsed" Margin="0,0,24,0">
@@ -4954,7 +4954,7 @@
                                                       Style="{StaticResource SettingsSwitchRow}" Tag="&#xE7FC;"
                                                       Content="Controller Navigation: ON"
                                                       IsChecked="True"
-                                                      ToolTip="Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows."
+                                                      ToolTip="Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running."
                                                       Checked="ControllerNav_Changed"
                                                       Unchecked="ControllerNav_Changed"/>
                                         <ToggleButton x:Name="DiscordRpcToggle"

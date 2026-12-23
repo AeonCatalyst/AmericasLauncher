@@ -1057,7 +1057,7 @@ Select Version (+ Pre-Release) ||| Elegir build (todos)
 Stable Last ||| Última estable
 Controller Navigation: ON ||| Navegación con mando: ON
 Controller Navigation: OFF ||| Navegación con mando: OFF
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Navega por el launcher con un mando Xbox (XInput): cruceta o stick izquierdo para moverte, A para elegir, B para volver, LB/RB para cambiar de página. Se pausa mientras corre un juego. Los mandos PlayStation funcionan con Steam Input o DS4Windows.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense (USB o Bluetooth). Usa la cruceta o el stick izquierdo para moverte, A/× para seleccionar, B/○ para volver, LB/RB o L1/R1 para cambiar de página y Start/Options para la partida rápida. Se pausa durante el juego.
 Delete the selected local save. GitHub saves cannot be deleted. ||| Elimina el save local seleccionado. Los saves de GitHub no se pueden eliminar.
 Only local saves can be deleted. Saves from GitHub are not affected. ||| Solo se pueden eliminar los saves locales. Los saves de GitHub no se modifican.
 Delete this local save? This cannot be undone. ||| ¿Eliminar este save local? No se puede deshacer.
