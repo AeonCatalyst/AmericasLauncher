@@ -183,7 +183,8 @@ public partial class MainWindow : Window
         Loaded += (_, _) => StartGameDetection();
         Closing += (_, e) =>
         {
-            if (_guardedGame == null && !_autoSaveBusy) return;
+            // --close-on-start leaves a guarded session to the game (MainWindow.CommandLine.cs); a save operation still holds the launcher.
+            if ((_guardedGame == null || _closingOnStart) && !_autoSaveBusy) return;
             e.Cancel = true;
             LocBox.Show(_guardedGame != null ? "Close the game before closing the launcher. Its saves are still in use."
                     : "Wait for the save operation to finish before closing the launcher.",

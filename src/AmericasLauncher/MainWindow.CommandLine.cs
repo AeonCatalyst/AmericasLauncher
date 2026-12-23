@@ -24,6 +24,9 @@ namespace AmericasLauncher;
 //                      Both also work without --play.
 //   --close-on-start   Close the launcher once the game process has started (the runners on the Launch list and the
 //                      Vodka family; CNF and the page runners keep the launcher open). Wins over --exit-on-close.
+//                      A guarded Vodka session (default saves, MainWindow.xaml.cs) does not hold the launcher open:
+//                      the game keeps writing its own saves, and the save lease ends with the launcher's process,
+//                      as when the launcher is closed by other means. A save operation still running does hold it.
 //
 // It does what the Play button does (S/X in menu_style.ini, HDR, monitor placement, Before you launch ...), so a
 // shortcut keeps working after Move CNF folder.
@@ -35,6 +38,8 @@ public partial class MainWindow
     private bool _argUpdate;
     private bool _argCloseOnStart;
     private bool _argGameStarted;
+    /// <summary>Set once --close-on-start closes the launcher: the guarded session's close check lets it through.</summary>
+    private bool _closingOnStart;
 
     /// <summary>Reads --play, --console, --exit-on-close, --update, --minimized, --tray and --close-on-start. Unknown arguments (the updater's own) are left alone.</summary>
     private void ReadCommandLine()
@@ -201,7 +206,10 @@ public partial class MainWindow
     {
         if (!_argGameStarted || !_argCloseOnStart) return;
         _argGameStarted = false;   // nothing waits for the game's end any more
-        _commandLineLog?.Invoke("--close-on-start: the game is running, so the launcher closes.");
+        _closingOnStart = true;
+        _commandLineLog?.Invoke(_guardedGame != null
+            ? "--close-on-start: the game is running, so the launcher closes. The game keeps writing its own saves."
+            : "--close-on-start: the game is running, so the launcher closes.");
         Dispatcher.BeginInvoke(DispatcherPriority.Background, Close);
     }
 
