@@ -83,6 +83,20 @@ public partial class MainWindow
     }
 
     /// <summary>Changes one key's value and keeps the file's comments and other lines.</summary>
+    private void WriteWithVodkaLease(Models.RunnerProfile? profile, string path, Func<bool> confirmed, Action write)
+    {
+        bool vodka = IsVodkaOnly(profile);
+        using var lease = vodka && !_sharedGames.ContainsKey("vodka") ? _sharedSaves.BeginPrivateMutation() : null;
+        if (!confirmed()) throw new IOException("The selected Vodka settings file changed.");
+        if (vodka)
+        {
+            if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
+                throw new IOException("Finish the interrupted Vodka update before writing settings.");
+            lease?.VerifyTarget(path);
+        }
+        write();
+    }
+
     private static void WriteGameValue(string path, string key, string value)
     {
         var text = File.ReadAllText(path);
@@ -153,6 +167,8 @@ public partial class MainWindow
         // Its resolution is left out: the launcher's Resolution above is passed at launch (LARP_RESOLUTION) and wins over it.
         var annotated = CnfIni.Rows(text).Where(r => r.Setting != null && r.Key != "resolution")
             .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
+        bool Confirmed() => string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase);
         if (annotated.Count > 0)
         {
             if (!annotated.Any(r => r.Key == "display_mode")) AddResolution();
@@ -171,7 +187,12 @@ public partial class MainWindow
                 var (section, key, stored) = (row.Section, row.Key, row.Value);
                 bool Save(string value)
                 {
-                    try { CnfIni.Save(path, section, key, value, stored); stored = value; return true; }
+                    try
+                    {
+                        WriteWithVodkaLease(profile, path, Confirmed, () => CnfIni.Save(path, section, key, value, stored));
+                        stored = value;
+                        return true;
+                    }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
                     {
                         log($"Game settings: {ex.Message}");
@@ -221,9 +242,7 @@ public partial class MainWindow
             box.SelectionChanged += (_, _) =>
             {
                 if (!ready || box.SelectedItem is not string value) return;
-                if (!string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
-                    || !string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)) return;
-                try { WriteGameValue(path, setting.Key, value); }
+                try { WriteWithVodkaLease(profile, path, Confirmed, () => WriteGameValue(path, setting.Key, value)); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log($"Game settings: {ex.Message}"); }
             };
             stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));

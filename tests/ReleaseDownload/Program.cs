@@ -2,6 +2,11 @@
 using System.IO.Compression;
 using AmericasLauncher.Services;
 
+if (args is ["--vodka-writer", var rootPath, var archivePath, var stopPoint])
+{
+    VodkaSwapChecks.RunChild(rootPath, archivePath, stopPoint);
+    return;
+}
 var temp = Directory.CreateTempSubdirectory("al-release-").FullName;
 try
 {
@@ -40,6 +45,7 @@ try
     Check(File.Exists(Path.Combine(root, "game-v2.exe")), "the new program is there");
     Check(!File.Exists(Path.Combine(root, "game-v1.exe")), "the old program is not carried over");
     Console.WriteLine("Release unpack checks passed.");
+    VodkaSwapChecks.Run(Directory.CreateDirectory(Path.Combine(temp, "vodka-fixtures")).FullName);
 }
 finally { Directory.Delete(temp, recursive: true); }
 

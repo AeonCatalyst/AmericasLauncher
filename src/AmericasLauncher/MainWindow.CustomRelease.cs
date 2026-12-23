@@ -161,14 +161,15 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    private async Task InstallCustomReleaseAsync(RunnerProfile p, GitHubReleases.Release release)
+    private async Task<bool> InstallCustomReleaseAsync(RunnerProfile p, GitHubReleases.Release release,
+        SharedSaves.PrivateMutation? vodkaLease = null)
     {
         var log = _runnerLogs.WriterFor(p.Id);
-        if (Progress.IsIndeterminate || _launchCts != null) return;
+        if (Progress.IsIndeterminate || _launchCts != null) return false;
         SetBusy(true);
         try
         {
-            var ok = await _runners.InstallReleaseAsync(p, release, DownloadHttp, log);
+            var ok = await _runners.InstallReleaseAsync(p, release, DownloadHttp, log, vodkaLease: vodkaLease);
             _config.SelectedRunnerId = p.Id;
             _configService.Save(_config);
             if (ok)
@@ -182,10 +183,12 @@ public partial class MainWindow
             }
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
+            return ok;
         }
         catch (Exception ex)
         {
             log("ERROR: " + ex.Message);
+            return false;
         }
         finally
         {

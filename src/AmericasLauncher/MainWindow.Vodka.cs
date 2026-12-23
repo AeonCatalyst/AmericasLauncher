@@ -199,51 +199,34 @@ public partial class MainWindow
         InstallButton.ClearValue(Control.ForegroundProperty);
     }
 
-    /// <summary>
-    /// "Lost your saves? Click here": moves %LOCALAPPDATA%\larp\data into the Vodka folder. A data folder that is already
-    /// there is not deleted: it is renamed beside it (data.replaced-TIME) so it can still be recovered.
-    /// </summary>
     private void LostSaves_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { Id: "vodka" } || Progress.IsIndeterminate || _launchCts != null) return;
-        if (SharedSavesMayBeRecorded())
-        {
-            LocBox.Show(this, "Shared saves are on for Vodka. Moving the saves now would break the next launch.\n\nTurn shared saves off in Save > Folders first, then press this button again.",
-                "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        var legacyData = Path.Combine(RunnerService.LegacyVodkaRoot, "data");
-        if (!Directory.Exists(legacyData) || Directory.GetFileSystemEntries(legacyData).Length == 0)
-        {
-            LocBox.Show(this, "No saves were found in the old larp folder.\n\nIf you lost your saves, ask for help on Discord: https://discord.gg/NSMRVUbHmJ",
-                "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        var vodkaFolder = RunnerService.VodkaReleaseDir;
-        var targetData = Path.Combine(vodkaFolder, "data");
+        var destination = RunnerService.VodkaReleaseDir;
         try
         {
-            Directory.CreateDirectory(vodkaFolder);
-            if (Directory.Exists(targetData))
-                Directory.Move(targetData, targetData + ".replaced-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-            Directory.Move(legacyData, targetData);
+            using var lease = _sharedSaves.BeginPrivateMutation();
+            VodkaReleaseSwap.Recover(destination, lease);
+            if (!string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ||
+                VodkaOption(Selected!, "LARP_DATA_DIR") != null)
+                throw new IOException("Use Vodka's default data location before recovering legacy saves.");
+            var moved = VodkaFolderMigration.MovePlayerData(RunnerService.LegacyVodkaRoot, destination, lease, savesOnly: true);
+            LocBox.Show(this, moved == 0 ? "No saves were found in the old larp folder."
+                : "Your saves were recovered.\n\nThey are now in " + Path.Combine(destination, "data") + ".",
+                "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
-            LocBox.Show(this, "Your saves could not be moved: " + ex.Message + "\n\nClose Vodka and any game windows, then try again.",
-                "Vodka", MessageBoxButton.OK, MessageBoxImage.Error);
-            return;
+            LocBox.Show(this, "Your saves could not be moved: " + ex.Message,
+                "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
-        LocBox.Show(this, "Your saves were recovered.\n\nThey are now in " + targetData + ".",
-            "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     /// <summary>
     /// Moves %LOCALAPPDATA%\larp (saves, cache, mods) into %LOCALAPPDATA%\vodka. Runs when the saved Vodka folder is
     /// empty or is the old folder itself; a folder the player chose is left alone. Every case is logged.
     /// </summary>
-    private void MigrateLegacyVodkaFolder(Action<string> log)
+    private void MigrateLegacyVodkaFolder(Action<string> log, SharedSaves.PrivateMutation lease)
     {
         var legacy = RunnerService.LegacyVodkaRoot;
         var chosen = RunnerService.VodkaRoot;
@@ -254,37 +237,14 @@ public partial class MainWindow
             log($"Not moving {legacy}: the Vodka folder is set to {chosen}.");
             return;
         }
-        if (!Directory.Exists(legacy))
-        {
-            log($"No old folder to move: {legacy} does not exist.");
-        }
-        else if (SharedSavesMayBeRecorded())
-        {
-            // Shared saves keep the Vodka save folder's old path; moving it breaks the next launch ("Could not start with shared saves").
-            log($"Not moving {legacy}: Shared saves are on for Vodka. Turn them off in Save > Folders before moving the saves.");
-        }
-        else
-        {
-            // Only cache and data for now; anything else (mods, settings) stays in the old folder.
-            var moved = VodkaFolderMigration.MoveAll(legacy, RunnerService.VodkaReleaseDir, log, new[] { "cache", "data" });
-            log($"Moved {moved} item(s) (cache, data) from {legacy} to {RunnerService.VodkaReleaseDir}.");
-        }
+        // Only cache and data move. Mods and other files stay in the old folder.
+        var moved = VodkaFolderMigration.MovePlayerData(legacy, RunnerService.VodkaReleaseDir, lease);
+        log($"Moved {moved} item(s) (cache, data) from {legacy} to {RunnerService.VodkaReleaseDir}.");
         if (!string.IsNullOrWhiteSpace(chosen))
         {
             RunnerService.VodkaRoot = "";
             _config.VodkaRoot = "";
-            _configService.Save(_config);
         }
-    }
-
-    /// <summary>
-    /// True while shared saves are on or busy, or when the record cannot be read: the saves folder must not move then.
-    /// A record left behind after shared saves were turned off does not count.
-    /// </summary>
-    private bool SharedSavesMayBeRecorded()
-    {
-        try { return _sharedSaves.Read() is { } state && (state.Enabled || state.Busy); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { return true; }
     }
 
     /// <summary>Vodka: downloads the newest stable release's Windows zip and unpacks it into %LOCALAPPDATA%\vodka.</summary>
@@ -313,14 +273,30 @@ public partial class MainWindow
             return;
         }
         var firstInstall = !_runners.IsInstalled(profile);
-        // Once, on the first download after this update: the cache and data move from the old %LOCALAPPDATA%\larp folder.
-        if (!_config.VodkaLegacyFolderMoved)
+        try
         {
-            MigrateLegacyVodkaFolder(log);
-            _config.VodkaLegacyFolderMoved = true;
-            _configService.Save(_config);
+            using var lease = _sharedSaves.BeginPrivateMutation();
+            if (!await InstallCustomReleaseAsync(profile, release, lease)) return;
+            if (!_config.VodkaLegacyFolderMoved)
+            {
+                var priorRoot = RunnerService.VodkaRoot;
+                MigrateLegacyVodkaFolder(log, lease);
+                _config.VodkaLegacyFolderMoved = true;
+                try { _configService.SaveOrThrow(_config); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or AggregateException)
+                {
+                    _config.VodkaLegacyFolderMoved = false;
+                    RunnerService.VodkaRoot = _config.VodkaRoot = priorRoot;
+                    throw new IOException("Could not save the Vodka migration status. Retry Install / Update.", ex);
+                }
+            }
         }
-        await InstallCustomReleaseAsync(profile, release);
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log("[!!] Vodka data migration failed: " + ex.Message);
+            LocBox.Show(ex.Message, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
         // Once: the notice that the build-based mods were removed.
         if (!_config.VodkaReleaseNoticeShown && RunnerService.UsesRelease(profile))
@@ -688,12 +664,15 @@ public partial class MainWindow
             log("PS5 Pro: settings.ini is missing. Start the game once, then choose PS5 Pro again.");
             return;
         }
-        var text = File.ReadAllText(path);
-        foreach (var (key, pro) in VodkaProSettings)
+        WriteWithVodkaLease(profile, path, () => string.Equals(path, VodkaSettingsFile(profile), StringComparison.OrdinalIgnoreCase), () =>
         {
-            if (on) WriteGameValue(path, key, pro);
-            else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, "default");
-        }
+            var text = File.ReadAllText(path);
+            foreach (var (key, pro) in VodkaProSettings)
+            {
+                if (on) WriteGameValue(path, key, pro);
+                else if (ReadGameValue(text, key) == pro) WriteGameValue(path, key, "default");
+            }
+        });
         log(on ? "PS5 Pro: its settings are set in settings.ini. They apply from this start." : "PS5 Pro settings set back to default.");
     }
 
@@ -706,7 +685,14 @@ public partial class MainWindow
         _config.ConsoleMode[VodkaKey(profile)] = mode;
         _configService.Save(_config);
         ApplyVodkaConsole3(mode);
-        if (previous == "pro" && mode != "pro") ApplyVodkaProSettings(profile, on: false);
+        if (previous == "pro" && mode != "pro")
+        {
+            try { ApplyVodkaProSettings(profile, on: false); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _runnerLogs.Get(profile.Id).Write("PS5 Pro: " + ex.Message);
+            }
+        }
         _runnerLogs.Get(profile.Id).Write($"Console: {(mode == "pro" ? "PS5 Pro (Series X with the PS5 Pro settings)" : mode == "x" ? "Xbox Series X" : "Xbox Series S")}. It applies from the next launch.");
     }
 

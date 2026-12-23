@@ -199,12 +199,11 @@ public partial class MainWindow
             string? current = null;
             try
             {
-                if (parts.Contains("data"))
-                {
-                    mutation = _sharedSaves.BeginPrivateMutation();
-                    mutation.VerifyTarget(Path.Combine(root, "data"));
-                    mutation.VerifyTarget(Path.Combine(picked, "data"));
-                }
+                mutation = _sharedSaves.BeginPrivateMutation();
+                if (VodkaReleaseSwap.IsPending(root) || VodkaReleaseSwap.IsPending(picked))
+                    throw new IOException("Finish the interrupted Vodka update before moving its folder.");
+                mutation.VerifyTarget(root);
+                mutation.VerifyTarget(picked);
                 var sizes = await Task.Run(() => parts.ToDictionary(name => name, name => EntrySize(Path.Combine(root, name))));
                 var total = sizes.Values.Sum();
                 long before = 0;

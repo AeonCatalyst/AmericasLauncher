@@ -111,7 +111,7 @@ public partial class MainWindow
             var values = PreSettingsGameValues(nvidia);
             var path = VodkaSettingsFile(profile, pending: true);
             var redirected = RedirectedVodkaRoot(profile);
-            bool Confirmed(bool pending) => redirected == null ||
+            bool Confirmed(bool pending) =>
                 string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase)
                 && string.Equals(path, VodkaSettingsFile(profile, pending), StringComparison.OrdinalIgnoreCase);
             if (path == null)
@@ -122,12 +122,12 @@ public partial class MainWindow
             if (File.Exists(path))
             {
                 if (!Confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
-                WritePreSettingsValues(path, values);
+                WriteWithVodkaLease(profile, path, () => Confirmed(false), () => WritePreSettingsValues(path, values));
                 status.Text = "Setup complete. You can start the game now.";
             }
             else
             {
-                StartPreSettingsWait(path, values, Confirmed, log);
+                StartPreSettingsWait(profile, path, values, Confirmed, log);
                 status.Text = "Setup complete. Start the game once: its graphics settings are written as soon as the game creates its settings file.";
             }
         }
@@ -192,15 +192,15 @@ public partial class MainWindow
         foreach (var (key, value) in values) WriteGameValue(path, key, value);
     }
 
-    private void StartPreSettingsWait(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log)
+    private void StartPreSettingsWait(RunnerProfile profile, string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log)
     {
         _preSettingsWait?.Cancel();
         var cts = new System.Threading.CancellationTokenSource();
         _preSettingsWait = cts;
-        _ = WaitForPreSettingsFileAsync(path, values, confirmed, log, cts.Token);
+        _ = WaitForPreSettingsFileAsync(profile, path, values, confirmed, log, cts.Token);
     }
 
-    private async Task WaitForPreSettingsFileAsync(string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log, System.Threading.CancellationToken token)
+    private async Task WaitForPreSettingsFileAsync(RunnerProfile profile, string path, Dictionary<string, string> values, Func<bool, bool> confirmed, Action<string> log, System.Threading.CancellationToken token)
     {
         try
         {
@@ -216,7 +216,7 @@ public partial class MainWindow
                 if (!confirmed(false)) throw new IOException("The selected Vodka settings file changed.");
                 try
                 {
-                    WritePreSettingsValues(path, values);
+                    WriteWithVodkaLease(profile, path, () => confirmed(false), () => WritePreSettingsValues(path, values));
                     log("Pre-settings: the graphics settings are written to the game's settings.ini.");
                     return;
                 }
