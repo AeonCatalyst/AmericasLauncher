@@ -206,7 +206,7 @@ internal static class VodkaReleaseSwap
             or "linux/run.sh" or "linux/setup.sh" or "linux/common.sh" or "linux/readme.md" or "scripts/get-runtimes.ps1"
             or "licenses/archivo-ofl.txt" or "licenses/d3d12ma-license.txt" or "licenses/d3d12ma-notices.txt"
             or "licenses/nis-license.txt" or "licenses/vi-ultrawide-credits.txt"
-            || Regex.IsMatch(name, @"\Ashader-replace/(?:nvidia-od/)?[0-9a-f]+\.[a-z0-9]+\.(?:dxil|interface|views|cbvs|srvs|uavs)\z");
+            || Regex.IsMatch(name, @"\Ashader-replace/(?:nvidia-od/)?[0-9a-f]+\.[a-z0-9]+\.(?:dxil|interface|views|cbvs|srvs|uavs|tsrvs|tuavs)\z");
     }
 
     private static void ValidateRoot(string root, SharedSaves.PrivateMutation lease)
