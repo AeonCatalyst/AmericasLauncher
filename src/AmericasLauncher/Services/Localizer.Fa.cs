@@ -2644,5 +2644,83 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| با این کار می‌کند: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (جامعه), Larp More Better, Larp-AMD
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: هیچ اجراکنندهٔ نصب‌شده‌ای برای به‌روزرسانی پیدا نشد.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| از آنجا که Vodka دیگر از ساخت‌ها اجرا نمی‌شود، مودهای شما حذف شده‌اند. مودها را دوباره از صفحهٔ Mods دانلود کنید.
+# ---- VI:MP: the mod card, the Servers tab and its messages
+Install VI:MP ||| نصب VI:MP
+Stable ||| پایدار
+Staging (beta) ||| Staging (بتا)
+Another version ||| نسخه‌ای دیگر
+Installs the newest stable release and keeps following Stable. ||| جدیدترین نسخهٔ پایدار را نصب می‌کند و از آن پس نسخه‌های پایدار را دنبال می‌کند.
+Installs the newest beta and keeps following Staging, to play on servers that run it. ||| جدیدترین نسخهٔ بتا را نصب می‌کند و از آن پس Staging را دنبال می‌کند، برای بازی در سرورهایی که از آن استفاده می‌کنند.
+Pick any release and stay on it, to join a server that runs it. ||| هر نسخه‌ای را انتخاب کنید و روی همان بمانید، برای پیوستن به سروری که از آن استفاده می‌کند.
+Servers ||| سرورها
+Servers for VI:MP ||| سرورهای VI:MP
+Opens the list of public servers. ||| فهرست سرورهای عمومی را باز می‌کند.
+Install VI:MP from the Mods tab to see its servers and join them. ||| برای دیدن سرورهای VI:MP و پیوستن به آن‌ها، آن را از زبانهٔ مادها نصب کنید.
+Install it for a runner, then pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2. ||| آن را برای یک اجراکننده نصب کنید، سپس در زبانهٔ «سرورهای VI:MP» یک سرور انتخاب کنید و «پیوستن» را بزنید، یا بازی را اجرا کنید و F2 را فشار دهید.
+Pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2 to choose one in the game. ||| در زبانهٔ «سرورهای VI:MP» یک سرور انتخاب کنید و «پیوستن» را بزنید، یا بازی را اجرا کنید و با F2 سرور را داخل بازی انتخاب کنید.
+Multiplayer for Larp and its forks, with servers and resources in FiveM's style: see each other, drive, fight, chat and talk together. Install asks which runner it is for and keeps VI:MP up to date with its own updater. Host server explains how to run a server. ||| بازی چندنفره برای Larp و انشعاب‌های آن، با سرورها و منابعی به سبک FiveM: یکدیگر را ببینید، با هم رانندگی کنید، بجنگید، پیام بدهید و صحبت کنید. «نصب» می‌پرسد برای کدام اجراکننده است و VI:MP را با به‌روزرسان خودش به‌روز نگه می‌دارد. «Host server» توضیح می‌دهد چگونه سرور راه‌اندازی کنید.
+Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS ||| با این کار می‌کند: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (جامعه), Larp More Better, Larp-AMD, Gimzzy, MiniXS
+Public VI:MP servers, from  ||| سرورهای عمومی VI:MP، از 
+vimp.app ||| vimp.app
+Install VI:MP to join these servers ||| برای پیوستن به این سرورها VI:MP را نصب کنید
+VI:MP is the multiplayer mod these servers run. Install it once for a runner on the Mods page, then Join starts that runner's game on the server you pick. ||| VI:MP ماد چندنفره‌ای است که این سرورها از آن استفاده می‌کنند. یک بار آن را در صفحهٔ مادها برای یک اجراکننده نصب کنید؛ سپس «پیوستن» بازی را با همان اجراکننده در سروری که انتخاب می‌کنید اجرا می‌کند.
+Play on ||| بازی با
+Your name ||| نام شما
+The name over your head. Empty: VI:MP's own setting, else this PC's name. ||| نامی که بالای سرتان دیده می‌شود. اگر خالی باشد: تنظیم خود VI:MP، وگرنه نام این رایانه.
+Search ||| جستجو
+Server ||| سرور
+Players ||| بازیکنان
+Server version ||| نسخهٔ سرور
+Official ||| رسمی
+Asks for a password ||| گذرواژه می‌خواهد
+Join ||| پیوستن
+Join server ||| پیوستن به سرور
+No servers are online right now. ||| اکنون هیچ سروری آنلاین نیست.
+No server matches your search. ||| هیچ سروری با جستجوی شما مطابقت ندارد.
+{n0} servers · {n1} players · updated {2} ||| سرورها: {n0} · بازیکنان: {n1} · به‌روزرسانی {2}
+Could not load the list: {0} ||| بارگذاری فهرست ممکن نشد: {0}
+VI:MP is not installed for any runner yet. Install it now? ||| VI:MP هنوز برای هیچ اجراکننده‌ای نصب نشده است. اکنون نصب شود؟
+A game is already starting or running from the launcher. Close it first. ||| یک بازی از طریق لانچر در حال شروع یا اجراست. ابتدا آن را ببندید.
+{0} runs VI:MP {1} and you have {2}. Switch to {3} and join? ||| {0} از VI:MP نسخهٔ {1} استفاده می‌کند و شما {2} را دارید. به {3} تغییر کند و بپیوندید؟
+No joins with {0}: most servers refuse an older version. ||| «خیر» با {0} می‌پیوندد: بیشتر سرورها نسخهٔ قدیمی‌تر را نمی‌پذیرند.
+Could not switch the version: {0} ||| تغییر نسخه ممکن نشد: {0}
+Starting {0} on {1}... ||| در حال اجرای {0} در {1}...
+{0} is starting on {1}. The game connects once it has loaded. ||| {0} در {1} در حال شروع است. بازی پس از بارگذاری متصل می‌شود.
+Could not join: {0} ||| پیوستن ممکن نشد: {0}
+{0} asks for a password. ||| {0} گذرواژه می‌خواهد.
+Which runner is VI:MP for? ||| VI:MP برای کدام اجراکننده است؟
+Install VI:MP (Old) ||| نصب VI:MP (نسخهٔ قدیمی)
+Select VI:MP Version ||| انتخاب نسخهٔ VI:MP
+Could not read the latest version. ||| خواندن جدیدترین نسخه ممکن نشد.
+Check failed: {0} ||| بررسی ناموفق بود: {0}
+No {0} release found. ||| هیچ نسخهٔ {0} پیدا نشد.
+vimp.exe is missing. ||| فایل vimp.exe وجود ندارد.
+vimp.exe is missing, so the client cannot be removed. ||| فایل vimp.exe وجود ندارد، بنابراین کلاینت را نمی‌توان حذف کرد.
+Switching VI:MP to {0}... ||| در حال تغییر VI:MP به {0}...
+No VI:MP zip in {0}. ||| فایل zip مربوط به VI:MP در {0} نیست.
+{0} has no vimp.exe. ||| {0} فایل vimp.exe ندارد.
+Installing the client for {0}... ||| در حال نصب کلاینت برای {0}...
+Installed for {0}. Join a server from the Servers for VI:MP tab, or start the game and press F2. ||| برای {0} نصب شد. از زبانهٔ «سرورهای VI:MP» به یک سرور بپیوندید، یا بازی را اجرا کنید و F2 را فشار دهید.
+Delete VI:MP ||| حذف VI:MP
+Delete VI:MP from {0}? ||| VI:MP از {0} حذف شود؟
+VI:MP is not installed for any runner. ||| VI:MP برای هیچ اجراکننده‌ای نصب نشده است.
+Delete failed: {0} ||| حذف ناموفق بود: {0}
+Also delete VI:MP's program files ({0})? ||| فایل‌های برنامهٔ VI:MP ({0}) هم حذف شوند؟
+VI:MP was deleted. ||| VI:MP حذف شد.
+# ---- Save folders of Vodka-RDNA and VIctory - Bogdy, and Lost your saves
+Vodka-RDNA Save folder ||| پوشهٔ ذخیرهٔ Vodka-RDNA
+VIctory - Bogdy Save folder ||| پوشهٔ ذخیرهٔ VIctory - Bogdy
+Found automatically: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| به‌طور خودکار پیدا می‌شود: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. شناسهٔ بازی در هر رایانه متفاوت است، بنابراین لانچر آن را پیدا می‌کند. این پوشه در اینجا قابل تغییر نیست.
+Found automatically: VIctory - Bogdy data folder\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| به‌طور خودکار پیدا می‌شود: پوشهٔ دادهٔ VIctory - Bogdy و سپس ‎\<TITLE_ID>\saves‎. شناسهٔ بازی در هر رایانه متفاوت است، بنابراین لانچر آن را پیدا می‌کند. این پوشه در اینجا قابل تغییر نیست.
+Lost your saves? Click here ||| ذخیره‌هایتان گم شده؟ اینجا کلیک کنید
+Moves your saves from the old larp folder into the Vodka folder. ||| ذخیره‌های شما را از پوشهٔ قدیمی larp به پوشهٔ Vodka منتقل می‌کند.
+Shared saves are on for Vodka. Moving the saves now would break the next launch. ||| ذخیره‌های مشترک برای Vodka روشن است. انتقال ذخیره‌ها در این لحظه اجرای بعدی را خراب می‌کند.
+Turn shared saves off in Save > Folders first, then press this button again. ||| ابتدا ذخیره‌های مشترک را در ذخیره > پوشه‌ها خاموش کنید، سپس دوباره این دکمه را بزنید.
+No saves were found in the old larp folder. ||| هیچ ذخیره‌ای در پوشهٔ قدیمی larp پیدا نشد.
+If you lost your saves, ask for help on Discord: {0} ||| اگر ذخیره‌هایتان گم شده است، در Discord کمک بخواهید: {0}
+Your saves could not be moved: {0} ||| انتقال ذخیره‌های شما ممکن نشد: {0}
+Close Vodka and any game windows, then try again. ||| Vodka و همهٔ پنجره‌های بازی را ببندید، سپس دوباره امتحان کنید.
+Your saves were recovered. ||| ذخیره‌های شما بازیابی شدند.
+They are now in {0}. ||| اکنون در {0} هستند.
 """;
 }

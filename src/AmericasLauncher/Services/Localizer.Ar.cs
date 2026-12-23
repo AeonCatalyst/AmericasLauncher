@@ -2637,5 +2637,83 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD ||| يعمل مع: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (المجتمع), Larp More Better, Larp-AMD
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: لم يُعثر على مشغّل مثبّت لتحديثه.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| لم يعد Vodka يعمل من البناء، لذلك حُذفت مودّاتك. أعد تنزيل المودات من صفحة Mods.
+# ---- VI:MP: the mod card, the Servers tab and its messages
+Install VI:MP ||| تثبيت VI:MP
+Stable ||| مستقر
+Staging (beta) ||| Staging (تجريبي)
+Another version ||| إصدار آخر
+Installs the newest stable release and keeps following Stable. ||| يثبّت أحدث إصدار مستقر ويواصل متابعة الإصدارات المستقرة.
+Installs the newest beta and keeps following Staging, to play on servers that run it. ||| يثبّت أحدث إصدار تجريبي ويواصل متابعة Staging، للعب على الخوادم التي تستخدمه.
+Pick any release and stay on it, to join a server that runs it. ||| اختر أي إصدار وابقَ عليه، للانضمام إلى خادم يستخدمه.
+Servers ||| الخوادم
+Servers for VI:MP ||| خوادم VI:MP
+Opens the list of public servers. ||| يفتح قائمة الخوادم العامة.
+Install VI:MP from the Mods tab to see its servers and join them. ||| ثبّت VI:MP من تبويب المودات لترى خوادمه وتنضم إليها.
+Install it for a runner, then pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2. ||| ثبّته لأحد المشغّلات، ثم اختر خادمًا من تبويب «خوادم VI:MP» واضغط «انضمام»، أو ابدأ اللعبة واضغط F2.
+Pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2 to choose one in the game. ||| اختر خادمًا من تبويب «خوادم VI:MP» واضغط «انضمام»، أو ابدأ اللعبة واضغط F2 لاختيار خادم من داخلها.
+Multiplayer for Larp and its forks, with servers and resources in FiveM's style: see each other, drive, fight, chat and talk together. Install asks which runner it is for and keeps VI:MP up to date with its own updater. Host server explains how to run a server. ||| لعب جماعي لـ Larp والمشغّلات المتفرعة منه، بخوادم وموارد على طريقة FiveM: شاهدوا بعضكم، وقودوا، وقاتلوا، وتراسلوا، وتحدّثوا معًا. يسألك «تثبيت» لأي مشغّل هو، ويُبقي VI:MP محدّثًا عبر أداة التحديث الخاصة به. يشرح «Host server» كيفية تشغيل خادم.
+Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS ||| يعمل مع: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (المجتمع), Larp More Better, Larp-AMD, Gimzzy, MiniXS
+Public VI:MP servers, from  ||| خوادم VI:MP العامة، من 
+vimp.app ||| vimp.app
+Install VI:MP to join these servers ||| ثبّت VI:MP للانضمام إلى هذه الخوادم
+VI:MP is the multiplayer mod these servers run. Install it once for a runner on the Mods page, then Join starts that runner's game on the server you pick. ||| VI:MP هو مود اللعب الجماعي الذي تستخدمه هذه الخوادم. ثبّته مرة واحدة لأحد المشغّلات من صفحة المودات، وبعدها يبدأ «انضمام» اللعبة بذلك المشغّل على الخادم الذي تختاره.
+Play on ||| اللعب عبر
+Your name ||| اسمك
+The name over your head. Empty: VI:MP's own setting, else this PC's name. ||| الاسم الظاهر فوق رأسك. إذا تُرك فارغًا: إعداد VI:MP نفسه، وإلا فاسم هذا الجهاز.
+Search ||| بحث
+Server ||| الخادم
+Players ||| اللاعبون
+Server version ||| إصدار الخادم
+Official ||| رسمي
+Asks for a password ||| يطلب كلمة مرور
+Join ||| انضمام
+Join server ||| الانضمام إلى الخادم
+No servers are online right now. ||| لا توجد خوادم متصلة الآن.
+No server matches your search. ||| لا يوجد خادم يطابق بحثك.
+{n0} servers · {n1} players · updated {2} ||| الخوادم: {n0} · اللاعبون: {n1} · آخر تحديث {2}
+Could not load the list: {0} ||| تعذّر تحميل القائمة: {0}
+VI:MP is not installed for any runner yet. Install it now? ||| VI:MP غير مثبّت لأي مشغّل بعد. هل تريد تثبيته الآن؟
+A game is already starting or running from the launcher. Close it first. ||| هناك لعبة تبدأ أو تعمل بالفعل من اللانشر. أغلقها أولًا.
+{0} runs VI:MP {1} and you have {2}. Switch to {3} and join? ||| يستخدم {0} الإصدار {1} من VI:MP ولديك {2}. هل تريد التبديل إلى {3} والانضمام؟
+No joins with {0}: most servers refuse an older version. ||| «لا» ينضم بالإصدار {0}: معظم الخوادم ترفض الإصدارات الأقدم.
+Could not switch the version: {0} ||| تعذّر تبديل الإصدار: {0}
+Starting {0} on {1}... ||| جارٍ تشغيل {0} على {1}...
+{0} is starting on {1}. The game connects once it has loaded. ||| يبدأ {0} على {1}. تتصل اللعبة بعد اكتمال تحميلها.
+Could not join: {0} ||| تعذّر الانضمام: {0}
+{0} asks for a password. ||| يطلب {0} كلمة مرور.
+Which runner is VI:MP for? ||| لأي مشغّل تريد VI:MP؟
+Install VI:MP (Old) ||| تثبيت VI:MP (إصدار قديم)
+Select VI:MP Version ||| اختيار إصدار VI:MP
+Could not read the latest version. ||| تعذّرت قراءة أحدث إصدار.
+Check failed: {0} ||| فشل التحقق: {0}
+No {0} release found. ||| لم يُعثر على إصدار {0}.
+vimp.exe is missing. ||| ملف vimp.exe مفقود.
+vimp.exe is missing, so the client cannot be removed. ||| ملف vimp.exe مفقود، لذا لا يمكن إزالة العميل.
+Switching VI:MP to {0}... ||| جارٍ تبديل VI:MP إلى {0}...
+No VI:MP zip in {0}. ||| لا يوجد ملف zip لـ VI:MP في {0}.
+{0} has no vimp.exe. ||| لا يحتوي {0} على vimp.exe.
+Installing the client for {0}... ||| جارٍ تثبيت العميل لـ {0}...
+Installed for {0}. Join a server from the Servers for VI:MP tab, or start the game and press F2. ||| تم التثبيت لـ {0}. انضم إلى خادم من تبويب «خوادم VI:MP»، أو ابدأ اللعبة واضغط F2.
+Delete VI:MP ||| حذف VI:MP
+Delete VI:MP from {0}? ||| هل تريد حذف VI:MP من {0}؟
+VI:MP is not installed for any runner. ||| VI:MP غير مثبّت لأي مشغّل.
+Delete failed: {0} ||| فشل الحذف: {0}
+Also delete VI:MP's program files ({0})? ||| هل تريد أيضًا حذف ملفات برنامج VI:MP ({0})؟
+VI:MP was deleted. ||| تم حذف VI:MP.
+# ---- Save folders of Vodka-RDNA and VIctory - Bogdy, and Lost your saves
+Vodka-RDNA Save folder ||| مجلد حفظ Vodka-RDNA
+VIctory - Bogdy Save folder ||| مجلد حفظ VIctory - Bogdy
+Found automatically: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| يُعثر عليه تلقائيًا: ‎%LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves‎. يختلف معرّف اللعبة (Title ID) من جهاز لآخر، لذلك يبحث عنه اللانشر نيابةً عنك. لا يمكن تغيير المجلد من هنا.
+Found automatically: VIctory - Bogdy data folder\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| يُعثر عليه تلقائيًا: مجلد بيانات VIctory - Bogdy ثم ‎\<TITLE_ID>\saves‎. يختلف معرّف اللعبة (Title ID) من جهاز لآخر، لذلك يبحث عنه اللانشر نيابةً عنك. لا يمكن تغيير المجلد من هنا.
+Lost your saves? Click here ||| فقدت حفظاتك؟ انقر هنا
+Moves your saves from the old larp folder into the Vodka folder. ||| ينقل حفظاتك من مجلد larp القديم إلى مجلد Vodka.
+Shared saves are on for Vodka. Moving the saves now would break the next launch. ||| الحفظات المشتركة مفعّلة لـ Vodka. نقل الحفظات الآن سيعطّل التشغيل التالي.
+Turn shared saves off in Save > Folders first, then press this button again. ||| أوقف الحفظات المشتركة أولًا من الحفظ > المجلدات، ثم اضغط هذا الزر مرة أخرى.
+No saves were found in the old larp folder. ||| لم يُعثر على حفظات في مجلد larp القديم.
+If you lost your saves, ask for help on Discord: {0} ||| إذا فقدت حفظاتك، فاطلب المساعدة على Discord: {0}
+Your saves could not be moved: {0} ||| تعذّر نقل حفظاتك: {0}
+Close Vodka and any game windows, then try again. ||| أغلق Vodka وأي نوافذ للعبة، ثم حاول مرة أخرى.
+Your saves were recovered. ||| تمت استعادة حفظاتك.
+They are now in {0}. ||| هي الآن في {0}.
 """;
 }
