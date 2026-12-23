@@ -1291,7 +1291,7 @@ Private saves and backup history will stay where they are. ||| ستبقى الح
 Restore the shared backup from {0}? ||| هل تريد استعادة النسخة الاحتياطية المشتركة من {0}؟
 This replaces shared progress for every participating runner. The launcher will verify a backup first. Private saves stay unchanged. ||| سيؤدي هذا إلى استبدال التقدم المشترك لكل مشغّل مشارك. سيتحقق المشغّل من نسخة احتياطية أولًا. ستبقى الحفظات الخاصة كما هي.
 Shared saves and the best independent save each get {0} backup slots. ||| تتوفر {0} خانات نسخ احتياطي لكل من الحفظات المشتركة وأفضل حفظ مستقل.
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| تنقّل في اللانشر بيد تحكم Xbox (XInput): الأسهم أو العصا اليسرى للتنقل، وA للاختيار، وB للرجوع، وLB/RB للتبديل بين الصفحات. يتوقف أثناء تشغيل اللعبة. أيادي PlayStation تعمل عبر Steam Input أو DS4Windows.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense ‏(USB أو Bluetooth). استخدم أزرار الاتجاهات أو العصا اليسرى للتنقل، وA/× للاختيار، وB/○ للرجوع، وLB/RB أو L1/R1 لتبديل الصفحات، وStart/Options للتشغيل السريع. يتوقف التنقل أثناء اللعب.
 New ||| جديد
 Not found yet. Start CNF once so its data\\TITLE_ID\\saves folder is created, then press Refresh. ||| لم يُعثر عليه بعد. شغّل CNF مرة واحدة حتى يُنشأ مجلد data\\TITLE_ID\\saves الخاص به، ثم اضغط «تحديث».
 Only local saves can be deleted. Saves from GitHub are not affected. ||| يمكن حذف ملفات الحفظ المحلية فقط. لا تتأثر ملفات الحفظ من GitHub.

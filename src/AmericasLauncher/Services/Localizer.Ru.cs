@@ -1057,7 +1057,7 @@ Select Version (+ Pre-Release) ||| Выбрать сборку (все)
 Stable Last ||| Последняя стабильная
 Controller Navigation: ON ||| Управление контроллером: ON
 Controller Navigation: OFF ||| Управление контроллером: OFF
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Управляйте лаунчером контроллером Xbox (XInput): крестовина или левый стик — перемещение, A — выбрать, B — назад, LB/RB — переключение страниц. Приостанавливается во время игры. Контроллеры PlayStation работают через Steam Input или DS4Windows.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense (USB или Bluetooth). Крестовина или левый стик — навигация, A/× — выбор, B/○ — назад, LB/RB или L1/R1 — смена страницы, Start/Options — быстрый запуск. Во время игры навигация приостановлена.
 Delete the selected local save. GitHub saves cannot be deleted. ||| Удалить выбранное локальное сохранение. Сохранения из GitHub удалить нельзя.
 Only local saves can be deleted. Saves from GitHub are not affected. ||| Удалять можно только локальные сохранения. Сохранения из GitHub не затрагиваются.
 Delete this local save? This cannot be undone. ||| Удалить это локальное сохранение? Отменить нельзя.

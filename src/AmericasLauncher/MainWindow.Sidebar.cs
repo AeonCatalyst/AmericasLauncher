@@ -535,12 +535,13 @@ public partial class MainWindow
         }
     }
 
-    private IEnumerable<ContentControl> SidebarNavItems() => new ContentControl[]
-    {
-        HomeNavButton, ReleaseNotesNavButton, LaunchNavButton, CnfNavButton, DarnerNavButton,
-        SaveNavButton, ModsNavButton, RuntimeNavButton, DownloadGameNavButton, PortStatusNavButton,
-        SettingsNavButton
-    };
+    // Top to bottom in SidebarContent. Also used for controller navigation.
+    private RadioButton[] SidebarNavItems() =>
+    [
+        HomeNavButton, CnfNavButton, LaunchNavButton, DarnerNavButton,
+        SaveNavButton, ModsNavButton, RuntimeNavButton, DownloadGameNavButton,
+        ReleaseNotesNavButton, PortStatusNavButton, SettingsNavButton
+    ];
 
     // Icon items keep their icon (and the Settings update dot); every other child is the label.
     // Launch sub-pages swap their name for a short monogram. The label's text stays the tooltip,

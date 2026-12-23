@@ -1048,7 +1048,7 @@ Select Version (+ Pre-Release) ||| Build (alle) auswählen
 Stable Last ||| Neueste Stabile
 Controller Navigation: ON ||| Controller-Navigation: AN
 Controller Navigation: OFF ||| Controller-Navigation: AUS
-Move through the launcher with an Xbox (XInput) controller: D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages. Paused while a game is running. PlayStation pads work through Steam Input or DS4Windows. ||| Durch den Launcher navigieren mit einem Xbox-Controller (XInput): Steuerkreuz oder linker Stick zum Bewegen, A zum Auswählen, B zum Zurückgehen, LB/RB zum Wechseln der Seiten. Pausiert, während ein Spiel läuft. PlayStation-Pads funktionieren über Steam Input oder DS4Windows.
+Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running. ||| Xbox / PS5 DualSense (USB oder Bluetooth). Steuerkreuz oder linker Stick zum Navigieren, A/× zum Auswählen, B/○ zum Zurückgehen, LB/RB oder L1/R1 zum Seitenwechsel, Start/Options für den Schnellstart. Pausiert, während ein Spiel läuft.
 Delete the selected local save. GitHub saves cannot be deleted. ||| Den ausgewählten lokalen Speicherstand löschen. GitHub-Speicherstände können nicht gelöscht werden.
 Only local saves can be deleted. Saves from GitHub are not affected. ||| Nur lokale Speicherstände können gelöscht werden. Speicherstände von GitHub bleiben unberührt.
 Delete this local save? This cannot be undone. ||| Diesen lokalen Speicherstand löschen? Dies kann nicht rückgängig gemacht werden.
