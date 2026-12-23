@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -72,7 +73,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            _runnerLogs.Get(PlayKey(CnfRunner.Gimzzy)).Write("Could not save the start settings: " + ex.Message);
+            _runnerLogs.Get(RunnerRegistry.CnfId(CnfRunner.Gimzzy)).Write("Could not save the start settings: " + ex.Message);
         }
     }
 
@@ -107,9 +108,8 @@ public partial class MainWindow
         var name = CnfActive switch
         {
             CnfRunner.Community => "Larpcity",
-            CnfRunner.Amd => "Larp-AMD",
-            CnfRunner.Gimzzy => "Gimzzy",
-            _ => "CNF",
+            CnfRunner.Original => "CNF",
+            _ => CnfDisplayName(CnfActive),
         };
         CnfFirstLaunchText.Text = ((string)CnfFirstLaunchText.Tag).Replace("CNF compiles", name + " compiles");
     }
@@ -118,7 +118,7 @@ public partial class MainWindow
     {
         var folder = CnfFolderPath;
         var launch = Path.Combine(folder, "bin", "launch.ps1");
-        var log = _runnerLogs.WriterFor(PlayKey(CnfRunner.Gimzzy));
+        var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfRunner.Gimzzy));
         if (!File.Exists(launch))
         {
             log("bin\\launch.ps1 is not in the install folder, so the shader cache was not set.");

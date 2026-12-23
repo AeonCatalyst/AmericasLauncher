@@ -70,6 +70,18 @@ try
     Check(agility[key] == link, "Modified the original Agility arguments");
     Check(RunCargo(VodkaBuild.CargoEnvironment(null, true, null, null)) == "[-C target-cpu=x86-64-v3][]",
         "Retry without Agility lost the CPU target");
+    var workDir = root.CreateSubdirectory("unpacked").FullName;
+    foreach (var runtime in new[] { "dlss", "streamline", "fsr", "xess" })
+    {
+        var path = Path.Combine(workDir, runtime);
+        Check(LaunchService.ResolvePresetValue(vodka, @"{sourceDir}\" + runtime, root.FullName, workDir) == null,
+            "A missing Vodka runtime must be left unset.");
+        Directory.CreateDirectory(path);
+        foreach (var prefix in new[] { @"{sourceDir}\", @"{sourceDir}\target\release\" })
+            Check(LaunchService.ResolvePresetValue(vodka, prefix + runtime, root.FullName, workDir) == path,
+                "Vodka must use the runtime beside its executable: " + runtime);
+    }
+
     await CheckShaderInstallationAsync(root.CreateSubdirectory("Player's runners"));
     Console.WriteLine("Vodka build checks passed.");
 }

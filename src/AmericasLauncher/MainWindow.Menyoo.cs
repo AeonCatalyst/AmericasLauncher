@@ -9,6 +9,8 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AmericasLauncher.Services;
 
+using AmericasLauncher.Models;
+
 namespace AmericasLauncher;
 
 /// <summary>
@@ -22,29 +24,29 @@ public partial class MainWindow
     private bool _menyooBusy;
 
     /// <summary>A runner the mod can be installed into: its game exe (in ExeDir) is what the installer looks for.</summary>
-    private sealed record MenyooRunner(string Name, Func<string?> ExeDir, string ExeName);
+    private sealed record MenyooTarget(BuiltInRunner Runner, Func<string?> ExeDir, string ExeName);
 
-    private List<MenyooRunner> MenyooRunners() =>
+    private List<MenyooTarget> MenyooTargets() =>
     [
-        new("Vodka", () => { var p = RuntimeVodkaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe"),
-        new("Vodka-RDNA", () => { var p = RuntimeRdnaProfile(); return p == null ? null : VodkaOutputDir(p); }, "vodka.exe"),
-        new("Project-Kovak", () => { var p = RuntimeKovakProfile(); return p == null ? null : VodkaOutputDir(p); }, "kovak.exe"),
-        new("VIctory - Bogdy", () => BogdyPackage.Root, "victory-amd.exe"),
-        new("Larpcity (Community)", () => CnfCommunityFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
-        new("Larp More Better", () => LmbService.IsInstalled ? LmbService.BinDir : null, "larp.exe"),
-        new("Larp-AMD", () => CnfAmdFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
-        new("Original CNF", () => CnfOriginalFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
-        new("Gimzzy", () => CnfGimzzyFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
-        new("MiniXS", () => MiniXsService.Dir, "MiniXS.exe"),
-        new("Darner", () => _config.DarnerFolder, "darner.exe"),
-        new("ReVIctory", () => _config.ReVIctoryFolder, "victory.exe"),
+        new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
+        new(BuiltInRunners.VodkaRdna, () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
+        new(BuiltInRunners.Kovak, () => RuntimeKovakProfile() is { } profile ? VodkaOutputDir(profile) : null, "kovak.exe"),
+        new(BuiltInRunners.Bogdy, () => BogdyPackage.Root, "victory-amd.exe"),
+        new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
+        new(BuiltInRunners.Lmb, () => LmbService.IsInstalled ? LmbService.BinDir : null, "larp.exe"),
+        new(BuiltInRunners.CnfAmd, () => CnfAmdFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
+        new(BuiltInRunners.CnfOriginal, () => CnfOriginalFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
+        new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),
+        new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe"),
+        new(BuiltInRunners.Darner, () => _config.DarnerFolder, "darner.exe"),
+        new(BuiltInRunners.ReVictory, () => _config.ReVIctoryFolder, "victory.exe"),
     ];
 
     /// <summary>Runners where the given file is present in the runner's folder (the exe folder).</summary>
-    private List<(MenyooRunner Runner, string Dir)> MenyooWhere(Func<MenyooRunner, string, bool> usable)
+    private List<(MenyooTarget Target, string Dir)> MenyooWhere(Func<MenyooTarget, string, bool> usable)
     {
-        var found = new List<(MenyooRunner, string)>();
-        foreach (var r in MenyooRunners())
+        var found = new List<(MenyooTarget, string)>();
+        foreach (var r in MenyooTargets())
         {
             var dir = r.ExeDir();
             if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir)) continue;
@@ -54,11 +56,11 @@ public partial class MainWindow
     }
 
     /// <summary>Asks which runner to use. Null when cancelled or when no runner qualifies (the user is told why).</summary>
-    private (MenyooRunner Runner, string Dir)? MenyooAskRunner(string title, Func<MenyooRunner, string, bool> usable, string noneText) =>
+    private (MenyooTarget Target, string Dir)? MenyooAskRunner(string title, Func<MenyooTarget, string, bool> usable, string noneText) =>
         AskRunnerFromRows(title, "Which runner is Menyoo for?", MenyooWhere(usable), noneText);
 
-    private (MenyooRunner Runner, string Dir)? AskRunnerFromRows(string title, string prompt,
-        List<(MenyooRunner Runner, string Dir)> rows, string noneText)
+    private (MenyooTarget Target, string Dir)? AskRunnerFromRows(string title, string prompt,
+        List<(MenyooTarget Target, string Dir)> rows, string noneText)
     {
         if (rows.Count == 0)
         {
@@ -67,8 +69,8 @@ public partial class MainWindow
         }
         var radios = rows.Select((row, i) => new RadioButton
         {
-            Content = $"{row.Runner.Name}   ({row.Dir})",
-            GroupName = "MenyooRunner",
+            Content = $"{row.Target.Runner.Title}   ({row.Dir})",
+            GroupName = "MenyooTarget",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
@@ -77,7 +79,7 @@ public partial class MainWindow
         var ok = new Button { Content = "Continue", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog(title, 640, 180 + rows.Count * 40);
-        (MenyooRunner, string)? chosen = null;
+        (MenyooTarget, string)? chosen = null;
         ok.Click += (_, _) =>
         {
             var idx = radios.FindIndex(r => r.IsChecked == true);
@@ -95,7 +97,7 @@ public partial class MainWindow
     /// Install: one window with two columns. Left: the runner. Right: the installer's 1 / 2 / 3 mode (Trainer, Online
     /// Co-Op, Both). Null when cancelled or when no runner has its game exe.
     /// </summary>
-    private (MenyooRunner Runner, string Dir, string Mode)? MenyooAskInstall()
+    private (MenyooTarget Target, string Dir, string Mode)? MenyooAskInstall()
     {
         const string title = "Install Menyoo DX12";
         var rows = MenyooWhere((r, dir) => File.Exists(Path.Combine(dir, r.ExeName)));
@@ -113,9 +115,9 @@ public partial class MainWindow
 
         var runnerRadios = rows.Select((row, i) => new RadioButton
         {
-            Content = row.Runner.Name,
+            Content = row.Target.Runner.Title,
             ToolTip = row.Dir,
-            GroupName = "MenyooRunner",
+            GroupName = "MenyooTarget",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
@@ -156,12 +158,12 @@ public partial class MainWindow
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog(title, 760, 150 + Math.Max(rows.Count, modes.Length) * 40);
-        (MenyooRunner, string, string)? chosen = null;
+        (MenyooTarget, string, string)? chosen = null;
         ok.Click += (_, _) =>
         {
             var ri = runnerRadios.FindIndex(r => r.IsChecked == true);
             var mi = modeRadios.FindIndex(r => r.IsChecked == true);
-            if (ri >= 0 && mi >= 0) chosen = (rows[ri].Runner, rows[ri].Dir, modes[mi].Item1);
+            if (ri >= 0 && mi >= 0) chosen = (rows[ri].Target, rows[ri].Dir, modes[mi].Item1);
             win.Close();
         };
         win.Content = DialogLayout(new UIElement[] { columns }, ok, cancel);
@@ -271,7 +273,7 @@ public partial class MainWindow
     {
         if (MenyooInstallButton == null) return;
         var installed = MenyooWhere((r, dir) => File.Exists(Path.Combine(dir, "Uninstall-Menyoo.cmd")))
-            .Select(row => row.Runner.Name).ToList();
+            .Select(row => row.Target.Runner.Title).ToList();
         MenyooInstallButton.IsEnabled = !_menyooBusy;
         MenyooUpdateButton.IsEnabled = !_menyooBusy && installed.Count > 0;
         MenyooDeleteButton.IsEnabled = !_menyooBusy && installed.Count > 0;
@@ -294,7 +296,7 @@ public partial class MainWindow
         if (_menyooBusy) return;
         var pick = MenyooAskInstall();
         if (pick == null) return;
-        var (runner, dir, mode) = pick.Value;
+        var (target, dir, mode) = pick.Value;
 
         _menyooBusy = true;
         MenyooStatusText.Text = "Downloading the newest Menyoo DX12...";
@@ -314,7 +316,7 @@ public partial class MainWindow
         }
         _menyooBusy = false;   // MenyooRun sets it again while the console runs
         MenyooRun(scriptDir, "Install-Menyoo.cmd", new[] { "-GameDir", dir, "-Mode", mode },
-            $"Install Menyoo DX12 {release.Tag} ({mode}) for {runner.Name} ({dir})", "Running the Menyoo installer...");
+            $"Install Menyoo DX12 {release.Tag} ({mode}) for {target.Runner.Title} ({dir})", "Running the Menyoo installer...");
     }
 
     private void MenyooUpdate_Click(object sender, RoutedEventArgs e)
@@ -324,9 +326,9 @@ public partial class MainWindow
             (r, dir) => File.Exists(Path.Combine(dir, "Update-Menyoo.cmd")),
             "Menyoo DX12 is not installed for any runner. Use Install first.");
         if (pick == null) return;
-        var (runner, dir) = pick.Value;
+        var (target, dir) = pick.Value;
         MenyooRun(dir, "Update-Menyoo.cmd", Array.Empty<string>(),
-            $"Update Menyoo DX12 for {runner.Name} ({dir})", "Running the Menyoo updater...");
+            $"Update Menyoo DX12 for {target.Runner.Title} ({dir})", "Running the Menyoo updater...");
     }
 
     private void MenyooDelete_Click(object sender, RoutedEventArgs e)
@@ -336,11 +338,11 @@ public partial class MainWindow
             (r, dir) => File.Exists(Path.Combine(dir, "Uninstall-Menyoo.cmd")),
             "Menyoo DX12 is not installed for any runner.");
         if (pick == null) return;
-        var (runner, dir) = pick.Value;
-        if (LocBox.Show($"Remove Menyoo DX12 from {runner.Name}?", "Delete Menyoo DX12",
+        var (target, dir) = pick.Value;
+        if (LocBox.Show($"Remove Menyoo DX12 from {target.Runner.Title}?", "Delete Menyoo DX12",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         MenyooRun(dir, "Uninstall-Menyoo.cmd", Array.Empty<string>(),
-            $"Delete Menyoo DX12 from {runner.Name} ({dir})", "Running the Menyoo uninstaller...");
+            $"Delete Menyoo DX12 from {target.Runner.Title} ({dir})", "Running the Menyoo uninstaller...");
     }
 
     /// <summary>Allow Co-Op: the installer's own firewall step, the same as choosing 5 in its menu.</summary>

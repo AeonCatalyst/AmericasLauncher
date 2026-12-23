@@ -5,28 +5,29 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
 /// <summary>
-/// CNF page: Larp More Better (LMB). Its card shows <see cref="LmbPanel"/> in the detail area, the same place as Vodka's
-/// and Larpcity's panels. Other CNF cards give that area back.
+/// Larp More Better (LMB) supplies its own controls in the shared detail area.
+/// Leaving the page keeps the panel alive so returning to it preserves work in progress.
 /// </summary>
 public partial class MainWindow
 {
     private LmbPanel? _lmbPanel;
 
-    private void CnfCardLmb_Click(object sender, RoutedEventArgs e)
+    private void SelectLmbRunner()
     {
-        if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
-        if (_cnfChecking || CnfHoldsPage)
+        if (CnfHoldsPage)
         {
+            OpenCnfCard(CnfActive);
             LocBox.Show("Wait until CNF has finished.", "CNF", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (_vodkaOnCnf) SetVodkaOnCnf(false);
-        ShowLmbPanel();
+        var wasBusy = _lmbPanel?.IsBusy == true;
+        if (TryShowCard(_runnerRegistry.LmbCard) && wasBusy) LmbBusyNotice();
     }
 
     private bool _lmbLatestRequested;
@@ -34,15 +35,11 @@ public partial class MainWindow
     /// <summary>The card: green when installed, yellow when a newer release exists, dimmed when not installed.</summary>
     private void RefreshLmbCard()
     {
-        if (CnfCardLmbTint != null)
-        {
-            var installed = LmbService.IsInstalled;
-            var installedVersion = LmbService.InstalledVersion();
-            var latest = LmbService.LatestVersion;
-            var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
-            SetCnfBadge(CnfCardLmbTint, CnfCardLmbIcon, installed, hasUpdate);
-        }
-        if (CnfCardLmb != null) CnfCardLmb.Tag = _lmbPanel != null ? "Selected" : null;
+        var installedVersion = LmbService.InstalledVersion();
+        var latest = LmbService.LatestVersion;
+        var hasUpdate = installedVersion != null && latest != null && latest != installedVersion;
+        var installed = LmbService.IsInstalled;
+        _runnerRegistry.LmbCard.SetPanelStatus(installed, hasUpdate);
         if (!_lmbLatestRequested && LmbService.LatestVersion == null)
         {
             _lmbLatestRequested = true;
@@ -62,32 +59,32 @@ public partial class MainWindow
     }
 
     private static void LmbBusyNotice() =>
-        LocBox.Show("Wait until LMB has finished.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
+        LocBox.Show("Wait until LMB has finished.", BuiltInRunners.Lmb.Title, MessageBoxButton.OK, MessageBoxImage.Information);
 
-    /// <summary>Called when another CNF card is opened: gives the detail area back to the normal CNF panel.</summary>
+    /// <summary>
+    /// Release the LMB panel when switching to another runner. If LMB is still busy,
+    /// return false so the caller leaves its controls and console accessible.
+    /// </summary>
     private bool HideLmbPanel()
     {
         if (_lmbPanel == null) return true;
         if (_lmbPanel.IsBusy) { LmbBusyNotice(); return false; }
         _lmbPanel = null;
         CnfLmbHost.Content = null;
-        UpdateRunnerView();
-        RefreshLmbCard();
         return true;
     }
 
-    private void ShowLmbPanel()
+    // A restored list selection can open LMB without going through a click handler.
+    private void EnsureLmbPanel()
     {
-        if (CnfLmbHost == null) return;
-        var log = _runnerLogs.Get("lmb");
+        if (_lmbPanel != null) return;
+        var log = _runnerLogs.Get(RunnerIds.Lmb);
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion, log);
         panel.StateChanged += RefreshLmbCard;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
         panel.ShortcutRequested += LmbShortcut_Requested;
         _lmbPanel = panel;
         CnfLmbHost.Content = panel;
-        UpdateRunnerView();
-        RefreshLmbCard();
     }
 
     /// <summary>The version list: only vX.X.X is shown for each release.</summary>
@@ -234,7 +231,7 @@ public partial class MainWindow
                 $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\"",
                 LmbService.Root, line =>
                 {
-                    _runnerLogs.Get("lmb").Write(line);
+                    _runnerLogs.Get(RunnerIds.Lmb).Write(line);
                     win.Dispatcher.BeginInvoke(new Action(() => status.Text = line));
                 });
         }
@@ -342,8 +339,7 @@ public partial class MainWindow
     private void LmbShortcut_Requested(string selection)
     {
         var console = selection switch { "X" => "x", "PS5P" => "ps5p", "LOW8" => "low8", "HEPC" => "hepc", _ => "s" };
-        // The game's own process is the "running" moment: game detection sees it (MainWindow.Session.cs, SessionStarted).
-        CreatePlayShortcut("lmb", "Larp More Better - " + LmbPanel.LabelFor(selection), console, closeApplies: true, closeOnStartApplies: true);
+        CreatePlayShortcut(_runnerRegistry.LmbCard, console, LmbPanel.LabelFor(selection));
     }
 
     /// <summary>--play lmb starts larp-launcher.exe with the requested preset or the last selection on the LMB card.</summary>
@@ -352,11 +348,11 @@ public partial class MainWindow
         var selection = _argConsole switch { "x" => "X", "s" => "S", "ps5p" => "PS5P", "low8" => "LOW8", "hepc" => "HEPC", _ => LmbPanel.LmbSelection() };
         if (!LmbService.IsInstalled)
         {
-            CommandLineProblem("Larp More Better is not installed. Install it on the Larp Based page first.");
+            CommandLineProblem("Larp More Better is not installed. Install it in the launcher first.");
             return;
         }
         _argGameStarted = true;
-        var lmbLog = _runnerLogs.WriterFor("lmb");
+        var lmbLog = _runnerLogs.WriterFor(RunnerIds.Lmb);
         lmbLog($"Launching {LmbPanel.LabelFor(selection)}...");
         var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), lmbLog, "The game has closed.");
         lmbLog(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");
@@ -368,12 +364,12 @@ public partial class MainWindow
     {
         if (!LmbService.IsInstalled)
         {
-            LocBox.Show("Install Larp More Better first, on the Larp Based page.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Install Larp More Better first.", "Quick Play", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (_lmbPanel?.IsBusy == true) { LmbBusyNotice(); return; }
         var selection = LmbPanel.LmbSelection();
-        var lmbLog = _runnerLogs.WriterFor("lmb");
+        var lmbLog = _runnerLogs.WriterFor(RunnerIds.Lmb);
         lmbLog($"Launching {LmbPanel.LabelFor(selection)}...");
         var code = await LmbService.PlayAsync(LmbPanel.ProfileFor(selection), lmbLog, "The game has closed.");
         lmbLog(code == 0 ? "Launch finished." : $"Launch ended with exit code {code}.");

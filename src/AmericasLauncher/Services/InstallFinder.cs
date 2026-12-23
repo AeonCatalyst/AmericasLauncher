@@ -1,38 +1,29 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
-/// <summary>A runner that is already on disk: which one, the folder to use and the exe that starts it.</summary>
-public sealed record FoundInstall(string RunnerId, string Folder, string Exe);
+/// <summary>Files found on disk. A null ID means the files alone do not identify their owner.</summary>
+public sealed record FoundInstall(string? RunnerId, string Folder, string Exe)
+{
+    public bool IsCnf => Exe.Equals(Path.Combine(Folder, "bin", "larp.exe"), StringComparison.OrdinalIgnoreCase);
+}
 
 /// <summary>
-/// Recognises runner installs by their files, and looks for them on the PC. It only ever reads: it lists folder
-/// names, checks for the runners' file names, and opens two small text files (BUILD.txt beside a larp.exe and
-/// .git/config beside a victory.exe) to tell builds apart. Nothing leaves the PC.
+/// Read-only discovery. File names come from the catalog, including builds that cannot
+/// be linked. Choosing which runner can use the files is a separate step.
 /// </summary>
-public static class InstallFinder
+public sealed class InstallFinder
 {
-    public const string CnfOriginal = "cnf-original";
-    public const string CnfCommunity = "cnf-community";
-    public const string CnfAmd = "cnf-amd";
-    /// <summary>A Larp build none of the three releases signed: the player says which runner runs it.</summary>
-    public const string CnfOwn = "cnf-own";
-    /// <summary>A victory.exe that does not say which runner it is: the player says.</summary>
-    public const string VictoryOwn = "victory-own";
+    private readonly Dictionary<string, string[]> _owners;
 
-    /// <summary>The runners a <see cref="VictoryOwn"/> install can be. ReVIctory starts victory.exe from the folder
-    /// itself, so a source build (target\release) cannot be it. VIctory - Bogdy is not offered: it always runs its own
-    /// package in %LOCALAPPDATA%\VIctoryBogdy and ignores any linked exe.</summary>
-    public static IReadOnlyList<string> VictorySlots(FoundInstall found) =>
-        string.Equals(Path.GetDirectoryName(found.Exe), found.Folder, StringComparison.OrdinalIgnoreCase)
-            ? new[] { "revictory", "sandbar" }
-            : new[] { "sandbar" };
-
-    private static readonly (string Exe, string Id)[] NamedExes =
+    public InstallFinder(IEnumerable<(string Id, string Exe)> executables)
     {
-        ("vodka.exe", "vodka"), ("darner.exe", "darner"), ("foxhound.exe", "foxhound"), ("MiniXS.exe", "minixs"),
-    };
+        _owners = executables.GroupBy(entry => entry.Exe, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Select(entry => entry.Id).ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+    }
 
     // Folders that never hold a runner, or that would make the search take minutes.
     private static readonly HashSet<string> Skipped = new(StringComparer.OrdinalIgnoreCase)
@@ -45,84 +36,53 @@ public static class InstallFinder
     /// The runners whose files are in <paramref name="folder"/>, the most likely first. <paramref name="gitUrls"/>
     /// maps a runner id to its repository, to tell apart the source checkouts that all build a victory.exe.
     /// </summary>
-    public static IReadOnlyList<FoundInstall> Identify(string folder, IReadOnlyDictionary<string, string> gitUrls)
+    public IReadOnlyList<FoundInstall> Identify(string folder, IReadOnlyDictionary<string, string> gitUrls)
     {
         var found = new List<FoundInstall>();
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return found;
         var release = Path.Combine(folder, "target", "release");
 
-        foreach (var (name, id) in NamedExes)
+        foreach (var (name, owners) in _owners)
         {
-            var exe = File.Exists(Path.Combine(folder, name)) ? Path.Combine(folder, name) : Path.Combine(release, name);
-            if (!File.Exists(exe)) continue;
-            var root = RootOf(exe);
-            var resolved = id;
-            if (id == "vodka")
+            var exe = Path.Combine(folder, name);
+            if (!File.Exists(exe))
             {
-                // Tell Vodka forks (e.g. vodka-rdna) apart from official Vodka when a git checkout is present.
-                var origin = ReadText(Path.Combine(root, ".git", "config"));
-                if (origin != "")
-                {
-                    var fork = gitUrls.FirstOrDefault(g => g.Key is "vodka-rdna" or "vodka" && Matches(origin, g.Value)).Key;
-                    if (fork != null) resolved = fork;
-                }
+                exe = Path.Combine(release, name);
+                if (!File.Exists(exe)) continue;
             }
-            found.Add(new(resolved, root, exe));
+
+            var root = RootOf(exe);
+            var owner = owners.Length == 1 ? owners[0] : CheckoutOwner(root, name, owners, gitUrls);
+            found.Add(new(owner, root, exe));
         }
 
         var larp = Path.Combine(folder, "bin", "larp.exe");
-        if (File.Exists(larp) && (File.Exists(Path.Combine(folder, "series-s.cmd")) || File.Exists(Path.Combine(folder, "series-x.cmd"))))
+        if (File.Exists(larp) && HasCnfScript(folder))
             found.Add(new(CnfVariant(folder), folder, larp));
-
-        var built = File.Exists(Path.Combine(release, "victory.exe"));
-        var victory = built ? Path.Combine(release, "victory.exe") : Path.Combine(folder, "victory.exe");
-        if (File.Exists(victory))
-        {
-            var root = RootOf(victory);
-            var origin = ReadText(Path.Combine(root, ".git", "config"));
-            var owner = origin == "" ? null : gitUrls.FirstOrDefault(g => g.Key is not ("vodka" or "vodka-rdna" or "kovak") && Matches(origin, g.Value)).Key;
-            // One entry, not one per runner it could be: listing all of them claims installs that are not there.
-            found.Add(new(owner ?? VictoryOwn, root, victory));
-        }
 
         // A custom runner's program is usually named like its repository (tequila.exe). The names above are left to
         // the runners they belong to.
-        foreach (var (id, url) in gitUrls.Where(g => IsCustom(g.Key)))
+        foreach (var (id, url) in gitUrls.Where(g => RunnerIds.IsCustomSlot(g.Key)))
         {
             var name = RepositoryName(url) + ".exe";
-            if (name is ".exe" or "victory.exe" || NamedExes.Any(n => n.Exe.Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
+            if (name is ".exe" or "victory.exe" || _owners.ContainsKey(name)) continue;
             if (new[] { Path.Combine(release, name), Path.Combine(folder, name) }.FirstOrDefault(File.Exists) is { } exe)
                 found.Add(new(id, RootOf(exe), exe));
         }
         return found;
     }
 
-    /// <summary>
-    /// The install of one runner in the folder the player picked, or one level below it (people often pick the parent).
-    /// Null when it is not there.
-    /// </summary>
-    public static FoundInstall? Find(string runnerId, string folder, IReadOnlyDictionary<string, string> gitUrls)
+    internal static bool HasCnfScript(string folder) =>
+        File.Exists(Path.Combine(folder, "series-s.cmd")) || File.Exists(Path.Combine(folder, "series-x.cmd"));
+
+    // A player may pick the checkout, its target\release directory, or the parent of the install.
+    internal static IEnumerable<string> CandidateFolders(string folder)
     {
-        if (!Directory.Exists(folder)) return null;
-        // target\release itself was picked: the checkout is two levels up.
-        foreach (var dir in new[] { folder, RootOf(Path.Combine(folder, "x")) }.Concat(Children(folder)))
-        {
-            var identified = Identify(dir, gitUrls);
-            var match = identified.FirstOrDefault(f => f.RunnerId == runnerId)
-                ?? identified.FirstOrDefault(f =>
-                    (f.RunnerId == VictoryOwn && VictorySlots(f).Contains(runnerId))
-                    // Prebuilt Vodka-RDNA releases ship vodka.exe without .git/config; honor the slot the player picked.
-                    || (runnerId is "vodka" or "vodka-rdna" && f.RunnerId is "vodka" or "vodka-rdna"));
-            if (match != null) return match with { RunnerId = runnerId };
-            // A custom runner's exe can have any runner's name: trust the slot the player is filling.
-            if (IsCustom(runnerId) && dir == folder)
-            {
-                var exe = new[] { Path.Combine(dir, "target", "release", "victory.exe"), Path.Combine(dir, "victory.exe") }
-                    .FirstOrDefault(File.Exists);
-                if (exe != null) return new(runnerId, RootOf(exe), exe);
-            }
-        }
-        return null;
+        if (!Directory.Exists(folder)) yield break;
+        yield return folder;
+        var root = InstallRoot(folder);
+        if (!root.Equals(folder, StringComparison.OrdinalIgnoreCase)) yield return root;
+        foreach (var child in Children(folder)) yield return child;
     }
 
     /// <summary>
@@ -156,8 +116,6 @@ public static class InstallFinder
         && !name.Contains("launcher", StringComparison.OrdinalIgnoreCase)
         && !name.Equals("game_scarlett_master.exe", StringComparison.OrdinalIgnoreCase);
 
-    public static bool IsCustom(string runnerId) => runnerId.StartsWith("custom", StringComparison.Ordinal);
-
     /// <summary>The last part of a repository's address without ".git": "tequila" for https://github.com/recompdev/tequila.</summary>
     private static string RepositoryName(string url)
     {
@@ -167,10 +125,20 @@ public static class InstallFinder
         return name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 ? name : "";
     }
 
-    /// <summary>The checkout folder of an exe: above target\release when it was built there, else the exe's folder.</summary>
-    public static string RootOf(string exe)
+    // Players may pick the directory containing the exe instead of the installation root.
+    internal static string InstallRoot(string folder)
     {
-        var dir = Path.GetDirectoryName(exe) ?? "";
+        var dir = Path.TrimEndingDirectorySeparator(folder);
+        if (Path.GetFileName(dir).Equals("bin", StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(dir, "larp.exe")))
+            return Path.GetDirectoryName(dir) ?? dir;
+        return CheckoutRoot(dir);
+    }
+
+    /// <summary>The checkout folder of an exe: above target\release when it was built there, else the exe's folder.</summary>
+    public static string RootOf(string exe) => CheckoutRoot(Path.GetDirectoryName(exe) ?? "");
+
+    private static string CheckoutRoot(string dir)
+    {
         var parent = Path.GetDirectoryName(dir);
         return parent != null && Path.GetFileName(dir).Equals("release", StringComparison.OrdinalIgnoreCase)
                && Path.GetFileName(parent).Equals("target", StringComparison.OrdinalIgnoreCase)
@@ -183,7 +151,7 @@ public static class InstallFinder
     /// each one as it is found. A folder that holds a runner is not searched further. Each root gets the full depth
     /// and no folder is visited twice, so the folders people download to can be listed beside their drive.
     /// </summary>
-    public static void Search(IEnumerable<string> roots, IReadOnlyDictionary<string, string> gitUrls,
+    public void Search(IEnumerable<string> roots, IReadOnlyDictionary<string, string> gitUrls,
         Action<FoundInstall> found, Action<string>? visiting, CancellationToken ct, int maxDepth = 5) =>
         Walk(roots, dir =>
         {
@@ -241,16 +209,16 @@ public static class InstallFinder
 
     // Only what the build says about itself counts. A folder named "amd" proves nothing, and a wrong guess
     // would let Update replace someone's own build with another project's release.
-    private static string CnfVariant(string folder)
+    private static string? CnfVariant(string folder)
     {
         var build = ReadText(Path.Combine(folder, "BUILD.txt"));
-        if (build.StartsWith("LarpCity", StringComparison.OrdinalIgnoreCase)) return CnfCommunity;
+        if (build.StartsWith("LarpCity", StringComparison.OrdinalIgnoreCase)) return RunnerIds.CnfCommunity;
         if (build.Contains("iceboerg00/larp-amd", StringComparison.OrdinalIgnoreCase)
-            || build.Contains("iceboerg00--larp-amd", StringComparison.OrdinalIgnoreCase)) return CnfAmd;
+            || build.Contains("iceboerg00--larp-amd", StringComparison.OrdinalIgnoreCase)) return RunnerIds.CnfAmd;
         // The launcher keeps the original CNF-Larp in a folder of that name.
         return Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)).Equals("CNF-Larp", StringComparison.OrdinalIgnoreCase)
-            ? CnfOriginal
-            : CnfOwn;
+            ? RunnerIds.CnfOriginal
+            : null;
     }
 
     /// <summary>The first line of a build's BUILD.txt, which names it; "" without one.</summary>
@@ -261,11 +229,37 @@ public static class InstallFinder
         return hash > 0 ? line[..hash] : line;
     }
 
-    private static bool Matches(string gitConfig, string url)
+    private static string? CheckoutOwner(string root, string exe, string[] owners,
+        IReadOnlyDictionary<string, string> gitUrls)
+    {
+        // Only origin identifies the checkout. A fork may also list the upstream
+        // repository, and one URL may be a prefix of another (vodka and vodka-rdna).
+        var config = ReadText(Path.Combine(root, ".git", "config"));
+        var origin = true;
+        foreach (var line in config.Split('\n', StringSplitOptions.TrimEntries))
+        {
+            if (line.StartsWith('[')) origin = line.Equals("[remote \"origin\"]", StringComparison.OrdinalIgnoreCase);
+            if (!origin || line.Split('=', 2, StringSplitOptions.TrimEntries) is not [var key, var value] ||
+                !key.Equals("url", StringComparison.OrdinalIgnoreCase)) continue;
+
+            foreach (var (id, url) in gitUrls)
+            {
+                if (string.IsNullOrWhiteSpace(url) || !RepositoryUrl(url).Equals(RepositoryUrl(value), StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                // Older Bogdy checkouts and user Git profiles also build victory.exe.
+                // Keep their identity even if the current release has a different name.
+                if (owners.Contains(id, StringComparer.OrdinalIgnoreCase) || exe.Equals("victory.exe", StringComparison.OrdinalIgnoreCase))
+                    return id;
+            }
+        }
+        return null;
+    }
+
+    private static string RepositoryUrl(string url)
     {
         url = url.Trim().TrimEnd('/');
-        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) url = url[..^4];
-        return url.Length > 0 && gitConfig.Contains(url, StringComparison.OrdinalIgnoreCase);
+        return url.EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? url[..^4] : url;
     }
 
     private static string ReadText(string file)

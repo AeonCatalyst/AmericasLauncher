@@ -6,6 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using AmericasLauncher.Services;
 
+using AmericasLauncher.Models;
+
 namespace AmericasLauncher;
 
 /// <summary>
@@ -20,36 +22,24 @@ public partial class MainWindow
     private const string AchievementsPage = "https://github.com/Sumo1433/SumoNoir-Achievements";
     private const string AchievementsFile = "Achievements.dll";
 
-    private const string AchKeyVodka = "Vodka";
-    private const string AchKeyCommunity = "Community";
-    private const string AchKeyAmd = "AMD";
-    private const string AchKeyLmb = "LMB";
-    private const string AchKeyMiniXs = "MiniXS";
 
     private string? _achLatestTag;   // null until "Check for updates" (or Install) has read the release
     private string? _achLatestUrl;
     private bool _achBusy;
 
-    private static string AchievementsRunnerName(string key) => key switch
-    {
-        AchKeyVodka => "Vodka",
-        AchKeyCommunity => "Larpcity (Community)",
-        AchKeyLmb => "Larp More Better",
-        AchKeyAmd => "Larp-AMD",
-        _ => "MiniXS"
-    };
+    private static string AchievementsRunnerName(string key) => BuiltInRunners.TitleFor(key);
 
     private static string AchievementsModsFolder(string key) => key switch
     {
-        AchKeyVodka => RunnerService.VodkaModsDirectory,
-        AchKeyCommunity => CnfCommunityModsPath,
-        AchKeyLmb => LmbModsPath,
-        AchKeyAmd => CnfAmdModsPath,
+        RunnerIds.Vodka => RunnerService.VodkaModsDirectory,
+        RunnerIds.CnfCommunity => CnfCommunityModsPath,
+        RunnerIds.Lmb => LmbModsPath,
+        RunnerIds.CnfAmd => CnfAmdModsPath,
         _ => Path.Combine(MiniXsService.Dir, "mods")
     };
 
     private List<string> AchievementsInstalledRunners() =>
-        new[] { AchKeyVodka, AchKeyCommunity, AchKeyLmb, AchKeyAmd, AchKeyMiniXs }
+        new[] { RunnerIds.Vodka, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.MiniXs }
             .Where(k => _config.AchievementsInstalled.ContainsKey(k)).ToList();
 
     private void RefreshAchievementsPanel()
@@ -170,19 +160,19 @@ public partial class MainWindow
     /// <summary>Asks which runner(s) to install into. Installed runners start checked. Null when cancelled.</summary>
     private List<string>? AchievementsAskRunners(List<string> preselected)
     {
-        CheckBox RunnerBox(string label, string key) => new()
+        CheckBox RunnerBox(BuiltInRunner runner) => new()
         {
-            Content = label,
-            IsChecked = preselected.Contains(key),
+            Content = runner.Title,
+            IsChecked = preselected.Contains(runner.Id),
             Margin = new Thickness(0, 0, 0, 8),
             FontSize = 13,
             Foreground = ThemeBrushes.Get("Text.Primary")
         };
-        var vodkaBox = RunnerBox("Vodka", AchKeyVodka);
-        var communityBox = RunnerBox("Larpcity (Community)", AchKeyCommunity);
-        var lmbBox = RunnerBox("Larp More Better", AchKeyLmb);
-        var amdBox = RunnerBox("Larp-AMD", AchKeyAmd);
-        var miniXsBox = RunnerBox("MiniXS", AchKeyMiniXs);
+        var vodkaBox = RunnerBox(BuiltInRunners.Vodka);
+        var communityBox = RunnerBox(BuiltInRunners.CnfCommunity);
+        var lmbBox = RunnerBox(BuiltInRunners.Lmb);
+        var amdBox = RunnerBox(BuiltInRunners.CnfAmd);
+        var miniXsBox = RunnerBox(BuiltInRunners.MiniXs);
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog("SumoNoir Achievements", 460, 370);
@@ -210,11 +200,11 @@ public partial class MainWindow
         if (!picked) return null;
 
         var chosen = new List<string>();
-        if (vodkaBox.IsChecked == true) chosen.Add(AchKeyVodka);
-        if (communityBox.IsChecked == true) chosen.Add(AchKeyCommunity);
-        if (lmbBox.IsChecked == true) chosen.Add(AchKeyLmb);
-        if (amdBox.IsChecked == true) chosen.Add(AchKeyAmd);
-        if (miniXsBox.IsChecked == true) chosen.Add(AchKeyMiniXs);
+        if (vodkaBox.IsChecked == true) chosen.Add(RunnerIds.Vodka);
+        if (communityBox.IsChecked == true) chosen.Add(RunnerIds.CnfCommunity);
+        if (lmbBox.IsChecked == true) chosen.Add(RunnerIds.Lmb);
+        if (amdBox.IsChecked == true) chosen.Add(RunnerIds.CnfAmd);
+        if (miniXsBox.IsChecked == true) chosen.Add(RunnerIds.MiniXs);
         return chosen;
     }
 

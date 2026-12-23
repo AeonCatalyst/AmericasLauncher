@@ -47,7 +47,7 @@ public partial class MainWindow
     /// </summary>
     private void AddVodkaBudgetFields(StackPanel panel, RunnerProfile profile)
     {
-        if (profile.Id != "vodka") return;
+        if (profile.Id != RunnerIds.Vodka) return;
         var args = VodkaArgs(_launchStore.Get(profile.Id)?.ExtraArgs ?? "");
 
         var defaultStream = VodkaDefaultStreamBudget.ToString(CultureInfo.InvariantCulture);
@@ -99,7 +99,7 @@ public partial class MainWindow
         int mb = 0;
         if (text.Length > 0 && (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out mb) || mb < 1))
         {
-            LocBox.Show("Enter a whole number of MB, or leave it blank.", "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Enter a whole number of MB, or leave it blank.", BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         var options = _launchStore.Get(profile.Id);
@@ -153,7 +153,7 @@ public partial class MainWindow
 
         foreach (var toggle in VodkaToggles.Where(t =>
                      !(IsKovak(profile) && t.Key == "LARP_RT") &&
-                     !(t.Key == "LARP_RAIN_FIX" && profile.Id != "vodka")))
+                     !(t.Key == "LARP_RAIN_FIX" && profile.Id != RunnerIds.Vodka)))
         {
             var current = toggle;
             var box = new CheckBox
@@ -220,7 +220,7 @@ public partial class MainWindow
         _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = args });
         if (_launchStore.Save() is { } saveError)
         {
-            LocBox.Show("Not saved: " + saveError, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Not saved: " + saveError, BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (_launchOptionsRunner is { } open && SameId(open.Id, profile.Id)) ShowLaunchOptions(open);

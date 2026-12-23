@@ -62,10 +62,10 @@ public partial class MainWindow
     {
         if (RadioInstallButton == null) return;
         var installed = RadioInstalledRows();
-        var names = installed.Select(r => r.T.Name).ToList();
-        var tags = installed.Select(r => _config.RadioInstalled.TryGetValue(r.T.Name, out var tag) ? tag : "?").ToList();
+        var names = installed.Select(r => r.T.Runner.Title).ToList();
+        var tags = installed.Select(r => _config.RadioInstalled.TryGetValue(r.T.Runner.Id, out var tag) ? tag : "?").ToList();
         var hasUpdate = _radioLatestTag != null && installed.Any(r =>
-            !string.Equals(_config.RadioInstalled.GetValueOrDefault(r.T.Name), _radioLatestTag, StringComparison.OrdinalIgnoreCase));
+            !string.Equals(_config.RadioInstalled.GetValueOrDefault(r.T.Runner.Id), _radioLatestTag, StringComparison.OrdinalIgnoreCase));
 
         RadioInstallButton.IsEnabled = !_radioBusy;
         RadioCheckButton.IsEnabled = !_radioBusy;
@@ -175,10 +175,12 @@ public partial class MainWindow
         if (installed.Count == 0) return;
         var rows = installed.Select(r => (r.T, r.T.Folder()!)).ToList();
         var plan = ViseRemovalPlan(rows);
-        var viseKept = plan.Where(p => !p.Remove).ToList();
-        var text = "Remove Custom Radio with Vise Mod from: " + string.Join(", ", installed.Select(r => r.T.Name)) +
+        var viseKept = plan.Where(step => !step.Remove).ToList();
+        var text = "Remove Custom Radio with Vise Mod from: " + string.Join(", ", installed.Select(r => r.T.Runner.Title)) +
             "? Your music and settings are kept.";
-        if (plan.Any(p => p.Remove)) text += " VISE is removed too from: " + string.Join(", ", plan.Where(p => p.Remove).Select(p => p.T.Name)) + ".";
+        if (plan.Any(step => step.Remove))
+            text += " VISE is removed too from: " +
+                string.Join(", ", plan.Where(step => step.Remove).Select(step => step.T.Runner.Title)) + ".";
         text += " Close the game first.";
         if (LocBox.Show(text, "Custom Radio with Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
@@ -187,7 +189,7 @@ public partial class MainWindow
         bool forceVise = false;
         if (viseKept.Count > 0)
         {
-            var others = string.Join(Environment.NewLine, viseKept.Select(k => $"{k.T.Name}: " + string.Join(", ", k.Others)));
+            var others = string.Join(Environment.NewLine, viseKept.Select(k => $"{k.T.Runner.Title}: " + string.Join(", ", k.Others)));
             forceVise = LocBox.Show(
                 "Other mods in these runners still use VISE:" + Environment.NewLine + others + Environment.NewLine + Environment.NewLine +
                 "Do you want to keep VISE or delete all VISE files?" + Environment.NewLine +
@@ -215,13 +217,13 @@ public partial class MainWindow
             return;
         }
         var calls = rows.Select(r => (Script: Path.Combine(pkg!, RadioInstaller), Args: new[] { "/uninstall", r.Folder })).ToList();
-        var viseRemove = ViseRemovalPlan(rows, forceVise).Where(p => p.Remove).ToList();
+        var viseRemove = ViseRemovalPlan(rows, forceVise).Where(step => step.Remove).ToList();
         if (viseRemove.Count > 0)
         {
             try
             {
                 var viseScript = await ViseUninstallerAsync();
-                foreach (var p in viseRemove) calls.Add((viseScript, new[] { "/uninstall", p.Folder }));
+                foreach (var step in viseRemove) calls.Add((viseScript, new[] { "/uninstall", step.Folder }));
             }
             catch (Exception ex)
             {
@@ -229,7 +231,7 @@ public partial class MainWindow
             }
         }
         _radioBusy = false;
-        foreach (var r in rows) _config.RadioInstalled.Remove(r.T.Name);
+        foreach (var r in rows) _config.RadioInstalled.Remove(r.T.Runner.Id);
         _configService.Save(_config);
         RadioRunCalls(calls, pkg!, "Remove Custom Radio with Vise Mod", "Running the Custom Radio with Vise Mod uninstaller...");
     }
@@ -244,7 +246,7 @@ public partial class MainWindow
             if (string.IsNullOrWhiteSpace(f) || !File.Exists(Path.Combine(f, t.Exe))) continue;
             var box = new CheckBox
             {
-                Content = $"{t.Name}   ({f})",
+                Content = $"{t.Runner.Title}   ({f})",
                 IsChecked = RadioExeDir(t) is { } d && File.Exists(Path.Combine(d, "plugins", RadioAsi)),
                 Margin = new Thickness(0, 0, 0, 8),
                 FontSize = 13,
@@ -401,11 +403,11 @@ public partial class MainWindow
             var args = new List<string> { "/install", folder };
             if (File.Exists(Path.Combine(exeDir, "vise_core.dll"))) args.Add("/skipvise");
             cmds.Add(args.ToArray());
-            _config.RadioInstalled[t.Name] = tag;
+            _config.RadioInstalled[t.Runner.Id] = tag;
         }
         _configService.Save(_config);
         _radioBusy = false;
-        RadioRun(pkg, cmds, $"Install Custom Radio with Vise Mod {tag} for {string.Join(", ", chosen.Select(c => c.T.Name))}",
+        RadioRun(pkg, cmds, $"Install Custom Radio with Vise Mod {tag} for {string.Join(", ", chosen.Select(c => c.T.Runner.Title))}",
             "Running the Custom Radio with Vise Mod installer...");
     }
 

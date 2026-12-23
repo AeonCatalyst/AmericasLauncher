@@ -28,7 +28,7 @@ public partial class MainWindow
 
         if (string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot))
         {
-            foreach (var profile in _profiles.Where(p => !p.IsPageRunner))
+            foreach (var profile in _runnerRegistry.ProfilesWithSourceFolders)
             {
                 if (RunnerService.LinkedExe(profile) != null || string.IsNullOrWhiteSpace(profile.Id) || profile.Id is "." or ".."
                     || profile.Id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) continue;

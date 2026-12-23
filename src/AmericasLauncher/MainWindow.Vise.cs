@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -21,7 +22,7 @@ public partial class MainWindow
     private string? _viseLatestTag;   // null until "Check for updates" (or Install) has read the newest release
 
     /// <summary>One runner VISE can be installed into: the full path of its game exe, and the name shown in the picker.</summary>
-    private sealed record ViseTarget(string Name, string? ExePath);
+    private sealed record ViseTarget(BuiltInRunner Runner, string? ExePath);
 
     private static string? ViseJoin(string? folder, params string[] parts) =>
         string.IsNullOrWhiteSpace(folder) ? null : Path.Combine(new[] { folder }.Concat(parts).ToArray());
@@ -29,19 +30,19 @@ public partial class MainWindow
     private List<ViseTarget> ViseTargets()
     {
         var vodka = RuntimeVodkaProfile();
-        var rdna = RuntimeRdnaProfile();
+        var vodkaRdna = RuntimeVodkaRdnaProfile();
         return
         [
-            new("Vodka", vodka == null ? null : ViseJoin(VodkaOutputDir(vodka), "vodka.exe")),
-            new("Vodka-RDNA", rdna == null ? null : ViseJoin(VodkaOutputDir(rdna), "vodka.exe")),
-            new("Larpcity (Community)", ViseJoin(CnfCommunityFolder, "bin", "larp.exe")),
-            new("Larp More Better", LmbService.IsInstalled ? Path.Combine(LmbService.BinDir, "larp.exe") : null),
-            new("Larp-AMD", ViseJoin(CnfAmdFolder, "bin", "larp.exe")),
-            new("MiniXS", string.IsNullOrWhiteSpace(MiniXsService.Exe) ? null : MiniXsService.Exe),
-            new("Gimzzy", ViseJoin(CnfGimzzyFolder, "bin", "larp.exe")),
-            new("Darner", ViseJoin(_config.DarnerFolder, "darner.exe")),
-            new("ReVIctory", ViseJoin(_config.ReVIctoryFolder, "victory.exe")),
-            new("VIctory - Bogdy", BogdyPackage.ExePath),
+            new(BuiltInRunners.Vodka, vodka == null ? null : ViseJoin(VodkaOutputDir(vodka), "vodka.exe")),
+            new(BuiltInRunners.VodkaRdna, vodkaRdna == null ? null : ViseJoin(VodkaOutputDir(vodkaRdna), "vodka.exe")),
+            new(BuiltInRunners.CnfCommunity, ViseJoin(CnfCommunityFolder, "bin", "larp.exe")),
+            new(BuiltInRunners.Lmb, LmbService.IsInstalled ? Path.Combine(LmbService.BinDir, "larp.exe") : null),
+            new(BuiltInRunners.CnfAmd, ViseJoin(CnfAmdFolder, "bin", "larp.exe")),
+            new(BuiltInRunners.MiniXs, string.IsNullOrWhiteSpace(MiniXsService.Exe) ? null : MiniXsService.Exe),
+            new(BuiltInRunners.CnfGimzzy, ViseJoin(CnfGimzzyFolder, "bin", "larp.exe")),
+            new(BuiltInRunners.Darner, ViseJoin(_config.DarnerFolder, "darner.exe")),
+            new(BuiltInRunners.ReVictory, ViseJoin(_config.ReVIctoryFolder, "victory.exe")),
+            new(BuiltInRunners.Bogdy, BogdyPackage.ExePath),
         ];
     }
 
@@ -81,7 +82,7 @@ public partial class MainWindow
     {
         if (ViseInstallButton == null) return;
         var rows = ViseInstalledRows();
-        var installed = rows.Select(r => r.T.Name).ToList();
+        var installed = rows.Select(r => r.T.Runner.Title).ToList();
         var versions = rows.Select(r => ViseInstalledVersion(r.Dir)).Distinct().ToList();
         var hasUpdate = _viseLatestTag != null && rows.Any(r =>
             !string.Equals(ViseNorm(ViseInstalledVersion(r.Dir)), ViseNorm(_viseLatestTag), StringComparison.OrdinalIgnoreCase));
@@ -139,7 +140,7 @@ public partial class MainWindow
             var installed = ViseRunnerInstalled(t);
             var box = new CheckBox
             {
-                Content = installed ? $"{t.Name}   ({Path.GetDirectoryName(t.ExePath!)})" : $"{t.Name}   (not installed)",
+                Content = installed ? $"{t.Runner.Title}   ({Path.GetDirectoryName(t.ExePath!)})" : $"{t.Runner.Title}   (not installed)",
                 IsEnabled = installed,
                 IsChecked = installed,
                 Margin = new Thickness(0, 0, 0, 8),
@@ -224,8 +225,8 @@ public partial class MainWindow
             {
                 var dir = ViseRunnerDir(t)!;
                 var code = await ViseRunScriptAsync(script, new[] { "/install", dir }, "vise-install");
-                ModLog(t.Name).Write($"[VISE] install into {dir}: exit {code}");
-                results.Add($"{t.Name}: {ViseCodeText(code)}");
+                _runnerLogs.Get(t.Runner.Id).Write($"[VISE] install into {dir}: exit {code}");
+                results.Add($"{t.Runner.Title}: {ViseCodeText(code)}");
             }
         }
         catch (Exception ex)
@@ -246,12 +247,12 @@ public partial class MainWindow
         var rows = ViseInstalledRows();
         if (rows.Count == 0) return;
 
-        var others = rows.Select(r => (r.T.Name, Others: ViseOtherMods(r.Dir))).Where(o => o.Others.Count > 0).ToList();
-        var text = "Remove VISE from: " + string.Join(", ", rows.Select(r => r.T.Name)) + "." + Environment.NewLine +
+        var others = rows.Select(r => (r.T.Runner.Title, Others: ViseOtherMods(r.Dir))).Where(o => o.Others.Count > 0).ToList();
+        var text = "Remove VISE from: " + string.Join(", ", rows.Select(r => r.T.Runner.Title)) + "." + Environment.NewLine +
                    "Settings you changed are kept.";
         if (others.Count > 0)
             text += Environment.NewLine + Environment.NewLine + "Other mods in these runners use VISE and may stop working:" +
-                    Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.Name}: " + string.Join(", ", o.Others)));
+                    Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.Title}: " + string.Join(", ", o.Others)));
         if (LocBox.Show(text, "Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _viseBusy = true;
@@ -263,8 +264,8 @@ public partial class MainWindow
             foreach (var r in rows)
             {
                 var code = await ViseRunScriptAsync(script, new[] { "/uninstall", r.Dir }, "vise-uninstall");
-                ModLog(r.T.Name).Write($"[VISE] uninstall from {r.Dir}: exit {code}");
-                results.Add($"{r.T.Name}: " + (code == 0 || code == 4 ? "removed" : ViseCodeText(code)));
+                _runnerLogs.Get(r.T.Runner.Id).Write($"[VISE] uninstall from {r.Dir}: exit {code}");
+                results.Add($"{r.T.Runner.Title}: " + (code == 0 || code == 4 ? "removed" : ViseCodeText(code)));
             }
         }
         catch (Exception ex)

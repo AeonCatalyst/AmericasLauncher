@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -20,7 +21,7 @@ public partial class MainWindow
     private string? _exitGameCheckError;
 
     /// <summary>One runner the mod can go into: its name and its mods folder.</summary>
-    private sealed record ExitGameTarget(string Name, string ModsFolder);
+    private sealed record ExitGameTarget(BuiltInRunner Runner, string ModsFolder);
 
     /// <summary>The runners that are installed right now. Folders come from the runner's own settings.</summary>
     private List<ExitGameTarget> ExitGameTargets()
@@ -29,22 +30,22 @@ public partial class MainWindow
         var vodka = RuntimeVodkaProfile();
         var vodkaFolder = vodka == null ? null : VodkaOutputDir(vodka);
         if (vodkaFolder != null && File.Exists(Path.Combine(vodkaFolder, "vodka.exe")))
-            list.Add(new ExitGameTarget("Vodka", Path.Combine(vodkaFolder, "mods")));
+            list.Add(new ExitGameTarget(BuiltInRunners.Vodka, Path.Combine(vodkaFolder, "mods")));
 
-        var rdna = RuntimeRdnaProfile();
+        var rdna = RuntimeVodkaRdnaProfile();
         var rdnaFolder = rdna == null ? null : VodkaOutputDir(rdna);
         if (rdnaFolder != null && File.Exists(Path.Combine(rdnaFolder, "vodka.exe")))
-            list.Add(new ExitGameTarget("Vodka-RDNA", Path.Combine(rdnaFolder, "mods")));
+            list.Add(new ExitGameTarget(BuiltInRunners.VodkaRdna, Path.Combine(rdnaFolder, "mods")));
 
         var community = CnfCommunityFolder;
         if (File.Exists(Path.Combine(community, "bin", "larp.exe")))
-            list.Add(new ExitGameTarget("Larpcity (Community)", Path.Combine(community, "mods")));
+            list.Add(new ExitGameTarget(BuiltInRunners.CnfCommunity, Path.Combine(community, "mods")));
 
         if (LmbService.IsInstalled)
-            list.Add(new ExitGameTarget("Larp More Better", Path.Combine(LmbService.Root, "mods")));
+            list.Add(new ExitGameTarget(BuiltInRunners.Lmb, Path.Combine(LmbService.Root, "mods")));
 
         if (File.Exists(BogdyPackage.ExePath))
-            list.Add(new ExitGameTarget("VIctory - Bogdy", Path.Combine(BogdyPackage.Root, "mods")));
+            list.Add(new ExitGameTarget(BuiltInRunners.Bogdy, Path.Combine(BogdyPackage.Root, "mods")));
         return list;
     }
 
@@ -52,7 +53,7 @@ public partial class MainWindow
     {
         if (ExitGameStatusText == null) return;
         var targets = ExitGameTargets();
-        var installed = targets.Where(t => ExitGameService.DllInstalled(t.ModsFolder)).Select(t => t.Name).ToList();
+        var installed = targets.Where(t => ExitGameService.DllInstalled(t.ModsFolder)).Select(t => t.Runner.Title).ToList();
         var tag = _config.ExitGameInstalledTag;
         var where = string.Join(", ", installed);
         string text;
@@ -105,7 +106,7 @@ public partial class MainWindow
             var target = t;
             var button = new Button
             {
-                Content = t.Name, Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8),
+                Content = t.Runner.Title, Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8),
                 Margin = new Thickness(0, 0, 0, 8), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left
             };
             button.Click += (_, _) => { picked = target; win.Close(); };
@@ -156,15 +157,15 @@ public partial class MainWindow
             }
 
             ExitGameService.CopyDll(dll, target.ModsFolder);
-            ModLog(target.Name).Write($"Exit Game: mods\\{ExitGameService.DllName} copied");
+            _runnerLogs.Get(target.Runner.Id).Write($"Exit Game: mods\\{ExitGameService.DllName} copied");
             _config.ExitGameInstalledTag = release.Tag;
             _configService.Save(_config);
-            LocBox.Show($"Exit Game {release.Tag} is installed in {target.Name}. It shows under Pause > Game on the next start.",
+            LocBox.Show($"Exit Game {release.Tag} is installed in {target.Runner.Title}. It shows under Pause > Game on the next start.",
                 ExitGameCaption, MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            ModLog(target.Name).Write($"Exit Game install: {ex.Message}");
+            _runnerLogs.Get(target.Runner.Id).Write($"Exit Game install: {ex.Message}");
             _exitGameCheckError = $"Install failed: {ex.Message}";
             LocBox.Show(ex.Message, ExitGameCaption, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -192,7 +193,7 @@ public partial class MainWindow
             foreach (var t in targets)
             {
                 ExitGameService.DeleteDll(t.ModsFolder);
-                ModLog(t.Name).Write($"Exit Game: {ExitGameService.DllName} removed");
+                _runnerLogs.Get(t.Runner.Id).Write($"Exit Game: {ExitGameService.DllName} removed");
             }
             _config.ExitGameInstalledTag = "";
             _configService.Save(_config);

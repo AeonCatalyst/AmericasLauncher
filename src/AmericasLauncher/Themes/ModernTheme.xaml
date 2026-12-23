@@ -1773,7 +1773,7 @@
         </Setter>
         <Style.Triggers>
             <!-- The "Add Custom Runner" entry: a plain host for its Button, never selected or focused itself -->
-            <DataTrigger Binding="{Binding IsAddItem}" Value="True">
+            <DataTrigger Binding="{Binding}" Value="{x:Static controls:RunnerTemplateSelector.AddItem}">
                 <Setter Property="Focusable" Value="False"/>
                 <Setter Property="Template">
                     <Setter.Value>

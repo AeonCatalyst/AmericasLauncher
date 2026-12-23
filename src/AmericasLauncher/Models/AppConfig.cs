@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace AmericasLauncher.Models;
@@ -13,6 +14,11 @@ public sealed record LauncherCheck(DateTimeOffset CheckedAt, string Version, boo
 
 public sealed class AppConfig
 {
+    // Startup may save migrated settings before the user edits anything. Keep
+    // fields written by other launcher versions when rewriting the file.
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? AdditionalSettings { get; set; }
+
     /// <summary>Darner page: the folder darner.exe was downloaded to (next to the game files and exe).</summary>
     public string DarnerFolder { get; set; } = "";
 
@@ -25,19 +31,6 @@ public sealed class AppConfig
     /// <summary>Set once the one-time notice about the removed mods has been shown after the first release install.</summary>
     public bool VodkaReleaseNoticeShown { get; set; }
 
-    // Read older configs, but only write DarnerFolder and DarnerTag on the next save.
-    [JsonInclude, JsonPropertyName("NvidiaFolder")]
-    internal string? LegacyDarnerFolder
-    {
-        set { if (string.IsNullOrEmpty(DarnerFolder)) DarnerFolder = value ?? ""; }
-    }
-
-    [JsonInclude, JsonPropertyName("NvidiaTag")]
-    internal string? LegacyDarnerTag
-    {
-        set { if (string.IsNullOrEmpty(DarnerTag)) DarnerTag = value ?? ""; }
-    }
-
     /// <summary>FoxHound: the release tag of the FoxHound zip that was unpacked.</summary>
     public string FoxHoundTag { get; set; } = "";
     public string ReVIctoryTag { get; set; } = "";
@@ -47,7 +40,7 @@ public sealed class AppConfig
     public string CnfAmdTag { get; set; } = "";
     public string CnfGimzzyTag { get; set; } = "";
     /// <summary>
-    /// CNF runners (Original, Community, Amd, Gimzzy) whose configure was started and did not finish. Their files are
+    /// IDs of CNF runners whose configure was started and did not finish. Their files are
     /// in place, but the runner is not set up: Quick Play runs configure again before it calls the setup completed.
     /// </summary>
     public List<string> CnfConfigurePending { get; set; } = new();
@@ -59,7 +52,7 @@ public sealed class AppConfig
     public string CnfCommunityFolder { get; set; } = "";
     /// <summary>The Larp-AMD folder the user chose or moved it to; empty = %LOCALAPPDATA%\CNF-Larp-AMD.</summary>
     public string CnfAmdFolder { get; set; } = "";
-    /// <summary>The CNF version the CNF page showed last (Original, Community or Amd); empty = Community.</summary>
+    /// <summary>Runner ID of the last CNF panel opened, empty until a panel is selected.</summary>
     public string CnfSelected { get; set; } = "";
 
     /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
@@ -103,7 +96,7 @@ public sealed class AppConfig
     /// <summary>Home > Quick Play: the runner of the finished setup ("" = no setup).</summary>
     public string OneClickRunnerId { get; set; } = "";
 
-    /// <summary>Mods > Servers: the runner Join starts (its name, as the Mods page lists it).</summary>
+    /// <summary>Mods > Servers: runner ID used by Join.</summary>
     public string VimpRunner { get; set; } = "";
     /// <summary>Mods > Servers: the name over the player's head on VI:MP servers ("" = VI:MP's own default).</summary>
     public string VimpPlayerName { get; set; } = "";
@@ -113,7 +106,7 @@ public sealed class AppConfig
 
     /// <summary>The first-start search found the game and the player answered: it does not run by itself again.</summary>
     public bool GameSearchDone { get; set; }
-    public string SelectedRunnerId { get; set; } = "darner";
+    public string SelectedRunnerId { get; set; } = RunnerIds.Darner;
     /// <summary>Apply each runner's recommended settings when it starts (your own Launch Options win over them).</summary>
     public bool UseRecommended { get; set; } = true;
     public bool AutoUpdate { get; set; } = false;
@@ -206,7 +199,7 @@ public sealed class AppConfig
     /// <summary>Runner id -> installed source revision (short git hash).</summary>
     public Dictionary<string, string> InstalledVersions { get; set; } = new();
 
-    /// <summary>Auto Save: runner label ("Darner" or "VIctory") -> the name of the save installed there.</summary>
+    /// <summary>Auto Save tracks the installed save name by save source ID.</summary>
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
 
     /// <summary>Save Backup: back up the best save on its own (on start, every few minutes, and when a game closes).</summary>
@@ -221,21 +214,24 @@ public sealed class AppConfig
     /// <summary>Save Backup: folders the user added beside the runners' own saves folders.</summary>
     public List<string> SaveBackupFolders { get; set; } = new();
 
-    /// <summary>World Smith Trainer VI: runner key ("Darner" or "VIctory") -> installed release tag.</summary>
+    /// <summary>World Smith Trainer VI: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> WorldSmithInstalled { get; set; } = new();
 
-    /// <summary>SumoNoir Achievements: runner key ("Vodka", "Community", "AMD", "MiniXS") -> installed release tag.</summary>
+    /// <summary>SumoNoir Achievements: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> AchievementsInstalled { get; set; } = new();
 
     /// <summary>GTA6 Custom Radio: runner key -> installed release tag.</summary>
     public Dictionary<string, string> RadioInstalled { get; set; } = new();
 
-    /// <summary>Play time: runner key (a runner id, or "cnf:community" ...) -> the time it has run (MainWindow.PlayTime.cs).</summary>
+    /// <summary>Play time: runner ID -> the time it has run (MainWindow.PlayTime.cs).</summary>
     public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
 }
 
 public sealed class PlayTimeEntry
 {
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? AdditionalSettings { get; set; }
+
     /// <summary>The runner's name when it last ran, shown on Home.</summary>
     public string Name { get; set; } = "";
     public long Seconds { get; set; }

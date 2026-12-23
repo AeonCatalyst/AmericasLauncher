@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows;
 using AmericasLauncher.Services;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher;
 
@@ -16,9 +17,9 @@ public partial class MainWindow
     private List<SharedSaves.Runner> SaveRunners()
     {
         var runners = RunnerSaveSources().Where(s => s.Saves != null)
-            .Select(s => new SharedSaves.Runner(s.RunnerId!, s.Label, s.Saves!)).ToList();
+            .Select(s => new SharedSaves.Runner(s.SaveSourceId!, s.Label, s.Saves!)).ToList();
         if (FindSavesFolderIn(Path.Combine(MiniXsService.Dir, "data")) is { } saves)
-            runners.Add(new("minixs", "MiniXS", saves));
+            runners.Add(new(RunnerIds.MiniXs, BuiltInRunners.MiniXs.Title, saves));
         return runners;
     }
 
@@ -34,11 +35,11 @@ public partial class MainWindow
     {
         Dispatcher.VerifyAccess();
         var selected = runners?.ToList() ?? (enabled ? _sharedSaves.Read()?.Previous : null) ?? [];
-        var redirected = IsRedirectedSaveTarget(AutoSaveVodka);
+        var redirected = IsRedirectedSaveTarget(RunnerIds.Vodka);
         void ConfirmSelection()
         {
-            if (selected.Except(SaveRunners()).Any() || selected.Any(r => r.Id == "vodka"
-                && !ConfirmSaveTarget(AutoSaveVodka, r.Folder, redirected)))
+            if (selected.Except(SaveRunners()).Any() || selected.Any(r => r.Id == RunnerIds.Vodka
+                && !ConfirmSaveTarget(RunnerIds.Vodka, r.Folder, redirected)))
                 throw new InvalidOperationException("A runner's saves folder changed. Refresh and choose the runners again.");
         }
         if (enabled) ConfirmSelection();
@@ -191,28 +192,26 @@ public partial class MainWindow
         }
     }
 
-    // Sandbar uses the shared VIctory data directory; VIctory-bogdy uses its own %LOCALAPPDATA%\VIctoryBogdy\data folder.
-    private static string SaveRunnerId(string key) => key == "sandbar" ? "victory" : key;
+    private bool BeginSharedPlay(BuiltInRunner runner) => BeginSharedPlay(runner.Id, runner.Title);
 
-    private bool BeginSharedPlay(string key, string name, string? defaultRoot = null, string? gameExe = null)
+    private bool BeginSharedPlay(string runnerId, string name, string? defaultRoot = null, string? gameExe = null)
     {
         var addedSession = false;
         try
         {
             if (_switchingSaves) throw new IOException("Wait for the shared saves switch to finish.");
-            var id = SaveRunnerId(key);
             var session = defaultRoot == null
-                ? _sharedSaves.BeginPlay(id, name, () => SaveRunners().FirstOrDefault(r => r.Id == id)?.Folder, key,
-                    requireLease: key == "vodka")
-                : _sharedSaves.BeginVerifiedPlay(id, name,
+                ? _sharedSaves.BeginPlay(runnerId, name, sourceId => SaveRunners().FirstOrDefault(r => r.Id == sourceId)?.Folder,
+                    requireLease: runnerId == RunnerIds.Vodka)
+                : _sharedSaves.BeginVerifiedPlay(runnerId, name,
                     VodkaDefaultSaves.TitleFolder(defaultRoot, gameExe!) is { } title ? Path.Combine(title, "saves") : null);
-            if (session != null && !_sharedGames.TryAdd(key, session))
+            if (session != null && !_sharedGames.TryAdd(runnerId, session))
             {
                 session.Dispose();
                 throw new IOException("A game is already running with this runner.");
             }
             addedSession = session != null;
-            if (key == "vodka")
+            if (runnerId == RunnerIds.Vodka)
             {
                 if (VodkaReleaseSwap.IsPending(RunnerService.VodkaReleaseDir))
                     throw new IOException("Finish the interrupted Vodka update from Install / Update before playing.");
@@ -220,16 +219,16 @@ public partial class MainWindow
                     throw new IOException("The Vodka data folder changed. Start Play again.");
             }
             // Counts a start for the first-launch notices (hidden after three starts, MainWindow.FirstLaunchNotice.cs).
-            _config.GameStarts[key] = _config.GameStarts.GetValueOrDefault(key) + 1;
+            _config.GameStarts[runnerId] = _config.GameStarts.GetValueOrDefault(runnerId) + 1;
             _configService.Save(_config);
             return true;
         }
         catch (Exception ex)
         {
-            if (addedSession) EndSharedPlay(key);
+            if (addedSession) EndSharedPlay(runnerId);
             var message = "Could not start with shared saves. " + ex.Message;
-            _runnerLogs.Get(key).Write(message);
-            if (key == "revictory")
+            _runnerLogs.Get(runnerId).Write(message);
+            if (runnerId == RunnerIds.ReVictory)
             {
                 _reviNote = message;
                 UpdateReVIctoryState();

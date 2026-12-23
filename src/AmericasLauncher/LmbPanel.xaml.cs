@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -143,7 +144,7 @@ public partial class LmbPanel : UserControl
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Say("Failed: " + ex.Message);
-            LocBox.Show(ex.Message, "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show(ex.Message, BuiltInRunners.Lmb.Title, MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -207,7 +208,7 @@ public partial class LmbPanel : UserControl
     {
         if (!LmbService.IsInstalled)
         {
-            LocBox.Show("Install Larp More Better first.", "Larp More Better", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("Install Larp More Better first.", BuiltInRunners.Lmb.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         Say("Launching " + LabelFor(_selection) + "...");
@@ -275,7 +276,7 @@ public partial class LmbPanel : UserControl
         var question = installed == null
             ? $"Larp More Better is not installed. Install v{latest.Version} now?"
             : $"A newer version is available: v{latest.Version} (installed: v{installed}). Install it now?";
-        if (LocBox.Show(question, "Larp More Better", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        if (LocBox.Show(question, BuiltInRunners.Lmb.Title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             await InstallLatest(latest);
         else Say($"Latest is v{latest.Version}.");
     });

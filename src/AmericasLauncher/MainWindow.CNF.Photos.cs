@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 using Microsoft.Win32;
 

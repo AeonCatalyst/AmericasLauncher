@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -15,31 +16,9 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private const string CommunityApi = "https://git.larpcity.xyz/api/v1/repos/larpcity/larp";
-    private const string CommunityPage = "https://git.larpcity.xyz/larpcity/larp";
-    private const string AmdApi = "https://git.gtahub.st/api/v1/repos/github/iceboerg00--larp-amd";
-    private const string AmdPage = "https://git.gtahub.st/github/iceboerg00--larp-amd";
-    private const string GimzzyApi = "https://git.gtahub.st/api/v1/repos/gimzzy/GimzzyLarp";
-    private const string GimzzyPage = "https://git.gtahub.st/gimzzy/GimzzyLarp";
-
-    private static string CommunityPageFor(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Amd => AmdPage,
-        CnfRunner.Gimzzy => GimzzyPage,
-        _ => CommunityPage,
-    };
-
-    /// <summary>Returns the release API base URL for the requested community runner.</summary>
-    private static string CommunityApiFor(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Amd => AmdApi,
-        CnfRunner.Gimzzy => GimzzyApi,
-        _ => CommunityApi,
-    };
-
     private static async Task<JsonElement> GetCommunityApiAsync(CnfRunner runner, string path)
     {
-        var api = CommunityApiFor(runner);
+        var api = CnfApiUrl(runner);
         using var resp = await ApiHttp.GetAsync($"{api}/{path}");
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
@@ -202,7 +181,7 @@ public partial class MainWindow
     }
 
     /// <summary>Finds a compatible release and pairs its full download with the matching update archive when available.</summary>
-    private static async Task<(string Tag, string Url, string? UpdateUrl)> ReadCommunityReleaseAsync(CnfRunner runner, string platform)
+    private static async Task<CnfRelease> ReadCommunityReleaseAsync(CnfRunner runner, string platform)
     {
         var releases = await GetCommunityApiAsync(runner, "releases?per_page=30");
         var (release, url) = SelectCommunityRelease(releases, runner, platform);
@@ -210,7 +189,7 @@ public partial class MainWindow
         if (tag.Length == 0) throw new InvalidOperationException("the latest release has no tag.");
 
         var updateUrl = runner == CnfRunner.Community ? CommunityUpdateUrl(release, url) : null;
-        return (tag, url, updateUrl);
+        return new CnfRelease(tag, url, updateUrl);
     }
 
     /// <summary>Releases arrive newest first. Use a prerelease only if no stable build matches the platform.</summary>

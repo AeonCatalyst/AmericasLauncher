@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Windows;
 using System.Windows.Threading;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -9,21 +10,20 @@ public partial class MainWindow
 {
     private readonly RunnerLogService _runnerLogs = new();
 
-    private void BindRunnerConsole(RunnerPanel panel)
+    // Switching cards changes which log the shared console reads. Background tasks keep writing
+    // to the log they captured at startup, and SessionLogBox stays bound to the running game.
+    private void BindRunnerConsole(RunnerCard card)
     {
-        var runnerKey = panel switch
-        {
-            RunnerPanel.Profile => Selected?.Id,
-            RunnerPanel.Cnf => PlayKey(CnfActive),
-            RunnerPanel.Lmb => "lmb",
-            RunnerPanel.FoxHound => null,
-            _ => throw new ArgumentOutOfRangeException(nameof(panel))
-        };
+        var logKey = card.EmbeddedLogKey;
+        RunnerConsole.Visibility = logKey == null ? Visibility.Collapsed : Visibility.Visible;
+        RunnerConsole.BindLog(logKey == null ? null : _runnerLogs.Get(logKey));
 
-        var usesExternalConsole = panel == RunnerPanel.FoxHound;
-        PageRunnerEmptyState.Visibility = usesExternalConsole ? Visibility.Visible : Visibility.Collapsed;
-        RunnerConsole.Visibility = usesExternalConsole ? Visibility.Collapsed : Visibility.Visible;
-        RunnerConsole.BindLog(runnerKey == null ? null : _runnerLogs.Get(runnerKey));
+        // An external window can have a runner-specific tip in place of the log.
+        // Clear it on every switch, including switches between two external windows.
+        var consoleTip = logKey == null && _pageRunnerActions.TryGetValue(card.Definition.Id, out var actions)
+            ? actions.ConsoleTip : null;
+        PageRunnerEmptyText.Text = consoleTip == null ? "" : Localizer.T(consoleTip);
+        PageRunnerEmptyState.Visibility = consoleTip == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void StartLogTimer()
@@ -47,7 +47,7 @@ public partial class MainWindow
     private void SendRunnerInput(string key, string text)
     {
         // CNF prompts accept an empty line to select the default. LMB ignores it.
-        if (key == "lmb" && string.IsNullOrWhiteSpace(text)) return;
+        if (key == RunnerIds.Lmb && string.IsNullOrWhiteSpace(text)) return;
         var log = _runnerLogs.WriterFor(key);
         log($"> {text}");
         if (!TrySendRunnerInput(key, text)) log("(Nothing is running that can receive this.)");
@@ -55,11 +55,11 @@ public partial class MainWindow
 
     private bool TrySendRunnerInput(string key, string text)
     {
-        if (key == "lmb") return LmbProcess.SendLine(text);
+        if (key == RunnerIds.Lmb) return LmbProcess.SendLine(text);
         var send = key switch
         {
-            "darner" => _darnerSend,
-            "revictory" => _reviSend,
+            RunnerIds.Darner => _darnerSend,
+            RunnerIds.ReVictory => _reviSend,
             // Configure locks the CNF card. During play the user can browse other cards.
             _ when SessionCnf(key) is { } cnf => cnf == (_cnfPlaying ?? CnfActive) ? _cnfSend : null,
             _ => _launchProfile?.Id == key ? _sendLogInput : null
@@ -68,22 +68,4 @@ public partial class MainWindow
         send(text);
         return true;
     }
-
-    // Shortcuts, the runtime manifest and mod installers use aliases for some play-time keys.
-    internal static string RunnerLogKey(string id) => id switch
-    {
-        "original" => PlayKey(CnfRunner.Original),
-        "amd" => PlayKey(CnfRunner.Amd),
-        _ => CommandLineCnf(id) is { } cnf ? PlayKey(cnf) : DarnerMigration.NormalizeId(id)
-    };
-
-    private RunnerLog ModLog(string name) => _runnerLogs.Get(name switch
-    {
-        "Larpcity (Community)" => PlayKey(CnfRunner.Community),
-        "Original CNF" => PlayKey(CnfRunner.Original),
-        "Larp More Better" => "lmb",
-        "Project-Kovak" => "kovak",
-        "VIctory - Bogdy" => "victory-bogdy",
-        _ => RunnerLogKey(name.ToLowerInvariant())
-    });
 }

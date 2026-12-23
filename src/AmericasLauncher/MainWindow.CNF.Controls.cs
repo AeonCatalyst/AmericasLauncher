@@ -14,7 +14,7 @@ public partial class MainWindow
 {
     private void AddLarpCityControls(string title, LarpCitySettingsTabs tabs)
     {
-        var folder = CnfFolderPath;
+        var folder = CnfCommunityFolder;
         var root = Path.Combine(folder, "controls.ini");
         var file = new[] { root, Path.Combine(folder, "data", "7952987A", "controls.ini"),
             Path.Combine(folder, "bin", "controls.ini"), Path.Combine(title, "controls.ini") }.FirstOrDefault(File.Exists) ?? root;
@@ -42,7 +42,7 @@ public partial class MainWindow
         AddChoice(tabs.For("profile"), profile, bindings.Profile, choice =>
         {
             bindings.Save(file, choice, beforeReplace: CheckBindingSave);
-            LoadCnfSettings();
+            PopulateCnfSettings(CnfRunner.Community);
         }, out var showProfile);
 
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "profile" };

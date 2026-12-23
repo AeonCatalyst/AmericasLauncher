@@ -5,7 +5,9 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using AmericasLauncher;
 using AmericasLauncher.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
+using RunnerPrimaryAction = AmericasLauncher.MainWindow.RunnerPrimaryAction;
 
 internal static class Program
 {
@@ -22,8 +24,9 @@ internal static class Program
         CheckUndoIsolation();
         CheckSwitching("darner", "revictory", "minixs");
         CheckSwitching("vodka-rdna", "vodka", "victory-bogdy");
-        CheckSwitching("cnf:community", "cnf:amd", "cnf:gimzzy");
+        CheckSwitching("cnf-community", "cnf-amd", "cnf-gimzzy");
         CheckSession();
+        CheckSessionPlayLock();
         CheckConcurrentWriters();
         CheckBounds();
         CheckLateWritesAfterSlotReuse();
@@ -32,15 +35,19 @@ internal static class Program
 
     private static void CheckKeys()
     {
-        Check(MainWindow.RunnerLogKey("cnf-community") == "cnf:community"
-            && MainWindow.RunnerLogKey("larpcity") == "cnf:community"
-            && MainWindow.RunnerLogKey("amd") == "cnf:amd"
-            && MainWindow.RunnerLogKey("original") == "cnf:original"
-            && MainWindow.RunnerLogKey("gimzzy") == "cnf:gimzzy", "CNF aliases missed their session log.");
-        Check(MainWindow.RunnerLogKey("darner") == "darner" && MainWindow.RunnerLogKey("nvidia") == "darner",
-            "Old and new Darner shortcuts must share a console.");
-        foreach (var key in new[] { "vodka", "vodka-rdna", "victory-bogdy", "minixs", "custom", "cnf:original" })
-            Check(MainWindow.RunnerLogKey(key) == key, $"Unexpected remapping of {key}.");
+        var registry = new RunnerRegistry([]);
+        var logs = new RunnerLogService();
+        foreach (var alias in new[] { "cnf:original", "original-cnf", "larpcity", "larp-amd", "gimzzy", "cnf:lmb" })
+        {
+            var id = RunnerIdMigration.FromShortcut(alias);
+            var card = registry.FindCard(id) ?? throw new Exception("Missing card for " + alias);
+            Check(card.EmbeddedLogKey == id, "Shortcut and panel logs differ for " + alias);
+            if (registry.FindProfile(id) is { } row)
+                Check(ReferenceEquals(logs.Get(RunnerCard.ForProfile(row).EmbeddedLogKey!), logs.Get(id)),
+                    "Other Runners and Launch Game must share this runner's console.");
+        }
+        Check(RunnerIdMigration.FromShortcut("nvidia") == "darner", "Old Darner shortcuts must share a console.");
+        Check(!ReferenceEquals(logs.Get("amd"), logs.Get("cnf-amd")), "A custom profile shares a CNF console.");
     }
 
     private static void LoadConsoleResources()
@@ -56,7 +63,7 @@ internal static class Program
     private static void CheckConsoleLocalization()
     {
         var console = new RunnerConsole();
-        var log = new RunnerLog("cnf:community");
+        var log = new RunnerLog("cnf-community");
         console.BindLog(log);
         // Deliberately use words that also appear in the UI dictionaries.
         log.Write("Close");
@@ -97,7 +104,7 @@ internal static class Program
         string? exported = null;
         console.SendRequested += (key, text) => sent = (key, text);
         console.ExportRequested += log => exported = log.RunnerKey;
-        foreach (var key in new[] { "cnf:community", "lmb", "darner", "revictory", "vodka" })
+        foreach (var key in new[] { "cnf-community", "lmb", "darner", "revictory", "vodka" })
         {
             console.BindLog(logs.Get(key));
             console.Input.Text = "answer";
@@ -112,7 +119,7 @@ internal static class Program
     private static void CheckDraftRestoration()
     {
         var console = new RunnerConsole();
-        var community = new RunnerLog("cnf:community");
+        var community = new RunnerLog("cnf-community");
         var darner = new RunnerLog("darner");
         console.BindLog(community);
         console.Input.Text = "CNF draft";
@@ -135,8 +142,8 @@ internal static class Program
     private static void CheckBackgroundPrompts()
     {
         var console = new RunnerConsole();
-        var community = new RunnerLog("cnf:community");
-        var amd = new RunnerLog("cnf:amd");
+        var community = new RunnerLog("cnf-community");
+        var amd = new RunnerLog("cnf-amd");
         console.BindLog(amd);
         console.SetPromptFor(amd, "Continue?");
         console.SetPromptFor(community, "Choose a version");
@@ -239,6 +246,27 @@ internal static class Program
         Check(Render(card) == string.Join(Environment.NewLine, Enumerable.Range(0, 251)), "Session consumed card output.");
         card.BindLog(new RunnerLog("vodka"));
         Check(session.RunnerKey == "vodka-rdna" && card.RunnerKey == "vodka", "Switching cards changed the session export owner.");
+    }
+
+    private static void CheckSessionPlayLock()
+    {
+        var button = new Button { Content = "■  Play" };
+        var wrapper = new Border { Child = button };
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Play);
+        Check(!wrapper.IsEnabled && wrapper.ToolTip != null, "A stop icon unlocked a second launch.");
+
+        button.Content = new TextBlock { Text = "Stop" };
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Stop);
+        Check(wrapper.IsEnabled && wrapper.ToolTip == null, "Stop required a specific caption or icon.");
+
+        button.IsEnabled = false;
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Stop);
+        Check(!button.IsEnabled, "Refreshing the session lock enabled a second Stop.");
+
+        MainWindow.ApplyPlayLock(wrapper, true, RunnerPrimaryAction.Install);
+        Check(!wrapper.IsEnabled, "Switching to an uninstalled runner left the primary action unlocked.");
+        MainWindow.ApplyPlayLock(wrapper, false, RunnerPrimaryAction.Install);
+        Check(wrapper.IsEnabled && wrapper.ToolTip == null, "The session lock survived the end of the game.");
     }
 
     private static void CheckConcurrentWriters()

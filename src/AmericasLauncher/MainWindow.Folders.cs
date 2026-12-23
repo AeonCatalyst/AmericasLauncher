@@ -70,7 +70,7 @@ public partial class MainWindow
 
     private bool CanChangeVodkaFolder()
     {
-        if (!_vodkaMoving && _launchCts == null && !Progress.IsIndeterminate && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
+        if (!_vodkaMoving && !RunnerOperationInProgress && !_autoSaveBusy && !_saveBackupBusy && !_wsBusy) return true;
         LocBox.Show("Wait for the current operation or game to finish before changing the folder.", "Folders",
             MessageBoxButton.OK, MessageBoxImage.Information);
         return false;
@@ -98,7 +98,7 @@ public partial class MainWindow
         var current = RunnerService.VodkaRootDirectory;
         if (LocBox.Show($"Use this folder for Vodka's saves, cache and mods?\n\n{folder}\n\n" +
                 $"The current folder will stay where it is. No files will be moved or deleted.\n\n{current}",
-                "Vodka", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes && CanChangeVodkaFolder())
+                BuiltInRunners.Vodka.Title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes && CanChangeVodkaFolder())
             SetVodkaFolder(folder);
     }
 
@@ -317,7 +317,7 @@ public partial class MainWindow
     /// <summary>Points every Vodka launch-option value that was inside the old runner folder into the new one.</summary>
     private void RepointVodkaPaths(string oldRoot, string newRoot)
     {
-        var options = _launchStore.Get("vodka");
+        var options = _launchStore.Get(RunnerIds.Vodka);
         if (options == null || options.Env.Count == 0) return;
         var env = new Dictionary<string, string>(options.Env, StringComparer.OrdinalIgnoreCase);
         var changed = false;
@@ -331,7 +331,7 @@ public partial class MainWindow
             }
         }
         if (!changed) return;
-        _launchStore.Set("vodka", new RunnerLaunchOptions { Env = env, ExtraArgs = options.ExtraArgs });
+        _launchStore.Set(RunnerIds.Vodka, new RunnerLaunchOptions { Env = env, ExtraArgs = options.ExtraArgs });
         _launchStore.Save();
     }
 

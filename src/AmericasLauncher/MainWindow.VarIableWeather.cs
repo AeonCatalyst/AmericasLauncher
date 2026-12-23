@@ -27,7 +27,8 @@ public partial class MainWindow
     private static bool IsVarIableIn(string modsDir) => File.Exists(Path.Combine(modsDir, VarIableDll));
 
     private List<string> VarIableInstalledRunners() =>
-        ModRunnerNames.Where(n => ModsDirFor(n) is { } dir && IsVarIableIn(dir)).ToList();
+        MenyooTargets().Where(r => ModsDirFor(r.Runner.Id) is { } dir && IsVarIableIn(dir))
+            .Select(r => r.Runner.Title).ToList();
 
     private void RefreshVarIableState()
     {
@@ -97,7 +98,7 @@ public partial class MainWindow
         {
             using var client = ModHttpClient();
             using var doc = JsonDocument.Parse(await client.GetStringAsync(VarIableLatestApi));
-            await InstallVarIableAsync(doc.RootElement, ModsDirFor(picked.Runner.Name)!);
+            await InstallVarIableAsync(doc.RootElement, ModsDirFor(picked.Target.Runner.Id)!);
         }
         catch (Exception ex)
         {
@@ -129,7 +130,7 @@ public partial class MainWindow
                 .ToList();
             if (releases.Count == 0) { VarIableStatusText.Text = "No releases found."; return; }
             if (PickRelease("Select VarIable Weather Version", releases, "VarIableVer") is { } sel)
-                await InstallVarIableAsync(sel.Release, ModsDirFor(picked.Runner.Name)!);
+                await InstallVarIableAsync(sel.Release, ModsDirFor(picked.Target.Runner.Id)!);
         }
         catch (Exception ex)
         {
@@ -169,10 +170,10 @@ public partial class MainWindow
             "VarIable Weather Everywhere is not installed for any runner.");
         if (target is not { } picked) return;
 
-        var ini = Path.Combine(ModsDirFor(picked.Runner.Name)!, VarIableIni);
+        var ini = Path.Combine(ModsDirFor(picked.Target.Runner.Id)!, VarIableIni);
         if (!File.Exists(ini))
         {
-            VarIableStatusText.Text = $"No {VarIableIni} in {ModsDirFor(picked.Runner.Name)}.";
+            VarIableStatusText.Text = $"No {VarIableIni} in {ModsDirFor(picked.Target.Runner.Id)}.";
             return;
         }
         Process.Start(new ProcessStartInfo(ini) { UseShellExecute = true });
@@ -185,8 +186,8 @@ public partial class MainWindow
             "VarIable Weather Everywhere is not installed for any runner.");
         if (target is not { } picked) return;
 
-        var modsDir = ModsDirFor(picked.Runner.Name)!;
-        if (LocBox.Show($"Delete VarIable Weather Everywhere from {picked.Runner.Name}? Its VarIableWeather.ini settings are deleted too.",
+        var modsDir = ModsDirFor(picked.Target.Runner.Id)!;
+        if (LocBox.Show($"Delete VarIable Weather Everywhere from {picked.Target.Runner.Title}? Its VarIableWeather.ini settings are deleted too.",
                 "Delete VarIable Weather Everywhere", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         try
@@ -196,7 +197,7 @@ public partial class MainWindow
                 var path = Path.Combine(modsDir, name);
                 if (File.Exists(path)) File.Delete(path);
             }
-            VarIableStatusText.Text = $"Removed from {picked.Runner.Name}.";
+            VarIableStatusText.Text = $"Removed from {picked.Target.Runner.Title}.";
         }
         catch (Exception ex)
         {

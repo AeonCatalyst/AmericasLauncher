@@ -53,7 +53,7 @@ public partial class MainWindow
     {
         if (OberDriverInstallButton == null) return;
         var rows = OberInstalledRows();
-        var installed = rows.Select(r => r.T.Name).ToList();
+        var installed = rows.Select(r => r.T.Runner.Title).ToList();
         var tags = rows.Select(r => r.Tag).Distinct().ToList();
         var hasUpdate = _oberLatestTag != null && rows.Any(r => !string.Equals(r.Tag, _oberLatestTag, StringComparison.OrdinalIgnoreCase));
 
@@ -109,9 +109,9 @@ public partial class MainWindow
         {
             var dir = ViseRunnerDir(t);
             var ok = dir != null && OberViseOk(dir);
-            var label = dir == null ? $"{t.Name}   (VISE not installed)"
-                : ok ? $"{t.Name}   ({dir})"
-                : $"{t.Name}   (needs VISE 0.9.0 or newer)";
+            var label = dir == null ? $"{t.Runner.Title}   (VISE not installed)"
+                : ok ? $"{t.Runner.Title}   ({dir})"
+                : $"{t.Runner.Title}   (needs VISE 0.9.0 or newer)";
             var box = new CheckBox
             {
                 Content = label,
@@ -204,8 +204,8 @@ public partial class MainWindow
                 var target = Path.Combine(dir, "scripts");
                 OberCopyTree(scripts, target);
                 File.WriteAllText(Path.Combine(target, OberMarker), tag + Environment.NewLine);
-                ModLog(t.Name).Write($"[Ober Driver] installed {tag} into {target}");
-                results.Add($"{t.Name}: installed {tag}.");
+                _runnerLogs.Get(t.Runner.Id).Write($"[Ober Driver] installed {tag} into {target}");
+                results.Add($"{t.Runner.Title}: installed {tag}.");
             }
         }
         catch (Exception ex)
@@ -247,7 +247,7 @@ public partial class MainWindow
         if (_oberBusy) return;
         var rows = OberInstalledRows();
         if (rows.Count == 0) return;
-        var text = "Remove Ober Driver from: " + string.Join(", ", rows.Select(r => r.T.Name)) + "." + Environment.NewLine +
+        var text = "Remove Ober Driver from: " + string.Join(", ", rows.Select(r => r.T.Runner.Title)) + "." + Environment.NewLine +
                    "Other scripts, Vise Mod and your saves are kept.";
         if (LocBox.Show(text, "Ober Driver", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
@@ -257,12 +257,12 @@ public partial class MainWindow
             try
             {
                 OberRemoveFiles(r.Dir);
-                ModLog(r.T.Name).Write($"[Ober Driver] removed from {r.Dir}");
-                results.Add($"{r.T.Name}: removed.");
+                _runnerLogs.Get(r.T.Runner.Id).Write($"[Ober Driver] removed from {r.Dir}");
+                results.Add($"{r.T.Runner.Title}: removed.");
             }
             catch (Exception ex)
             {
-                results.Add($"{r.T.Name}: could not remove ({ex.Message}).");
+                results.Add($"{r.T.Runner.Title}: could not remove ({ex.Message}).");
             }
         }
         RefreshOberDriverPanel();

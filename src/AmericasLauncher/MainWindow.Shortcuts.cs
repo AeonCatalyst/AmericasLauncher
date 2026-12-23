@@ -20,37 +20,41 @@ public partial class MainWindow
 {
     private const string ShortcutCaption = "Create shortcut";
 
-    /// <summary>Beside Launch: the runner the panel shows (Launch list or a Vodka family card).</summary>
+    /// <summary>Create a shortcut for the profile shown in the shared launch panel.</summary>
     private void LaunchShortcut_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { IsAddItem: false } p) return;
-        var console = IsVodka(p) ? ConsoleModeFor(p) : null;   // --console only reaches the Vodka family
-        CreatePlayShortcut(p.Id, p.Name, console, closeApplies: !p.IsPageRunner, closeOnStartApplies: !p.IsPageRunner);
+        if (_selection.Current is not { Profile: { } profile } card) return;
+        var console = card.AcceptsConsoleArgument ? ConsoleModeFor(profile) : null;
+        CreatePlayShortcut(card, console);
     }
 
     /// <summary>Beside Play on a CNF page: the CNF version shown, with the console its switch shows.</summary>
     private void CnfShortcut_Click(object sender, RoutedEventArgs e)
     {
-        var runner = CnfActive;
-        var console = runner == CnfRunner.Gimzzy ? null : CnfSelectedIsX() ? "x" : "s";   // Gimzzy keeps its own choice
-        // CNF runs through its script window, so there is no point at which the game has started: no --close-on-start.
-        CreatePlayShortcut(CnfPlayId(runner), CnfDisplayName(runner), console, closeApplies: true, closeOnStartApplies: false);
+        var card = _runnerRegistry.CnfCard(CnfActive);
+        CreatePlayShortcut(card, CnfSelectedIsX() ? "x" : "s");
     }
-
-    private static string CnfPlayId(CnfRunner runner) => runner switch
-    {
-        CnfRunner.Community => "cnf-community",
-        CnfRunner.Amd => "cnf-amd",
-        CnfRunner.Gimzzy => "cnf-gimzzy",
-        _ => "cnf-original"
-    };
 
     /// <summary>The game name for shortcut names: the one set for Steam, else the default.</summary>
     private string ShortcutGameName() =>
         (_config.SteamGameName ?? "").Trim() is { Length: > 0 } game ? game : "Grand Theft Auto 6";
 
-    private void CreatePlayShortcut(string id, string runnerName, string? console, bool closeApplies, bool closeOnStartApplies)
+    // The shortcut dialog and Steam each supply the options they offer. A saved
+    // preference may still be checked after switching to a runner that hides it.
+    internal static string PlayShortcutArguments(RunnerCard card, LauncherOptions options, string? console,
+        bool closeOnStart, bool exitOnClose, bool tray)
     {
+        var args = $"--play {card.RunnerId}";
+        if (card.AcceptsConsoleArgument && console != null) args += $" --console {console}";
+        if (options.CanCloseOnStart && closeOnStart) args += " --close-on-start";
+        else if (options.CanCloseOnExit && exitOnClose) args += " --exit-on-close";
+        if (tray) args += " --tray";
+        return args;
+    }
+
+    private void CreatePlayShortcut(RunnerCard card, string? console, string? preset = null)
+    {
+        var runnerName = preset == null ? card.Title : $"{card.Title} - {preset}";
         var exe = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exe) || !File.Exists(exe))
         {
@@ -72,10 +76,11 @@ public partial class MainWindow
         runnerNameBox.ToolTip = "Off: the shortcut is named after the game only. A shortcut for another runner then gets the same name and replaces it.";
         var minimizedBox = Box("Keep the launcher minimized", true);
         var trayBox = Box("Start the launcher in the tray", false);
+        var options = card.Definition.LauncherOptions;
         var closeOnStartBox = Box("Close the launcher once the game has started", false);
-        closeOnStartBox.Visibility = closeOnStartApplies ? Visibility.Visible : Visibility.Collapsed;
+        closeOnStartBox.Visibility = options.CanCloseOnStart ? Visibility.Visible : Visibility.Collapsed;
         var closeBox = Box("Close the launcher when the game exits", true);
-        closeBox.Visibility = closeApplies ? Visibility.Visible : Visibility.Collapsed;
+        closeBox.Visibility = options.CanCloseOnExit ? Visibility.Visible : Visibility.Collapsed;
         // The tray already keeps the launcher out of sight; closing once the game has started leaves nothing to close at its end.
         void Grey()
         {
@@ -131,12 +136,9 @@ public partial class MainWindow
         var name = NameFor(withRunner);
         var tray = trayBox.IsChecked == true;
         var minimized = !tray && minimizedBox.IsChecked == true;
-        var closeOnStart = closeOnStartApplies && closeOnStartBox.IsChecked == true;
-        var args = $"--play {id}"
-                   + (console != null ? $" --console {console}" : "")
-                   + (closeOnStart ? " --close-on-start" : closeApplies && closeBox.IsChecked == true ? " --exit-on-close" : "")
-                   + (tray ? " --tray" : "");
-        var log = _runnerLogs.WriterFor(RunnerLogKey(id));
+        var args = PlayShortcutArguments(card, options, console,
+            closeOnStartBox.IsChecked == true, closeBox.IsChecked == true, tray);
+        var log = _runnerLogs.WriterFor(card.RunnerId);
         var icon = ShortcutIcon(log);
         var fileName = SafeFileName(name) + ".lnk";
 

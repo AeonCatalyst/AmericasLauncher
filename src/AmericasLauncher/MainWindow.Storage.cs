@@ -66,7 +66,7 @@ public partial class MainWindow
         var root = Path.TrimEndingDirectorySeparator(dir.FullName);
         if (AtOrUnder(root, MiniXsService.Dir) || AtOrUnder(MiniXsService.Dir, root) || OverlapsDarnerFiles(root)) return true;
         if (VodkaDefaultSaves.ProtectsStorage(root, VodkaDataHome(),
-            RedirectedVodkaRoot(_profiles.FirstOrDefault(IsVodkaOnly)))) return true;
+            RedirectedVodkaRoot(RuntimeVodkaProfile()))) return true;
         // Launch Options are also supplied to the runner as environment variables.
         foreach (var profile in _profiles)
         {
@@ -165,7 +165,7 @@ public partial class MainWindow
             ReVIctoryLocalFolder, RunnerService.VodkaRootDirectory, Path.Combine(local, "darner"),
             Path.Combine(local, "victory"), Path.Combine(local, "xcl") };
         var ownRoot = false;
-        foreach (var path in paths.Concat(_profiles.Where(p => !p.IsPageRunner).Select(RunnerService.SourceDir)))
+        foreach (var path in paths.Concat(_runnerRegistry.ProfilesWithSourceFolders.Select(RunnerService.SourceDir)))
         {
             var inside = AtOrUnder(folder, path);
             var contains = AtOrUnder(path, folder);

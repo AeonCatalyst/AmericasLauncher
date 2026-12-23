@@ -4,6 +4,8 @@ using System.Text.Json;
 using Source = AmericasLauncher.Services.SaveBackupStore.SaveOrigin;
 using Slot = AmericasLauncher.Services.SaveBackupStore.SharedSlot;
 
+using AmericasLauncher.Models;
+
 namespace AmericasLauncher.Services;
 
 /// <summary>One local saves folder, shared by explicit opt-in. Only junctions are removed.
@@ -190,7 +192,7 @@ internal sealed partial class SharedSaves(string root)
     private static readonly object RecordGate = new();
 
     // Hold the same lock across a game and across a switch, including in a second launcher window.
-    private FileStream Lock()
+    internal FileStream Lock()
     {
         FolderTransfer.CheckPath(root);
         Directory.CreateDirectory(Path.GetDirectoryName(root)!);
@@ -416,8 +418,9 @@ internal sealed partial class SharedSaves(string root)
 
     // Record only writes from a known launcher session. Merely starting a runner must not
     // claim the other runners' slots, or changes made while the launcher was closed.
-    internal IDisposable? BeginPlay(string id, string name, Func<string?> currentFolder, string? playId = null, bool requireLease = false)
+    internal IDisposable? BeginPlay(string runnerId, string name, Func<string, string?> resolveFolder, bool requireLease = false)
     {
+        var sourceId = SaveSourceIds.ForRunner(runnerId);
         if (requireLease)
         {
             var required = Lock();
@@ -426,10 +429,10 @@ internal sealed partial class SharedSaves(string root)
                 var state = Read();
                 if (state == null || !state.Enabled) return required;
                 if (state.Busy) throw new IOException("Finish shared saves recovery before playing.");
-                var endpoint = currentFolder();
-                var leasedMember = state.Runners.FirstOrDefault(r => r.Id == id)
+                var endpoint = resolveFolder(sourceId);
+                var leasedMember = state.Runners.FirstOrDefault(r => r.Id == sourceId)
                     ?? state.Runners.FirstOrDefault(r => PathsEqual.Equals(r.Folder, endpoint));
-                if (leasedMember != null) return StartMemberPlay(state, leasedMember.Id, name, endpoint, playId ?? id, required);
+                if (leasedMember != null) return StartMemberPlay(state, leasedMember.Id, name, endpoint, runnerId, required);
                 if (endpoint == null || ProtectionFor(state)(endpoint)
                     || ProtectionFor(state)(RunnerCleanup.ResolveFolderAliases(endpoint)))
                     throw new IOException("Cannot verify the Vodka saves folder while using shared saves.");
@@ -445,22 +448,22 @@ internal sealed partial class SharedSaves(string root)
         var saved = ReadAvailable();
         if (saved == null)
         {
-            if (Directory.Exists(root) && currentFolder() is { } path && SaveJunction.PointsTo(path, Folder))
+            if (Directory.Exists(root) && resolveFolder(sourceId) is { } path && SaveJunction.PointsTo(path, Folder))
                 throw new IOException("Cannot read the record for this shared folder. Check " + Index);
             return null;
         }
         if (!saved.Enabled) return null;
         // Launch options can make two profiles use one folder. Offer the folder once
         // during setup, but track and lock writes under the actual playing profile.
-        var member = saved.Runners.FirstOrDefault(r => r.Id == id);
+        var member = saved.Runners.FirstOrDefault(r => r.Id == sourceId);
         if (member == null)
         {
-            var folder = currentFolder();
+            var folder = resolveFolder(sourceId);
             member = saved.Runners.FirstOrDefault(r => PathsEqual.Equals(r.Folder, folder));
             if (member == null) return null;
         }
         var gate = Lock();
-        try { return StartMemberPlay(Read()!, member.Id, name, currentFolder(), playId ?? id, gate); }
+        try { return StartMemberPlay(Read()!, member.Id, name, resolveFolder(sourceId), runnerId, gate); }
         catch
         {
             gate.Dispose();
@@ -470,8 +473,9 @@ internal sealed partial class SharedSaves(string root)
 
     // Used for ordinary default Vodka, including another launcher whose discovery already agrees. Keep the lock even
     // for a private writer so a second launcher cannot enable sharing mid-game.
-    internal IDisposable BeginVerifiedPlay(string id, string name, string? endpoint)
+    internal IDisposable BeginVerifiedPlay(string runnerId, string name, string? endpoint)
     {
+        var sourceId = SaveSourceIds.ForRunner(runnerId);
         var gate = Lock();
         try
         {
@@ -486,9 +490,9 @@ internal sealed partial class SharedSaves(string root)
 
             if (state.Busy || !Directory.Exists(DataFolder(state)))
                 throw new IOException("Finish shared saves recovery before playing.");
-            var member = state.Runners.FirstOrDefault(r => r.Id == id)
+            var member = state.Runners.FirstOrDefault(r => r.Id == sourceId)
                 ?? state.Runners.FirstOrDefault(r => PathsEqual.Equals(r.Folder, endpoint));
-            if (member != null) return StartMemberPlay(state, member.Id, name, endpoint, id, gate);
+            if (member != null) return StartMemberPlay(state, member.Id, name, endpoint, runnerId, gate);
 
             if (endpoint == null || ProtectionFor(state)(endpoint))
                 throw new IOException("Cannot verify the Vodka saves folder while using shared saves.");
@@ -513,7 +517,7 @@ internal sealed partial class SharedSaves(string root)
     }
 
     private PlaySession StartMemberPlay(State state, string memberId, string name, string? endpoint,
-        string playId, FileStream gate)
+        string runnerId, FileStream gate)
     {
         var runner = state.Runners.Single(r => r.Id == memberId);
         if (state.Moving != null || state.Restoring != null)
@@ -522,7 +526,7 @@ internal sealed partial class SharedSaves(string root)
             || !SaveJunction.PointsTo(runner.Folder, Folder) || !Directory.Exists(DataFolder(state)))
             throw new IOException("Check the shared save folder for " + name + ". " + runner.Folder);
         var before = SaveScanner.ReadSlots(DataFolder(state)).Select(s => s.Identity).ToHashSet();
-        return _active = new PlaySession(this, gate, state, before, new Source(playId, name));
+        return _active = new PlaySession(this, gate, state, before, new Source(runnerId, name));
     }
 
     private sealed class PlaySession(SharedSaves store, FileStream gate, State state, HashSet<string> before, Source source) : IDisposable

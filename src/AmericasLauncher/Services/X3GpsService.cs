@@ -11,7 +11,7 @@ namespace AmericasLauncher.Services;
 /// x3GPS (Alexr03/x3GPS) on the Mods page. Only releases tagged vX.Y.Z are used. The release zip x3GPS-vX.Y.Z.zip holds
 /// one file, x3GPS.dll, which is copied into the mods folder of the runner the user picks. Remove deletes only that file.
 /// </summary>
-public static class X3GpsService
+internal sealed class X3GpsService(string modRoot)
 {
     public const string Repo = "Alexr03/x3GPS";
     public const string Dll = "x3GPS.dll";
@@ -65,55 +65,28 @@ public static class X3GpsService
         return dll;
     }
 
-    /// <summary>Deletes the x3GPS.dll this launcher copied into a runner's mods folder, and forgets that install.</summary>
-    public static void RemoveFrom(string key, string modsFolder, Action<string> log)
+    private string StatePath => Path.Combine(modRoot, ModInstallRecords.X3GpsTags);
+
+    public Dictionary<string, string> Installed() => ModInstallRecords.ReadTags(StatePath);
+
+    public void InstallFor(string runnerId, string modsFolder, string dll, string tag)
     {
+        ModInstallRecords.CheckWritable(StatePath);
+        Directory.CreateDirectory(modsFolder);
+        File.Copy(dll, Path.Combine(modsFolder, Dll), overwrite: true);
+        ModInstallRecords.ReplaceEntries(StatePath, runnerId, [tag]);
+    }
+
+    /// <summary>Deletes the x3GPS.dll this launcher copied into a runner's mods folder, and forgets that install.</summary>
+    public void RemoveFrom(string runnerId, string modsFolder, Action<string> log)
+    {
+        ModInstallRecords.CheckWritable(StatePath);
         var file = Path.Combine(modsFolder, Dll);
         if (File.Exists(file))
         {
             File.Delete(file);
             log($"[ok] removed {Dll} from {modsFolder}");
         }
-        Forget(key);
-    }
-
-    private static string StatePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "x3gps-installs.txt");
-
-    /// <summary>Which runner got which x3GPS tag: key (vodka, vodka-rdna, larpcity, darner) to tag.</summary>
-    public static Dictionary<string, string> Installed()
-    {
-        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            if (!File.Exists(StatePath)) return map;
-            foreach (var line in File.ReadAllLines(StatePath))
-            {
-                var parts = line.Split('\t');
-                if (parts.Length == 2 && parts[0].Length > 0) map[parts[0]] = parts[1];
-            }
-        }
-        catch (IOException) { }
-        return map;
-    }
-
-    public static void SetInstalled(string key, string tag)
-    {
-        var map = Installed();
-        map[key] = tag;
-        Save(map);
-    }
-
-    private static void Forget(string key)
-    {
-        var map = Installed();
-        map.Remove(key);
-        Save(map);
-    }
-
-    private static void Save(Dictionary<string, string> map)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
-        File.WriteAllLines(StatePath, map.Select(kv => kv.Key + "\t" + kv.Value));
+        ModInstallRecords.ReplaceEntries(StatePath, runnerId, []);
     }
 }

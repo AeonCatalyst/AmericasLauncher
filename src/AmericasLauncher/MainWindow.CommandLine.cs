@@ -10,21 +10,28 @@ namespace AmericasLauncher;
 //
 //   AmericasLauncher.exe --play cnf-community --console x --exit-on-close
 //
-//   --play <runner>    cnf-original, cnf-community (larpcity), cnf-amd (larp-amd), cnf-gimzzy (gimzzy), lmb (Larp More Better), quickplay (the
-//                      runner set up in Home's Quick Play), or the id of a runner on the Launch list: vodka, sandbar,
-//                      victory-bogdy, custom, custom2, custom3, darner (legacy alias: nvidia), foxhound, revictory.
-//   --console s|x      Series S or Series X, for CNF and Vodka. Only this start: the saved choice stays as it is.
+//   --play <runner>    Use quickplay for the runner saved on Home, lmb for Larp More Better, or a profile ID
+//                      such as vodka, vodka-rdna, sandbar, victory-bogdy, custom, custom2, custom3, darner,
+//                      foxhound, revictory or minixs. Old shortcuts can still use nvidia for Darner.
+//                      CNF shortcuts accept cnf-original, cnf-community (larpcity), cnf-amd (larp-amd)
+//                      and cnf-gimzzy (gimzzy).
+//   --console s|x      Choose Series S or Series X for this launch only. Applies to CNF (except Gimzzy),
+//                      LMB, Vodka, Vodka-RDNA and Project-Kovak. The saved console stays unchanged.
 //   --exit-on-close    Close the launcher when the game has exited, so Steam sees the session end (CNF and the
 //                      runners on the Launch list; Darner, FoxHound and ReVIctory are started and the launcher stays).
-//   --update           Vodka and Vodka-RDNA: download the newest source on the installed channel (Stable or
-//                      Experimental) and build it when it changed, then start the game. A pinned version (Select
-//                      Version) and a linked exe are started as they are.
+//   --update           Update before starting the game. If the download or build fails, cancel the launch.
+//                      Vodka updates an installed release to the latest stable Windows ZIP. If the player
+//                      still uses a local build, launch it unchanged. The first release install is manual.
+//                      Vodka-RDNA and Project-Kovak download the newest source on the installed channel
+//                      (Stable or Experimental) and rebuild when it differs from the last successful build.
+//                      A version pinned with Select Version and a linked executable both launch as they are.
+//                      Other runners ignore this flag.
 //   --minimized        Start the launcher minimized. Only how it starts: nothing brings it back up by itself.
 //   --tray             Start the launcher hidden, with an icon in the notification area (MainWindow.Tray.cs).
 //                      Both also work without --play.
-//   --close-on-start   Close the launcher once the game process has started (the runners on the Launch list, the
-//                      Vodka family and Larp More Better, whose game is seen by game detection; CNF and the page
-//                      runners keep the launcher open). Wins over --exit-on-close.
+//   --close-on-start   Close when the runner reports that the game has started. For Larp More Better, wait for
+//                      game detection because larp-launcher.exe starts before the game. Runners without a start
+//                      notification ignore this flag. When supported, it takes precedence over --exit-on-close.
 //                      A guarded Vodka session (default saves, MainWindow.xaml.cs) does not hold the launcher open:
 //                      the game keeps writing its own saves, and the save lease ends with the launcher's process,
 //                      as when the launcher is closed by other means. A save operation still running does hold it.
@@ -43,14 +50,13 @@ public partial class MainWindow
     private bool _closingOnStart;
 
     /// <summary>Reads --play, --console, --exit-on-close, --update, --minimized, --tray and --close-on-start. Unknown arguments (the updater's own) are left alone.</summary>
-    private void ReadCommandLine()
+    private void ReadCommandLine(string[] args)
     {
-        var args = Environment.GetCommandLineArgs();
-        for (var i = 1; i < args.Length; i++)
+        for (var i = 0; i < args.Length; i++)
         {
             var arg = args[i].Trim().ToLowerInvariant();
             string? Next() => i + 1 < args.Length ? args[++i].Trim() : null;
-            if (arg is "--play" or "-play" or "/play") _argPlay = Next()?.ToLowerInvariant();
+            if (arg is "--play" or "-play" or "/play") _argPlay = Next();
             else if (arg is "--console" or "-console" or "/console") _argConsole = Next()?.ToLowerInvariant() switch
             {
                 "x" or "series-x" or "seriesx" => "x",
@@ -73,15 +79,6 @@ public partial class MainWindow
     /// <summary>A start from a shortcut: the self-update waits for the next normal start, so the game starts now.</summary>
     private bool StartedToPlay => _argPlay != null;
 
-    private static CnfRunner? CommandLineCnf(string id) => id switch
-    {
-        "cnf-original" or "cnf:original" or "original-cnf" => CnfRunner.Original,
-        "cnf-community" or "cnf:community" or "larpcity" or "community" => CnfRunner.Community,
-        "cnf-amd" or "cnf:amd" or "larp-amd" => CnfRunner.Amd,
-        "cnf-gimzzy" or "cnf:gimzzy" or "gimzzy" => CnfRunner.Gimzzy,
-        _ => null
-    };
-
     private Action<string>? _commandLineLog;
 
     private async void PlayFromCommandLine()
@@ -90,21 +87,27 @@ public partial class MainWindow
         var startMessage = $"Started with --play {id}" + (_argConsole != null ? $" --console {_argConsole}" : "") + (_argExitOnClose ? " --exit-on-close" : "")
             + (_argUpdate ? " --update" : "") + (_argCloseOnStart ? " --close-on-start" : "") + ".";
 
-        if (id == "quickplay")
+        if (id.Equals(ReservedRunnerIds.QuickPlay, StringComparison.OrdinalIgnoreCase))
         {
-            if (OneClickCnf is { } quick) id = QuickCnfId(quick);
-            else if (OneClickProfile is { } qp) id = qp.Id;
-            else { CommandLineProblem("Quick Play is not set up yet. Set it up on Home first."); return; }
+            if (QuickPlayCard is not { } card)
+            {
+                CommandLineProblem("Quick Play is not set up yet. Set it up on Home first.");
+                return;
+            }
+            id = card.RunnerId;
         }
-        id = DarnerMigration.NormalizeId(id);
-        _commandLineLog = _runnerLogs.WriterFor(RunnerLogKey(id));
+        _commandLineLog = _runnerLogs.WriterFor(id);
         _commandLineLog(startMessage);
-        if (id == "lmb") { await PlayLmbFromCommandLineAsync(); return; }
+        if (RunnerRegistry.FindBuiltInDefinition(id) == RunnerRegistry.Lmb) { await PlayLmbFromCommandLineAsync(); return; }
 
-        if (CommandLineCnf(id) is { } cnf)
+        if (RunnerRegistry.CnfFromId(id) is { } cnf)
         {
-            OpenCnfSection(cnf);
-            if (!CnfInstalled) { CommandLineProblem($"{CnfDisplayName(cnf)} is not installed. Install it on the Larp Based page first."); return; }
+            if (!TryOpenCnfCard(cnf))
+            {
+                CommandLineProblem($"Could not select {CnfDisplayName(cnf)}.");
+                return;
+            }
+            if (!CnfInstalled) { CommandLineProblem($"{CnfDisplayName(cnf)} is not installed. Install it in the launcher first."); return; }
             _argGameStarted = true;
             if (cnf == CnfRunner.Gimzzy || _argConsole == null) CnfPlay_Click(this, new RoutedEventArgs());
             else if (_argConsole == "x") CnfPlayX_Click(this, new RoutedEventArgs());
@@ -113,34 +116,32 @@ public partial class MainWindow
             return;
         }
 
-        var profile = PageRunners().FirstOrDefault(p => SameId(p.Id, id))
-                      ?? _launchProfiles.FirstOrDefault(p => SameId(p.Id, id))
-                      ?? _profiles.FirstOrDefault(p => SameId(p.Id, id));
-        if (profile == null || profile.IsAddItem)
+        var profile = _runnerRegistry.FindProfile(id);
+        if (profile == null)
         {
             CommandLineProblem($"There is no runner called '{id}'. Use cnf-original, cnf-community, cnf-amd, cnf-gimzzy, quickplay or a runner's id (vodka, sandbar, ...).");
             return;
         }
-        if (!RunnerInstalled(profile)) { CommandLineProblem($"{profile.Name} is not installed. Install it in the launcher first."); return; }
+        if (!RunnerInstalled(profile)) { CommandLineProblem($"{profile.DisplayName} is not installed. Install it in the launcher first."); return; }
 
-        if (profile.IsPageRunner)
+        if (!TryShowRunnerProfile(profile))
         {
-            PageRunnerPrimary(profile);   // Darner, FoxHound and ReVIctory start from their own page
+            CommandLineProblem($"Could not select {profile.DisplayName}. Open its card in the launcher and try again.");
             return;
         }
-        if (!ShowLaunchRunner(profile))
+        if (DedicatedActionsFor(profile) != null)
         {
-            CommandLineProblem($"Could not select {profile.Name}. Open its card in the launcher and try again.");
+            InvokePageRunnerPrimaryAction(profile);
             return;
         }
-        if (_argUpdate && RunnerService.IsChannelRunner(profile) && !await UpdateFromCommandLineAsync(profile))
+        if (_argUpdate && !await UpdateFromCommandLineAsync(profile))
         {
-            CommandLineProblem($"{profile.Name} could not be updated. Check the messages in the launcher.");
+            CommandLineProblem($"{profile.DisplayName} could not be updated. Check the messages in the launcher.");
             return;
         }
-        if (Selected != profile && !ShowLaunchRunner(profile))
+        if (SelectedProfile != profile && !TryShowRunnerProfile(profile))
         {
-            CommandLineProblem($"Could not select {profile.Name}. Open its card in the launcher and try again.");
+            CommandLineProblem($"Could not select {profile.DisplayName}. Open its card in the launcher and try again.");
             return;
         }
         _argGameStarted = true;
@@ -149,17 +150,23 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// --update: the newest source on the installed channel, built when it changed (the same download and build as
-    /// Install / Update). Returns false when the download or the build did not finish.
+    /// Return true when the shortcut may start the game. A missing UpdateBeforePlay action
+    /// means the installer needs a choice from the user or has no automatic update step.
     /// </summary>
     private async Task<bool> UpdateFromCommandLineAsync(RunnerProfile profile)
     {
-        var log = _runnerLogs.WriterFor(profile.Id);
-        if (RunnerService.LinkedExe(profile) != null)
+        var installer = InstallerForUpdate(profile);
+        if (installer == null)
         {
-            log("--update: Skipped. Using a linked executable.");
+            _runnerLogs.Get(profile.Id).Write("--update: Skipped. Using a linked executable.");
             return true;
         }
+        return installer.UpdateBeforePlay == null || await installer.UpdateBeforePlay();
+    }
+
+    private async Task<bool> UpdateSourceChannelBeforePlayAsync(RunnerProfile profile)
+    {
+        var log = _runnerLogs.WriterFor(profile.Id);
         var channel = VodkaSource.ReadState(RunnerService.SourceDir(profile)).Channel;
         if (channel == "") channel = VodkaSource.Stable;   // a source from before the channel was saved
         if (channel == VodkaSource.Version)
@@ -168,23 +175,23 @@ public partial class MainWindow
             return true;
         }
         SetBusy(true);
-        bool ok;
+        bool sourceUpdated;
         try
         {
-            ok = await _runners.UpdateVodkaSourceAsync(profile, channel, log);
+            sourceUpdated = await _runners.UpdateVodkaSourceAsync(profile, channel, log);
             await RefreshVersionAsync();
         }
         catch (Exception ex)
         {
             log("ERROR: " + ex.Message);
-            ok = false;
+            sourceUpdated = false;
         }
         finally
         {
             SetBusy(false);
         }
-        if (!ok) return false;
-        if (!VodkaBuildPending(profile) && _runners.IsInstalled(profile))
+        if (!sourceUpdated) return false;
+        if (!HasUnbuiltChannelChanges(profile) && _runners.IsInstalled(profile))
         {
             log("--update: Up to date.");
             return true;
@@ -194,7 +201,7 @@ public partial class MainWindow
 
     /// <summary>The console for this start: --console wins over the saved choice, without changing it.</summary>
     private string? CommandLineConsoleFor(RunnerProfile profile) =>
-        _argGameStarted && _argConsole != null && IsVodka(profile) ? _argConsole : null;
+        _argGameStarted && _argConsole != null && profile.Supports(RunnerCapability.ConsoleArgument) ? _argConsole : null;
 
     private void CommandLineProblem(string message)
     {

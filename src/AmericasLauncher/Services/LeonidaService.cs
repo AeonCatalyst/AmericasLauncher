@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
@@ -15,7 +16,7 @@ namespace AmericasLauncher.Services;
 /// release's own Install.ps1 for one runner, and keeps a manifest of what was written so Delete removes only those files.
 /// Saves and LeonidaExchange.history are never in the manifest, so Delete leaves them alone.
 /// </summary>
-public static class LeonidaService
+internal sealed class LeonidaService(LeonidaManifestStore manifestStore)
 {
     public const string Repo = "Geovannisz/leonida-exchange";
     public const string PageUrl = "https://github.com/Geovannisz/leonida-exchange";
@@ -32,48 +33,7 @@ public static class LeonidaService
 
     public sealed record Release(string Tag, string ZipUrl, string Sha256);
 
-    public sealed class FileEntry
-    {
-        public string Path { get; set; } = "";
-        /// <summary>Whether the file was there before the first install. Those are restored, the others are deleted.</summary>
-        public bool Existed { get; set; }
-        /// <summary>The backup of the replaced file (the installer's Leonida-backups copy), or null when nothing was replaced.</summary>
-        public string? Backup { get; set; }
-    }
-
-    public sealed class Manifest
-    {
-        public string Runner { get; set; } = "";
-        public string ExeDir { get; set; } = "";
-        public string Tag { get; set; } = "";
-        public List<FileEntry> Files { get; set; } = new();
-    }
-
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-
-    public static string StateDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "leonida");
-
-    private static string ManifestPath(string runner) =>
-        Path.Combine(StateDir, string.Concat(runner.Select(c => char.IsLetterOrDigit(c) ? c : '_')) + ".json");
-
-    public static Manifest? LoadManifest(string runner)
-    {
-        try
-        {
-            var path = ManifestPath(runner);
-            return File.Exists(path) ? JsonSerializer.Deserialize<Manifest>(File.ReadAllText(path)) : null;
-        }
-        catch (Exception)
-        {
-            return null;   // an unreadable manifest counts as not installed; nothing is deleted from it
-        }
-    }
-
-    private static void SaveManifest(Manifest m)
-    {
-        Directory.CreateDirectory(StateDir);
-        File.WriteAllText(ManifestPath(m.Runner), JsonSerializer.Serialize(m, JsonOptions));
-    }
+    public LeonidaManifest? LoadManifest(string runnerId) => manifestStore.Load(runnerId);
 
     /// <summary>Reads the newest stable release and its zip asset with the digest GitHub reports for it.</summary>
     public static async Task<Release> LatestAsync(HttpClient http)
@@ -128,10 +88,14 @@ public static class LeonidaService
     /// Runs the release's Install.ps1 for one runner exe, then records what it wrote. The installer itself refuses
     /// (and rolls back) when the game is open or the runner is not a supported VISE runner.
     /// </summary>
-    public static async Task<(bool Ok, string Detail)> InstallAsync(string packageDir, string runner, string runnerDir, string exePath, string tag, Action<string> log)
+    public async Task<(bool Ok, string Detail)> InstallAsync(string packageDir, string runnerId, string runnerDir, string exePath, string tag, Action<string> log)
     {
+        manifestStore.CheckWritable(runnerId);
+        var existing = manifestStore.Load(runnerId);
+        if (existing == null && manifestStore.Exists(runnerId))
+            return (false, "The existing Leonida Exchange installation record could not be read.");
+
         var candidates = FixedFiles.Concat(LibFiles(packageDir)).ToList();
-        var existing = LoadManifest(runner);
         var before = candidates.ToDictionary(c => c, c => File.Exists(Path.Combine(runnerDir, c)), StringComparer.OrdinalIgnoreCase);
         var backupsRoot = Path.Combine(runnerDir, "Leonida-backups");
         var backupsBefore = Directory.Exists(backupsRoot) ? Directory.GetDirectories(backupsRoot).ToHashSet(StringComparer.OrdinalIgnoreCase) : new HashSet<string>();
@@ -156,21 +120,21 @@ public static class LeonidaService
             ? Directory.GetDirectories(backupsRoot).Where(d => !backupsBefore.Contains(d)).FirstOrDefault()
             : null;
 
-        var manifest = existing ?? new Manifest { Runner = runner, ExeDir = runnerDir };
+        var manifest = existing ?? new LeonidaManifest { RunnerId = runnerId };
         manifest.ExeDir = runnerDir;
         manifest.Tag = tag;
         foreach (var rel in candidates)
         {
             if (manifest.Files.Any(f => string.Equals(f.Path, rel, StringComparison.OrdinalIgnoreCase))) continue;
             var backup = backupDir == null ? null : Path.Combine(backupDir, rel);
-            manifest.Files.Add(new FileEntry
+            manifest.Files.Add(new LeonidaManifest.FileEntry
             {
                 Path = rel,
                 Existed = before[rel],
                 Backup = before[rel] && backup != null && File.Exists(backup) ? backup : null,
             });
         }
-        SaveManifest(manifest);
+        manifestStore.Save(manifest);
         log($"Leonida Exchange {tag} installed.");
         return (true, "");
     }
@@ -187,28 +151,28 @@ public static class LeonidaService
     }
 
     /// <summary>Removes the files this launcher installed and puts back the ones it replaced. Saves and history stay.</summary>
-    public static string Delete(string runner)
+    public string Delete(string runnerId)
     {
-        var m = LoadManifest(runner);
-        if (m == null) return "Nothing installed by the launcher.";
+        manifestStore.CheckWritable(runnerId);
+        var manifest = manifestStore.Load(runnerId);
+        if (manifest == null) return "Nothing installed by the launcher.";
+
         var removed = 0;
-        foreach (var f in m.Files)
+        foreach (var file in manifest.Files)
         {
-            var dst = Path.Combine(m.ExeDir, f.Path);
-            if (!f.Existed)
+            var destination = Path.Combine(manifest.ExeDir, file.Path);
+            if (!file.Existed)
             {
-                if (File.Exists(dst)) { File.Delete(dst); removed++; }
+                if (!File.Exists(destination)) continue;
+                File.Delete(destination);
+                removed++;
             }
-            else if (f.Backup != null && File.Exists(f.Backup))
+            else if (file.Backup != null && File.Exists(file.Backup))
             {
-                File.Copy(f.Backup, dst, true);
+                File.Copy(file.Backup, destination, overwrite: true);
             }
         }
-        File.Delete(ManifestPath(runner));
+        manifestStore.Delete(runnerId);
         return $"Removed {removed} file(s). Replaced files were restored.";
     }
-
-    /// <summary>The runners the launcher has installed Leonida into, with the installed tag.</summary>
-    public static List<Manifest> InstalledRunners(IEnumerable<string> runners) =>
-        runners.Select(LoadManifest).Where(m => m != null).Select(m => m!).ToList();
 }

@@ -30,7 +30,7 @@ public partial class MainWindow
         ShowSession(key);
         // Larp More Better starts through larp-launcher.exe, which waits for the game: the game seen here is the
         // moment --close-on-start closes the launcher (MainWindow.CommandLine.cs). Without it, this does nothing.
-        if (key == "lmb") CommandLineGameRunning();
+        if (key == RunnerIds.Lmb) CommandLineGameRunning();
     }
 
     private void SessionEnded(string key)
@@ -89,27 +89,32 @@ public partial class MainWindow
     // ---- What is running ------------------------------------------------------------------------------------------
 
     private static CnfRunner? SessionCnf(string key) =>
-        Enum.GetValues<CnfRunner>().Cast<CnfRunner?>().FirstOrDefault(r => PlayKey(r!.Value) == key);
+        RunnerRegistry.CnfFromId(key);
 
     private RunnerProfile? SessionProfile(string key) =>
         _launchProfile?.Id == key ? _launchProfile
-        : _profiles.FirstOrDefault(p => !p.IsPageRunner && string.Equals(p.Id, key, StringComparison.OrdinalIgnoreCase));
+        : _runnerRegistry.FindCard(key)?.Profile is { } profile && DedicatedActionsFor(profile) == null ? profile : null;
 
     private string SessionName(string key) =>
         _playRuns.TryGetValue(key, out var run) ? run.Name : key;
 
     private string SessionRunnerFolder(string key)
     {
-        if (key == "darner") return Path.GetDirectoryName(DarnerExe) ?? "";
-        if (key == "revictory") return _config.ReVIctoryFolder;
-        if (key == "lmb") return LmbService.Root;
+        if (key == RunnerIds.Darner) return Path.GetDirectoryName(DarnerExe) ?? "";
+        if (key == RunnerIds.ReVictory) return _config.ReVIctoryFolder;
+        if (key == RunnerIds.Lmb) return LmbService.Root;
         if (SessionCnf(key) is { } cnf) return CnfFolderFor(cnf);
         return SessionProfile(key) is { } profile ? RunnerService.RunDir(profile) : "";
     }
 
     private string? SessionConsole(string key)
     {
-        if (!_detected.ContainsKey(key) && SessionProfile(key) is { } profile && IsVodka(profile))   // a found game: not known
+        // For a game discovered after it started, the saved console may differ from
+        // the one actually in use. Only label sessions the launcher started itself.
+        if (_detected.ContainsKey(key)) return null;
+        // Bogdy maps the picker to a picture mode. Only a console argument tells us
+        // which Xbox console to name in the session details.
+        if (SessionProfile(key) is { } profile && profile.Supports(RunnerCapability.ConsoleArgument))
             return ConsoleModeFor(profile) == "x" ? "Xbox Series X" : "Xbox Series S";
         return null;
     }
@@ -127,9 +132,9 @@ public partial class MainWindow
         SessionInputBox.IsEnabled = !_detected.ContainsKey(key);
         SessionStopButton.Content = Localizer.T(_sessionStopping ? "Stopping…" : "Stop game");
 
-        var hasSettings = key == "darner" || SessionCnf(key) != null;
+        var hasSettings = key == RunnerIds.Darner || SessionCnf(key) != null;
         SessionSettingsTile.IsEnabled = hasSettings;
-        SessionControlsTile.IsEnabled = key == "darner";
+        SessionControlsTile.IsEnabled = key == RunnerIds.Darner;
         SessionRunnerTile.IsEnabled = Directory.Exists(folder);
         SessionGameTile.IsEnabled = Directory.Exists(_config.GameFolder);
         SessionSavesTile.IsEnabled = SessionSource(key)?.Saves is { } saves && Directory.Exists(saves);
@@ -181,9 +186,9 @@ public partial class MainWindow
 
     private string? SessionVersion(string key)
     {
-        var tag = key == "darner" ? _config.DarnerTag
-            : key == "revictory" ? _config.ReVIctoryTag
-            : key == "lmb" ? LmbService.InstalledVersion()
+        var tag = key == RunnerIds.Darner ? _config.DarnerTag
+            : key == RunnerIds.ReVictory ? _config.ReVIctoryTag
+            : key == RunnerIds.Lmb ? LmbService.InstalledVersion()
             : SessionCnf(key) switch
             {
                 CnfRunner.Original => _config.CnfTag,
@@ -267,19 +272,24 @@ public partial class MainWindow
 
     // ---- One game at a time ---------------------------------------------------------------------------------------
 
-    /// <summary>While a game runs every Play button is disabled. The launch button stays live when it is the running game's own Stop.</summary>
+    // The shared Launch button can become Stop. The other three controls always
+    // start a game, so they stay locked even when the shared button can stop it.
     private void UpdatePlayLocks()
     {
         if (LaunchLock == null) return;
-        var running = _sessions.Count > 0;
-        var stops = LaunchButton.Content is string label && label.StartsWith('■');
-        var why = running ? Localizer.T("Stop the running game before starting another one.") : null;
-        foreach (var (wrapper, locked) in new[] { (LaunchLock, running && !stops), (OneClickLock, running), (DarnerLock, running), (CnfLock, running) })
-        {
-            wrapper.IsEnabled = !locked;
-            wrapper.ToolTip = locked ? why : null;
-            ToolTipService.SetShowOnDisabled(wrapper, true);
-        }
+        var gameRunning = _sessions.Count > 0;
+        ApplyPlayLock(LaunchLock, gameRunning, _launchButtonAction);
+        ApplyPlayLock(OneClickLock, gameRunning, RunnerPrimaryAction.Play);
+        ApplyPlayLock(DarnerLock, gameRunning, RunnerPrimaryAction.Play);
+        ApplyPlayLock(CnfLock, gameRunning, RunnerPrimaryAction.Play);
+    }
+
+    internal static void ApplyPlayLock(Border wrapper, bool gameRunning, RunnerPrimaryAction action)
+    {
+        var locked = gameRunning && action != RunnerPrimaryAction.Stop;
+        wrapper.IsEnabled = !locked;
+        wrapper.ToolTip = locked ? Localizer.T("Stop the running game before starting another one.") : null;
+        ToolTipService.SetShowOnDisabled(wrapper, true);
     }
 
     // ---- Log ------------------------------------------------------------------------------------------------------
@@ -323,8 +333,8 @@ public partial class MainWindow
             UpdateSessionDetails();
             SessionStatusText.Text = Localizer.T("Could not stop the game. Close it from the game itself or Task Manager.");
         }
-        else if (key == "darner") DarnerStop_Click(sender, e);
-        else if (key == "revictory") ReVIctoryStop_Click(sender, e);
+        else if (key == RunnerIds.Darner) DarnerStop_Click(sender, e);
+        else if (key == RunnerIds.ReVictory) ReVIctoryStop_Click(sender, e);
         else if (SessionCnf(key) != null) CnfStop_Click(sender, e);
         else StopGame();
     }
@@ -345,23 +355,23 @@ public partial class MainWindow
     private void SessionSettings_Click(object sender, RoutedEventArgs e)
     {
         if (_sessionKey is not { } key) return;
-        if (key == "darner") DarnerGameSettings_Click(sender, e);
-        else if (SessionCnf(key) != null) CnfGameSettings_Click(sender, e);
+        if (key == RunnerIds.Darner) DarnerGameSettings_Click(sender, e);
+        else if (SessionCnf(key) is { } runner) ShowCnfGameSettings(runner);
     }
 
     private void SessionExport_Click(object sender, RoutedEventArgs e) => ExportLog(SessionLogBox);
 
     private void SessionControls_Click(object sender, RoutedEventArgs e)
     {
-        if (_sessionKey == "darner") NvKeybinds_Click(sender, e);
+        if (_sessionKey == RunnerIds.Darner) NvKeybinds_Click(sender, e);
     }
 
     /// <summary>The saves source of the running game, as Save Backup lists it.</summary>
     private BackupSource? SessionSource(string key)
     {
         // Look up the playing profile before the backup list combines identical folders.
-        var id = SaveRunnerId(key);
-        var source = RunnerSaveSources().FirstOrDefault(s => s.RunnerId == id);
+        var sourceId = SaveSourceIds.ForRunner(key);
+        var source = RunnerSaveSources().FirstOrDefault(s => s.SaveSourceId == sourceId);
         if (source?.Saves is not { } folder) return null;
         var state = _sharedSaves.ReadAvailable();
         if (state != null && state.Runners.Any(r => string.Equals(r.Folder, folder, StringComparison.OrdinalIgnoreCase)))
@@ -371,10 +381,10 @@ public partial class MainWindow
 
     private string? SessionModsFolder(string key)
     {
-        if (key == "darner") return Path.Combine(VictoryHome(), "mods");
+        if (key == RunnerIds.Darner) return Path.Combine(VictoryHome(), "mods");
         if (SessionCnf(key) is { } cnf) return Path.Combine(CnfFolderFor(cnf), "mods");
         if (SessionProfile(key) is not { IsCustom: false } profile) return null;
-        return IsVodka(profile) ? RunnerService.VodkaModsFor(profile) : Path.Combine(VictoryBasedHome(), "mods");
+        return RunnerService.SeparateModsFolder(profile) ?? Path.Combine(VictoryBasedHome(), "mods");
     }
 
     private async void SessionBackup_Click(object sender, RoutedEventArgs e)

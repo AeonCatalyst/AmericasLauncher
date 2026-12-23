@@ -6,31 +6,20 @@ using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
 
-// New Setup for Vodka, VIctory - SandBar, VIctory-bogdy and MiniXS, and the entry points the welcome setup uses.
-// Vodka, SandBar and VIctory-bogdy: Install, then Build, then Save and finish setup (Vodka asks its console and resolution).
-// MiniXS: Install, then Save and finish setup. The CNF runners and Gimzzy keep their own CNF setup.
+// Home > Quick Play > New Setup and the welcome wizard share this installation dialog.
+// Install downloads a ready-to-run package for Vodka and VIctory - Bogdy. For Vodka-RDNA
+// and SandBar it downloads the source and builds it before enabling "Save and finish setup".
+// A linked executable is already installed. Save its settings without changing the player's files.
+// Vodka and Vodka-RDNA also save the chosen console and resolution. MiniXS has its own dialog
+// below. CNF asks its setup questions in the console on Launch Game.
 public partial class MainWindow
 {
     /// <summary>True once a Quick Play setup has been saved (the welcome setup waits for it).</summary>
     internal bool QuickSetupSaved => !string.IsNullOrWhiteSpace(_config.OneClickRunnerId);
 
     /// <summary>The welcome setup's runner buttons: the same runner as the New Setup choice, without the list.</summary>
-    internal void StartQuickSetupFromWelcome(string tag, Window owner)
-    {
-        switch (tag)
-        {
-            case "vodka":
-                if (_profiles.FirstOrDefault(p => p.Id == "vodka") is { } vodka) ShowQuickSetupDialog(vodka, owner);
-                break;
-            case "minixs":
-                ShowMiniXsQuickSetup(owner);
-                break;
-            case "community": RouteNewSetup(new CnfListItem(CnfRunner.Community), owner); break;
-            case "original": RouteNewSetup(new CnfListItem(CnfRunner.Original), owner); break;
-            case "amd": RouteNewSetup(new CnfListItem(CnfRunner.Amd), owner); break;
-            case "gimzzy": RouteNewSetup(new CnfListItem(CnfRunner.Gimzzy), owner); break;
-        }
-    }
+    internal void StartQuickSetupFromWelcome(string tag, Window owner) =>
+        RouteNewSetup(_runnerRegistry.FindCard(tag), owner);
 
     /// <summary>The welcome setup's "Other runners" button: the New Setup list, on top of the welcome setup.</summary>
     internal void ShowNewSetupFromWelcome(Window owner) => ShowNewSetup(owner);
@@ -38,15 +27,15 @@ public partial class MainWindow
     private void ShowQuickSetupDialog(RunnerProfile profile, Window? owner = null)
     {
         var log = _runnerLogs.WriterFor(profile.Id);
-        var isVodka = IsVodka(profile);
-        var isChannel = RunnerService.IsChannelRunner(profile);
+        var showConsoleAndResolution = profile.Supports(RunnerCapability.VodkaSettings);
+        var method = RunnerService.InstallationMethodForUpdate(profile);
         var busy = false;
         var saved = false;
 
         var body = new StackPanel();
         RadioButton? seriesX = null;
         ComboBox? resolution = null;
-        if (isVodka)
+        if (showConsoleAndResolution)
         {
             body.Children.Add(Txt(Localizer.T("Xbox console"), 14, "Text.Heading"));
             var consoles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 16) };
@@ -59,7 +48,7 @@ public partial class MainWindow
             body.Children.Add(Txt(Localizer.T("Resolution"), 14, "Text.Heading"));
             resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 6, 0, 0), MinWidth = 260, HorizontalAlignment = HorizontalAlignment.Left };
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
-            var savedResolution = _config.Resolution.GetValueOrDefault(VodkaKey(profile), "default");
+            var savedResolution = _config.Resolution.GetValueOrDefault(profile.Definition.Id, "default");
             resolution.SelectedItem = resolution.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(i => string.Equals(i.Tag as string, savedResolution, StringComparison.OrdinalIgnoreCase))
                 ?? resolution.Items[0];
@@ -77,39 +66,51 @@ public partial class MainWindow
         var save = new Button { Content = Localizer.T("Save and finish setup"), Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(22, 8, 22, 8), Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
         var cancel = new Button { Content = Localizer.T("Cancel"), Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
 
-        var win = NewDialog($"New Setup: {profile.Name}", 620, isVodka ? 480 : 340);
+        var win = NewDialog($"New Setup: {profile.DisplayName}", 620, showConsoleAndResolution ? 480 : 340);
         if (owner != null) win.Owner = owner;
         win.Content = DialogLayout(body, install, save, cancel);
 
+        // A linked copy can be used as-is. If it moved, the player must fix the
+        // link on the runner card before this setup can launch the game.
+        if (RunnerService.LinkedExe(profile) is { } linked)
+        {
+            install.Visibility = Visibility.Collapsed;
+            save.IsEnabled = RunnerInstalled(profile);
+            status.Text = Localizer.T(save.IsEnabled ? "Using your copy" : "Your copy is no longer there") + "\n" + linked;
+        }
+
         install.Click += async (_, _) =>
         {
-            if (!RequireGamePaths()) return;
+            if (method is not { } installation || !RequireGamePaths()) return;
             busy = true;
             install.IsEnabled = cancel.IsEnabled = false;
             try
             {
+                var prepareInstallation = InstallerFor(profile, installation).PrepareSetup
+                    ?? throw new InvalidOperationException($"No Quick Setup installer for {profile.Id}.");
                 status.Text = Localizer.T("Installing");
-                var installed = isChannel
-                    ? await _runners.UpdateVodkaSourceAsync(profile, VodkaSource.Stable, log)
-                    : await _runners.UpdateSourceAsync(profile, log, reviewStep: false);
-                if (!installed)
+                if (!await prepareInstallation())
                 {
                     status.Text = Localizer.T("The install did not finish. Check the log.");
-                    return;
-                }
-                status.Text = Localizer.T("Install Done");
-                status.Text = Localizer.T("Building");
-                buildNote.Visibility = Visibility.Visible;
-                var built = await _runners.BuildAsync(profile, _config, log);
-                buildNote.Visibility = Visibility.Collapsed;
-                if (!built)
-                {
-                    status.Text = Localizer.T("The build did not finish. Check the log.");
                     install.IsEnabled = true;
                     return;
                 }
-                if (isChannel) VodkaSource.MarkBuilt(RunnerService.SourceDir(profile));
-                status.Text = Localizer.T("Build Done");
+                status.Text = Localizer.T("Install Done");
+                if (installation.RequiresBuild())
+                {
+                    status.Text = Localizer.T("Building");
+                    buildNote.Visibility = Visibility.Visible;
+                    // Install already fetched the source, even when Review Before Build is off.
+                    var built = await _runners.BuildSourceAsync(profile, _config, log, useExistingSource: true);
+                    buildNote.Visibility = Visibility.Collapsed;
+                    if (!built)
+                    {
+                        status.Text = Localizer.T("The build did not finish. Check the log.");
+                        install.IsEnabled = true;
+                        return;
+                    }
+                    status.Text = Localizer.T("Build Done");
+                }
                 save.IsEnabled = true;
             }
             catch (Exception ex)
@@ -129,14 +130,14 @@ public partial class MainWindow
         save.Click += (_, _) =>
         {
             // The console and resolution are kept only when the setup is saved.
-            if (isVodka && seriesX != null)
+            if (showConsoleAndResolution && seriesX != null)
             {
-                _config.ConsoleMode[VodkaKey(profile)] = seriesX.IsChecked == true ? "x" : "s";
-                _config.Resolution[VodkaKey(profile)] = (resolution?.SelectedItem as ComboBoxItem)?.Tag as string ?? "default";
+                _config.ConsoleMode[profile.Definition.Id] = seriesX.IsChecked == true ? "x" : "s";
+                _config.Resolution[profile.Definition.Id] = (resolution?.SelectedItem as ComboBoxItem)?.Tag as string ?? "default";
             }
             _config.OneClickRunnerId = profile.Id;
             _configService.Save(_config);
-            _oneClickUpdateReady = false;
+            _quickPlayUpdateReady = false;
             saved = true;
             win.Close();
         };
@@ -145,8 +146,9 @@ public partial class MainWindow
         win.ShowDialog();
 
         if (!saved) return;
+        OneClickStatusText.Text = "";
         FinishNewSetup();
-        _ = RefreshVersionAsync();
+        if (SelectedProfile == profile) _ = RefreshVersionAsync();
     }
 
     /// <summary>New Setup > MiniXS: Install, then Save and finish setup. MiniXS has nothing to build.</summary>
@@ -188,9 +190,9 @@ public partial class MainWindow
         };
         save.Click += (_, _) =>
         {
-            _config.OneClickRunnerId = "minixs";
+            _config.OneClickRunnerId = RunnerIds.MiniXs;
             _configService.Save(_config);
-            _oneClickUpdateReady = false;
+            _quickPlayUpdateReady = false;
             saved = true;
             win.Close();
         };

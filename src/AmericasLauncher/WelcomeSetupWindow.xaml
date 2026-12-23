@@ -1,6 +1,7 @@
 <Window x:Class="AmericasLauncher.WelcomeSetupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:AmericasLauncher.Models"
         Title="Americas Launcher"
         Width="1280"
         Height="720"
@@ -270,20 +271,25 @@
                                         <Ellipse Width="8" Height="8" Fill="{DynamicResource Badge.NvidiaText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                         <TextBlock Text="NVIDIA" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}"/>
                                     </StackPanel>
-                                    <Button Tag="vodka" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="Vodka">
-                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="Vodka" VerticalAlignment="Center"/></DockPanel>
+                                    <Button DataContext="{x:Static models:BuiltInRunners.Vodka}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
+                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="{Binding Title}" VerticalAlignment="Center"/></DockPanel>
                                     </Button>
-                                    <Button Tag="community" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="Larpcity">
+                                    <Button DataContext="{x:Static models:BuiltInRunners.CnfCommunity}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
                                         <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="Larpcity" VerticalAlignment="Center"/></DockPanel>
                                     </Button>
-                                    <Button Tag="original" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="Original CNF">
-                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="Original CNF" VerticalAlignment="Center"/></DockPanel>
+                                    <Button DataContext="{x:Static models:BuiltInRunners.CnfOriginal}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
+                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="{Binding Title}" VerticalAlignment="Center"/></DockPanel>
                                     </Button>
-                                    <Button Tag="gimzzy" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="Gimzzy">
-                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="Gimzzy" VerticalAlignment="Center"/></DockPanel>
+                                    <Button DataContext="{x:Static models:BuiltInRunners.CnfGimzzy}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
+                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="{Binding Title}" VerticalAlignment="Center"/></DockPanel>
                                     </Button>
-                                    <Button Tag="minixs" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="MiniXS">
-                                        <TextBlock Tag="ProperName" Text="MiniXS" VerticalAlignment="Center"/>
+                                    <Button DataContext="{x:Static models:BuiltInRunners.MiniXs}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
+                                        <TextBlock Tag="ProperName" Text="{Binding Title}" VerticalAlignment="Center"/>
                                     </Button>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
@@ -291,14 +297,17 @@
                                         <Ellipse Width="8" Height="8" Fill="{DynamicResource Badge.AmdText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                         <TextBlock Text="AMD" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}"/>
                                     </StackPanel>
-                                    <Button Tag="community" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="Larpcity">
+                                    <Button DataContext="{x:Static models:BuiltInRunners.CnfCommunity}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
                                         <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="Larpcity" VerticalAlignment="Center"/></DockPanel>
                                     </Button>
-                                    <Button Tag="amd" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="Larp-AMD">
-                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="Larp-AMD" VerticalAlignment="Center"/></DockPanel>
+                                    <Button DataContext="{x:Static models:BuiltInRunners.CnfAmd}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
+                                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="Larp Based" FontSize="12" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/><TextBlock Tag="ProperName" Text="{Binding Title}" VerticalAlignment="Center"/></DockPanel>
                                     </Button>
-                                    <Button Tag="minixs" Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="MiniXS">
-                                        <TextBlock Tag="ProperName" Text="MiniXS" VerticalAlignment="Center"/>
+                                    <Button DataContext="{x:Static models:BuiltInRunners.MiniXs}" Tag="{Binding Id}"
+                                            Style="{StaticResource Welcome.Tile}" Click="RunnerChip_Click" AutomationProperties.Name="{Binding Title}">
+                                        <TextBlock Tag="ProperName" Text="{Binding Title}" VerticalAlignment="Center"/>
                                     </Button>
                                     <Button x:Name="OtherRunnersButton" Content="Other runners" Style="{StaticResource Welcome.Tile}" Background="Transparent"
                                             BorderBrush="{DynamicResource Border.Strong}" HorizontalContentAlignment="Center" Margin="0,16,0,0" Click="OtherRunners_Click"/>

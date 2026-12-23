@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
 namespace AmericasLauncher;
@@ -28,9 +29,9 @@ public sealed class VimpServerRow
 }
 
 /// <summary>A runner VI:MP is installed for, as the Servers tab offers it.</summary>
-public sealed record VimpPlayTarget(string Name, string Program)
+internal sealed record VimpPlayTarget(BuiltInRunner Runner, string Program)
 {
-    public override string ToString() => Name;
+    public override string ToString() => Runner.Title;
 }
 
 /// <summary>
@@ -148,10 +149,11 @@ public partial class MainWindow
     private void RefreshVimpServersRunners()
     {
         if (ServersRunnerBox == null) return;
-        var targets = VimpInstalledRunners().Select(r => new VimpPlayTarget(r.Runner.Name, VimpProgram(r.Runner, r.Dir))).ToList();
+        var targets = VimpInstalledRunners()
+            .Select(row => new VimpPlayTarget(row.Target.Runner, VimpProgram(row.Target, row.Dir))).ToList();
         _vimpServersFilling = true;
         ServersRunnerBox.ItemsSource = targets;
-        ServersRunnerBox.SelectedItem = targets.FirstOrDefault(t => t.Name == _config.VimpRunner) ?? targets.FirstOrDefault();
+        ServersRunnerBox.SelectedItem = targets.FirstOrDefault(t => t.Runner.Id == _config.VimpRunner) ?? targets.FirstOrDefault();
         _vimpServersFilling = false;
         if (ServersNameBox.Text.Length == 0) ServersNameBox.Text = _config.VimpPlayerName;
 
@@ -163,7 +165,7 @@ public partial class MainWindow
     private void ServersRunner_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_vimpServersFilling || ServersRunnerBox.SelectedItem is not VimpPlayTarget target) return;
-        _config.VimpRunner = target.Name;
+        _config.VimpRunner = target.Runner.Id;
         _configService.Save(_config);
     }
 
@@ -221,11 +223,11 @@ public partial class MainWindow
                 var (updated, said) = await RunVimpAsync(exe, TimeSpan.FromMinutes(10), "update", "--to", await VimpPickForAsync(switchTo));
                 if (updated != 0) { ServersJoinStatus.Text = "Could not switch the version: " + LastLines(said, 2); return; }
             }
-            ServersJoinStatus.Text = $"Starting {target.Name} on {server.Name}...";
+            ServersJoinStatus.Text = $"Starting {target.Runner.Title} on {server.Name}...";
             // vimp play brings the client up to date, starts the game and returns; a minute is plenty for that.
             var (code, output) = await RunVimpAsync(exe, TimeSpan.FromSeconds(90), args.ToArray());
             ServersJoinStatus.Text = code == 0
-                ? $"{target.Name} is starting on {server.Name}. The game connects once it has loaded."
+                ? $"{target.Runner.Title} is starting on {server.Name}. The game connects once it has loaded."
                 : "Could not join: " + LastLines(output, 2);
         }
         catch (Exception ex)

@@ -30,12 +30,12 @@ public partial class MainWindow
         && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
 
     // Both the status and Delete need the mods folder, which can be separate from the runner's exe folder.
-    private List<(MenyooRunner Runner, string Dir)> SixmInstalledRunners()
+    private List<(MenyooTarget Target, string Dir)> SixmInstalledRunners()
     {
-        var installed = new List<(MenyooRunner, string)>();
-        foreach (var runner in MenyooRunners())
-            if (ModRunnerNames.Contains(runner.Name) && ModsDirFor(runner.Name) is { } dir && IsSixmIn(dir))
-                installed.Add((runner, dir));
+        var installed = new List<(MenyooTarget, string)>();
+        foreach (var target in MenyooTargets())
+            if (ModsDirFor(target.Runner.Id) is { } dir && IsSixmIn(dir))
+                installed.Add((target, dir));
         return installed;
     }
 
@@ -45,7 +45,7 @@ public partial class MainWindow
         var installed = SixmInstalledRunners();
         SixmRunnersText.Text = installed.Count == 0
             ? "Not installed for any runner."
-            : "Installed for: " + string.Join(", ", installed.Select(row => row.Runner.Name));
+            : "Installed for: " + string.Join(", ", installed.Select(row => row.Target.Runner.Title));
     }
 
     private void SixmGitHub_Click(object sender, RoutedEventArgs e) =>
@@ -96,7 +96,7 @@ public partial class MainWindow
         {
             using var client = ModHttpClient();
             using var doc = JsonDocument.Parse(await client.GetStringAsync(SixmLatestApi));
-            await InstallSixmAsync(doc.RootElement, ModsDirFor(picked.Runner.Name)!);
+            await InstallSixmAsync(doc.RootElement, ModsDirFor(picked.Target.Runner.Id)!);
         }
         catch (Exception ex)
         {
@@ -128,7 +128,7 @@ public partial class MainWindow
                 .ToList();
             if (releases.Count == 0) { SixmStatusText.Text = "No releases found."; return; }
             if (PickRelease("Select FasterMP Version", releases, "SixmVer") is { } sel)
-                await InstallSixmAsync(sel.Release, ModsDirFor(picked.Runner.Name)!);
+                await InstallSixmAsync(sel.Release, ModsDirFor(picked.Target.Runner.Id)!);
         }
         catch (Exception ex)
         {
@@ -184,7 +184,7 @@ public partial class MainWindow
             "FasterMP is not installed for any runner.");
         if (target is not { } picked) return;
 
-        if (LocBox.Show($"Delete FasterMP from {picked.Runner.Name}?", "Delete FasterMP",
+        if (LocBox.Show($"Delete FasterMP from {picked.Target.Runner.Title}?", "Delete FasterMP",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         try
@@ -194,7 +194,7 @@ public partial class MainWindow
                 var path = Path.Combine(picked.Dir, file);
                 if (File.Exists(path)) File.Delete(path);
             }
-            SixmStatusText.Text = $"Removed from {picked.Runner.Name}.";
+            SixmStatusText.Text = $"Removed from {picked.Target.Runner.Title}.";
         }
         catch (Exception ex)
         {

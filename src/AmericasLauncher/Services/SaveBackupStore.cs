@@ -18,6 +18,7 @@ public sealed class SaveBackupStore
     private const string FilePrefix = "backup-";
     private const string DeletingSuffix = ".deleting";
 
+    // The same record is used in sharing.json and in each backup's slot metadata.
     public sealed record SaveOrigin(string Id, string Name);
     public sealed record SharedSlot(SaveScanner.SaveSlot Save, SaveOrigin? WrittenBy);
 

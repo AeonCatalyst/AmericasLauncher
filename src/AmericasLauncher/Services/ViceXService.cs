@@ -12,7 +12,7 @@ namespace AmericasLauncher.Services;
 /// zip ViceX-X.Y.Z.zip has a mods folder; its files are copied into the mods folder of the runner the user picks. The
 /// launcher remembers which files it copied, so Remove deletes only those and nothing else in the runner's mods folder.
 /// </summary>
-public static class ViceXService
+internal sealed class ViceXService(string modRoot)
 {
     public const string Repo = "DracoZs/ViceX";
     private static readonly Regex TagPattern = new(@"^v\d+\.\d+\.\d+$", RegexOptions.CultureInvariant);
@@ -78,10 +78,21 @@ public static class ViceXService
         return null;
     }
 
-    /// <summary>Copies the files of the ViceX mods folder into a runner's mods folder. Same-name files are replaced; others stay.
-    /// Returns the copied files, relative to the mods folder.</summary>
-    public static List<string> CopyInto(string modsSource, string modsTarget, Action<string> log)
+    private string StatePath => Path.Combine(modRoot, ModInstallRecords.ViceXTags);
+    private string FilesStatePath => Path.Combine(modRoot, ModInstallRecords.ViceXFiles);
+
+    public Dictionary<string, string> Installed() => ModInstallRecords.ReadTags(StatePath);
+
+    private void CheckRecordsWritable()
     {
+        ModInstallRecords.CheckWritable(StatePath);
+        ModInstallRecords.CheckWritable(FilesStatePath);
+    }
+
+    /// <summary>Copies the mod and records the files Remove will be allowed to delete.</summary>
+    public List<string> InstallFor(string runnerId, string modsTarget, string modsSource, string tag, Action<string> log)
+    {
+        CheckRecordsWritable();
         var copied = new List<string>();
         foreach (var file in Directory.EnumerateFiles(modsSource, "*", SearchOption.AllDirectories))
         {
@@ -92,15 +103,24 @@ public static class ViceXService
             log($"[ok] {relative}");
             copied.Add(relative);
         }
+
+        // The version entry makes Remove available, so the file list is written first.
+        ModInstallRecords.ReplaceEntries(FilesStatePath, runnerId, copied);
+        ModInstallRecords.ReplaceEntries(StatePath, runnerId, [tag]);
         return copied;
     }
 
     /// <summary>Deletes exactly the files ViceX copied into this runner's mods folder (and the folders that become empty because of them).</summary>
-    public static int RemoveFrom(string key, string modsFolder, Action<string> log)
+    public int RemoveFrom(string runnerId, string modsFolder, Action<string> log)
     {
+        CheckRecordsWritable();
+        var files = ModInstallRecords.ViceXFilesFor(StatePath, FilesStatePath, runnerId);
+        if (files.Count == 0)
+            throw new IOException("The list of installed ViceX files is missing. The installation record was kept.");
+
         var removed = 0;
         var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var relative in FilesOf(key))
+        foreach (var relative in files)
         {
             var path = Path.Combine(modsFolder, relative);
             if (File.Exists(path))
@@ -117,74 +137,8 @@ public static class ViceXService
             if (folder.Length <= modsFolder.TrimEnd('\\').Length || !Directory.Exists(folder)) continue;
             if (!Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
         }
-        Forget(key);
+        ModInstallRecords.ReplaceEntries(StatePath, runnerId, []);
+        ModInstallRecords.ReplaceEntries(FilesStatePath, runnerId, []);
         return removed;
-    }
-
-    private static string StatePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "vicex-installs.txt");
-
-    private static string FilesStatePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AmericasLauncher", "vicex-files.txt");
-
-    /// <summary>Which runner got which ViceX tag: key (vodka, vodka-rdna, larpcity, darner) to tag.</summary>
-    public static Dictionary<string, string> Installed()
-    {
-        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            if (!File.Exists(StatePath)) return map;
-            foreach (var line in File.ReadAllLines(StatePath))
-            {
-                var parts = line.Split('\t');
-                if (parts.Length == 2 && parts[0].Length > 0) map[parts[0]] = parts[1];
-            }
-        }
-        catch (IOException) { }
-        return map;
-    }
-
-    /// <summary>The files ViceX copied for a runner (relative to its mods folder).</summary>
-    private static List<string> FilesOf(string key)
-    {
-        var list = new List<string>();
-        try
-        {
-            if (!File.Exists(FilesStatePath)) return list;
-            foreach (var line in File.ReadAllLines(FilesStatePath))
-            {
-                var parts = line.Split('\t');
-                if (parts.Length == 2 && string.Equals(parts[0], key, StringComparison.OrdinalIgnoreCase)) list.Add(parts[1]);
-            }
-        }
-        catch (IOException) { }
-        return list;
-    }
-
-    /// <summary>Records a runner's install: its tag, and the files copied (replacing an earlier record for that runner).</summary>
-    public static void SetInstalled(string key, string tag, IEnumerable<string> copiedFiles)
-    {
-        var map = Installed();
-        map[key] = tag;
-        Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
-        File.WriteAllLines(StatePath, map.Select(kv => kv.Key + "\t" + kv.Value));
-
-        var lines = ReadFileLines().Where(l => !l.StartsWith(key + "\t", StringComparison.OrdinalIgnoreCase)).ToList();
-        lines.AddRange(copiedFiles.Select(f => key + "\t" + f));
-        File.WriteAllLines(FilesStatePath, lines);
-    }
-
-    private static void Forget(string key)
-    {
-        var map = Installed();
-        map.Remove(key);
-        File.WriteAllLines(StatePath, map.Select(kv => kv.Key + "\t" + kv.Value));
-        File.WriteAllLines(FilesStatePath, ReadFileLines().Where(l => !l.StartsWith(key + "\t", StringComparison.OrdinalIgnoreCase)));
-    }
-
-    private static List<string> ReadFileLines()
-    {
-        try { return File.Exists(FilesStatePath) ? File.ReadAllLines(FilesStatePath).ToList() : new List<string>(); }
-        catch (IOException) { return new List<string>(); }
     }
 }

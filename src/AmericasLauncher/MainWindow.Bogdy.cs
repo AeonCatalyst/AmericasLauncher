@@ -11,7 +11,7 @@ namespace AmericasLauncher;
 public partial class MainWindow
 {
     private bool _bogdyBusy;
-    private void BogdyLog(string message) => _runnerLogs.Get("victory-bogdy").Write(message);
+    private void BogdyLog(string message) => _runnerLogs.Get(RunnerIds.Bogdy).Write(message);
 
     /// <summary>Install / Update: downloads the newest v-release and unpacks it into the VIctoryBogdy folder.</summary>
     private async void BogdyInstallLast_Click(object sender, RoutedEventArgs e)
@@ -33,7 +33,7 @@ public partial class MainWindow
         }
         if (releases.Count == 0)
         {
-            LocBox.Show("No release with a zip was found on the release page.", "VIctory - Bogdy", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No release with a zip was found on the release page.", BuiltInRunners.Bogdy.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         var installed = BogdyPackage.InstalledTag;
@@ -53,7 +53,7 @@ public partial class MainWindow
             button.Click += async (_, _) =>
             {
                 win.Close();
-                await BogdyInstallAsync(release);
+                await BogdyInstallAsync(release, releases[0].Tag);
             };
             list.Children.Add(button);
         }
@@ -63,11 +63,12 @@ public partial class MainWindow
         win.ShowDialog();
     }
 
-    /// <summary>Installs the chosen release, or the newest one when none is chosen.</summary>
-    private async Task BogdyInstallAsync(BogdyPackage.Release? chosen)
+    // The version picker already has the newest release. Keep its tag separate from
+    // the chosen one so installing an older version leaves the update badge visible.
+    private async Task<bool> BogdyInstallAsync(BogdyPackage.Release? chosen, string? latestTag = null)
     {
-        if (_bogdyBusy || _launchCts != null) return;
-        if (!RequireGamePaths()) return;
+        if (_bogdyBusy || _launchCts != null) return false;
+        if (!RequireGamePaths()) return false;
         _bogdyBusy = true;
         SetBusy(true);
         try
@@ -76,22 +77,24 @@ public partial class MainWindow
             if (release == null)
             {
                 BogdyLog("[!!] No release with a zip was found.");
-                return;
+                return false;
             }
             BogdyLog($"=== Installing release {release.Tag} ===");
             await BogdyPackage.InstallAsync(release, _config.GameFolder, BogdyLog);
-            UpdateBogdyCard(release.Tag);
+            UpdateBogdyCard(RunnerService.BogdyUpdate.Read(latestTag ?? release.Tag));
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.Root}.");
+            return true;
         }
         catch (Exception ex)
         {
             BogdyLog("[!!] Installation failed: " + ex.Message);
+            return false;
         }
         finally
         {
             _bogdyBusy = false;
             SetBusy(false);
-            UpdateRunnerLegendAndButtons(Selected);
+            UpdateRunnerLegendAndButtons(SelectedProfile);
         }
     }
 
@@ -102,13 +105,16 @@ public partial class MainWindow
         _bogdyBusy = true;
         try
         {
-            var latest = (await BogdyPackage.ListAsync()).FirstOrDefault();
-            UpdateBogdyCard(latest?.Tag);
-            var installed = BogdyPackage.InstalledTag;
-            if (latest == null) BogdyLog("No release with a zip was found.");
-            else if (installed == null) BogdyLog($"Latest release: {latest.Tag}. Click Install to download it.");
-            else if (installed == latest.Tag) BogdyLog($"Up to date ({installed}).");
-            else BogdyLog($"A new release is available ({installed} -> {latest.Tag}). Click Install / Update.");
+            var update = await RunnerService.CheckBogdyPackageAsync();
+            UpdateBogdyCard(update);
+            BogdyLog(update.Status switch
+            {
+                UpdateStatus.NotInstalled => "Not installed yet. Click Install.",
+                UpdateStatus.NotChecked => $"The installed version is unknown. Latest release: {update.LatestTag}. Click Install to get it.",
+                UpdateStatus.UpToDate => $"Up to date ({update.InstalledTag}).",
+                UpdateStatus.UpdateAvailable => $"A new release is available ({update.InstalledTag} -> {update.LatestTag}). Click Install / Update.",
+                _ => "No release with a zip was found."
+            });
         }
         catch (Exception ex)
         {
@@ -120,25 +126,16 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The Install, Check for updates and console buttons of VIctory - Bogdy. Build, Update Source and Runtime are not used.</summary>
-    private void ApplyBogdyButtons(RunnerProfile profile)
+    // Bogdy installs runtimes from the Runtime page. The card only offers its package menu.
+    private void ApplyBogdyButtons()
     {
-        ApplyVodkaConsoleThumb(ConsoleModeFor(profile) != "x");
         RuntimeButton.Visibility = Visibility.Collapsed;
-        VodkaNoteBorder.Visibility = Visibility.Collapsed;
-        VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
-        UpdateSourceButton.Visibility = Visibility.Collapsed;
-        VodkaBuildDot.Visibility = Visibility.Collapsed;
-        VodkaCheckButton.Visibility = Visibility.Visible;
-        VodkaCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
+        RunnerCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
         BogdyGameSettingsButton.IsEnabled = true;
         var installed = BogdyPackage.InstalledTag != null && File.Exists(BogdyPackage.ExePath);
         InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.Root +
             ". Your saves, settings, data and mods are kept.";
-        InstallButton.ClearValue(OpacityProperty);
-        InstallButton.ClearValue(System.Windows.Controls.Control.BackgroundProperty);
-        InstallButton.ClearValue(System.Windows.Controls.Control.ForegroundProperty);
     }
 
     /// <summary>Starts the game with the package's own PLAY.cmd. Its output goes to the launcher's log, with no console window.</summary>

@@ -3,23 +3,25 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using AmericasLauncher.Services;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher;
 
 // The ViceX mod on the Mods page: Install asks which runner it is for, then copies ViceX's mods folder into that runner.
 public partial class MainWindow
 {
+    private readonly ViceXService _viceX = new(ModInstallRecords.Root);
     private bool _viceXBusy;
 
-    private sealed record ViceXTarget(string Key, string Name, string ModsFolder);
+    private sealed record ViceXTarget(BuiltInRunner Runner, string ModsFolder);
 
     private static List<ViceXTarget> ViceXTargets() =>
     [
-        new("vodka", "Vodka", RunnerService.VodkaModsDirectory),
-        new("vodka-rdna", "Vodka-RDNA", Path.Combine(RunnerService.VodkaRdnaRoot, "mods")),
-        new("larpcity", "Larpcity", CnfCommunityModsPath),
-        new("lmb", "Larp More Better", LmbModsPath),
-        new("darner", "Darner", Path.Combine(VictoryHome(), "mods")),
+        new(BuiltInRunners.Vodka, RunnerService.VodkaModsDirectory),
+        new(BuiltInRunners.VodkaRdna, Path.Combine(RunnerService.VodkaRdnaRoot, "mods")),
+        new(BuiltInRunners.CnfCommunity, CnfCommunityModsPath),
+        new(BuiltInRunners.Lmb, LmbModsPath),
+        new(BuiltInRunners.Darner, Path.Combine(VictoryHome(), "mods")),
     ];
 
     /// <summary>Asks which runner ViceX is for. Null when cancelled.</summary>
@@ -28,7 +30,7 @@ public partial class MainWindow
         var targets = ViceXTargets();
         var radios = targets.Select((t, i) => new RadioButton
         {
-            Content = $"{t.Name}   ({t.ModsFolder})",
+            Content = $"{t.Runner.Title}   ({t.ModsFolder})",
             GroupName = "ViceXRunner",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
@@ -62,23 +64,22 @@ public partial class MainWindow
         var gameFolder = Path.GetDirectoryName(target.ModsFolder);
         if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
         {
-            LocBox.Show($"{target.Name} is not installed yet. Install it first, then install ViceX.", "Install ViceX",
+            LocBox.Show($"{target.Runner.Title} is not installed yet. Install it first, then install ViceX.", "Install ViceX",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         _viceXBusy = true;
-        var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
-        ViceXStatusText.Text = $"Installing for {target.Name}...";
+        var log = _runnerLogs.WriterFor(target.Runner.Id);
+        ViceXStatusText.Text = $"Installing for {target.Runner.Title}...";
         try
         {
             var releases = await ViceXService.ListAsync(ApiHttp);
             if (releases.Count == 0) throw new InvalidOperationException("No ViceX release with a vX.Y.Z tag was found.");
             var release = releases[0];
             var mods = await ViceXService.DownloadModsAsync(ApiHttp, release, log, CancellationToken.None);
-            var copied = ViceXService.CopyInto(mods, target.ModsFolder, log);
-            ViceXService.SetInstalled(target.Key, release.Tag, copied);
-            ViceXStatusText.Text = $"Installed for {target.Name}: {release.Tag} ({copied.Count} files).";
+            var copied = _viceX.InstallFor(target.Runner.Id, target.ModsFolder, mods, release.Tag, log);
+            ViceXStatusText.Text = $"Installed for {target.Runner.Title}: {release.Tag} ({copied.Count} files).";
             log($"[ok] ViceX {release.Tag} installed in {target.ModsFolder}.");
         }
         catch (Exception ex)
@@ -104,7 +105,7 @@ public partial class MainWindow
             var releases = await ViceXService.ListAsync(ApiHttp);
             if (releases.Count == 0) { ViceXStatusText.Text = "No ViceX release with a vX.Y.Z tag was found."; return; }
             var latest = releases[0].Tag;
-            var installed = ViceXService.Installed();
+            var installed = _viceX.Installed();
             if (installed.Count == 0) ViceXStatusText.Text = $"Latest ViceX is {latest}. Not installed yet.";
             else if (installed.Values.All(t => t == latest)) ViceXStatusText.Text = $"Up to date ({latest}).";
             else ViceXStatusText.Text = $"Update available: {latest}. Click Install to update.";
@@ -119,28 +120,34 @@ public partial class MainWindow
     /// <summary>Deletes only the files ViceX copied, from every runner it is installed for.</summary>
     private void ViceXRemove_Click(object sender, RoutedEventArgs e)
     {
-        var installed = ViceXService.Installed();
-        var targets = ViceXTargets().Where(t => installed.ContainsKey(t.Key)).ToList();
+        if (_viceXBusy) return;
+        var installed = _viceX.Installed();
+        var targets = ViceXTargets().Where(t => installed.ContainsKey(t.Runner.Id)).ToList();
         if (targets.Count == 0)
         {
             LocBox.Show("ViceX is not installed for any runner.", "Remove ViceX", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var names = string.Join(", ", targets.Select(t => t.Name));
+        var names = string.Join(", ", targets.Select(t => t.Runner.Title));
         if (LocBox.Show($"Remove the ViceX files from {names}?\n\nOnly the files ViceX added are deleted. Your other mods stay.",
                 "Remove ViceX", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
+        var failed = false;
         foreach (var target in targets)
         {
-            var log = _runnerLogs.WriterFor(RunnerLogKey(target.Key));
+            var log = _runnerLogs.WriterFor(target.Runner.Id);
             try
             {
-                var removed = ViceXService.RemoveFrom(target.Key, target.ModsFolder, log);
+                var removed = _viceX.RemoveFrom(target.Runner.Id, target.ModsFolder, log);
                 log($"[ok] ViceX removed {removed} files.");
             }
-            catch (Exception ex) { log($"[!!] ViceX: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                failed = true;
+                log("[!!] ViceX: " + ex.Message);
+            }
         }
-        ViceXStatusText.Text = "Removed the ViceX files.";
+        ViceXStatusText.Text = failed ? "Could not remove all ViceX files. Check the log." : "Removed the ViceX files.";
         RefreshViceXPanel();
     }
 
@@ -151,8 +158,8 @@ public partial class MainWindow
     private void RefreshViceXPanel()
     {
         if (ViceXRunnersText == null) return;
-        var installed = ViceXService.Installed();
-        var names = ViceXTargets().Where(t => installed.ContainsKey(t.Key)).Select(t => $"{t.Name} ({installed[t.Key]})").ToList();
+        var installed = _viceX.Installed();
+        var names = ViceXTargets().Where(t => installed.ContainsKey(t.Runner.Id)).Select(t => $"{t.Runner.Title} ({installed[t.Runner.Id]})").ToList();
         ViceXRunnersText.Text = names.Count == 0 ? "Not installed for any runner." : "Installed for " + string.Join(", ", names);
     }
 }

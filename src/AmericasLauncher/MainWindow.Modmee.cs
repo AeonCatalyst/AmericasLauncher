@@ -31,7 +31,7 @@ public partial class MainWindow
     private void RefreshModmeeState()
     {
         if (ModmeeRunnersText == null) return;
-        var installed = MenyooWhere((_, dir) => IsModmeeInstalledIn(dir)).Select(x => x.Runner.Name).ToList();
+        var installed = MenyooWhere((_, dir) => IsModmeeInstalledIn(dir)).Select(x => x.Target.Runner.Title).ToList();
         ModmeeRunnersText.Text = installed.Count == 0
             ? "Not installed for any runner."
             : "Installed for: " + string.Join(", ", installed);
@@ -46,7 +46,7 @@ public partial class MainWindow
         ModmeeInstallMenu.IsOpen = !ModmeeInstallMenu.IsOpen;
     }
 
-    private (MenyooRunner Runner, string Dir)? ModmeeAskRunner(string title, Func<MenyooRunner, string, bool> usable, string noneText)
+    private (MenyooTarget Target, string Dir)? ModmeeAskRunner(string title, Func<MenyooTarget, string, bool> usable, string noneText)
     {
         var rows = MenyooWhere(usable);
         if (rows.Count == 0)
@@ -57,7 +57,7 @@ public partial class MainWindow
 
         var radios = rows.Select((row, i) => new RadioButton
         {
-            Content = $"{row.Runner.Name}   ({row.Dir})",
+            Content = $"{row.Target.Runner.Title}   ({row.Dir})",
             GroupName = "ModmeeRunner",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
@@ -68,7 +68,7 @@ public partial class MainWindow
         var ok = new Button { Content = "Continue", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
         var win = NewDialog(title, 640, 220 + rows.Count * 40);
-        (MenyooRunner, string)? chosen = null;
+        (MenyooTarget, string)? chosen = null;
         ok.Click += (_, _) =>
         {
             var idx = radios.FindIndex(r => r.IsChecked == true);
@@ -287,7 +287,7 @@ public partial class MainWindow
             if (File.Exists(asi)) File.Delete(asi);
             var core = Path.Combine(plugins, "modmee_core");
             if (Directory.Exists(core)) Directory.Delete(core, recursive: true);
-            ModmeeStatusText.Text = $"Removed from {picked.Runner.Name}.";
+            ModmeeStatusText.Text = $"Removed from {picked.Target.Runner.Title}.";
         }
         catch (Exception ex)
         {

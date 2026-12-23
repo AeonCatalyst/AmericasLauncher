@@ -12,7 +12,8 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Vodka (github.com/skuza-oss/vodka): built from source, then run as vodka.exe with the launcher.
+/// Vodka uses a stable Windows release. Vodka-RDNA and Kovak use the source channel
+/// controls below. Older Vodka builds can still launch until the user installs a release.
 /// Its runtime files (D3D12, DLSS, Streamline, MFG, ...) are downloaded next to vodka.exe with the
 /// repository's own scripts/get-runtimes.ps1, which checks every file's SHA-256 before it is kept.
 /// </summary>
@@ -58,107 +59,60 @@ public partial class MainWindow
             runner, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     });
 
-    /// <summary>Vodka and Vodka-RDNA: the same launcher code, one card each (Larp Based, under Vodka).</summary>
-    private static bool IsVodka(RunnerProfile? profile) => profile?.Id is "vodka" or "vodka-rdna" or "kovak";
+    private static bool IsKovak(RunnerProfile? profile) => profile?.Definition.Id == RunnerIds.Kovak;
 
-    /// <summary>Project-Kovak: the same panel as Vodka, with its own KOVAK_* options and settings file.</summary>
-    private static bool IsKovak(RunnerProfile? profile) => profile?.Id == "kovak";
+    private static string EnvPrefix(RunnerProfile? profile) => profile?.Definition.EnvironmentPrefix ?? "LARP_";
 
-    /// <summary>The environment prefix of a Vodka family runner's options: LARP_ for Vodka, KOVAK_ for Project-Kovak.</summary>
-    private static string EnvPrefix(RunnerProfile? profile) => IsKovak(profile) ? "KOVAK_" : "LARP_";
-
-    /// <summary>Only the original Vodka: the runtime, mods and settings lookups that belong to Vodka's own source.</summary>
-    private static bool IsVodkaOnly(RunnerProfile? profile) => profile?.Id == "vodka";
-
-    /// <summary>The config key Vodka and Vodka-RDNA keep their console and resolution under.</summary>
-    private static string VodkaKey(RunnerProfile? profile) => IsKovak(profile) ? "kovak" : profile?.Id == "vodka-rdna" ? "vodka-rdna" : profile?.Id == "victory-bogdy" ? "victory-bogdy" : "vodka";
-
-    /// <summary>
-    /// The Install / Update source, Build and Runtime buttons. Vodka gets its own labels; other runners keep
-    /// the normal buttons (Update Source and Build only with "Review Before Build").
-    /// </summary>
-    private void ApplyActionButtons(RunnerProfile? profile)
+    private void ApplyConsolePicker(RunnerProfile? profile)
     {
-        DarnerActionDock.Visibility = profile != null && IsDarnerProfile(profile) ? Visibility.Visible : Visibility.Collapsed;   // Darner's own actions only
-        BogdyGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
-        VodkaGameSettingsButton.Visibility = IsBogdy(profile) ? Visibility.Collapsed : Visibility.Visible;   // VIctory - Bogdy has its own, on its action dock
-        VodkaConsolePanel.Visibility = IsVodka(profile) || IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
-        // The three-way switch is VODKA's own (runner "vodka" only); the two-way one stays for the other VODKA-family runners.
-        VodkaConsoleSwitch.Visibility = IsVodkaPlain(profile) ? Visibility.Collapsed : Visibility.Visible;
-        VodkaConsoleSwitch3.Visibility = IsVodkaPlain(profile) ? Visibility.Visible : Visibility.Collapsed;
-        UpdateRuntimeButtonColor(profile);
-        if (IsBogdy(profile)) { ApplyBogdyButtons(profile!); return; }
-        if (IsVodka(profile))
+        if (profile == null || !profile.Supports(RunnerCapability.ConsolePicker))
         {
-            if (IsVodkaPlain(profile)) ApplyVodkaConsole3(SavedVodkaConsole(profile!));
-            else ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
-            RuntimeButton.Visibility = Visibility.Visible;
-            VodkaNoteBorder.Visibility = Visibility.Collapsed;
-            VodkaFirstLaunchCard.Visibility = FirstLaunchNoticeShown(profile!.Id) ? Visibility.Visible : Visibility.Collapsed;
-            ApplyVodkaSourceButtons(profile!);
+            VodkaConsolePanel.Visibility = Visibility.Collapsed;
             return;
         }
-
-        if (RunnerService.IsChannelRunner(profile))
-        {
-            if (IsBogdy(profile)) ApplyVodkaConsoleThumb(ConsoleModeFor(profile!) != "x");
-            RuntimeButton.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
-            VodkaNoteBorder.Visibility = Visibility.Collapsed;
-            VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
-            ApplyVodkaSourceButtons(profile!);
-            return;
-        }
-
-        var review = _config.ReviewBeforeBuild;
-        RuntimeButton.Visibility = Visibility.Collapsed;
-        VodkaNoteBorder.Visibility = Visibility.Collapsed;
-        VodkaFirstLaunchCard.Visibility = Visibility.Collapsed;
-        UpdateSourceButton.Visibility = review ? Visibility.Visible : Visibility.Collapsed;
-        UpdateSourceButton.Content = "↻  Update Source";
-        UpdateSourceButton.ToolTip = "Download or update the runner's source with git. Nothing is built or run.";
-        InstallButton.Content = review ? "⚙  Build" : "Install / Update";
-        InstallButton.ClearValue(OpacityProperty);   // Vodka greys it out when there is nothing to build
-        InstallButton.ClearValue(Control.BackgroundProperty);   // ... and makes it blue with the yellow dot while a build is pending
-        InstallButton.ClearValue(Control.ForegroundProperty);
-        VodkaBuildDot.Visibility = Visibility.Collapsed;
-        InstallButton.ToolTip = review ? "Build the source that is already downloaded. The source is not updated." : null;
+        VodkaConsolePanel.Visibility = Visibility.Visible;
+        var supportsProPreset = profile.Supports(RunnerCapability.ProPreset);
+        VodkaConsoleSwitch.Visibility = supportsProPreset ? Visibility.Collapsed : Visibility.Visible;
+        VodkaConsoleSwitch3.Visibility = supportsProPreset ? Visibility.Visible : Visibility.Collapsed;
+        if (supportsProPreset) ApplyVodkaConsole3(SavedVodkaConsole(profile));
+        else ApplyVodkaConsoleThumb(ConsoleModeFor(profile) != "x");
     }
 
     /// <summary>
-    /// Vodka: "Install" (no source yet) or "Update" opens the Stable / Experimental menu. Build is grey when there is
-    /// nothing new to build, and green with a yellow dot once a source is downloaded or updated and not built yet.
+    /// Vodka-RDNA and Project-Kovak offer Install Stable and Select Version. With Review
+    /// Before Build enabled, the source menu and Build are separate. Highlight Build until
+    /// the selected commit has produced an executable.
     /// </summary>
-    private void ApplyVodkaSourceButtons(RunnerProfile profile)
+    private void ApplyChannelSourceButtons(RunnerProfile profile)
     {
-        if (IsVodkaPlain(profile)) { ApplyVodkaReleaseButtons(profile); return; }
         var dir = RunnerService.SourceDir(profile);
-        var has = RunnerService.HasSource(profile);
+        var hasSource = RunnerService.HasSource(profile);
         var state = VodkaSource.ReadState(dir);
-        // Also pending when the source is there but the exe is not (failed or deleted build): Install_Click builds then too.
-        var pending = VodkaBuildPending(profile) || (has && !_runners.IsInstalled(profile));
+        // A deleted executable needs rebuilding even when the commit has stayed the same.
+        var buildPending = HasUnbuiltChannelChanges(profile) || (hasSource && !_runners.IsInstalled(profile));
 
         UpdateSourceButton.Visibility = Visibility.Visible;
-        UpdateSourceButton.Content = has ? "Update Source ▾" : "Install Source ▾";
-        UpdateSourceButton.ToolTip = has
+        UpdateSourceButton.Content = hasSource ? "Update Source ▾" : "Install Source ▾";
+        UpdateSourceButton.ToolTip = hasSource
             ? (state.Channel == VodkaSource.Experimental
                 ? "Installed: Experimental (latest commit). Update to the latest Stable or Experimental."
                 : $"Installed: Stable {state.Tag}. Update to the latest Stable or Experimental.")
             : "Download the source: Stable (latest release) or Experimental (latest commit). Nothing is built.";
-        VodkaSourceStableButton.Content = has ? "Update Stable" : "Install Stable";
+        VodkaSourceStableButton.Content = hasSource ? "Update Stable" : "Install Stable";
         VodkaSourceVersionButton.Content = "Select Version";
 
         // A string, so the dock button shows its icon (Tag) and the word "Build"; a panel as Content would show only the icon.
         InstallButton.Content = "⚙  Build";
         InstallButton.Tag = "\uE90F";   // the wrench: a page runner selected before leaves its download icon here
-        VodkaBuildDot.Visibility = pending ? Visibility.Visible : Visibility.Collapsed;
-        InstallButton.ToolTip = !has ? "Install the source first."
-            : pending ? (IsVodka(profile) ? "New source is downloaded. Build it to get vodka.exe." : "New source is downloaded. Click Build.")
+        VodkaBuildDot.Visibility = buildPending ? Visibility.Visible : Visibility.Collapsed;
+        InstallButton.ToolTip = !hasSource ? "Install the source first."
+            : buildPending ? "New source is downloaded. Build it to get vodka.exe."
             : "Already built. Update the source to build a newer version.";
-        InstallButton.Opacity = pending ? 1 : 0.6;
+        InstallButton.Opacity = buildPending ? 1 : 0.6;
         if (!_config.ReviewBeforeBuild)
         {
-            // Review Before Build off: like every other runner, one Install / Update. Its menu downloads the chosen
-            // release or commit, and the build follows at once (RunVodkaSourceAsync).
+            // Without a review pause, Install / Update opens the source menu and
+            // RunVodkaSourceAsync queues the build after the download succeeds.
             UpdateSourceButton.Visibility = Visibility.Collapsed;
             VodkaSourceMenu.PlacementTarget = InstallButton;
             InstallButton.Content = "Install / Update";
@@ -171,7 +125,7 @@ public partial class MainWindow
             VodkaSourceMenu.PlacementTarget = UpdateSourceButton;
         }
         // Build is blue with the yellow dot once a new source is downloaded; otherwise the normal dock colour.
-        if (pending)
+        if (buildPending)
         {
             InstallButton.SetResourceReference(Control.BackgroundProperty, "Accent.Blue");
             InstallButton.SetResourceReference(Control.ForegroundProperty, "Text.OnAccent");
@@ -183,39 +137,31 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>
-    /// Vodka (runner "vodka") runs the published release, not a build: one Install / Update button downloads the
-    /// newest stable Windows zip into %LOCALAPPDATA%\vodka. Source and Build are not used for it.
-    /// </summary>
     private void ApplyVodkaReleaseButtons(RunnerProfile profile)
     {
-        UpdateSourceButton.Visibility = Visibility.Collapsed;
-        VodkaBuildDot.Visibility = Visibility.Collapsed;
+        LostSavesButton.Visibility = Visibility.Visible;
+        VodkaSourceStableButton.Content = "Install Stable";
         InstallButton.Content = RunnerService.UsesRelease(profile) ? "Update" : "Install";
-        InstallButton.Tag = "\uE896";   // the download icon
         InstallButton.ToolTip = $"Download the newest stable Vodka release (its Windows zip) into {RunnerService.VodkaReleaseDir}. Nothing is built.";
-        InstallButton.Opacity = 1;
-        InstallButton.ClearValue(Control.BackgroundProperty);
-        InstallButton.ClearValue(Control.ForegroundProperty);
     }
 
     private void LostSaves_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { Id: "vodka" } || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile is not { Definition.Id: RunnerIds.Vodka } profile || RunnerOperationInProgress) return;
         var destination = RunnerService.VodkaReleaseDir;
         try
         {
             using var lease = _sharedSaves.BeginPrivateMutation();
             VodkaReleaseSwap.Recover(destination, lease);
             if (!string.IsNullOrWhiteSpace(RunnerService.VodkaRoot) ||
-                VodkaOption(Selected!, "LARP_DATA_DIR") != null)
+                VodkaOption(profile, "LARP_DATA_DIR") != null)
                 throw new IOException("Use Vodka's default data location before recovering legacy saves.");
             var moved = VodkaFolderMigration.MovePlayerData(RunnerService.LegacyVodkaRoot, destination, lease, savesOnly: true);
             LocBox.Show(this, moved == 0 ? "No saves were found in the old larp folder."
                 : "Your saves were recovered.\n\nThey are now in " + Path.Combine(destination, "data") + ".",
                 "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
         {
             LocBox.Show(this, "Your saves could not be moved: " + ex.Message,
                 "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -223,8 +169,8 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Moves %LOCALAPPDATA%\larp (saves, cache, mods) into %LOCALAPPDATA%\vodka. Runs when the saved Vodka folder is
-    /// empty or is the old folder itself; a folder the player chose is left alone. Every case is logged.
+    /// On the first release install, move cache and data from %LOCALAPPDATA%\larp into the
+    /// release folder. Leave mods, settings and any user-selected data folder in place.
     /// </summary>
     private void MigrateLegacyVodkaFolder(Action<string> log, SharedSaves.PrivateMutation lease)
     {
@@ -247,36 +193,62 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Vodka: downloads the newest stable release's Windows zip and unpacks it into %LOCALAPPDATA%\vodka.</summary>
-    private async Task InstallVodkaReleaseAsync(RunnerProfile profile, GitHubReleases.Release? chosen = null)
+    /// <summary>
+    /// Install the chosen Windows ZIP or the latest stable release. The card
+    /// and setup wizard handle migration and first-install dialogs. A shortcut with
+    /// --update can only update an existing release and skips an identical tag.
+    /// </summary>
+    private async Task<bool> InstallVodkaReleaseAsync(RunnerProfile profile, GitHubReleases.Release? chosen = null, bool updateBeforePlay = false)
     {
-        if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
+        if (RunnerOperationInProgress || RunnerService.LinkedExe(profile) != null) return false;
         var log = _runnerLogs.WriterFor(profile.Id);
+        // Old shortcuts can still start a local build. Switching it to a release moves
+        // user data and opens setup dialogs, so leave that decision on the runner card.
+        var installedRelease = RunnerService.GetActiveRelease(profile);
+        if (updateBeforePlay && installedRelease == null)
+        {
+            log("--update: Skipped. Install the first Vodka release from its card.");
+            return true;
+        }
+
+        if (updateBeforePlay && installedRelease?.Prerelease == true)
+        {
+            log("--update: Skipped. A pre-release is installed.");
+            return true;
+        }
+
         var release = chosen;
         if (release == null)
         {
-            IReadOnlyList<GitHubReleases.Release> list;
+            IReadOnlyList<GitHubReleases.Release> releases;
             try
             {
-                list = await GitHubReleases.ListAsync(profile.GitUrl);
+                releases = await GitHubReleases.ListAsync(profile);
             }
             catch (Exception ex)
             {
                 log("[!!] Could not read the releases from GitHub: " + ex.Message);
-                return;
+                return false;
             }
-            release = list.FirstOrDefault(r => !r.Prerelease && r.Usable != null);
+            release = RunnerService.FindLatestStableVodkaRelease(releases);
         }
         if (release == null)
         {
             log("[!!] No stable Vodka release with a Windows zip was found.");
-            return;
+            return false;
         }
-        var firstInstall = !_runners.IsInstalled(profile);
+        if (updateBeforePlay && string.Equals(installedRelease?.Tag, release.Tag, StringComparison.OrdinalIgnoreCase))
+        {
+            log("--update: Up to date.");
+            return true;
+        }
+        if (RunnerOperationInProgress) return false;
+        var isFirstInstall = !_runners.IsInstalled(profile);
         try
         {
             using var lease = _sharedSaves.BeginPrivateMutation();
-            if (!await InstallCustomReleaseAsync(profile, release, lease)) return;
+            if (!await InstallGitHubReleaseAsync(profile, release, lease)) return false;
+            if (updateBeforePlay) return true;
             if (!_config.VodkaLegacyFolderMoved)
             {
                 var priorRoot = RunnerService.VodkaRoot;
@@ -291,11 +263,11 @@ public partial class MainWindow
                 }
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
         {
             log("[!!] Vodka data migration failed: " + ex.Message);
             LocBox.Show(ex.Message, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            return false;
         }
 
         // Once: the notice that the build-based mods were removed.
@@ -304,7 +276,7 @@ public partial class MainWindow
             _config.VodkaReleaseNoticeShown = true;
             _configService.Save(_config);
             LocBox.Show("Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page.",
-                "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+                BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         // Once: the first install shows the runtime window, since the DLSS, FSR and other runtimes are not in the release.
@@ -315,35 +287,38 @@ public partial class MainWindow
             ShowVodkaRuntimeDialog(profile);
         }
 
-        // A first download opens Use Pre-Settings by itself, as a first build always did.
-        if (firstInstall && RunnerService.UsesRelease(profile) && profile.Id == "vodka")
-            _ = Dispatcher.BeginInvoke(new Action(() => ShowVodkaPreSettings(profile)),
-                System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        if (isFirstInstall) OfferFirstInstallPresets(profile);
+        return true;
     }
 
-    /// <summary>True when the downloaded Vodka source has not been built yet.</summary>
-    private static bool VodkaBuildPending(RunnerProfile profile)
+    /// <summary>Compare the downloaded channel commit with the last successful build recorded on disk.</summary>
+    private static bool HasUnbuiltChannelChanges(RunnerProfile profile)
     {
         if (!RunnerService.HasSource(profile)) return false;
         var state = VodkaSource.ReadState(RunnerService.SourceDir(profile));
         return state.Head != "" && state.Head != state.Built;
     }
 
-    /// <summary>Vodka's Stable / Experimental menu buttons: download or update the source, nothing is built.</summary>
+    /// <summary>Install Stable downloads a ZIP for Vodka or checks out the latest stable source tag for a channel build.</summary>
     private async void VodkaSource_Click(object sender, RoutedEventArgs e)
     {
         VodkaSourceMenu.IsOpen = false;
-        if (Selected is not { } profile) return;
-        if (IsVodkaPlain(profile)) { await InstallVodkaReleaseAsync(profile); return; }   // the newest stable release
-        await RunVodkaSourceAsync(profile, VodkaSource.Stable, null);
+        if (SelectedProfile is not { } profile) return;
+        if (profile.Definition.Id == RunnerIds.Vodka) await InstallVodkaReleaseAsync(profile);
+        else if (profile.UsesSourceChannels) await RunVodkaSourceAsync(profile, VodkaSource.Stable, null);
     }
 
-    /// <summary>Select Version: lists the GitHub releases (pre-releases included) and downloads the one picked.</summary>
+    /// <summary>Select Version installs a chosen release for Vodka or pins a source tag for a channel build.</summary>
     private async void VodkaSourceVersion_Click(object sender, RoutedEventArgs e)
     {
         VodkaSourceMenu.IsOpen = false;
-        if (Selected is not { } profile) return;
-        if (IsVodkaPlain(profile)) { await PickVodkaReleaseAsync(profile); return; }
+        if (SelectedProfile is not { } profile) return;
+        if (profile.Definition.Id == RunnerIds.Vodka)
+        {
+            await PickVodkaReleaseAsync(profile);
+            return;
+        }
+        if (!profile.UsesSourceChannels) return;
         var log = _runnerLogs.WriterFor(profile.Id);
         IReadOnlyList<VodkaSource.ReleaseTag> tags;
         try
@@ -355,7 +330,7 @@ public partial class MainWindow
             log("[!!] Could not read the releases from GitHub: " + ex.Message);
             return;
         }
-        if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile != profile || RunnerOperationInProgress) return;
         if (tags.Count == 0)
         {
             log("[!!] No release has been published yet.");
@@ -370,32 +345,35 @@ public partial class MainWindow
     private async Task CheckVodkaReleaseAsync(RunnerProfile profile)
     {
         var log = _runnerLogs.WriterFor(profile.Id);
-        if (RunnerService.ReadRelease(profile) is not { } installed)
+        if (RunnerService.GetActiveRelease(profile) is not { } installed)
         {
             log("Install Vodka first, then check for updates.");
             return;
         }
         SetStatus("Checking for updates...", "Text.StatusIdle");
+        var ticket = ++_refreshCounter;
         var status = await _runners.CheckForUpdateAsync(profile);
+        if (RunnerService.GetActiveRelease(profile) != installed) return;
+        var showing = ticket == _refreshCounter && SelectedProfile == profile && !RunnerOperationInProgress;
         SyncCardInstallState(profile, installed: true,
             updateAvailable: status == UpdateStatus.UpdateAvailable,
             checkedUpstream: status != UpdateStatus.Unknown);
         switch (status)
         {
             case UpdateStatus.UpToDate:
-                SetStatus("Up to date", "Status.SuccessVivid");
+                if (showing) SetStatus("Up to date", "Status.SuccessVivid");
                 log($"Up to date: {installed.Tag} is the newest stable release.");
                 break;
             case UpdateStatus.UpdateAvailable:
-                SetStatus("New release available", "Status.WarningVivid");
+                if (showing) SetStatus("New release available", "Status.WarningVivid");
                 log("A newer stable release is available. Use Install / Update to get it.");
                 break;
             case UpdateStatus.NotChecked:
-                SetStatus("Pre-release installed", "Text.StatusIdle");
+                if (showing) SetStatus("Pre-release installed", "Text.StatusIdle");
                 log("A pre-release is installed, so it is not compared with the stable releases.");
                 break;
             default:
-                SetStatus("Could not check for updates", "Text.StatusIdle");
+                if (showing) SetStatus("Could not check for updates", "Text.StatusIdle");
                 log("Could not check for updates.");
                 break;
         }
@@ -408,18 +386,18 @@ public partial class MainWindow
         IReadOnlyList<GitHubReleases.Release> releases;
         try
         {
-            releases = await GitHubReleases.ListAsync(profile.GitUrl);
+            releases = await GitHubReleases.ListAsync(profile);
         }
         catch (Exception ex)
         {
             log("[!!] Could not read the releases from GitHub: " + ex.Message);
             return;
         }
-        if (Selected != profile || Progress.IsIndeterminate || _launchCts != null) return;
-        var usable = releases.Where(r => r.Usable != null).ToList();
+        if (SelectedProfile != profile || RunnerOperationInProgress) return;
+        var usable = releases.Where(r => r.Usable?.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) == true).ToList();
         if (usable.Count == 0)
         {
-            LocBox.Show("No releases with a Windows zip were found.", "Vodka", MessageBoxButton.OK, MessageBoxImage.Information);
+            LocBox.Show("No releases with a Windows zip were found.", BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -503,24 +481,16 @@ public partial class MainWindow
         return win.ShowDialog() == true ? result : null;
     }
 
-    private bool _vodkaBuildingAfterDownload;
-
-    /// <summary>
-    /// Review Before Build off: builds the source that was just downloaded. It runs after the download's busy state is
-    /// cleared, through the normal Install / Update build path.
-    /// </summary>
-    private void BuildAfterDownloadLater(RunnerProfile profile) =>
-        Dispatcher.BeginInvoke(new Action(() =>
-        {
-            if (Selected != profile) return;
-            _vodkaBuildingAfterDownload = true;
-            try { Install_Click(this, new RoutedEventArgs()); }
-            finally { _vodkaBuildingAfterDownload = false; }
-        }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    // With Review Before Build off, queue the build so the download's finally block
+    // can clear the busy flag first. BuildFromCardAsync rechecks the selection in case
+    // the player switched cards while WPF was processing the queue.
+    private void QueueBuildAfterDownload(RunnerProfile profile) =>
+        Dispatcher.BeginInvoke(new Action(() => _ = BuildFromCardAsync(profile)),
+            System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
     private async Task RunVodkaSourceAsync(RunnerProfile profile, string channel, string? version)
     {
-        if (Selected != profile || !RunnerService.IsChannelRunner(profile) || Progress.IsIndeterminate || _launchCts != null) return;
+        if (SelectedProfile != profile || !profile.UsesSourceChannels || RunnerOperationInProgress) return;
         var log = _runnerLogs.WriterFor(profile.Id);
         var state = VodkaSource.ReadState(RunnerService.SourceDir(profile));
         if (channel == VodkaSource.Version && RunnerService.HasSource(profile)
@@ -535,13 +505,12 @@ public partial class MainWindow
         try
         {
             var ok = await _runners.UpdateVodkaSourceAsync(profile, channel, log, version: version);
-            _config.SelectedRunnerId = profile.Id;
             _configService.Save(_config);
             if (!ok) log("Source update did not finish. Check the messages above.");
 
             await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
-            if (ok && !_config.ReviewBeforeBuild) BuildAfterDownloadLater(profile);
+            if (ok && !_config.ReviewBeforeBuild) QueueBuildAfterDownload(profile);
         }
         catch (Exception ex)
         {
@@ -550,14 +519,14 @@ public partial class MainWindow
         finally
         {
             SetBusy(false);
-            UpdateRunnerLegendAndButtons(Selected);
-            UpdateCnfCards();
+            UpdateRunnerLegendAndButtons(SelectedProfile);
+            RefreshRunnerCards();
         }
     }
 
     /// <summary>The selected output size or mode. "default" leaves the game's own saved size.</summary>
     private string ResolutionFor(RunnerProfile profile) =>
-        IsVodka(profile) ? _config.Resolution.GetValueOrDefault(VodkaKey(profile), "default") : "default";
+        profile.Supports(RunnerCapability.VodkaSettings) ? _config.Resolution.GetValueOrDefault(profile.Definition.Id, "default") : "default";
 
     /// <summary>Slides the Series S / Series X thumb to the console Vodka starts with (same travel as the MiniXS switch).</summary>
     private void ApplyVodkaConsoleThumb(bool seriesS)
@@ -573,13 +542,10 @@ public partial class MainWindow
         VodkaConsoleThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, anim);
     }
 
-    /// <summary>VODKA itself (runner "vodka"), the only runner with the three-way Series S / Series X / PS5 Pro switch.</summary>
-    private static bool IsVodkaPlain(RunnerProfile? profile) => profile?.Id == "vodka";
-
     /// <summary>The saved choice for VODKA: "s", "x" or "pro" (Series S is the default).</summary>
     private string SavedVodkaConsole(RunnerProfile profile)
     {
-        var mode = _config.ConsoleMode.GetValueOrDefault(VodkaKey(profile));
+        var mode = _config.ConsoleMode.GetValueOrDefault(profile.Definition.Id);
         return mode is ("x" or "pro") ? mode : "s";
     }
 
@@ -679,10 +645,10 @@ public partial class MainWindow
     /// <summary>Series S / Series X / PS5 Pro for VODKA. PS5 Pro is saved as "pro" and starts with --console series-x.</summary>
     private void VodkaConsole3_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
+        if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.ProPreset)) return;
         var mode = (sender as FrameworkElement)?.Tag as string ?? "s";
         var previous = SavedVodkaConsole(profile);
-        _config.ConsoleMode[VodkaKey(profile)] = mode;
+        _config.ConsoleMode[profile.Definition.Id] = mode;
         _configService.Save(_config);
         ApplyVodkaConsole3(mode);
         if (previous == "pro" && mode != "pro")
@@ -699,9 +665,9 @@ public partial class MainWindow
     /// <summary>Remembers the console Vodka starts with. Series S is the default.</summary>
     private void VodkaConsole_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } profile) return;
+        if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.ConsolePicker)) return;
         var mode = ReferenceEquals(sender, VodkaSeriesXButton) ? "x" : "s";
-        _config.ConsoleMode[VodkaKey(profile)] = mode;
+        _config.ConsoleMode[profile.Definition.Id] = mode;
         _configService.Save(_config);
         ApplyVodkaConsoleThumb(mode == "s");
         if (IsBogdy(profile)) BogdyPackage.SaveConsole(BogdyPackage.PictureMode(mode == "s"));
@@ -711,7 +677,7 @@ public partial class MainWindow
     /// <summary>Gold while no runtime file is downloaded yet, the normal grey once at least one is.</summary>
     private void UpdateRuntimeButtonColor(RunnerProfile? profile)
     {
-        var dir = profile != null && (IsVodka(profile) || IsBogdy(profile)) ? VodkaOutputDir(profile) : null;
+        var dir = profile?.Supports(RunnerCapability.DirectRuntime) == true ? VodkaOutputDir(profile) : null;
         var anyInstalled = dir != null && VodkaRuntimes.Any(r => RuntimeInstalled(dir, r));
         if (anyInstalled)
         {
@@ -727,15 +693,15 @@ public partial class MainWindow
 
     private void Runtime_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is { } mini && IsMiniXs(mini)) { ShowMiniXsRuntimeDialog(); return; }
-        if (Selected is not { } profile || (!IsVodka(profile) && !IsBogdy(profile))) return;
+        if (SelectedProfile is { } mini && IsMiniXs(mini)) { ShowMiniXsRuntimeDialog(); return; }
+        if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.DirectRuntime)) return;
         ShowVodkaRuntimeDialog(profile);
     }
 
     /// <summary>
-    /// The folder where the runtime files go: the folder of vodka.exe, which is target\release. It is used even
-    /// before the build succeeds (cargo creates it), so a failed build does not block the Runtime downloads.
-    /// Null only when the source is not downloaded.
+    /// Runtime files go beside the executable that Play uses. If a build failed, look
+    /// for an older Bogdy build or use Cargo's target\release folder so the player
+    /// can still download runtimes. Return null if there is no executable or checkout.
     /// </summary>
     private static string? VodkaOutputDir(RunnerProfile profile)
     {
@@ -768,12 +734,14 @@ public partial class MainWindow
     // Only offer the built-in output, never an executable from a custom runner or a redirected marker.
     private static string? VodkaProfileExe(RunnerProfile profile)
     {
-        if (!IsVodka(profile) || profile.IsCustom) return null;
+        if (!profile.Supports(RunnerCapability.NvidiaProfile) || profile.IsCustom) return null;
         // Vodka's vodka.exe and Project-Kovak's kovak.exe both take "nvprofile" (Kovak's own setup check runs it too).
         var exe = RunnerService.ExePath(profile);
-        return File.Exists(exe) && Path.IsPathFullyQualified(exe)
-            && (exe.StartsWith(RunnerService.SourceDir(profile), StringComparison.OrdinalIgnoreCase)
-                || profile.Id == "vodka" && exe.StartsWith(RunnerService.VodkaReleaseDir, StringComparison.OrdinalIgnoreCase)) ? exe : null;
+        if (!File.Exists(exe) || !Path.IsPathFullyQualified(exe)) return null;
+        if (exe.StartsWith(RunnerService.SourceDir(profile), StringComparison.OrdinalIgnoreCase)) return exe;
+        if (profile.Definition.Id == RunnerIds.Vodka &&
+            exe.StartsWith(RunnerService.VodkaReleaseDir, StringComparison.OrdinalIgnoreCase)) return exe;
+        return null;
     }
 
     private bool ConfirmVodkaProfile(Window owner, string exe, bool asAdmin, string name)
@@ -807,19 +775,19 @@ public partial class MainWindow
     private async Task<string> ApplyVodkaProfileAsync(Window owner, RunnerProfile profile)
     {
         var exe = VodkaProfileExe(profile);
-        if (exe == null || _launchCts != null || Progress.IsIndeterminate) return "Finish building Vodka and close the game first.";
-        if (!ConfirmVodkaProfile(owner, exe, false, profile.Name)) return "Cancelled.";
+        if (exe == null || RunnerOperationInProgress) return "Finish building Vodka and close the game first.";
+        if (!ConfirmVodkaProfile(owner, exe, false, profile.DisplayName)) return "Cancelled.";
         var dir = Path.GetDirectoryName(exe)!;
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var code = await ProcessRunner.RunAsync(exe, "nvprofile", dir, _runnerLogs.WriterFor(profile.Id), timeout.Token);
-        if (code == 2 && ConfirmVodkaProfile(owner, exe, true, profile.Name) && VodkaProfileExe(profile) == exe)
+        if (code == 2 && ConfirmVodkaProfile(owner, exe, true, profile.DisplayName) && VodkaProfileExe(profile) == exe)
         {
             var start = new ProcessStartInfo(exe, "nvprofile") { WorkingDirectory = dir, UseShellExecute = true, Verb = "runas" };
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start Vodka.");
             await process.WaitForExitAsync();
             code = process.ExitCode;
         }
-        return VodkaProfileResult(code, profile.Name);
+        return VodkaProfileResult(code, profile.DisplayName);
     }
 
     /// <summary>Ultimate Edition Upgrade and Vice City Pack store ids, read by the game's xstore module from LARP_OWNED (KOVAK_OWNED for Project-Kovak).</summary>
@@ -837,17 +805,17 @@ public partial class MainWindow
         _launchStore.Set(profile.Id, new RunnerLaunchOptions { Env = env, ExtraArgs = options?.ExtraArgs ?? "" });
         if (_launchStore.Save() is { } saveError)
         {
-            LocBox.Show("Not saved: " + saveError, "Vodka", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocBox.Show("Not saved: " + saveError, BuiltInRunners.Vodka.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        LocBox.Show("Ultimate Edition and Vice City Pack added in your game.", "Vodka",
+        LocBox.Show("Ultimate Edition and Vice City Pack added in your game.", BuiltInRunners.Vodka.Title,
             MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ShowVodkaRuntimeDialog(RunnerProfile profile)
     {
         var log = _runnerLogs.WriterFor(profile.Id);
-        var win = NewDialog("Runtime - " + profile.Name, 700, 600);
+        var win = NewDialog("Runtime - " + profile.DisplayName, 700, 600);
         var exeName = Path.GetFileName(RunnerService.ExePath(profile));
         var rows = new StackPanel();
         var status = Txt("", 12, "Text.BodyMuted");
@@ -857,7 +825,7 @@ public partial class MainWindow
         {
             Content = "NVIDIA profile…", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), Margin = new Thickness(8, 0, 0, 12),
-            ToolTip = $"After building {profile.Name}, apply its NVIDIA shader heap setting."
+            ToolTip = $"After building {profile.DisplayName}, apply its NVIDIA shader heap setting."
         };
 
         var ownedDurables = new Button
@@ -868,7 +836,7 @@ public partial class MainWindow
         };
         ownedDurables.Click += (_, _) => AddVodkaOwnedDurables(profile);
 
-        var isRdna = profile.Id == "vodka-rdna";
+        var isRdna = profile.Definition.Id == RunnerIds.VodkaRdna;
         var shaderReplace = new Button
         {
             Content = "Shader Replace", Style = (Style)FindResource("SecondaryButton"),
@@ -878,7 +846,7 @@ public partial class MainWindow
                 : "Installs the shader replacements the build made (target\\shader-replace) next to vodka.exe, each one checked against its hash."
         };
         // The release zip already ships shader-replace beside vodka.exe, so the button is not needed for Vodka.
-        shaderReplace.Visibility = IsVodkaPlain(profile) ? Visibility.Collapsed : Visibility.Visible;
+        shaderReplace.Visibility = profile.Supports(RunnerCapability.ShaderReplacement) ? Visibility.Visible : Visibility.Collapsed;
 
         var downloadAll = new Button
         {
@@ -919,7 +887,7 @@ public partial class MainWindow
 
         void Refresh()
         {
-            driver.IsEnabled = !busy && _launchCts == null && !Progress.IsIndeterminate && VodkaProfileExe(profile) != null;
+            driver.IsEnabled = !busy && !RunnerOperationInProgress && VodkaProfileExe(profile) != null;
             close.IsEnabled = !applyingProfile;
             rows.Children.Clear();
             var dir = VodkaOutputDir(profile);
@@ -932,7 +900,7 @@ public partial class MainWindow
             shaderReplace.IsEnabled = !busy && _launchCts == null && (!isRdna || hasSource);
             if (!hasSource)
             {
-                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first." : $"{profile.Name}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
+                status.Text = IsBogdy(profile) ? "VIctory - Bogdy is not installed. Click Install / Update first." : $"{profile.DisplayName}'s source is not downloaded. Pick 'Install Stable' in the 'Install Source' menu first.";
                 status.Foreground = Themed("Status.Attention");
             }
             foreach (var runtime in VodkaRuntimes)
@@ -1005,7 +973,7 @@ public partial class MainWindow
         Refresh();
         win.Content = DialogLayout(new UIElement[]
         {
-            Txt($"Download the runtime files that {profile.Name} uses. \"Download all\" puts every file next to {exeName}. " +
+            Txt($"Download the runtime files that {profile.DisplayName} uses. \"Download all\" puts every file next to {exeName}. " +
                 "Each file is checked against its SHA-256 before it is kept.", 13, "Text.Heading"),
             new WrapPanel { Children = { downloadAll, driver, ownedDurables, shaderReplace } },
             new ScrollViewer { Content = rows, Height = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
@@ -1076,7 +1044,7 @@ public partial class MainWindow
             var nvidia = keys.Except(own).ToArray();
             var ok = own.Length == 0 || await RunBogdyRuntimeAsync(own, log);
             if (nvidia.Length == 0) return ok;
-            var vodka = _profiles.FirstOrDefault(p => p.Id == "vodka");
+            var vodka = _runnerRegistry.FindProfile(RunnerIds.Vodka);
             if (vodka == null || !File.Exists(Path.Combine(RunnerService.SourceDir(vodka), "scripts", "get-runtimes.ps1")))
             {
                 log("[!!] DLSS, Streamline and MFG require Vodka's scripts/get-runtimes.ps1. Download the Vodka source first.");
@@ -1103,7 +1071,7 @@ public partial class MainWindow
 
         var source = RunnerService.RunDir(profile);
         // The oldest RDNA release builds its own pack. A newer runtime script would install a different one.
-        if (profile.Id == "vodka-rdna" && keys is ["Shaders"])
+        if (profile.Definition.Id == RunnerIds.VodkaRdna && keys is ["Shaders"])
         {
             var output = destination ?? VodkaOutputDir(profile);
             if (output == null) return false;
@@ -1142,7 +1110,9 @@ public partial class MainWindow
             // has no download for it: Vodka's script puts it there.
             var known = keys.Except(unknown).ToArray();
             var ok = known.Length == 0 || await RunRuntimeScriptAsync(profile, script, folder, known, log, destination);
-            if (IsVodkaOnly(profile) || RuntimeVodkaProfile() is not { } vodka || (destination ?? VodkaOutputDir(profile)) is not { } target)
+            // Vodka is the last fallback. Retrying its own script here would recurse forever.
+            if (profile.Definition.Id == RunnerIds.Vodka || RuntimeVodkaProfile() is not { } vodka ||
+                (destination ?? VodkaOutputDir(profile)) is not { } target)
             {
                 log($"[!!] No download available for {string.Join(", ", unknown)}.");
                 return false;
