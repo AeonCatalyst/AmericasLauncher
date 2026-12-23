@@ -1192,6 +1192,10 @@
                                                 </Border>
                                             </StackPanel>
                                         </Grid>
+                                        <!-- Vodka only: shown after an SSL failure of a release download -->
+                                        <TextBlock x:Name="VodkaSslNote" Visibility="Collapsed" MaxWidth="470" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                                   Text="This may be caused by your Internet Service Provider (ISP) blocking GTAHub or similar sites. You can try downloading through a VPN. You do not need a VPN to play, only to download."
+                                                   FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Status.Warning}" TextWrapping="Wrap"/>
                                         <!-- Vodka only: two short notes -->
                                         <Border x:Name="VodkaNoteBorder" Visibility="Collapsed" MaxWidth="470" HorizontalAlignment="Left" Margin="0,14,0,0">
                                             <StackPanel>

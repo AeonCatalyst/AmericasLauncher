@@ -302,10 +302,21 @@ public sealed class RunnerService
     /// (its cache, data, logs ...) are kept. Afterwards Launch Game starts this release. Nothing is built.
     /// Returns true when the runner is ready to launch.
     /// </summary>
+    /// <summary>True when the last release install failed because the SSL/TLS connection could not be established.</summary>
+    internal bool LastInstallSslFailed { get; private set; }
+
+    private static bool IsSslFailure(Exception ex)
+    {
+        for (Exception? e = ex; e != null; e = e.InnerException)
+            if (e is System.Security.Authentication.AuthenticationException) return true;
+        return ex.Message.Contains("SSL", StringComparison.OrdinalIgnoreCase);
+    }
+
     internal async Task<bool> InstallReleaseAsync(RunnerProfile profile, GitHubReleases.Release release,
         System.Net.Http.HttpClient http, Action<string> log, CancellationToken ct = default,
         SharedSaves.PrivateMutation? vodkaLease = null)
     {
+        LastInstallSslFailed = false;
         if (RefuseLinked(profile, log)) return false;
         var repository = profile.GitUrl;
         if (release.Usable is not { } asset)
@@ -406,6 +417,7 @@ public sealed class RunnerService
         catch (Exception ex)
         {
             log("[!!] Release install failed: " + ex.Message);
+            LastInstallSslFailed = IsSslFailure(ex);
             return false;
         }
         finally

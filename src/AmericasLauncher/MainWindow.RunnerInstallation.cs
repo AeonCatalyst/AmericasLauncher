@@ -92,6 +92,7 @@ public partial class MainWindow
         RuntimeButton.Visibility = profile?.Supports(RunnerCapability.DirectRuntime) == true
             ? Visibility.Visible : Visibility.Collapsed;
         VodkaNoteBorder.Visibility = Visibility.Collapsed;
+        VodkaSslNote.Visibility = Visibility.Collapsed;
         VodkaFirstLaunchCard.Visibility = profile != null && profile.Supports(RunnerCapability.FirstLaunchNotice)
             && FirstLaunchNoticeShown(profile.Id) ? Visibility.Visible : Visibility.Collapsed;
 

@@ -182,6 +182,8 @@ public partial class MainWindow
             {
                 log("The release was not installed. Check the messages above.");
             }
+            VodkaSslNote.Visibility = !ok && profile.Id == "vodka" && _runners.LastInstallSslFailed
+                ? Visibility.Visible : Visibility.Collapsed;
             if (SelectedProfile == profile) await RefreshVersionAsync();
             await CheckAllRunnersHealthAsync();
             return ok;
