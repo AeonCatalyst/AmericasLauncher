@@ -1688,6 +1688,26 @@ Dark ||| Koyu
 Light ||| Açık
 System ||| Sistem
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Varsayılan olarak kapalı. Aynı oyunun runner'ları arasında tek bir kayıt klasörü paylaşmak için açın. Her runner kendi ayarlarını korur.
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| Henüz desteklenen bir runner kurulu değil (Vodka, Vodka-RDNA, Larpcity, Larp More Better veya VIctory - Bogdy).
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| {0} içinde kurulu: {1}. {2} sürümü çıktı: Kur'a basın.
+Installed in {0}: {1}. Up to date. ||| {0} içinde kurulu: {1}. Güncel.
+Installed in {0}: {1}. ||| {0} içinde kurulu: {1}.
+Installed in {0}. ||| {0} içinde kurulu.
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0}, sürümün SHA-256 listesiyle eşleşmiyor. İndirilen dosya kullanılmadı.
+Add Exit Game to which runner? ||| Exit Game hangi runner'a eklensin?
+Close the game first, then install Exit Game. ||| Önce oyunu kapatın, ardından Exit Game'u kurun.
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Bu Exit Game sürümünde SHA-256 listesi yok, bu yüzden indirme doğrulanamıyor. Yine de kurulsun mu?
+Close the game first, then remove Exit Game. ||| Önce oyunu kapatın, ardından Exit Game'u kaldırın.
+No Exit Game release with larp_exit_game.dll was found. ||| larp_exit_game.dll içeren bir Exit Game sürümü bulunamadı.
+Quit to desktop from the pause menu ||| Duraklatma menüsünden masaüstüne çık
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| Exit Game'i Duraklat > Oyun altında gösterir ve oyunu pencerenin kapatma düğmesi gibi kapatmasını sağlar; böylece Alt+F4 olmadan kumandayla masaüstüne çıkarsınız.
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| Runner'ın başlatma seçeneklerinde LARP_EXIT_GAME=0, menüyü oyuna bırakır. Geofferey/larp-exit-game içindeki incelenmiş kaynaktan derlendi; SavageCore tarafından Vodka PR #2857'den mod olarak paketlendi.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Uyumlu: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Oyunun kendi kodunu bellekte değiştirir, bu yüzden runner fark etmez. Kur, hangisinin alacağını sorar ve larp_exit_game.dll dosyasını onun mods klasörüne kopyalar. Yalnızca oyun sürümü 1.0.2.1: başka herhangi bir sürümde mod hiçbir şeyi değiştirmez.
+Remove Exit Game ||| Exit Game'i kaldır
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| Exit Game {0}, {1} içine kuruldu. Bir sonraki başlatmada Duraklat > Oyun altında görünür.
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| Exit Game kaldırılsın mı? DLL'i, ona sahip her runner'dan silinir.
+Any runner ||| Her runner
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| Kısayol
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Oyunu bu runner ile başlatan bir Masaüstü veya Başlat menüsü kısayolu oluştur.

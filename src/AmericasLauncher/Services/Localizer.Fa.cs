@@ -1957,6 +1957,26 @@ Dark ||| تیره
 Light ||| روشن (حالت روز)
 System ||| هماهنگ با سیستم
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| به‌طور پیش‌فرض خاموش است. روشنش کنید تا یک پوشهٔ ذخیره بین runnerهای همان بازی مشترک شود. هر runner تنظیمات خودش را نگه می‌دارد.
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| هنوز هیچ اجراکننده پشتیبانی‌شده‌ای نصب نیست (Vodka، Vodka-RDNA، Larpcity، Larp More Better یا VIctory - Bogdy).
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| نصب‌شده در {0}: {1}. نسخه {2} منتشر شده: نصب را بزنید.
+Installed in {0}: {1}. Up to date. ||| نصب‌شده در {0}: {1}. به‌روز است.
+Installed in {0}: {1}. ||| نصب‌شده در {0}: {1}.
+Installed in {0}. ||| نصب‌شده در {0}.
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} با فهرست SHA-256 نسخه مطابقت ندارد. از دانلود استفاده نشد.
+Add Exit Game to which runner? ||| Exit Game به کدام اجراکننده اضافه شود؟
+Close the game first, then install Exit Game. ||| اول بازی را ببندید، سپس Exit Game را نصب کنید.
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| این نسخه Exit Game فهرست SHA-256 ندارد، پس دانلود آن قابل بررسی نیست. با این حال نصب شود؟
+Close the game first, then remove Exit Game. ||| اول بازی را ببندید، سپس Exit Game را حذف کنید.
+No Exit Game release with larp_exit_game.dll was found. ||| هیچ نسخه‌ای از Exit Game با larp_exit_game.dll پیدا نشد.
+Quit to desktop from the pause menu ||| خروج به دسکتاپ از منوی توقف
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| Exit Game را زیر توقف > بازی نشان می‌دهد و کاری می‌کند که بازی را مثل دکمه بستن پنجره تمام کند، تا بدون Alt+F4 و با دسته به دسکتاپ برگردید.
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| LARP_EXIT_GAME=0 در گزینه‌های اجرای اجراکننده، منو را به بازی می‌سپارد. ساخته‌شده از سورس بازبینی‌شده در Geofferey/larp-exit-game؛ بسته‌بندی‌شده به‌صورت ماد توسط SavageCore، از PR شماره 2857 در Vodka.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| سازگار با: Vodka، Vodka-RDNA، Larpcity (Community)، Larp More Better، VIctory - Bogdy. ماد کد خود بازی را در حافظه تغییر می‌دهد، پس اجراکننده مهم نیست. نصب می‌پرسد کدام آن را بگیرد و larp_exit_game.dll را در پوشه mods آن کپی می‌کند. فقط نسخه 1.0.2.1 بازی: در هر نسخه دیگری ماد چیزی را تغییر نمی‌دهد.
+Remove Exit Game ||| حذف Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| Exit Game {0} در {1} نصب شد. در اجرای بعدی زیر توقف > بازی نمایش داده می‌شود.
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| Exit Game حذف شود؟ DLL آن از هر اجراکننده‌ای که آن را دارد پاک می‌شود.
+Any runner ||| هر اجراکننده‌ای
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| میان‌بر
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| یک میان‌بر روی دسکتاپ یا در منوی استارت بسازید که بازی را با این اجراکننده اجرا کند.

@@ -144,6 +144,8 @@ public sealed class AppConfig
     public bool SteamCloseOnStart { get; set; }
     /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>
     public string TrueKeysInstalledTag { get; set; } = "";
+    /// <summary>The Exit Game release the launcher installed (empty when unknown or not installed).</summary>
+    public string ExitGameInstalledTag { get; set; } = "";
     public string PandaMartInstalledTag { get; set; } = "";
     public string JfPcInstalledTag { get; set; } = "";
 

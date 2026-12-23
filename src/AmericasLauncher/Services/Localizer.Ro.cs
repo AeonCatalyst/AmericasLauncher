@@ -1927,6 +1927,26 @@ Dark ||| Întunecat
 Light ||| Luminos
 System ||| Sistem
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| Dezactivat implicit. Activează-l pentru a partaja un singur dosar de salvări între runnerele aceluiași joc. Fiecare runner își păstrează setările.
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| Niciun runner compatibil nu este instalat încă (Vodka, Vodka-RDNA, Larpcity, Larp More Better sau VIctory - Bogdy).
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| Instalat în {0}: {1}. A apărut versiunea {2}: apăsați Instalare.
+Installed in {0}: {1}. Up to date. ||| Instalat în {0}: {1}. La zi.
+Installed in {0}: {1}. ||| Instalat în {0}: {1}.
+Installed in {0}. ||| Instalat în {0}.
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} nu corespunde listei SHA-256 a versiunii. Descărcarea nu a fost folosită.
+Add Exit Game to which runner? ||| La ce runner adăugați Exit Game?
+Close the game first, then install Exit Game. ||| Închideți mai întâi jocul, apoi instalați Exit Game.
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Această versiune Exit Game nu are o listă SHA-256, deci descărcarea nu poate fi verificată. O instalați oricum?
+Close the game first, then remove Exit Game. ||| Închideți mai întâi jocul, apoi eliminați Exit Game.
+No Exit Game release with larp_exit_game.dll was found. ||| Nu s-a găsit nicio versiune Exit Game cu larp_exit_game.dll.
+Quit to desktop from the pause menu ||| Ieșire pe desktop din meniul de pauză
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| Afișează Exit Game în Pauză > Joc și îl face să închidă jocul ca butonul de închidere al ferestrei, ca să ieșiți pe desktop cu controlerul, fără Alt+F4.
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| LARP_EXIT_GAME=0 în opțiunile de lansare ale runnerului lasă meniul jocului. Construit din sursa verificată din Geofferey/larp-exit-game; împachetat ca mod de SavageCore, din PR-ul Vodka #2857.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Funcționează cu: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Modifică codul jocului în memorie, deci runnerul nu contează. Instalarea întreabă care îl primește și copiază larp_exit_game.dll în folderul său mods. Doar versiunea de joc 1.0.2.1: pe orice altă versiune modul nu schimbă nimic.
+Remove Exit Game ||| Elimină Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| Exit Game {0} este instalat în {1}. Apare în Pauză > Joc la următoarea pornire.
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| Eliminați Exit Game? DLL-ul său este șters din fiecare runner care îl are.
+Any runner ||| Orice runner
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| Comandă rapidă
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| Creați o comandă rapidă pe desktop sau în meniul Start care pornește jocul cu acest runner.

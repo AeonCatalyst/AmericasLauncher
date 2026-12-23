@@ -1689,6 +1689,26 @@ Dark ||| มืด
 Light ||| สว่าง
 System ||| ตามระบบ
 Off by default. Turn it on to share one save folder between runners of the same game. Each runner keeps its own settings. ||| ปิดไว้เป็นค่าเริ่มต้น เปิดเพื่อใช้โฟลเดอร์เซฟร่วมกันระหว่างรันเนอร์ของเกมเดียวกัน แต่ละรันเนอร์ยังคงการตั้งค่าของตัวเอง
+# ---- Mods page: Exit Game
+No supported runner is installed yet (Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy). ||| ยังไม่มี Runner ที่รองรับติดตั้งอยู่ (Vodka, Vodka-RDNA, Larpcity, Larp More Better หรือ VIctory - Bogdy)
+Installed in {0}: {1}. Newer version {2} is out: press Install. ||| ติดตั้งใน {0}: {1} มีเวอร์ชัน {2} ออกแล้ว: กดติดตั้ง
+Installed in {0}: {1}. Up to date. ||| ติดตั้งใน {0}: {1} เป็นเวอร์ชันล่าสุด
+Installed in {0}: {1}. ||| ติดตั้งใน {0}: {1}
+Installed in {0}. ||| ติดตั้งใน {0}
+{0} does not match the release's SHA-256 list. The download was not used. ||| {0} ไม่ตรงกับรายการ SHA-256 ของรีลีส จึงไม่ได้ใช้ไฟล์ที่ดาวน์โหลด
+Add Exit Game to which runner? ||| เพิ่ม Exit Game ให้ Runner ไหน?
+Close the game first, then install Exit Game. ||| ปิดเกมก่อน แล้วค่อยติดตั้ง Exit Game
+This Exit Game release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| รีลีสนี้ของ Exit Game ไม่มีรายการ SHA-256 จึงตรวจสอบไฟล์ที่ดาวน์โหลดไม่ได้ ติดตั้งต่อไหม?
+Close the game first, then remove Exit Game. ||| ปิดเกมก่อน แล้วค่อยลบ Exit Game
+No Exit Game release with larp_exit_game.dll was found. ||| ไม่พบรีลีสของ Exit Game ที่มี larp_exit_game.dll
+Quit to desktop from the pause menu ||| ออกไปหน้าเดสก์ท็อปจากเมนูหยุดชั่วคราว
+Shows Exit Game under Pause > Game and makes it end the game the way the window's close button does, so you can quit to the desktop with a controller, without Alt+F4. ||| แสดง Exit Game ใน หยุดชั่วคราว > เกม และทำให้ปิดเกมแบบเดียวกับปุ่มปิดหน้าต่าง คุณจึงออกไปหน้าเดสก์ท็อปด้วยคอนโทรลเลอร์ได้โดยไม่ต้องกด Alt+F4
+LARP_EXIT_GAME=0 in the runner's launch options leaves the menu to the game. Built from the reviewed source in Geofferey/larp-exit-game; packaged as a mod by SavageCore, from Vodka PR #2857. ||| LARP_EXIT_GAME=0 ในตัวเลือกการเปิดของ Runner จะปล่อยเมนูให้เกมจัดการ สร้างจากซอร์สที่ตรวจสอบแล้วใน Geofferey/larp-exit-game จัดทำเป็นม็อดโดย SavageCore จาก Vodka PR #2857
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| ใช้ได้กับ: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy ม็อดเปลี่ยนโค้ดของเกมเองในหน่วยความจำ จึงใช้ Runner ไหนก็ได้ ติดตั้งจะถามว่าตัวไหนได้รับ แล้วคัดลอก larp_exit_game.dll ไปยังโฟลเดอร์ mods ของตัวนั้น ใช้ได้กับเกมเวอร์ชัน 1.0.2.1 เท่านั้น: กับเวอร์ชันอื่นม็อดจะไม่เปลี่ยนอะไร
+Remove Exit Game ||| ลบ Exit Game
+Exit Game {0} is installed in {1}. It shows under Pause > Game on the next start. ||| ติดตั้ง Exit Game {0} ใน {1} แล้ว จะแสดงใน หยุดชั่วคราว > เกม ในการเริ่มครั้งถัดไป
+Remove Exit Game? Its DLL is deleted from each runner that has it. ||| ลบ Exit Game ไหม? DLL จะถูกลบออกจากทุก Runner ที่มี
+Any runner ||| Runner ใดก็ได้
 # ---- Shortcut dialog, start options (--tray, --close-on-start) and Steam runner
 Shortcut ||| ทางลัด
 Create a Desktop or Start menu shortcut that starts the game with this runner. ||| สร้างทางลัดบนเดสก์ท็อปหรือเมนูเริ่มที่เปิดเกมด้วย Runner นี้
