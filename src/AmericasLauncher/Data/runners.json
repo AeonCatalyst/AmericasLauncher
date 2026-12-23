@@ -192,12 +192,12 @@
           },
           {
             "name": "LARP_DLSS_PATH",
-            "value": "{sourceDir}\\target\\release\\dlss",
+            "value": "{sourceDir}\\dlss",
             "desc": "NVIDIA DLSS files from the Runtime download."
           },
           {
             "name": "LARP_STREAMLINE_DIR",
-            "value": "{sourceDir}\\target\\release\\streamline",
+            "value": "{sourceDir}\\streamline",
             "desc": "NVIDIA Streamline files from the Runtime download."
           },
           {
@@ -207,7 +207,7 @@
           },
           {
             "name": "LARP_XESS_PATH",
-            "value": "{sourceDir}\\target\\release\\xess",
+            "value": "{sourceDir}\\xess",
             "desc": "Intel XeSS files from the Runtime download."
           }
         ]
