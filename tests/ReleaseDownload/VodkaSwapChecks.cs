@@ -28,6 +28,8 @@ internal static class VodkaSwapChecks
         var mod = FileAt(root, "mods/mod.dat", "mod");
         var unknown = FileAt(root, "scripts/my-local-tool.ps1", "unknown");
         var shader = FileAt(root, "shader-replace/123a.pixel.dxil", "old shader");
+        var sidecars = new[] { "cbvs", "srvs", "tsrvs", "tuavs" }.Select(kind => "shader-replace/2dc364df5d3278b8.compute." + kind).ToArray();
+        foreach (var sidecar in sidecars) FileAt(root, sidecar, "old sidecar");
         var program = FileAt(root, "vodka.exe", "old binary");
         var players = new[] { save, settings, storage, mod, unknown };
         var hashes = players.Select(Hash).ToArray();
@@ -44,7 +46,8 @@ internal static class VodkaSwapChecks
         var flat = MakeZip(temp, "flat.zip", "data/slot");
         var wrapped = MakeZip(temp, "wrapped.zip", "package/data/slot", "package/vodka.exe");
         var collidingUnknown = MakeZip(temp, "unknown.zip", "vodka.exe", "scripts/my-local-tool.ps1");
-        var good = MakeZip(temp, "good.zip", "package/vodka.exe", "package/shader-replace/123a.pixel.dxil", "package/scripts/get-runtimes.ps1");
+        var good = MakeZip(temp, "good.zip", ["package/vodka.exe", "package/shader-replace/123a.pixel.dxil", "package/scripts/get-runtimes.ps1",
+            .. sidecars.Select(path => "package/" + path)]);
         using (var lease = store.BeginPrivateMutation())
         {
             Reject(() => VodkaReleaseSwap.Install(flat, true, "flat.zip", root, lease, WriteState), "flat protected collision");
@@ -86,6 +89,7 @@ internal static class VodkaSwapChecks
             VodkaReleaseSwap.Install(good, true, "good.zip", root, lease, WriteState);
             Preserved();
             Check(File.ReadAllText(shader) == "package" && File.ReadAllText(program) == "package"
+                && sidecars.All(path => File.ReadAllText(Path.Combine(root, path)) == "package")
                 && !VodkaReleaseSwap.IsPending(root), "valid update replaces managed assets");
         }
 
