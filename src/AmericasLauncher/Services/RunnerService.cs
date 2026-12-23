@@ -1223,21 +1223,35 @@ public sealed class RunnerService
         return true;
     }
 
-    private static async Task<bool> InstallBuildShadersAsync(
+    internal static async Task<bool> InstallBuildShadersAsync(
         RunnerProfile p, bool alreadyBuilt, Action<string> log, CancellationToken ct)
     {
-        if (p.Id is not ("vodka" or "vodka-rdna")) return true;
-
         var source = SourceDir(p);
         if (p.Id == "vodka-rdna")
         {
             var output = Path.GetDirectoryName(SourceExePath(p))!;
             return await VodkaShaderPack.InstallRdnaAsync(source, output, log, ct);
         }
+        if (p.Id == "vodka")
+        {
+            var pack = Path.Combine(source, "target", "shader-replace");
+            if (alreadyBuilt && !Directory.Exists(pack)) return true;
+            return VodkaShaderPack.Install(pack, Path.Combine(source, "target", "release"), source, log);
+        }
 
-        var pack = Path.Combine(source, "target", "shader-replace");
-        if (alreadyBuilt && !Directory.Exists(pack)) return true;
-        return VodkaShaderPack.Install(pack, Path.Combine(source, "target", "release"), source, log);
+        // A custom runner pointed at a larp-family repository (Tequila and its forks) builds the same
+        // target\shader-replace pack as Vodka's build, but nothing put it beside the built exe (#1131).
+        if (p.IsCustom)
+        {
+            var output = Path.GetDirectoryName(SourceExePath(p))!;
+            var pack = Path.Combine(source, "target", "shader-replace");
+            if (Directory.Exists(pack)) return VodkaShaderPack.Install(pack, output, source, log);
+            // A build whose shader step produced nothing still runs with the pack that came with the
+            // installed release (its shader-replace folder sits at the top of the unpacked release).
+            if (ReadRelease(p) is { } r && Directory.Exists(Path.Combine(ReleaseDir(p), "shader-replace")))
+                return VodkaShaderPack.Install(Path.Combine(ReleaseDir(p), "shader-replace"), output, source, log);
+        }
+        return true;
     }
 
     /// <summary>After a build from source, Launch Game starts the build instead of an installed release (which stays).</summary>
