@@ -28,6 +28,9 @@ public partial class MainWindow
         _sessions.Add((key, DateTime.UtcNow));
         _sessionLeft = false;
         ShowSession(key);
+        // Larp More Better starts through larp-launcher.exe, which waits for the game: the game seen here is the
+        // moment --close-on-start closes the launcher (MainWindow.CommandLine.cs). Without it, this does nothing.
+        if (key == "lmb") CommandLineGameRunning();
     }
 
     private void SessionEnded(string key)
