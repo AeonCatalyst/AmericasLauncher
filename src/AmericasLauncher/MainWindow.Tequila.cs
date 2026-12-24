@@ -260,6 +260,9 @@ public partial class MainWindow
 
         VersionText.Visibility = Visibility.Visible;
         VersionText.Text = "Version: " + (installed && !string.IsNullOrWhiteSpace(versionTag) ? versionTag : "-");
+
+        // Install and Check live in LaunchActionDock, which was sized before these buttons became visible.
+        SyncActionDock(LaunchActionDock);
     }
 
     private void TequilaTryWriteGameDir(string gameFolder)
