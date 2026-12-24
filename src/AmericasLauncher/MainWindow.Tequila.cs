@@ -5,6 +5,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using AmericasLauncher.Models;
 using AmericasLauncher.Services;
 
@@ -16,8 +18,6 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private const string TequilaReleasesUrl = "https://github.com/neon-agi/tequila/releases";
-
     private void TequilaLog(string message) => _runnerLogs.Get(RunnerIds.Tequila).Write(message);
 
     private bool _tqRunning;
@@ -31,12 +31,11 @@ public partial class MainWindow
         GetVersionTag: () => TequilaService.LoadState().Tag ?? "",
         CheckInstalledVersionAsync: CheckTequilaChannelAsync,
         ShowStatus: _ => { },
-        Install: () => _ = TequilaInstallFromCardAsync(),
+        Install: ShowTequilaInstallMenu,
         CheckForUpdatesAsync: CheckTequilaAsync,
         Play: TequilaPlay_Click,
         // Play reads the Game Folder from Settings, so Settings opens the same window as the other runners.
-        OpenSettings: _ => ShowGameSettings(),
-        ReleasesUrl: TequilaReleasesUrl)
+        OpenSettings: _ => ShowGameSettings())
     {
         PlayLabel = "▶  Play",
     };
@@ -87,17 +86,43 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Install on the card: choose Install Stable or Select Version.</summary>
-    private async Task TequilaInstallFromCardAsync()
+    private Popup? _tqInstallMenu;
+
+    /// <summary>Install ▾ opens a small menu under the button, like LMB's: Install Stable or Select Version.</summary>
+    private void ShowTequilaInstallMenu()
     {
         if (_tqBusy || _tqRunning) return;
-        var choice = PickTequilaInstallChoice();
-        if (choice == null) return;
-        if (choice == "stable")
+        var stable = new Button { Content = "Install Stable", Style = (Style)FindResource("MenuItemButton"), ToolTip = "The newest stable release." };
+        var select = new Button { Content = "Select Version", Style = (Style)FindResource("MenuItemButton"), ToolTip = "Pick any release from the list, pre-releases included." };
+        var menu = new Popup
         {
-            await TequilaInstallAsync(stable: true, pickedTag: null);
-            return;
-        }
+            Placement = PlacementMode.Bottom,
+            StaysOpen = false,
+            AllowsTransparency = true,
+            PlacementTarget = InstallButton,
+            Child = new Border
+            {
+                Style = (Style)FindResource("MenuSurface"),
+                Child = new StackPanel { MinWidth = 220, Children = { stable, select } },
+            },
+        };
+        stable.Click += (_, _) =>
+        {
+            menu.IsOpen = false;
+            _ = TequilaInstallAsync(stable: true, pickedTag: null);
+        };
+        select.Click += async (_, _) =>
+        {
+            menu.IsOpen = false;
+            await TequilaSelectVersionAsync();
+        };
+        _tqInstallMenu = menu;
+        menu.IsOpen = true;
+    }
+
+    private async Task TequilaSelectVersionAsync()
+    {
+        if (_tqBusy || _tqRunning) return;
         List<TequilaService.Release> releases;
         try { releases = await TequilaService.GetReleasesAsync(); }
         catch (Exception ex) { TequilaLog("ERROR: Could not load releases: " + ex.Message); return; }
@@ -133,38 +158,6 @@ public partial class MainWindow
             _tqBusy = false;
             UpdatePageRunnerUi();
         }
-    }
-
-    /// <summary>A small choice window: Install Stable or Select Version. Returns "stable", "select" or null.</summary>
-    private string? PickTequilaInstallChoice()
-    {
-        string? picked = null;
-        var stable = new Button { Content = "Install Stable", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 6, 18, 7), Margin = new Thickness(0, 0, 10, 0), IsDefault = true };
-        var select = new Button { Content = "Select Version", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 6, 18, 7) };
-        var window = new Window
-        {
-            Title = "Install Tequila",
-            Owner = this,
-            Width = 380,
-            SizeToContent = SizeToContent.Height,
-            ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = ThemeBrushes.Get("Surface.Card"),
-        };
-        ThemeService.ApplyWindowTheme(window);
-        stable.Click += (_, _) => { picked = "stable"; window.Close(); };
-        select.Click += (_, _) => { picked = "select"; window.Close(); };
-        window.Content = new StackPanel
-        {
-            Margin = new Thickness(20),
-            Children =
-            {
-                new TextBlock { Text = "Install Stable gets the newest stable release. Select Version lists every release, pre-releases included.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) },
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { stable, select } },
-            }
-        };
-        window.ShowDialog();
-        return picked;
     }
 
     /// <summary>Select Version: every release, pre-releases included. Returns the tag picked, or null.</summary>
