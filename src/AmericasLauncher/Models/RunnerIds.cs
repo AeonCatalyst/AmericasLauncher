@@ -17,6 +17,7 @@ internal static class RunnerIds
     public const string FoxHound = "foxhound";
     public const string ReVictory = "revictory";
     public const string MiniXs = "minixs";
+    public const string Tequila = "tequila";
     public const string Lmb = "lmb";
     public const string CnfOriginal = "cnf-original";
     public const string CnfCommunity = "cnf-community";

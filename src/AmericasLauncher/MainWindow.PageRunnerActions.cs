@@ -53,6 +53,7 @@ public partial class MainWindow
             [RunnerIds.FoxHound] = window => window.FoxHoundActions(),
             [RunnerIds.ReVictory] = window => window.ReVictoryActions(),
             [RunnerIds.MiniXs] = window => window.MiniXsActions(),
+            [RunnerIds.Tequila] = window => window.TequilaActions(),
         };
 
     internal static IEnumerable<string> DedicatedReleaseIds => DedicatedReleaseFactories.Keys;

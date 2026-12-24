@@ -25,6 +25,7 @@ internal static class BuiltInRunners
     public static readonly BuiltInRunner FoxHound = Register(RunnerIds.FoxHound, "FoxHound");
     public static readonly BuiltInRunner ReVictory = Register(RunnerIds.ReVictory, "ReVIctory");
     public static readonly BuiltInRunner MiniXs = Register(RunnerIds.MiniXs, "MiniXS");
+    public static readonly BuiltInRunner Tequila = Register(RunnerIds.Tequila, "Tequila");
 
     public static readonly BuiltInRunner Custom = Register(RunnerIds.Custom, "Custom Runner 1");
     public static readonly BuiltInRunner Custom2 = Register(RunnerIds.Custom2, "Custom Runner 2");

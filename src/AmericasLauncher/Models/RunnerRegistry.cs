@@ -53,6 +53,8 @@ internal sealed class RunnerRegistry
             existingInstallation: new(ExistingInstallationKind.None, "victory-amd.exe")),
         new(RunnerIds.Lmb, RunnerPage.LaunchGame, [LmbPackage],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
+        new(RunnerIds.Tequila, RunnerPage.LaunchGame, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false)),
 
         new(RunnerIds.Sandbar, RunnerPage.OtherRunners, [GitSource],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
@@ -261,6 +263,11 @@ internal sealed class RunnerRegistry
         {
             Id = RunnerIds.ReVictory, Author = "  by ReTerryDavis",
             Notes = "Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it."
+        });
+        AddDefault(new RunnerProfile
+        {
+            Id = RunnerIds.Tequila, Author = "  by neon-agi", IsNew = true,
+            Notes = "Runs launch.exe from %LocalAppData%\\tequila. Install downloads a Tequila release; Play starts the Game Folder from Settings in Series S or Series X mode."
         });
         AddDefault(new RunnerProfile
         {
