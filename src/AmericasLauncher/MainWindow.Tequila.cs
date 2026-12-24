@@ -240,6 +240,28 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>
+    /// The LMB-style card: Install and Check for updates are always there, Launch Game stays off until Tequila is installed,
+    /// and the version and GitHub link show under them.
+    /// </summary>
+    private void ApplyTequilaCardLayout(bool installed, bool idle, string versionTag)
+    {
+        if (_launchCts == null) SetLaunchButtonAction(RunnerPrimaryAction.Play, "▶  Play");
+        LaunchButton.Visibility = Visibility.Visible;
+        LaunchButton.IsEnabled = installed && idle;
+
+        InstallButton.Visibility = Visibility.Visible;
+        InstallButton.Content = "Install ▾";
+        InstallButton.ToolTip = "Install Stable gets the newest stable release. Select Version lists every release.";
+        InstallButton.IsEnabled = idle;
+
+        RunnerCheckButton.Visibility = Visibility.Visible;
+        RunnerGithubButton.Visibility = Visibility.Visible;
+
+        VersionText.Visibility = Visibility.Visible;
+        VersionText.Text = "Version: " + (installed && !string.IsNullOrWhiteSpace(versionTag) ? versionTag : "-");
+    }
+
     private void TequilaTryWriteGameDir(string gameFolder)
     {
         try { TequilaService.WriteGameDir(gameFolder); }
