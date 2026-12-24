@@ -10,6 +10,9 @@ Thank you for helping with Americas Launcher. A few habits keep the work from co
 
 ## The change
 
+For runner changes, see [How runners work](docs/architecture/runners.md).
+Run the [regression checks](AGENTS.md#verification) with `pwsh -NoProfile -File tests/run-checks.ps1`.
+
 - **One fix per pull request.** Small pull requests are merged fast; a large one goes stale within hours here.
 - **Start from the newest `main`** and rebase onto it before you open the pull request, and again when it shows conflicts.
 - **Build it:** `dotnet build src/AmericasLauncher -c Release` must finish without errors. See [Building from source](README.md#building-from-source).
