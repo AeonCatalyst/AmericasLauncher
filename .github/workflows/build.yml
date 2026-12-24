@@ -21,6 +21,9 @@ jobs:
       - name: Build
         run: dotnet build src/AmericasLauncher/AmericasLauncher.csproj -c Release
 
+      - name: Run regression checks
+        run: ./tests/run-checks.ps1
+
       - name: Publish
         run: >
           dotnet publish src/AmericasLauncher/AmericasLauncher.csproj
