@@ -139,15 +139,9 @@ public partial class MainWindow
         var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
         stack.Children.Add(Txt("Display (settings.ini)", 13, "Text.Heading"));
         stack.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
-        var graphics = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        graphics.Children.Add(Txt("Graphics (settings.ini)", 13, "Text.Heading"));
-        graphics.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
         var dualSense = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
         dualSense.Children.Add(Txt("DualSense (settings.ini)", 13, "Text.Heading"));
         dualSense.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
-        var advanced = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        advanced.Children.Add(Txt("Advanced (settings.ini)", 13, "Text.Heading"));
-        advanced.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
 
         if (SelectedProfile is { } vodkaProfile && vodkaProfile.Supports(RunnerCapability.VodkaSettings))
         {
@@ -180,10 +174,9 @@ public partial class MainWindow
         // Vodka writes the same annotated settings.ini as the other larp-based runners ("; Values: ..." above each key):
         // when it does, its own options and choices are shown. The list above is kept for a file without annotations.
         // Its resolution is left out: the launcher's Resolution above is passed at launch (LARP_RESOLUTION) and wins over it.
-        // Each tab shows the settings of its F10 menu page. A setting the file does not list is not shown.
+        // Only the settings of the Display and DualSense tabs are shown. Advanced and untested settings are left out for now.
         var annotated = CnfIni.Rows(text).Where(r => r.Setting != null && r.Key != "resolution"
-                && (VodkaDisplayKeys.Contains(r.Key) || VodkaGraphicsKeys.Contains(r.Key)
-                    || VodkaDualSenseKeys.Contains(r.Key) || VodkaAdvancedKeys.Contains(r.Key)))
+                && (VodkaDisplayKeys.Contains(r.Key) || VodkaDualSenseKeys.Contains(r.Key)))
             .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
         bool Confirmed() => string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
             && string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase);
@@ -192,10 +185,7 @@ public partial class MainWindow
             if (!annotated.Any(r => r.Key == "display_mode")) AddResolution();
             foreach (var row in annotated)
             {
-                var target = VodkaDualSenseKeys.Contains(row.Key) ? dualSense
-                    : VodkaGraphicsKeys.Contains(row.Key) ? graphics
-                    : VodkaAdvancedKeys.Contains(row.Key) ? advanced
-                    : stack;
+                var target = VodkaDualSenseKeys.Contains(row.Key) ? dualSense : stack;
                 var setting = row.Setting!;
                 var (section, key, stored) = (row.Section, row.Key, row.Value);
                 bool Save(string value)
@@ -281,8 +271,7 @@ public partial class MainWindow
         var displayTab = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var controlsTab = new ScrollViewer { Content = controls, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var dualSenseTab = new ScrollViewer { Content = dualSense, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var graphicsTab = new ScrollViewer { Content = graphics, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var advancedTab = new ScrollViewer { Content = advanced, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var advancedTab = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(0, 0, 8, 0) }, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var body = new ContentControl { Content = displayTab };
         var tabBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
         var tabButtons = new List<(Button Button, UIElement Page)>();
@@ -299,7 +288,6 @@ public partial class MainWindow
             tabBar.Children.Add(tab);
         }
         AddTab("Display", displayTab);
-        AddTab("Graphics", graphicsTab);
         AddTab("Controls", controlsTab);
         AddTab("DualSense", dualSenseTab);
         AddTab("Advanced", advancedTab);
@@ -330,44 +318,6 @@ public partial class MainWindow
         "display_mode", "frame_rate", "gamma", "hdr", "hdr_peak_brightness", "hdr_brightness", "hdr_black_level", "hdr_paper_white",
         "first_person", "first_person_fov", "menu_key", "first_person_key", "perf_overlay", "panel_scale", "panel_key",
         "panel_position", "menu_scale", "overlay_opacity", "perf_alerts",
-    ];
-
-    /// <summary>settings.ini keys on the F10 menu's Graphics tab (Image quality, Smoothness and response, Detail, Effects, Experimental).</summary>
-    private static readonly HashSet<string> VodkaGraphicsKeys =
-    [
-        "upscaler", "upscaler_mode", "upscaler_sharpening", "upscaler_sharpener", "ray_reconstruction", "raw_reflections",
-        "frame_generation", "frame_generator", "reflex", "frame_warp", "frame_pacing",
-        "texture_detail", "texture_sharpness", "anisotropic_filtering", "full_reflections", "draw_scale", "crowd_density", "traffic_density",
-        "motion_blur", "depth_of_field", "color_filter", "vignette", "aim_vignette", "dark_edges", "heat_haze", "rain_fix",
-        "neural_rendering", "neural_rendering_scale", "neural_rendering_passes", "neural_rendering_style", "neural_rendering_strength",
-        "neural_rendering_detail", "neural_rendering_local_tone", "neural_rendering_skin_detail", "neural_rendering_auto_mask",
-        "neural_rendering_preset",
-    ];
-
-    /// <summary>settings.ini keys on the F10 menu's Advanced tab (Rendering, Shadows and ray tracing, Lighting and fog, Water and reflections, Textures and distance, World).</summary>
-    private static readonly HashSet<string> VodkaAdvancedKeys =
-    [
-        "scaling_mode", "taa", "motion_blur_limit", "motion_blur_scale", "frame_warp_reach", "sync_interval",
-        "directional_shadow_quality", "local_shadow_quality", "rt_directional_shadows", "rt_local_shadows", "rt_lod_light_shadows",
-        "rt_dynamic_shadows", "bvh_quality", "directional_screen_space_shadow_quality", "world_height_shadow_quality",
-        "shadow_alpha_shadow_quality", "shadow_alpha_tinted_shadows", "shadow_grass_shadows", "shadow_long_shadows",
-        "shadow_particle_shadows", "shadow_soft_shadows",
-        "global_illumination_quality", "volumetrics_quality", "lighting_quality", "volumetrics_lighting_quality",
-        "volumetrics_raymarch_resolution_unclamped", "alpha_transmission", "subsurface_scatter_quality",
-        "lens_flares_screen_res_div_exponent", "timecycle_quality",
-        "water_quality", "reflection_quality", "mirror_quality", "water_lighting_quality", "water_reflection_res_x",
-        "water_reflection_res_y", "water_reflection_ssr", "water_simulation_quality", "water_surface_wave_sim_quality",
-        "water_tessellation_quality", "ssro_sample_count",
-        "grass_lod", "lod_scale", "tex_lod_scale_global", "tex_lod_scale_mat_high", "tex_lod_scale_mat_med", "tex_lod_scale_mat_low",
-        "tex_lod_scale_buildings", "tex_lod_scale_objects", "tex_lod_scale_hd", "tex_lod_scale_orphan_hd", "tex_lod_scale_lod",
-        "tex_lod_scale_slod1", "tex_lod_scale_slod2", "tex_lod_scale_slod3", "tex_lod_scale_slod4", "texture_quality",
-        "texture_streaming_quality", "max_tex_upgrades_per_frame", "manual_mip_bias", "decoration_resolution_shift",
-        "small_cull_threshold", "imposter_quality", "sharpen_intensity",
-        "particle_quality", "tree_quality", "vehicle_hd_count", "vehicle_lod_bias", "vehicle_max_texture_quality",
-        "damage_models_enabled", "ped_max_texture_quality", "ped_prop_max_texture_quality", "weapon_max_texture_quality",
-        "hair_gpu_memory_budget", "hair_simulation_quality", "fur_display_quality", "tree_tessellation_enabled", "tessellation",
-        "pom_quality", "decal_quality", "deepsurface_quality", "map_msaa", "vrs_enabled", "async_compute_enabled",
-        "transfer_queues_enabled", "desired_fps", "graphics_quality_preset",
     ];
 
     /// <summary>settings.ini keys on the F10 menu's DualSense tab (Controller, Sound and light, Touchpad).</summary>
