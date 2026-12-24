@@ -137,8 +137,11 @@ public partial class MainWindow
         var ready = false;
 
         var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        stack.Children.Add(Txt("Graphics (settings.ini)", 13, "Text.Heading"));
+        stack.Children.Add(Txt("Display (settings.ini)", 13, "Text.Heading"));
         stack.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
+        var dualSense = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        dualSense.Children.Add(Txt("DualSense (settings.ini)", 13, "Text.Heading"));
+        dualSense.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
 
         if (SelectedProfile is { } vodkaProfile && vodkaProfile.Supports(RunnerCapability.VodkaSettings))
         {
@@ -171,24 +174,18 @@ public partial class MainWindow
         // Vodka writes the same annotated settings.ini as the other larp-based runners ("; Values: ..." above each key):
         // when it does, its own options and choices are shown. The list above is kept for a file without annotations.
         // Its resolution is left out: the launcher's Resolution above is passed at launch (LARP_RESOLUTION) and wins over it.
-        var annotated = CnfIni.Rows(text).Where(r => r.Setting != null && r.Key != "resolution")
+        // Only the settings of the Display and DualSense tabs are shown. Advanced and untested settings are left out for now.
+        var annotated = CnfIni.Rows(text).Where(r => r.Setting != null && r.Key != "resolution"
+                && (VodkaDisplayKeys.Contains(r.Key) || VodkaDualSenseKeys.Contains(r.Key)))
             .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
         bool Confirmed() => string.Equals(path, VodkaGameSettingsPath, StringComparison.OrdinalIgnoreCase)
             && string.Equals(redirected, RedirectedVodkaRoot(profile), StringComparison.OrdinalIgnoreCase);
         if (annotated.Count > 0)
         {
             if (!annotated.Any(r => r.Key == "display_mode")) AddResolution();
-            string? heading = null;
-            foreach (var row in annotated.OrderBy(r => r.Section == "picture" ? 0 : 1))
+            foreach (var row in annotated)
             {
-                if (row.Section != "picture" && heading == null)
-                    stack.Children.Add(Txt("Other settings", 13, "Text.Heading"));
-                if (row.Section != "picture" && heading != row.Section)
-                {
-                    heading = row.Section;
-                    if (row.Section == "untested")
-                        stack.Children.Add(Txt("Untested: read by the title, their effect here is not known", 12, "Text.Secondary"));
-                }
+                var target = VodkaDualSenseKeys.Contains(row.Key) ? dualSense : stack;
                 var setting = row.Setting!;
                 var (section, key, stored) = (row.Section, row.Key, row.Value);
                 bool Save(string value)
@@ -205,7 +202,7 @@ public partial class MainWindow
                         return false;
                     }
                 }
-                stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
+                target.Children.Add(Txt(setting.Label, 13, "Text.Body"));
                 if (setting.FreeForm)
                 {
                     // A value of the user's own, such as a folder: typed, then applied.
@@ -221,7 +218,7 @@ public partial class MainWindow
                     };
                     line.Children.Add(apply);
                     line.Children.Add(field);
-                    stack.Children.Add(line);
+                    target.Children.Add(line);
                     continue;
                 }
                 var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10), ToolTip = setting.Hint };
@@ -234,7 +231,7 @@ public partial class MainWindow
                     if (!ready || box.SelectedItem is not ComboBoxItem { Tag: string value } || value == stored) return;
                     if (!Save(value)) box.SelectedItem = Item(stored);
                 };
-                stack.Children.Add(box);
+                target.Children.Add(box);
                 if (key == "display_mode") AddResolution();
             }
         }
@@ -271,9 +268,11 @@ public partial class MainWindow
                 AddVodkaControlRow(controls, bindingsPath, control, log, () => ready);
         }
 
-        var graphicsTab = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var displayTab = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         var controlsTab = new ScrollViewer { Content = controls, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var body = new ContentControl { Content = graphicsTab };
+        var dualSenseTab = new ScrollViewer { Content = dualSense, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var advancedTab = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(0, 0, 8, 0) }, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var body = new ContentControl { Content = displayTab };
         var tabBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
         var tabButtons = new List<(Button Button, UIElement Page)>();
         void AddTab(string title, UIElement page)
@@ -288,8 +287,10 @@ public partial class MainWindow
             tabButtons.Add((tab, page));
             tabBar.Children.Add(tab);
         }
-        AddTab("Graphics", graphicsTab);
+        AddTab("Display", displayTab);
         AddTab("Controls", controlsTab);
+        AddTab("DualSense", dualSenseTab);
+        AddTab("Advanced", advancedTab);
         tabButtons[0].Button.Style = (Style)FindResource("PatriotBlueButton");
         var tabs = new DockPanel();
         DockPanel.SetDock(tabBar, Dock.Top);
@@ -310,6 +311,27 @@ public partial class MainWindow
         (string Value, string Label)[] Choices, string[] Aliases, double Min = 0, double Max = 0);
 
     private static readonly (string, string)[] OnOff = [("0", "Off"), ("1", "On")];
+
+    /// <summary>settings.ini keys on the F10 menu's Display tab (Screen, Brightness and HDR, Camera, Overlays).</summary>
+    private static readonly HashSet<string> VodkaDisplayKeys =
+    [
+        "display_mode", "frame_rate", "gamma", "hdr", "hdr_peak_brightness", "hdr_brightness", "hdr_black_level", "hdr_paper_white",
+        "first_person", "first_person_fov", "menu_key", "first_person_key", "perf_overlay", "panel_scale", "panel_key",
+        "panel_position", "menu_scale", "overlay_opacity", "perf_alerts",
+    ];
+
+    /// <summary>settings.ini keys on the F10 menu's DualSense tab (Controller, Sound and light, Touchpad).</summary>
+    private static readonly HashSet<string> VodkaDualSenseKeys =
+    [
+        "controller_connection", "controller_vibration_strength", "controller_haptics_boost", "controller_trigger_strength",
+        "controller_trigger_aim", "controller_trigger_shoot", "controller_trigger_brake", "controller_trigger_gas",
+        "controller_trigger_stiffness", "controller_speaker", "controller_speaker_volume", "controller_mute_button",
+        "controller_speaker_phone", "controller_cop_scanner", "controller_light_bar", "controller_light_bar_color",
+        "controller_light_bar_jason", "controller_light_bar_lucia", "controller_wanted_stars", "controller_touchpad",
+        "controller_touchpad_sensitivity", "controller_touchpad_invert", "controller_swipe_up", "controller_swipe_up_hold",
+        "controller_swipe_down", "controller_swipe_down_hold", "controller_swipe_left", "controller_swipe_left_hold",
+        "controller_swipe_right", "controller_swipe_right_hold",
+    ];
 
     /// <summary>The 12 bindings.ini settings the launcher shows. MouseSensitivity is an alias of AimSensitivity in the game.</summary>
     private static readonly VodkaControl[] VodkaControls =
