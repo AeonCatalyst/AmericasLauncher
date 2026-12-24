@@ -61,29 +61,9 @@ public sealed class LaunchService
                     "with \"the device supports SM 0x65 only\". Press Install / Update (or Build) to build it again.");
         }
 
-        // The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
-        // Disabled when GPU is "off" or for Darner (manages its own settings).
-        var applyRecommended = useRecommended && gpu != "off" && profile.Definition.Id != RunnerIds.Darner;
-        var preset = applyRecommended ? profile.PresetFor(gpu) : null;
         var runDir = RunnerService.RunDir(profile);
         var userOptions = options;
-        var merged = new RunnerLaunchOptions();
-        if (preset != null)
-        {
-            foreach (var setting in preset.Env)
-            {
-                if (ResolvePresetValue(profile, setting.Value, runDir, workDir) is { } value)
-                    merged.Env[setting.Name] = value;
-            }
-            merged.ExtraArgs = preset.Args ?? "";
-        }
-        if (options != null)
-        {
-            foreach (var (name, value) in options.Env) merged.Env[name] = value;
-            if (!string.IsNullOrWhiteSpace(options.ExtraArgs))
-                merged.ExtraArgs = (merged.ExtraArgs + " " + options.ExtraArgs).Trim();
-        }
-        options = merged;
+        options = MergeOptions(profile, options, gpu, useRecommended, runDir, workDir, out var preset);
 
         var env = LaunchOptionsService.ResolveEnv(options, runDir, gameFolder, gameExe, log);
         var prefix = profile.Definition.EnvironmentPrefix;
@@ -125,22 +105,12 @@ public sealed class LaunchService
         // With a pipe, a slow reader (the launcher's UI) fills the small pipe buffer and the game's logging threads
         // block inside victory.exe. A file never blocks the game, and the game also survives the launcher closing.
         ct.ThrowIfCancellationRequested();
-        var args = FormatArgs(LaunchOptionsService.ComposeArgs(profile.LaunchArgs, options), gameFolder, gameExe);
-        var envConsole = (profile.UsesConsoleEnv && consoleMode != "off")
-            ? (consoleMode == "s" ? "lockhart" : "anaconda")
-            : null;
-        if (profile.SupportsConsole && !profile.UsesConsoleEnv && consoleMode != "off")
-            args += consoleMode == "s" ? " --console series-s" : " --console series-x";
+        var args = CommandLine(profile, options, gameFolder, gameExe, consoleMode, out var skipIntro);
+        var envConsole = ConsoleEnvValue(profile, consoleMode);
         if (profile.SupportsConsole)
             log($"Console: {(consoleMode == "off" ? "OFF" : consoleMode == "s" ? "Xbox Series S" : "Xbox Series X")}");
-        // Vodka reads its own options before "--"; everything after it goes to the game. -skipToIIS is a game argument,
-        // so it must come after "--" (before it, the parser reads "-skipToIIS" as short flags and fails on "-s").
-        if (profile.Definition.LaunchOptions != LaunchOptionFormat.Default && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)"))
-        {
-            args = Regex.Replace(args, @"(^|\s)-skipToIIS(?=\s|$)", " ").Trim() + " -- -skipToIIS";
-            // Project-Kovak takes the skip only as a game argument after "--" (its CLI has no environment switch).
-            if (profile.Definition.LaunchOptions == LaunchOptionFormat.Larp) env["LARP_SKIP_INTRO"] = "1";
-        }
+        // Project-Kovak takes the skip only as a game argument after "--" (its CLI has no environment switch).
+        if (skipIntro && profile.Definition.LaunchOptions == LaunchOptionFormat.Larp) env["LARP_SKIP_INTRO"] = "1";
         log($"> {args}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(GameLogPath)!);
@@ -257,6 +227,95 @@ public sealed class LaunchService
         {
             log("Could not check replacement shaders: " + ex.Message);
         }
+    }
+
+    /// <summary>
+    /// The runner's recommended settings for the chosen graphics card, with the user's own launch options on top.
+    /// Disabled when GPU is "off" or for Darner (manages its own settings).
+    /// </summary>
+    internal static RunnerLaunchOptions MergeOptions(RunnerProfile profile, RunnerLaunchOptions? options, string gpu,
+        bool useRecommended, string runDir, string workDir, out RecommendedPreset? preset)
+    {
+        var applyRecommended = useRecommended && gpu != "off" && profile.Definition.Id != RunnerIds.Darner;
+        preset = applyRecommended ? profile.PresetFor(gpu) : null;
+        var merged = new RunnerLaunchOptions();
+        if (preset != null)
+        {
+            foreach (var setting in preset.Env)
+            {
+                if (ResolvePresetValue(profile, setting.Value, runDir, workDir) is { } value)
+                    merged.Env[setting.Name] = value;
+            }
+            merged.ExtraArgs = preset.Args ?? "";
+        }
+        if (options != null)
+        {
+            foreach (var (name, value) in options.Env) merged.Env[name] = value;
+            if (!string.IsNullOrWhiteSpace(options.ExtraArgs))
+                merged.ExtraArgs = (merged.ExtraArgs + " " + options.ExtraArgs).Trim();
+        }
+        return merged;
+    }
+
+    /// <summary>
+    /// The runner's command line (without the exe): its launch arguments, the user's extra arguments and the console.
+    /// <paramref name="skipIntro"/> is true when -skipToIIS was moved behind "--".
+    /// </summary>
+    internal static string CommandLine(RunnerProfile profile, RunnerLaunchOptions options, string gameFolder, string gameExe,
+        string consoleMode, out bool skipIntro)
+    {
+        var args = FormatArgs(LaunchOptionsService.ComposeArgs(profile.LaunchArgs, options), gameFolder, gameExe);
+        if (profile.SupportsConsole && !profile.UsesConsoleEnv && consoleMode != "off")
+            args += consoleMode == "s" ? " --console series-s" : " --console series-x";
+        // Vodka reads its own options before "--"; everything after it goes to the game. -skipToIIS is a game argument,
+        // so it must come after "--" (before it, the parser reads "-skipToIIS" as short flags and fails on "-s").
+        skipIntro = profile.Definition.LaunchOptions != LaunchOptionFormat.Default && Regex.IsMatch(args, @"(^|\s)-skipToIIS(?=\s|$)");
+        if (skipIntro)
+            args = Regex.Replace(args, @"(^|\s)-skipToIIS(?=\s|$)", " ").Trim() + " -- -skipToIIS";
+        return args;
+    }
+
+    /// <summary>XCL reads the console from XCL_DEVICE_TYPE; null for the other runners or when the console is off.</summary>
+    internal static string? ConsoleEnvValue(RunnerProfile profile, string consoleMode) =>
+        profile.UsesConsoleEnv && consoleMode != "off" ? (consoleMode == "s" ? "lockhart" : "anaconda") : null;
+
+    /// <summary>What a shortcut that starts the runner itself (not the launcher) runs: Settings > Steam (#972).</summary>
+    /// <param name="Exe">The runner's executable.</param>
+    /// <param name="WorkDir">Its folder, the working directory the launcher also uses.</param>
+    /// <param name="Args">The same command line Play passes.</param>
+    /// <param name="LostEnv">Environment variables Play would set. A shortcut cannot set them, so the runner starts without them.</param>
+    internal sealed record DirectStart(string Exe, string WorkDir, string Args, List<string> LostEnv);
+
+    /// <summary>
+    /// The runner's own command line, as Play would build it now, for a shortcut that starts the runner directly. The
+    /// launcher's preparation (environment variables, the save guard, the Agility SDK check, Before you launch ...) does
+    /// not happen on such a start: <see cref="DirectStart.LostEnv"/> names the variables that are left out.
+    /// </summary>
+    internal static DirectStart PlanDirectStart(RunnerProfile profile, string gameFolder, string gameExe,
+        RunnerLaunchOptions? options, string consoleMode, string gpu, bool useRecommended, string resolution)
+    {
+        var exe = RunnerService.ExePath(profile);
+        var workDir = Path.GetDirectoryName(exe) ?? "";
+        var runDir = RunnerService.RunDir(profile);
+        var merged = MergeOptions(profile, options, gpu, useRecommended, runDir, workDir, out _);
+        var args = CommandLine(profile, merged, gameFolder, gameExe, consoleMode, out var skipIntro);
+
+        var lost = LaunchOptionsService.ResolveEnv(merged, runDir, gameFolder, gameExe, _ => { })
+            .Where(pair => pair.Value != null).Select(pair => pair.Key).ToList();
+        if (profile.Definition.EnvironmentPrefix is { } prefix)
+        {
+            var resolutionEnv = new Dictionary<string, string?>();
+            ApplyVodkaResolution(resolutionEnv, resolution, prefix);
+            lost.AddRange(resolutionEnv.Keys);
+            if (RunnerService.SeparateDataRoot(profile) != null) lost.AddRange(new[] { prefix + "CACHE_DIR", prefix + "DATA_DIR" });
+            if (RunnerService.SeparateModsFolder(profile) != null) lost.Add(prefix + "MODS_DIR");
+            if (profile.Definition.LaunchOptions == LaunchOptionFormat.Larp)
+                lost.AddRange(new[] { "LARP_DSTORAGE_CACHE_GB", "LARP_LAZY_PIPELINES" });
+        }
+        if (Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.CustomCacheRoot)) lost.Add("VICTORY_CACHE_DIR");
+        if (skipIntro && profile.Definition.LaunchOptions == LaunchOptionFormat.Larp) lost.Add("LARP_SKIP_INTRO");
+        if (ConsoleEnvValue(profile, consoleMode) != null) lost.Add("XCL_DEVICE_TYPE");
+        return new DirectStart(exe, workDir, args, lost.Distinct(StringComparer.OrdinalIgnoreCase).ToList());
     }
 
     private static string FormatArgs(string template, string gameFolder, string gameExe) =>

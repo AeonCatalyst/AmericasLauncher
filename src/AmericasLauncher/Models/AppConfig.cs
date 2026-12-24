@@ -135,6 +135,8 @@ public sealed class AppConfig
     public bool SteamTray { get; set; } = true;
     /// <summary>Settings > Steam: --close-on-start, the launcher closes once the game runs (then --exit-on-close is left out).</summary>
     public bool SteamCloseOnStart { get; set; }
+    /// <summary>Settings > Steam: the shortcut starts the runner's exe itself, not the launcher, for the Steam overlay and recording (#972).</summary>
+    public bool SteamDirect { get; set; }
     /// <summary>The truekeys release tag the launcher installed (empty when unknown or not installed).</summary>
     public string TrueKeysInstalledTag { get; set; } = "";
     /// <summary>The Exit Game release the launcher installed (empty when unknown or not installed).</summary>

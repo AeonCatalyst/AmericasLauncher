@@ -82,6 +82,18 @@ try
                 "Vodka must use the runtime beside its executable: " + runtime);
     }
 
+    // Settings > Steam, "Steam starts the runner itself" (#972) uses the command line Play builds.
+    var skip = new RunnerLaunchOptions { ExtraArgs = "-skipToIIS" };
+    var line = LaunchService.CommandLine(vodka, skip, @"C:\Game\", @"C:\Game\game.exe", "s", out var skipIntro);
+    Check(skipIntro && line.EndsWith(" -- -skipToIIS"), "-skipToIIS must follow \"--\" in the runner's command line: " + line);
+    Check(!line.Contains("{gameFolder}") && !line.Contains("{gameExe}"), "The game placeholders must be filled in: " + line);
+    if (vodka.SupportsConsole && !vodka.UsesConsoleEnv)
+        Check(line.Contains("--console series-s"), "The console must be in the runner's command line: " + line);
+    var plain = LaunchService.CommandLine(vodka, new RunnerLaunchOptions(), @"C:\Game", @"C:\Game\game.exe", "off", out var noSkip);
+    Check(!noSkip && !plain.Contains("--console"), "Console off must leave --console out: " + plain);
+    var merged = LaunchService.MergeOptions(vodka, new RunnerLaunchOptions { ExtraArgs = "-mine" }, "off", true, root.FullName, workDir, out var none);
+    Check(none == null && merged.ExtraArgs == "-mine", "GPU off must leave only the player's own options");
+
     await CheckShaderInstallationAsync(root.CreateSubdirectory("Player's runners"));
     Console.WriteLine("Vodka build checks passed.");
 }
