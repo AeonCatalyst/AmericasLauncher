@@ -150,7 +150,7 @@
   {
     "id": "vodka",
     "name": "Vodka",
-    "gitUrl": "https://git.gtahub.st/skuza/vodka",
+    "gitUrl": "https://git.gtahub.st/github/git.vodka.build--skuza--vodka",
     "dependencies": [
       {
         "name": "Git",
@@ -175,7 +175,7 @@
     ],
     "exe": "target\\release\\vodka.exe",
     "launchArgs": "run \"{gameExe}\" --execute",
-    "notes": "Download the source and press Build, then you can play the game. First-time downloaders need to download the required files through Runtime after building.",
+    "notes": "Vodka will no longer receive updates because the project has stopped. The last version is 0.9.2 and it will stay that way.",
     "recommended": {
       "both": {
         "summary": "Start environment for Vodka",

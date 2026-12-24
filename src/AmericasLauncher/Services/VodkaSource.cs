@@ -35,8 +35,8 @@ public static class VodkaSource
     /// <summary>Vodka's address before it moved to git.vodka.build. Installs recorded with it still count as Vodka.</summary>
     public const string LegacyGitUrl = "https://github.com/skuza-oss/vodka";
 
-    /// <summary>Vodka's own Gitea address: the official mirror of the author's releases.</summary>
-    public const string GitUrl = "https://git.gtahub.st/skuza/vodka";
+    /// <summary>Vodka's Gitea mirror of the author's repository. Downloads and update checks use its releases.</summary>
+    public const string GitUrl = "https://git.gtahub.st/github/git.vodka.build--skuza--vodka";
 
     private const string GiteaHosts = @"(git\.gtahub\.st|git\.vodka\.build)";
 
@@ -46,7 +46,8 @@ public static class VodkaSource
         var u = (url ?? "").Trim().TrimEnd('/');
         if (u.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) u = u[..^4];
         return string.Equals(u, LegacyGitUrl, StringComparison.OrdinalIgnoreCase)
-            || Regex.IsMatch(u, "^https://" + GiteaHosts + "/skuza/vodka$", RegexOptions.IgnoreCase);
+            || Regex.IsMatch(u, "^https://" + GiteaHosts + "/skuza/vodka$", RegexOptions.IgnoreCase)
+            || Regex.IsMatch(u, @"^https://git\.gtahub\.st/github/git\.vodka\.build--skuza--vodka$", RegexOptions.IgnoreCase);
     }
 
     /// <summary>

@@ -1109,14 +1109,25 @@
                                         <TextBlock Grid.Row="1" Text="{Binding Notes}"
                                                    ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                                    FontSize="{StaticResource Type.Small}"
-                                                   Foreground="{DynamicResource Text.BodyMuted}"
                                                    TextWrapping="Wrap"
                                                    MaxWidth="470"
                                                    LineHeight="18"
                                                    MaxHeight="54"
                                                    TextTrimming="CharacterEllipsis"
                                                    HorizontalAlignment="Left"
-                                                   Margin="0,4,0,0"/>
+                                                   Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Text.BodyMuted}"/>
+                                                    <Style.Triggers>
+                                                        <!-- Vodka's project has stopped: its notice is shown in yellow -->
+                                                        <DataTrigger Binding="{Binding RunnerId}" Value="vodka">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Status.Warning}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     <StackPanel Grid.Row="2">
                                         <!-- Page runners: their page's status line (update checks, downloads), mirrored here -->
                                         <TextBlock x:Name="PageRunnerNoteText" Visibility="Collapsed"
