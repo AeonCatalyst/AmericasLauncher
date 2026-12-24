@@ -31,6 +31,10 @@ public static class TequilaSettings
 
     public static readonly TequilaField[] Fields =
     {
+        new("ram_tier", "RAM", Ch(
+            ("8gb", "8-12 GB RAM (<16 GB)"), ("16gb", "16 GB RAM"), ("24gb", "24 GB RAM"), ("32gb+", "32 GB+ RAM"))),
+        new("vram_tier", "VRAM", Ch(
+            ("6gb", "6 GB VRAM"), ("8gb", "8 GB VRAM"), ("12gb", "10-12 GB VRAM"), ("16gb+", "16 GB+ VRAM"), ("uma-auto", "UMA Auto (Unified)"))),
         new("resolution", "Resolution", Ch(
             ("3840x2160", "3840 x 2160 (4K UHD)"), ("3440x1440", "3440 x 1440 (Ultrawide QHD)"), ("2560x1440", "2560 x 1440 (1440p QHD)"),
             ("1920x1080", "1920 x 1080 (1080p FHD)"), ("1664x936", "1664 x 936 (936p Series S)"), ("1280x720", "1280 x 720 (720p HD)"))),
@@ -214,6 +218,8 @@ public static class TequilaSettings
             ["cpu_cores"] = v["cpu_cores"],
             ["recording_threads"] = v["recording_threads"],
             ["fg_proxy"] = "off",
+            ["ram_tier"] = v["ram_tier"],
+            ["vram_tier"] = v["vram_tier"],
         };
         return (options, settings);
     }

@@ -15,47 +15,109 @@ public partial class MainWindow
 {
     private void TequilaGameSettings_Click(object sender, RoutedEventArgs e) => ShowTequilaGameSettings();
 
+    private static readonly string[] TequilaLeftIds =
+    {
+        "resolution", "upscaler", "upscaler_mode", "fsr_version", "frame_generation", "frame_generator",
+        "reflex", "frame_rate", "motion_blur", "panel_corner", "panel_opacity",
+    };
+
+    private static readonly string[] TequilaRightIds =
+    {
+        "card_budget", "console", "texture_detail", "stream_budget", "kept_mips_mb",
+        "shadows", "global_illumination_quality", "controls", "pipeline_hold", "cpu_cores", "recording_threads",
+    };
+
+    // Locked while safeguards are on; "Disable safeguards" opens them.
+    private static readonly string[] TequilaLockedIds = { "card_budget", "console", "texture_detail", "stream_budget", "kept_mips_mb" };
+
     private void ShowTequilaGameSettings()
     {
         var values = TequilaSettings.LoadValues();
         var options = TequilaSettings.ReadIni(TequilaSettings.OptionsPath);
-        var combos = new Dictionary<string, ComboBox>();
-        var rows = new StackPanel();
-        foreach (var field in TequilaSettings.Fields)
+        var byId = TequilaSettings.Fields.ToDictionary(f => f.Id, StringComparer.OrdinalIgnoreCase);
+        var combos = new Dictionary<string, ComboBox>(StringComparer.OrdinalIgnoreCase);
+
+        ComboBox MakeCombo(TequilaField field, double width)
+        {
+            var combo = new ComboBox
+            {
+                ItemsSource = field.Choices.Select(c => c.Label).ToList(),
+                SelectedIndex = Math.Max(0, Array.FindIndex(field.Choices, c => c.Value == values[field.Id])),
+                Width = width,
+            };
+            combos[field.Id] = combo;
+            return combo;
+        }
+
+        UIElement Row(TequilaField field)
         {
             var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(170) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(150) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.Children.Add(new TextBlock
             {
                 Text = field.Label, FontSize = 13, VerticalAlignment = VerticalAlignment.Center,
                 Foreground = ThemeBrushes.Get("Text.Body"), TextWrapping = TextWrapping.Wrap,
             });
-            var combo = new ComboBox
-            {
-                ItemsSource = field.Choices.Select(c => c.Label).ToList(),
-                SelectedIndex = Math.Max(0, Array.FindIndex(field.Choices, c => c.Value == values[field.Id])),
-                MinWidth = 320,
-            };
+            var combo = MakeCombo(field, 250);
+            combo.HorizontalAlignment = HorizontalAlignment.Left;
             Grid.SetColumn(combo, 1);
             row.Children.Add(combo);
-            rows.Children.Add(row);
-            combos[field.Id] = combo;
+            return row;
         }
 
-        var safeguards = new CheckBox
+        TextBlock Header(string text) => new()
         {
-            Content = "Disable safeguards (unlock all)",
-            IsChecked = !string.Equals(options.GetValueOrDefault("safeguards"), "on", StringComparison.OrdinalIgnoreCase)
-                && options.ContainsKey("safeguards"),
-            Margin = new Thickness(0, 14, 0, 0),
+            Text = text, FontSize = 14, FontWeight = FontWeights.SemiBold,
+            Foreground = ThemeBrushes.Get("Text.Heading"), Margin = new Thickness(0, 0, 0, 8),
         };
+
+        var left = new StackPanel { Margin = new Thickness(0, 0, 20, 0) };
+        left.Children.Add(Header("Display, Upscaling & HUD Overlay"));
+        foreach (var id in TequilaLeftIds) left.Children.Add(Row(byId[id]));
+
+        var right = new StackPanel();
+        right.Children.Add(Header("Advanced Memory Limits"));
+        foreach (var id in TequilaRightIds) right.Children.Add(Row(byId[id]));
+
+        var columns = new Grid { Margin = new Thickness(0, 16, 0, 0) };
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(right, 1);
+        columns.Children.Add(left);
+        columns.Children.Add(right);
+
+        // RAM and VRAM tiers sit at the top, beside the 4K output test, as in GameSetup.
+        var ram = byId["ram_tier"];
+        var vram = byId["vram_tier"];
         var fourK = new CheckBox
         {
             Content = "4K Output Test (fixed 4K, memory caps kept)",
             IsChecked = string.Equals(options.GetValueOrDefault("four_k_output_test"), "on", StringComparison.OrdinalIgnoreCase),
-            Margin = new Thickness(0, 6, 0, 0),
+            Margin = new Thickness(28, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
         };
+        var top = new StackPanel { Orientation = Orientation.Horizontal };
+        top.Children.Add(new TextBlock { Text = "RAM:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Foreground = ThemeBrushes.Get("Text.Body") });
+        top.Children.Add(MakeCombo(ram, 200));
+        top.Children.Add(new TextBlock { Text = "VRAM:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 8, 0), Foreground = ThemeBrushes.Get("Text.Body") });
+        top.Children.Add(MakeCombo(vram, 200));
+        top.Children.Add(fourK);
+
+        var safeguards = new CheckBox
+        {
+            Content = "Disable safeguards (unlock all)",
+            IsChecked = options.GetValueOrDefault("safeguards") == "off",
+            Margin = new Thickness(0, 16, 0, 0),
+        };
+        void ApplyLock()
+        {
+            bool unlocked = safeguards.IsChecked == true;
+            foreach (var id in TequilaLockedIds) combos[id].IsEnabled = unlocked;
+        }
+        safeguards.Checked += (_, _) => ApplyLock();
+        safeguards.Unchecked += (_, _) => ApplyLock();
+        ApplyLock();
+
         var status = new TextBlock
         {
             TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 12, 0, 0),
@@ -68,7 +130,7 @@ public partial class MainWindow
         {
             Title = "Tequila game settings",
             Owner = this,
-            Width = 620,
+            Width = 1000,
             SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -80,10 +142,19 @@ public partial class MainWindow
         {
             var chosen = TequilaSettings.Fields.ToDictionary(
                 f => f.Id, f => f.Choices[combos[f.Id].SelectedIndex].Value, StringComparer.OrdinalIgnoreCase);
+            bool safeguardsOn = safeguards.IsChecked != true;
+            if (safeguardsOn)
+            {
+                // GameSetup's automatic values for the locked limits.
+                chosen["card_budget"] = "default";
+                chosen["console"] = "default";
+                chosen["texture_detail"] = "full";
+                chosen["stream_budget"] = "default";
+                chosen["kept_mips_mb"] = "default";
+            }
             try
             {
-                // "Disable safeguards" checked means safeguards off.
-                TequilaSettings.Save(chosen, safeguardsOn: safeguards.IsChecked != true, fourK: fourK.IsChecked == true);
+                TequilaSettings.Save(chosen, safeguardsOn, fourK: fourK.IsChecked == true);
                 status.Text = "Saved. The new settings apply the next time the game starts.";
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -95,14 +166,14 @@ public partial class MainWindow
 
         window.Content = new ScrollViewer
         {
-            MaxHeight = 680,
+            MaxHeight = 720,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             Content = new StackPanel
             {
                 Margin = new Thickness(20),
                 Children =
                 {
-                    rows, safeguards, fourK, status,
+                    top, columns, safeguards, status,
                     new StackPanel { Orientation = Orientation.Horizontal, Children = { save, close } },
                 },
             },

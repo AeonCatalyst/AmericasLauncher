@@ -414,6 +414,7 @@ public partial class MainWindow
         if (IsMiniXs(profile)) MiniXsApplyLaunchUi(installed, idle);
         else RuntimeButton.Visibility = Visibility.Collapsed;
         if (profile?.Definition.Id == RunnerIds.Tequila) ApplyTequilaCardLayout(installed, idle, versionTag);
+        else HideTequilaCardRows();
         if (running) SetStatus("Running...", "Accent.Light");
         else if (busy) SetStatus("Working...", "Accent.Light");
         else if (installed) SetStatus("Installed", "Status.SuccessVivid");

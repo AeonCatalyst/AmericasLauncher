@@ -133,6 +133,8 @@ public partial class MainWindow
 
     private async Task TequilaInstallAsync(bool stable, string? pickedTag)
     {
+        bool first = TequilaService.LoadState().Tag == null;
+        bool installed = false;
         _tqBusy = true;
         UpdatePageRunnerUi();
         try
@@ -150,6 +152,7 @@ public partial class MainWindow
             TequilaLog($"Installed {chosen.Tag} ({(stable ? "Install Stable" : "Select Version")}).");
             SyncPageRunnerStates();   // the card turns green
             RefreshLocationBars();
+            installed = true;
         }
         catch (Exception ex)
         {
@@ -159,6 +162,12 @@ public partial class MainWindow
         {
             _tqBusy = false;
             UpdatePageRunnerUi();
+        }
+        // First install: runtime first, then the game settings once the runtime window is closed.
+        if (installed && first)
+        {
+            ShowTequilaRuntimeDialog();
+            ShowTequilaGameSettings();
         }
     }
 
@@ -351,6 +360,14 @@ public partial class MainWindow
         window.ShowDialog();
     }
 
+    /// <summary>Hides the Tequila rows for other runners.</summary>
+    private void HideTequilaCardRows()
+    {
+        TequilaBreakA.Visibility = Visibility.Collapsed;
+        TequilaToolRow.Visibility = Visibility.Collapsed;
+        TequilaBreakB.Visibility = Visibility.Collapsed;
+    }
+
     /// <summary>
     /// The LMB-style card: Install and Check for updates are always there, Launch Game stays off until Tequila is installed,
     /// and the version and GitHub link show under them.
@@ -368,8 +385,13 @@ public partial class MainWindow
 
         RunnerCheckButton.Visibility = Visibility.Visible;
         RunnerGithubButton.Visibility = Visibility.Visible;
-        RuntimeButton.Visibility = Visibility.Visible;
+        // Tequila has its own Runtime button in the tool row; the shared one stays hidden.
+        RuntimeButton.Visibility = Visibility.Collapsed;
+        TequilaBreakA.Visibility = Visibility.Visible;
+        TequilaToolRow.Visibility = Visibility.Visible;
         TequilaGameSettingsButton.Visibility = Visibility.Visible;
+        TequilaRuntimeButton.Visibility = Visibility.Visible;
+        TequilaBreakB.Visibility = Visibility.Visible;
 
         VersionText.Visibility = Visibility.Visible;
         VersionText.Text = "Version: " + (installed && !string.IsNullOrWhiteSpace(versionTag) ? versionTag : "-");
