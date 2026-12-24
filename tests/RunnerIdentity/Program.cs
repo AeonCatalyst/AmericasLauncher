@@ -4,9 +4,11 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-var builtIns = typeof(RunnerIds).GetFields()
+var idFields = typeof(RunnerIds).GetFields()
     .Where(field => field.IsLiteral && field.FieldType == typeof(string))
     .ToDictionary(field => (string)field.GetRawConstantValue()!, field => field.Name, StringComparer.OrdinalIgnoreCase);
+
+var titles = idFields.Keys.Select(BuiltInRunners.TitleFor).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
 var source = LauncherDirectory();
 var files = Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories)
@@ -20,16 +22,15 @@ var compilation = CSharpCompilation.Create("RunnerIdentity", trees,
 if (compilation.GetTypeByMetadataName("AmericasLauncher.Models.RunnerProfile") == null)
     throw new InvalidOperationException("Could not find the launcher's RunnerProfile source.");
 
-CheckRule();
+CheckRules();
 int errors = 0;
 foreach (var tree in compilation.SyntaxTrees)
 {
-    foreach (var literal in Violations(compilation, tree))
+    foreach (var violation in Violations(compilation, tree))
     {
-        var position = literal.GetLocation().GetLineSpan().StartLinePosition;
-        var field = builtIns[literal.Token.ValueText];
+        var position = violation.Expression.GetLocation().GetLineSpan().StartLinePosition;
         Console.Error.WriteLine($"src/AmericasLauncher/{tree.FilePath}({position.Line + 1},{position.Character + 1}): " +
-            $"error AL001: Use RunnerIds.{field} instead of {literal} when comparing runner IDs.");
+            $"error {violation.Rule}: {violation.Message}");
         errors++;
     }
 }
@@ -45,32 +46,58 @@ static string LauncherDirectory()
     throw new DirectoryNotFoundException("Run RunnerIdentity from a build inside the launcher repository.");
 }
 
-IEnumerable<LiteralExpressionSyntax> Violations(CSharpCompilation project, SyntaxTree tree)
+IEnumerable<Violation> Violations(CSharpCompilation project, SyntaxTree tree)
 {
     var model = project.GetSemanticModel(tree);
-    foreach (var literal in tree.GetRoot().DescendantNodes().OfType<LiteralExpressionSyntax>())
+    foreach (var node in tree.GetRoot().DescendantNodes())
     {
-        if (!literal.IsKind(SyntaxKind.StringLiteralExpression) || !builtIns.ContainsKey(literal.Token.ValueText))
-            continue;
+        if (node is LiteralExpressionSyntax literal && literal.IsKind(SyntaxKind.StringLiteralExpression))
+        {
+            var text = literal.Token.ValueText;
+            if (idFields.TryGetValue(text, out var field) && ComparedWith(literal).Any(IsRunnerId))
+                yield return new("AL001", literal, $"Use RunnerIds.{field} instead of {literal} when comparing runner IDs.");
 
-        if (ComparedWith(literal).Any(operand => IsRunnerId(model, operand))) yield return literal;
+            if (titles.Contains(text) && ComparedWith(literal).Any(IsRunnerName))
+                yield return DisplayNameViolation(literal);
+        }
+        else if (node is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Title" } title
+            && ComparedWith(title).Any(IsRunnerName)
+            && model.GetSymbolInfo(title.Expression).Symbol is IFieldSymbol { ContainingType.Name: "BuiltInRunners" })
+        {
+            // Using the catalog avoids a hardcoded string, but a custom runner can still have the same title.
+            yield return DisplayNameViolation(title);
+        }
+    }
+
+    bool IsRunnerId(ExpressionSyntax operand)
+    {
+        operand = Unwrap(operand);
+        if (operand is IdentifierNameSyntax { Identifier.ValueText: "runnerId" }
+            or MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RunnerId" }) return true;
+
+        return model.GetSymbolInfo(operand).Symbol is IPropertySymbol
+            { Name: "Id", ContainingType.Name: "RunnerProfile" or "RunnerDefinition" or "BuiltInRunner" };
+    }
+
+    bool IsRunnerName(ExpressionSyntax operand)
+    {
+        var property = model.GetSymbolInfo(Unwrap(operand)).Symbol as IPropertySymbol;
+        return property is { Name: "DisplayName" or "Name", ContainingType.Name: "RunnerProfile" }
+            or { Name: "Title", ContainingType.Name: "RunnerCard" or "BuiltInRunner" };
     }
 }
 
-static bool IsRunnerId(SemanticModel model, ExpressionSyntax operand)
+static ExpressionSyntax Unwrap(ExpressionSyntax operand)
 {
     while (operand is ParenthesizedExpressionSyntax nested) operand = nested.Expression;
-    if (operand is IdentifierNameSyntax { Identifier.ValueText: "runnerId" }
-        or MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RunnerId" }) return true;
-
-    if (operand is ConditionalAccessExpressionSyntax conditional) operand = conditional.WhenNotNull;
-    return model.GetSymbolInfo(operand).Symbol is IPropertySymbol
-        { Name: "Id", ContainingType.Name: "RunnerProfile" or "RunnerDefinition" or "BuiltInRunner" };
+    return operand is ConditionalAccessExpressionSyntax conditional ? conditional.WhenNotNull : operand;
 }
 
-static IEnumerable<ExpressionSyntax> ComparedWith(LiteralExpressionSyntax literal)
+static Violation DisplayNameViolation(ExpressionSyntax name) =>
+    new("AL002", name, "Runner names are not unique. Compare the runner ID with a RunnerIds constant.");
+
+static IEnumerable<ExpressionSyntax> ComparedWith(ExpressionSyntax value)
 {
-    ExpressionSyntax value = literal;
     while (value.Parent is ParenthesizedExpressionSyntax nested) value = nested;
     if (value.Parent is BinaryExpressionSyntax binary
         && (binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression)))
@@ -94,33 +121,57 @@ static IEnumerable<ExpressionSyntax> ComparedWith(LiteralExpressionSyntax litera
     };
     if (call?.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Equals" } equals)
     {
-        yield return equals.Expression;
-        foreach (var argument in call.ArgumentList.Arguments) yield return argument.Expression;
+        if (equals.Expression != value) yield return equals.Expression;
+        foreach (var argument in call.ArgumentList.Arguments)
+            if (argument.Expression != value) yield return argument.Expression;
     }
 }
 
-void CheckRule()
+void CheckRules()
 {
-    var fixture = CSharpSyntaxTree.ParseText("""
-        using AmericasLauncher.Models;
-        class Example
-        {
-            bool Check(RunnerProfile profile, string runnerId, Example mod) =>
-                profile.Id == "vodka" ||
-                "VODKA" != profile.Definition.Id ||
-                runnerId is "darner" or "foxhound" ||
-                string.Equals(profile.Id, "vodka-rdna") ||
-                profile.Id.Equals("lmb") ||
-                "sandbar".Equals(profile.Id) ||
-                profile?.Id == ("minixs") ||
-                profile.Id == RunnerIds.Vodka ||
-                mod.Id == "vodka" ||
-                profile.Name == "Vodka"; // profile.Id == "vodka"
-            string Id => "vodka";
-            bool UsesPanel(RunnerProfile profile) => profile.Id switch { "cnf-amd" => true, _ => false };
-        }
-        """);
-    var found = Violations(compilation.AddSyntaxTrees(fixture), fixture).Select(literal => literal.Token.ValueText);
-    if (!found.SequenceEqual(["vodka", "VODKA", "darner", "foxhound", "vodka-rdna", "lmb", "sandbar", "minixs", "cnf-amd"]))
-        throw new InvalidOperationException("AL001 did not distinguish runner IDs from names and unrelated IDs.");
+    Check("profile.Id == \"vodka\"", "AL001");
+    Check("\"VODKA\" != profile.Definition.Id", "AL001");
+    Check("runnerId is \"darner\" or \"foxhound\"", "AL001", "AL001");
+    Check("string.Equals(profile.Id, \"vodka-rdna\")", "AL001");
+    Check("profile.Id.Equals(\"lmb\")", "AL001");
+    Check("\"sandbar\".Equals(profile.Id)", "AL001");
+    Check("profile?.Id == (\"minixs\")", "AL001");
+    Check("profile.Id switch { \"cnf-amd\" => true, _ => false }", "AL001");
+
+    Check($"profile.DisplayName == {TitleLiteral(BuiltInRunners.Vodka)}", "AL002");
+    Check($"{TitleLiteral(BuiltInRunners.Darner)} != card.Title", "AL002");
+    Check($"card?.Title is {TitleLiteral(BuiltInRunners.Bogdy)}", "AL002");
+    Check("card.Title == BuiltInRunners.Darner.Title", "AL002");
+    Check("string.Equals(profile.Name, BuiltInRunners.Lmb.Title)", "AL002");
+    Check("BuiltInRunners.Vodka.Title.Equals(card.Title)", "AL002");
+
+    Check("profile.Id == RunnerIds.Vodka");
+    Check("card.Definition.Id == BuiltInRunners.Darner.Id");
+    Check("string.IsNullOrEmpty(profile.DisplayName)");
+    Check("card.Title == mod.Title");
+    Check("mod.Title.Equals(BuiltInRunners.Darner.Title)");
+    Check("mod.Title == \"Darner\" || mod.Id == \"vodka\"");
+    Check("true /* profile.Id == \"vodka\" */");
+
+    static string TitleLiteral(BuiltInRunner runner) => SymbolDisplay.FormatLiteral(runner.Title, quote: true);
+
+    void Check(string expression, params string[] expected)
+    {
+        var fixture = CSharpSyntaxTree.ParseText($$"""
+            using AmericasLauncher.Models;
+            class Example
+            {
+                string Id => "vodka";
+                string Title => "Darner";
+                string Caption(RunnerCard card) => card.Title;
+                bool Test(RunnerProfile profile, string runnerId, RunnerCard card, Example mod) => {{expression}};
+            }
+            """);
+        var found = Violations(compilation.AddSyntaxTrees(fixture), fixture).Select(v => v.Rule).ToArray();
+        if (!found.SequenceEqual(expected))
+            throw new InvalidOperationException(
+                $"{expression}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", found)}].");
+    }
 }
+
+internal sealed record Violation(string Rule, ExpressionSyntax Expression, string Message);

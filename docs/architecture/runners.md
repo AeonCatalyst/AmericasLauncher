@@ -96,6 +96,11 @@ Consider a Vodka-RDNA build that finishes after the player selects Vodka.
 
 Start with `tests/RunnerList` for registration and shortcuts, `tests/RunnerSelection`
 and `tests/RunnerLogs` for navigation, and `tests/CustomOrigin` for the active copy.
-`tests/RunnerIdentity` reports AL001 for direct comparisons against built-in ID
-literals. File names, titles and external data formats can legitimately contain
-the same strings.
+
+[RunnerIdentity](../../tests/RunnerIdentity/Program.cs) checks direct comparisons
+in launcher code. AL001 flags built-in IDs written as string literals. AL002 flags
+runner names compared with a built-in title, including titles read directly from
+the catalog. A custom runner can also be called Darner, so both
+`card.Title == "Darner"` and `card.Title == BuiltInRunners.Darner.Title` can
+select the wrong card. Use `card.Definition.Id == RunnerIds.Darner` for this
+decision and `card.Title` for the label.

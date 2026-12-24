@@ -8,5 +8,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
     <Compile Include="../../src/AmericasLauncher/Models/RunnerIds.cs" Link="RunnerIds.cs" />
+    <Compile Include="../../src/AmericasLauncher/Models/BuiltInRunners.cs" Link="BuiltInRunners.cs" />
   </ItemGroup>
 </Project>
