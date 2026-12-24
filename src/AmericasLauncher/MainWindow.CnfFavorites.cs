@@ -27,9 +27,8 @@ public partial class MainWindow
         ApplyLaunchGameFavorites();
     }
 
-    // Always sort the original list so removing a star restores a card's default position.
-    private IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder() =>
-        _runnerRegistry.LaunchGameCards.OrderByDescending(card => card.IsFavorite);
+    // The same order picks the card selected when Launch Game opens.
+    private IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder() => _runnerRegistry.LaunchGameCardsInDisplayOrder;
 
     private void ApplyLaunchGameFavorites()
     {

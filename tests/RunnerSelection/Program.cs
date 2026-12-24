@@ -280,6 +280,21 @@ static void CheckRunnerLists()
         "A missing profile caused an extra check or hid a standalone card.");
     Check(minimal.DefaultLaunchGameCard == minimal.LaunchGameCards.First(),
         "Launch Game chose a missing profile instead of its first available card.");
+
+    // Issue 1204: opening Launch Game selects the top row, which is the first favourite.
+    var starred = new RunnerRegistry([new RunnerProfile { Id = "vodka" }, new RunnerProfile { Id = "victory-bogdy" }]);
+    Check(starred.DefaultLaunchGameCard?.RunnerId == "vodka", "Without favourites Launch Game stopped opening its first card.");
+    var bogdy = starred.FindCard("victory-bogdy")!;
+    var lmb = starred.LmbCard;
+    lmb.IsFavorite = true;
+    bogdy.IsFavorite = true;
+    Check(starred.DefaultLaunchGameCard == bogdy, "Launch Game opened a card below the favourites.");
+    Check(starred.LaunchGameCardsInDisplayOrder.First() == starred.DefaultLaunchGameCard,
+        "Launch Game selected a card other than its top row.");
+    bogdy.IsFavorite = false;
+    Check(starred.DefaultLaunchGameCard == lmb, "Removing a star kept the old favourite selected.");
+    lmb.IsFavorite = false;
+    Check(starred.DefaultLaunchGameCard?.RunnerId == "vodka", "Removing every star left a favourite selected.");
 }
 
 static void CheckSharedCardState()

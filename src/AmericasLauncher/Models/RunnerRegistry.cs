@@ -164,7 +164,10 @@ internal sealed class RunnerRegistry
     public IReadOnlyList<RunnerProfile> ConfiguredProfiles { get; }
     public IReadOnlyList<RunnerProfile> DedicatedProfiles { get; }
     public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
-    public RunnerCard? DefaultLaunchGameCard => LaunchGameCards.FirstOrDefault();
+    // Favourites first, each group in its original order, so removing a star restores a card's default position.
+    public IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder => LaunchGameCards.OrderByDescending(card => card.IsFavorite);
+    // Opening Launch Game selects the row shown at the top: the first favourite, if any.
+    public RunnerCard? DefaultLaunchGameCard => LaunchGameCardsInDisplayOrder.FirstOrDefault();
     public IEnumerable<RunnerCard> Cards => _cardsById.Values;
 
     private IEnumerable<RunnerCard> SetupCardsInDisplayOrder()
