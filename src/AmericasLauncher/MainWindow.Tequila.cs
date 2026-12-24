@@ -250,12 +250,22 @@ public partial class MainWindow
     private Spot TequilaSpot() => new(RunnerIds.Tequila, "Tequila", TequilaService.Dir,
         TequilaService.IsInstalled ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
 
-    private static async Task<RuntimeCheck.RuntimeResult?> TequilaRuntimeStatusAsync()
+    /// <summary>
+    /// Which runtime components are in runner\bin. Tequila ships its own builds, so a component counts when its
+    /// folder there has files (the hashes of Vodka's copies would not match).
+    /// </summary>
+    private static Dictionary<string, bool> TequilaRuntimePresence()
     {
-        if (!RuntimeCheck.Manifest().TryGetValue(RunnerIds.Vodka, out var vodka)) return null;
-        var keys = TequilaService.Runtimes.Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var set = new RuntimeCheck.RuntimeSet(RunnerIds.Tequila, vodka.Files.Where(f => keys.Contains(f.Component)).ToList());
-        return await RuntimeCheck.VerifyAsync(set, TequilaService.RunnerDir);
+        var found = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        var vodka = RuntimeCheck.Manifest().GetValueOrDefault(RunnerIds.Vodka);
+        foreach (var (key, _) in TequilaService.Runtimes)
+        {
+            var files = vodka?.Files.Where(f => f.Component == key).ToList() ?? new List<RuntimeCheck.RuntimeFile>();
+            found[key] = files.Any(f => File.Exists(Path.Combine(TequilaService.BinDir, f.Path)))
+                || files.Select(f => Path.GetDirectoryName(Path.Combine(TequilaService.BinDir, f.Path))).Distinct()
+                    .Any(dir => dir != null && Directory.Exists(dir) && Directory.EnumerateFiles(dir).Any());
+        }
+        return found;
     }
 
     /// <summary>Downloads runtime files into Tequila's runner folder (runner\bin), with Vodka's runtime script.</summary>
@@ -268,7 +278,7 @@ public partial class MainWindow
             return;
         }
         Directory.CreateDirectory(TequilaService.BinDir);
-        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), TequilaService.RunnerDir, RunnerIds.Tequila);
+        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), TequilaService.BinDir, RunnerIds.Tequila);
     }
 
     /// <summary>Runtime: one row per component with its status and an Install button when it is missing.</summary>
@@ -294,12 +304,10 @@ public partial class MainWindow
         async Task Refresh()
         {
             rows.Children.Clear();
-            var result = await TequilaRuntimeStatusAsync();
+            var presence = TequilaRuntimePresence();
             foreach (var (key, label) in TequilaService.Runtimes)
             {
-                var component = result?.Components.FirstOrDefault(c => c.Name == key);
-                int ok = component?.Ok ?? 0, total = component?.Total ?? 0;
-                bool done = total > 0 && ok == total;
+                bool done = presence.GetValueOrDefault(key);
 
                 var line = new Grid { Margin = new Thickness(0, 5, 0, 5) };
                 line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -308,7 +316,7 @@ public partial class MainWindow
                 line.Children.Add(new TextBlock { Text = label, FontSize = 13, Foreground = ThemeBrushes.Get("Text.Body"), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
                 var status = new TextBlock
                 {
-                    Text = done ? "✓ installed" : $"✗ {ok}/{total} files",
+                    Text = done ? "✓ found in runner\\bin" : "✗ not found",
                     FontSize = 12, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0),
                     Foreground = ThemeBrushes.Get(done ? "Status.Success" : "Status.Attention"),
                 };
@@ -361,6 +369,7 @@ public partial class MainWindow
         RunnerCheckButton.Visibility = Visibility.Visible;
         RunnerGithubButton.Visibility = Visibility.Visible;
         RuntimeButton.Visibility = Visibility.Visible;
+        TequilaGameSettingsButton.Visibility = Visibility.Visible;
 
         VersionText.Visibility = Visibility.Visible;
         VersionText.Text = "Version: " + (installed && !string.IsNullOrWhiteSpace(versionTag) ? versionTag : "-");
