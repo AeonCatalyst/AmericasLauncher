@@ -1523,8 +1523,9 @@ public partial class MainWindow : Window
         FlushLaunchOptionsSave();
         LaunchEnvRows.ItemsSource = _envRows;
 
+        // Larp-AMD is a CNF package, but its launch options (env rows) go to the game like any other runner's.
         bool UsesLaunchOptionsEditor(RunnerProfile profile) =>
-            profile.Definition.Cnf == null && DedicatedActionsFor(profile) == null;
+            (profile.Definition.Cnf == null || profile.Definition.Cnf == CnfRunner.Amd) && DedicatedActionsFor(profile) == null;
 
         var installed = ActiveExecutableProfiles.Where(RunnerInstalled).ToList();
         var requested = _launchOptionsTarget;

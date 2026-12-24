@@ -96,6 +96,20 @@ public partial class MainWindow
 
     private string CnfFolderPath => CnfFolderFor(CnfActive);
 
+    /// <summary>
+    /// Larp-AMD's launch options (Settings > Launch Options) are added to the environment of its script, after the HDR
+    /// values, so a variable the user set wins. An empty value removes an inherited one.
+    /// </summary>
+    private IReadOnlyDictionary<string, string?>? CnfLaunchEnvironment(IReadOnlyDictionary<string, string?>? hdrEnvironment)
+    {
+        if (CnfActive != CnfRunner.Amd || _launchStore.Get(RunnerIds.CnfAmd) is not { Env.Count: > 0 } options) return hdrEnvironment;
+        var merged = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        if (hdrEnvironment != null)
+            foreach (var (key, value) in hdrEnvironment) merged[key] = value;
+        foreach (var (key, value) in options.Env) merged[key] = value;
+        return merged;
+    }
+
     /// <summary>The folder of the given CNF version (its override, else its default folder).</summary>
     private static string CnfFolderFor(CnfRunner runner) => runner switch
     {
@@ -1197,7 +1211,7 @@ public partial class MainWindow
                 WatchCnfGameExit(CnfFolderPath, watch.Token, selection.Target);
             var code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
                 send => { _cnfSend = send; }, cts.Token,
-                environment: hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits));
+                environment: CnfLaunchEnvironment(hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits)));
             log(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
             gameCode ??= code;
         }
