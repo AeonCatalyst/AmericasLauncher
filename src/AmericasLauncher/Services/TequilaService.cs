@@ -38,6 +38,9 @@ public static class TequilaService
 
     public static bool IsInstalled => File.Exists(LauncherExe);
 
+    /// <summary>The runtime files Tequila uses. Their paths are under runner\bin, as Tequila reads them.</summary>
+    public static readonly (string Key, string Label)[] Runtimes = MiniXsService.Runtimes;
+
     public sealed record Release(string Tag, bool PreRelease, string? AssetUrl, string? AssetDigest);
 
     public sealed class State

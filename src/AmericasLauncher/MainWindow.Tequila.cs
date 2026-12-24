@@ -148,6 +148,7 @@ public partial class MainWindow
             TequilaService.SaveState(state);
             TequilaLog($"Installed {chosen.Tag} ({(stable ? "Install Stable" : "Select Version")}).");
             SyncPageRunnerStates();   // the card turns green
+            RefreshLocationBars();
         }
         catch (Exception ex)
         {
@@ -210,14 +211,17 @@ public partial class MainWindow
         }
         if (!BeginSharedPlay(BuiltInRunners.Tequila)) return;
         _tqRunning = true;
+        _tqCts = new CancellationTokenSource();
         try
         {
+            // Starts the play-time count and the session screen (MainWindow.Session.cs), as for the other runners.
+            PlayTimeStart(BuiltInRunners.Tequila);
             TequilaTryWriteGameDir(gameFolder);
             var state = TequilaService.LoadState();
             TequilaLog($"Launching Tequila ({(state.SeriesS ? "Series S" : "Series X")}) for {gameFolder}");
             HideRunProblem();
             var code = await ProcessRunner.RunAsync(TequilaService.LauncherExe, state.SeriesS ? "--series-s" : "--series-x",
-                TequilaService.Dir, line => TequilaLog(line), CancellationToken.None);
+                TequilaService.Dir, line => TequilaLog(line), _tqCts.Token);
             TequilaLog($"launch.exe exited with code {code}.");
         }
         catch (Exception ex)
@@ -226,11 +230,116 @@ public partial class MainWindow
         }
         finally
         {
-            EndSharedPlay(RunnerIds.Tequila);
             _tqRunning = false;
-            SaveBackupAfterGame();
+            _tqCts?.Dispose();
+            _tqCts = null;
+            // Stops the count, ends the shared-saves session, backs up the saves and closes the session screen.
+            var summary = PlayTimeStop(RunnerIds.Tequila);
+            if (summary != null) TequilaLog(summary);
             UpdatePageRunnerUi();
         }
+    }
+
+    private CancellationTokenSource? _tqCts;
+
+    /// <summary>Session screen's Stop: cancels the launch.exe process.</summary>
+    private void TequilaStop() => _tqCts?.Cancel();
+
+    /// <summary>The "Installed in" bar: the Tequila folder, with Open only.</summary>
+    private Spot TequilaSpot() => new(RunnerIds.Tequila, "Tequila", TequilaService.Dir,
+        TequilaService.IsInstalled ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
+
+    private static async Task<RuntimeCheck.RuntimeResult?> TequilaRuntimeStatusAsync()
+    {
+        if (!RuntimeCheck.Manifest().TryGetValue(RunnerIds.Vodka, out var vodka)) return null;
+        var keys = TequilaService.Runtimes.Select(r => r.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var set = new RuntimeCheck.RuntimeSet(RunnerIds.Tequila, vodka.Files.Where(f => keys.Contains(f.Component)).ToList());
+        return await RuntimeCheck.VerifyAsync(set, TequilaService.RunnerDir);
+    }
+
+    /// <summary>Downloads runtime files into Tequila's runner folder (runner\bin), with Vodka's runtime script.</summary>
+    private async Task DownloadTequilaRuntimeAsync(string[] keys, Action<string> show)
+    {
+        var profile = RuntimeVodkaProfile();
+        if (profile == null)
+        {
+            show("Vodka's source is not downloaded. Pick Install Stable in the Vodka Install Source menu first.");
+            return;
+        }
+        Directory.CreateDirectory(TequilaService.BinDir);
+        await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), TequilaService.RunnerDir, RunnerIds.Tequila);
+    }
+
+    /// <summary>Runtime: one row per component with its status and an Install button when it is missing.</summary>
+    private void ShowTequilaRuntimeDialog()
+    {
+        var rows = new StackPanel();
+        var note = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), FontSize = 12, Foreground = ThemeBrushes.Get("Text.Muted") };
+        var downloadAll = new Button { Content = "Download all", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(14, 6, 14, 7), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 16, 0, 0) };
+        var panel = new StackPanel { Margin = new Thickness(20), Children = { rows, downloadAll, note } };
+        var window = new Window
+        {
+            Title = "Tequila runtime",
+            Owner = this,
+            Width = 520,
+            SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = ThemeBrushes.Get("Surface.Card"),
+            Content = panel,
+        };
+        ThemeService.ApplyWindowTheme(window);
+
+        async Task Refresh()
+        {
+            rows.Children.Clear();
+            var result = await TequilaRuntimeStatusAsync();
+            foreach (var (key, label) in TequilaService.Runtimes)
+            {
+                var component = result?.Components.FirstOrDefault(c => c.Name == key);
+                int ok = component?.Ok ?? 0, total = component?.Total ?? 0;
+                bool done = total > 0 && ok == total;
+
+                var line = new Grid { Margin = new Thickness(0, 5, 0, 5) };
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                line.Children.Add(new TextBlock { Text = label, FontSize = 13, Foreground = ThemeBrushes.Get("Text.Body"), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+                var status = new TextBlock
+                {
+                    Text = done ? "✓ installed" : $"✗ {ok}/{total} files",
+                    FontSize = 12, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0),
+                    Foreground = ThemeBrushes.Get(done ? "Status.Success" : "Status.Attention"),
+                };
+                Grid.SetColumn(status, 1);
+                line.Children.Add(status);
+                if (!done)
+                {
+                    var install = new Button { Content = "Install", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(12, 3, 12, 4), FontSize = 12, Margin = new Thickness(12, 0, 0, 0) };
+                    install.Click += async (_, _) =>
+                    {
+                        install.IsEnabled = false;
+                        await DownloadTequilaRuntimeAsync(new[] { key }, msg => note.Text = msg);
+                        await Refresh();
+                    };
+                    Grid.SetColumn(install, 2);
+                    line.Children.Add(install);
+                }
+                rows.Children.Add(line);
+            }
+        }
+
+        downloadAll.Click += async (_, _) =>
+        {
+            downloadAll.IsEnabled = false;
+            await DownloadTequilaRuntimeAsync(TequilaService.Runtimes.Select(r => r.Key).ToArray(), msg => note.Text = msg);
+            downloadAll.IsEnabled = true;
+            await Refresh();
+        };
+        window.Closed += (_, _) => UpdatePageRunnerUi();
+
+        _ = Refresh();
+        window.ShowDialog();
     }
 
     /// <summary>
@@ -250,6 +359,7 @@ public partial class MainWindow
 
         RunnerCheckButton.Visibility = Visibility.Visible;
         RunnerGithubButton.Visibility = Visibility.Visible;
+        RuntimeButton.Visibility = Visibility.Visible;
 
         VersionText.Visibility = Visibility.Visible;
         VersionText.Text = "Version: " + (installed && !string.IsNullOrWhiteSpace(versionTag) ? versionTag : "-");

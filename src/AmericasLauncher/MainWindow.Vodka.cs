@@ -694,6 +694,7 @@ public partial class MainWindow
     private void Runtime_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedProfile is { } mini && IsMiniXs(mini)) { ShowMiniXsRuntimeDialog(); return; }
+        if (SelectedProfile?.Definition.Id == RunnerIds.Tequila) { ShowTequilaRuntimeDialog(); return; }
         if (SelectedProfile is not { } profile || !profile.Supports(RunnerCapability.DirectRuntime)) return;
         ShowVodkaRuntimeDialog(profile);
     }

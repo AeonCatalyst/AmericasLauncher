@@ -103,6 +103,7 @@ public partial class MainWindow
         if (key == RunnerIds.Darner) return Path.GetDirectoryName(DarnerExe) ?? "";
         if (key == RunnerIds.ReVictory) return _config.ReVIctoryFolder;
         if (key == RunnerIds.Lmb) return LmbService.Root;
+        if (key == RunnerIds.Tequila) return TequilaService.Dir;
         if (SessionCnf(key) is { } cnf) return CnfFolderFor(cnf);
         return SessionProfile(key) is { } profile ? RunnerService.RunDir(profile) : "";
     }
@@ -112,6 +113,7 @@ public partial class MainWindow
         // For a game discovered after it started, the saved console may differ from
         // the one actually in use. Only label sessions the launcher started itself.
         if (_detected.ContainsKey(key)) return null;
+        if (key == RunnerIds.Tequila) return TequilaService.LoadState().SeriesS ? "Xbox Series S" : "Xbox Series X";
         // Bogdy maps the picker to a picture mode. Only a console argument tells us
         // which Xbox console to name in the session details.
         if (SessionProfile(key) is { } profile && profile.Supports(RunnerCapability.ConsoleArgument))
@@ -189,6 +191,7 @@ public partial class MainWindow
         var tag = key == RunnerIds.Darner ? _config.DarnerTag
             : key == RunnerIds.ReVictory ? _config.ReVIctoryTag
             : key == RunnerIds.Lmb ? LmbService.InstalledVersion()
+            : key == RunnerIds.Tequila ? TequilaService.LoadState().Tag
             : SessionCnf(key) switch
             {
                 CnfRunner.Original => _config.CnfTag,
@@ -335,6 +338,7 @@ public partial class MainWindow
         }
         else if (key == RunnerIds.Darner) DarnerStop_Click(sender, e);
         else if (key == RunnerIds.ReVictory) ReVIctoryStop_Click(sender, e);
+        else if (key == RunnerIds.Tequila) TequilaStop();
         else if (SessionCnf(key) != null) CnfStop_Click(sender, e);
         else StopGame();
     }

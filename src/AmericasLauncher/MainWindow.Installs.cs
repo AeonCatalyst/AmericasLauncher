@@ -93,6 +93,7 @@ public partial class MainWindow
     {
         var definition = profile.Definition;
         if (definition.Cnf is { } runner) return CnfSpot(runner);
+        if (definition.Id == RunnerIds.Tequila) return TequilaSpot();
         if (definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder)
         {
             var page = GetPageRunnerActions(profile);
