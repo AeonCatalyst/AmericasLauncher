@@ -15,6 +15,8 @@ public partial class MainWindow
 {
     private void TequilaGameSettings_Click(object sender, RoutedEventArgs e) => ShowTequilaGameSettings();
 
+    private void TequilaRuntime_Click(object sender, RoutedEventArgs e) => ShowTequilaRuntimeDialog();
+
     private static readonly string[] TequilaLeftIds =
     {
         "resolution", "upscaler", "upscaler_mode", "fsr_version", "frame_generation", "frame_generator",
