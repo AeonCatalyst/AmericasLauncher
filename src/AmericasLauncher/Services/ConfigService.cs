@@ -15,7 +15,7 @@ public static class Paths
     public static readonly string DataHome = IsPortable
         ? Path.Combine(LauncherUpdateService.InstallDir, PortableFolder)
         : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    public static readonly string Root = Path.Combine(DataHome, "AmericasLauncher");
+    public static readonly string Root = RunnerPackage.RealFolder(Path.Combine(DataHome, "AmericasLauncher"));
 
     public static string ConfigFile => Path.Combine(Root, "config.json");
 }
