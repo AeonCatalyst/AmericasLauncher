@@ -202,12 +202,20 @@ public partial class MainWindow
             try
             {
                 // The MFG-Unlocker's DLL is LMB's own: it goes into the mods folder (see InstallMfgToModsAsync).
-                var scriptKeys = keys.Where(k => k != MfgKey).ToArray();
+                // DLSS 5 Neural Rendering has its own pinned archive, so the LMB script never sees it.
+                var scriptKeys = keys.Where(k => k != MfgKey && k != DlssNeuralRendering.Key).ToArray();
                 var code = 0;
                 if (scriptKeys.Length > 0)
                     code = await ScriptAsync(scriptKeys, LmbService.BinDir);
                 if (code == 0 && keys.Contains(MfgKey))
                     code = await InstallMfgToModsAsync();
+                if (code == 0 && keys.Contains(DlssNeuralRendering.Key))
+                {
+                    code = Directory.Exists(LmbService.BinDir)
+                        && await DlssNeuralRendering.InstallForLmbAsync(LmbService.BinDir,
+                            line => _runnerLogs.Get(RunnerIds.Lmb).Write(line), System.Threading.CancellationToken.None)
+                        ? 0 : 1;
+                }
                 status.Text = code == 0 ? $"Done. The runtime files are in {LmbService.BinDir}." : $"Did not finish (exit code {code}). Check the log.";
             }
             catch (Exception ex)
@@ -265,8 +273,12 @@ public partial class MainWindow
             rows.Children.Clear();
             foreach (var runtime in VodkaRuntimes)
             {
-                if (runtime.Key == DlssNeuralRendering.Key) continue;
-                var installed = runtime.Key == MfgKey ? File.Exists(LmbService.MfgPath) : RuntimeInstalled(LmbService.BinDir, runtime);
+                var installed = runtime.Key switch
+                {
+                    MfgKey => File.Exists(LmbService.MfgPath),
+                    DlssNeuralRendering.Key => DlssNeuralRendering.InstalledForLmb(LmbService.BinDir),
+                    _ => RuntimeInstalled(LmbService.BinDir, runtime),
+                };
                 var grid = new System.Windows.Controls.Grid { Margin = new Thickness(0, 0, 0, 8) };
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = GridLength.Auto });
