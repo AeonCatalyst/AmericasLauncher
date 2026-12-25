@@ -393,7 +393,8 @@ public sealed class RunnerService
                 await Task.Run(() => ReleaseDownload.UnpackInto(downloadPath, releaseDir,
                     dir => !(Directory.GetFileSystemEntries(dir) is [var only] && Directory.Exists(only)),
                     "The zip is empty.",
-                    keepFromOld: previousRelease == null ? null : KeepFile), ct);
+                    // Vodka Continued keeps its data, cache and mods even on a first install into a folder that already has them.
+                    keepFromOld: previousRelease == null && profile.Definition.Id != RunnerIds.VodkaContinued ? null : KeepFile), ct);
                 exeName = FindReleaseExe(profile, releaseDir)
                       ?? throw new InvalidOperationException("the release zip has no .exe in it.");
             }

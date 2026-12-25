@@ -30,7 +30,7 @@ internal sealed class CustomReleaseCache(Func<RunnerProfile, Task<IReadOnlyList<
     // a valid response from a repository with no published releases.
     public async Task<IReadOnlyList<GitHubReleases.Release>?> ReadAsync(RunnerProfile profile, bool force = false)
     {
-        if (!profile.IsCustom || string.IsNullOrWhiteSpace(profile.GitUrl)) return null;
+        if (!(profile.IsCustom || profile.Definition.Id == RunnerIds.VodkaContinued) || string.IsNullOrWhiteSpace(profile.GitUrl)) return null;
         var id = profile.Id;
         if (!_slots.TryGetValue(id, out var slot) || slot.Url != profile.GitUrl)
         {
