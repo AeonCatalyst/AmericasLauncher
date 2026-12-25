@@ -253,7 +253,7 @@ static void CheckRunnerLists()
     // A stale or duplicated ID in the added slots must not enqueue another check.
     var other = registry.OtherRunnerCards(["custom3", "custom", "CUSTOM3", "vodka", "missing"]).ToList();
     Check(launch.Select(card => card.RunnerId).SequenceEqual(
-        ["vodka", "vodka-rdna", "cnf-community", "cnf-amd", "victory-bogdy", "lmb"]),
+        ["vodka", "vodka-rdna", "vodka-continued", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila"]),
         "Launch Game includes a hidden runner or lost its default order.");
     Check(other.Select(card => card.RunnerId).SequenceEqual(
         ["sandbar", "hand-edited", "darner", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
