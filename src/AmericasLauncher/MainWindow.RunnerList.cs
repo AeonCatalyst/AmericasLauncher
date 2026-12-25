@@ -385,7 +385,7 @@ public partial class MainWindow
         PageRunnerOpenButton.Visibility = IsMiniXs(profile) ? Visibility.Visible : Visibility.Collapsed;   // Only MiniXS exposes the legacy Open page link.
         DarnerActionDock.Visibility = isDarner ? Visibility.Visible : Visibility.Collapsed;
         if (isDarner) UpdateDarnerButtons();
-        RunnerCheckButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        RunnerCheckButton.Visibility = installed && !isDarner ? Visibility.Visible : Visibility.Collapsed;
         SyncRunnerCheckButton();
         BindReleasesLink(PageRunnerReleasesButton, actions.ReleasesUrl);
         PageRunnerNoteText.Visibility = Visibility.Collapsed;
@@ -397,7 +397,7 @@ public partial class MainWindow
         InstallButton.Content = isDarner ? "Install / Update" : "Install ▾";
         InstallButton.Tag = "\uE896";
         InstallButton.ToolTip = actions.InstallToolTip;
-        InstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
+        InstallButton.Visibility = installed && !isDarner ? Visibility.Visible : Visibility.Collapsed;   // not installed: the primary button installs
         InstallButton.IsEnabled = idle;
         var canUninstall = actions.CanUninstall?.Invoke() == true;
         UninstallButton.Visibility = installed && canUninstall && RunnerService.LinkedExe(profile) == null
@@ -448,10 +448,128 @@ public partial class MainWindow
         public object ConvertBack(object value, Type t, object p, System.Globalization.CultureInfo c) => System.Windows.Data.Binding.DoNothing;
     }
 
+    private static string? DarnerSettingsIniPath()
+    {
+        static string? Env(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : null;
+        var data = Env("DARNER_DATA_DIR")
+            ?? Path.Combine(Env("DARNER_HOME") ?? Env("VICTORY_HOME")
+                ?? Path.Combine(Env("LOCALAPPDATA") ?? "", "darner"), "data");
+        var preferred = Path.Combine(data, "7952987A", "settings.ini");
+        if (File.Exists(preferred)) return preferred;
+        if (!Directory.Exists(data)) return preferred;
+        try
+        {
+            return Directory.EnumerateDirectories(data)
+                .Select(dir => Path.Combine(dir, "settings.ini"))
+                .FirstOrDefault(File.Exists) ?? preferred;
+        }
+        catch { return preferred; }
+    }
+
     private void DarnerGameSettings_Click(object sender, RoutedEventArgs e)
     {
-        LoadDarnerSettings();
-        ShowSettingsDialog(NvSettingsExpander, BuiltInRunners.Darner.Title, "Game Settings");
+        var path = DarnerSettingsIniPath();
+        if (string.IsNullOrEmpty(path) || !File.Exists(path))
+        {
+            LocBox.Show(
+                "Darner has not created its settings.ini file yet. Start the game once (Launch Game), then open Game Settings again.",
+                BuiltInRunners.Darner.Title + " - Game Settings", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var text = File.ReadAllText(path);
+        var rows = CnfIni.Rows(text).Where(r => r.Setting != null)
+            .GroupBy(r => (r.Section, r.Key)).Select(g => g.Last()).ToList();
+        if (rows.Count == 0)
+        {
+            LocBox.Show(
+                "No recognized settings were found in settings.ini.",
+                BuiltInRunners.Darner.Title + " - Game Settings", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var ready = false;
+        var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        stack.Children.Add(Txt("Graphics (settings.ini)", 13, "Text.Heading"));
+        stack.Children.Add(Txt("Changes are saved at once. The game reads most of them while it runs.", 12, "Text.Secondary"));
+        stack.Children.Add(Txt(path, 11, "Text.Muted"));
+
+        string? heading = null;
+        foreach (var row in rows.OrderBy(r => r.Section == "picture" ? 0 : r.Section == "layer" ? 1 : 2))
+        {
+            if (heading != row.Section)
+            {
+                heading = row.Section;
+                var label = row.Section switch
+                {
+                    "picture" => "Picture",
+                    "layer" => "Layer",
+                    "untested" => "Untested (read by the title, their effect here is not known)",
+                    _ => row.Section
+                };
+                var sectionHeading = Txt(label, 13, "Text.Heading");
+                sectionHeading.Margin = new Thickness(0, 14, 0, 6);
+                stack.Children.Add(sectionHeading);
+            }
+            var setting = row.Setting!;
+            var (section, key, stored) = (row.Section, row.Key, row.Value);
+            bool Save(string value)
+            {
+                try
+                {
+                    CnfIni.Save(path, section, key, value, stored);
+                    stored = value;
+                    return true;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+                {
+                    DarnerLog($"Game settings: {ex.Message}");
+                    return false;
+                }
+            }
+            var cell = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+            cell.Children.Add(Txt(setting.Label, 13, "Text.Body"));
+            if (setting.FreeForm)
+            {
+                var line = new DockPanel { Margin = new Thickness(0, 4, 0, 10), ToolTip = setting.Hint };
+                var apply = new Button { Content = "Apply", Style = (Style)FindResource("SecondaryButton"), Margin = new Thickness(6, 0, 0, 0) };
+                DockPanel.SetDock(apply, Dock.Right);
+                var field = new TextBox { Text = stored, VerticalContentAlignment = VerticalAlignment.Center };
+                apply.Click += (_, _) =>
+                {
+                    var value = field.Text.Trim();
+                    if (value.Length == 0) value = "default";
+                    if (value != stored && !Save(value)) field.Text = stored;
+                };
+                line.Children.Add(apply);
+                line.Children.Add(field);
+                cell.Children.Add(line);
+                stack.Children.Add(cell);
+                continue;
+            }
+            var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10), ToolTip = setting.Hint };
+            foreach (var (value, label) in setting.Values) box.Items.Add(new ComboBoxItem { Content = label, Tag = value });
+            ComboBoxItem Item(string value) => box.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value)
+                ?? (ComboBoxItem)box.Items[box.Items.Add(new ComboBoxItem { Content = value, Tag = value })]!;
+            box.SelectedItem = Item(stored);
+            box.SelectionChanged += (_, _) =>
+            {
+                if (!ready || box.SelectedItem is not ComboBoxItem { Tag: string value } || value == stored) return;
+                if (!Save(value)) box.SelectedItem = Item(stored);
+            };
+            cell.Children.Add(box);
+            stack.Children.Add(cell);
+        }
+
+        var win = NewDialog(BuiltInRunners.Darner.Title + " - Game Settings", 580, 640);
+        var close = new Button
+        {
+            Content = "Close", Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(18, 8, 18, 8), IsDefault = true, IsCancel = true
+        };
+        close.Click += (_, _) => win.Close();
+        win.Content = DialogLayout(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, close);
+        win.Loaded += (_, _) => { ready = true; close.Focus(); };
+        win.ShowDialog();
     }
 
     private void FoxHoundSettings_Click(object sender, RoutedEventArgs e)
