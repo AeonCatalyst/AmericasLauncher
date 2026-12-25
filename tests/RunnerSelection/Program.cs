@@ -222,7 +222,7 @@ static void CheckSetupOrder()
         [.. panels, "minixs", "hand-edited", "vodka", "darner"]),
         "Quick Play changed the order of the configured profiles.");
     Check(registry.SteamCards(["custom2"]).Select(card => card.RunnerId).SequenceEqual(
-        [.. panels, "minixs", "custom2", "hand-edited", "vodka", "darner", "foxhound", "revictory"]),
+        [.. panels, "minixs", "custom2", "hand-edited", "vodka", "darner", "tequila", "foxhound", "revictory"]),
         "Steam should append only the dedicated downloads missing from runners.json.");
 }
 

@@ -16,7 +16,7 @@ internal static class LeonidaChecks
             ("Vodka", "Vodka.json", RunnerIds.Vodka),
             ("Vodka-RDNA", "Vodka_RDNA.json", RunnerIds.VodkaRdna),
             ("VIctory - Bogdy", "VIctory___Bogdy.json", RunnerIds.Bogdy),
-            ("Vodka Continued", "runner-vodka-continued.json", RunnerIds.VodkaContinued),
+            ("vodka-continued", "runner-vodka-continued.json", RunnerIds.VodkaContinued),
             ("Larpcity (Community)", "Larpcity__Community_.json", RunnerIds.CnfCommunity),
             ("Larp More Better", "Larp_More_Better.json", RunnerIds.Lmb),
             ("Larp-AMD", "Larp_AMD.json", RunnerIds.CnfAmd)
