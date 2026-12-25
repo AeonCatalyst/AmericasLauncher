@@ -163,6 +163,75 @@ public static class PandaMartService
     }
 
     /// <summary>
+    /// PandaMart v8 is a VISE plugin. Its plugins folder goes into the folder that holds vise_core.dll.
+    /// True when phonemod.asi is in that runner's plugins folder.
+    /// </summary>
+    public static bool InstalledInVise(string viseDir) => File.Exists(Path.Combine(viseDir, "plugins", "phonemod.asi"));
+
+    /// <summary>
+    /// The VISE install: the full zip is downloaded and checked, its plugins folder is merged into the plugins folder
+    /// beside vise_core.dll. An existing pandamart.ini is kept, so the player's settings stay.
+    /// </summary>
+    public static async Task InstallToViseAsync(Release release, string viseDir, bool allowUnverified, Action<string> log, CancellationToken ct = default)
+    {
+        var asset = release.FullZip ?? throw new InvalidOperationException("This release has no full zip.");
+        RequireDigest(asset, allowUnverified);
+        var stage = StageFolder(release.Tag, "vise");
+        try
+        {
+            log($"downloading {asset.Name}...");
+            var zip = await DownloadAsync(asset, stage, ct);
+            var pkg = Path.Combine(stage, "package");
+            ZipFile.ExtractToDirectory(zip, pkg);
+            File.Delete(zip);
+
+            var plugins = FindPluginsFolder(pkg) ?? throw new InvalidOperationException("The zip has no plugins folder.");
+            var root = Path.GetDirectoryName(plugins)!;
+            var sums = Path.Combine(root, "SHA256SUMS.txt");
+            if (File.Exists(sums)) VerifyAgainstSums(sums, root);
+
+            var target = Path.Combine(viseDir, "plugins");
+            Directory.CreateDirectory(target);
+            foreach (var file in Directory.EnumerateFiles(plugins, "*", SearchOption.AllDirectories))
+            {
+                var rel = Path.GetRelativePath(plugins, file);
+                var dest = Path.Combine(target, rel);
+                if (rel.Equals("pandamart.ini", StringComparison.OrdinalIgnoreCase) && File.Exists(dest)) continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.Copy(file, dest, true);
+            }
+            log($"installed {release.Tag} into {target}.");
+        }
+        finally
+        {
+            DeleteStage(stage);
+        }
+    }
+
+    private static string? FindPluginsFolder(string pkg)
+    {
+        if (Directory.Exists(Path.Combine(pkg, "plugins"))) return Path.Combine(pkg, "plugins");
+        foreach (var dir in Directory.EnumerateDirectories(pkg))
+            if (Directory.Exists(Path.Combine(dir, "plugins"))) return Path.Combine(dir, "plugins");
+        return null;
+    }
+
+    /// <summary>Removes the PandaMart files from a VISE plugins folder. pandamart.ini (the settings) is kept.</summary>
+    public static void DeleteFromVise(string viseDir)
+    {
+        var plugins = Path.Combine(viseDir, "plugins");
+        if (!Directory.Exists(plugins)) return;
+        foreach (var file in Directory.EnumerateFiles(plugins, "phonemod*"))
+        {
+            var name = Path.GetFileName(file);
+            if (name.Contains(".dll", StringComparison.OrdinalIgnoreCase) || name.Contains(".asi", StringComparison.OrdinalIgnoreCase))
+                File.Delete(file);
+        }
+        var catalog = Path.Combine(plugins, "catalog");
+        if (Directory.Exists(catalog)) Directory.Delete(catalog, true);
+    }
+
+    /// <summary>
     /// Removes the PandaMart DLLs (enabled or disabled) and the catalog from the mods folder. pandamart.ini (the settings)
     /// and phonemod-saves (in VODKA's data folder) are kept.
     /// </summary>
