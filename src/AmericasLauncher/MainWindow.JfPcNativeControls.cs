@@ -38,7 +38,7 @@ public partial class MainWindow
             list.Add(new JfTarget(BuiltInRunners.VodkaRdna, vodkaRdnaFolder, Path.Combine(vodkaRdnaFolder, "mods"), false));
             var vodkaContinued = RuntimeVodkaContinuedProfile();
             var vodkaContinuedFolder = vodkaContinued == null ? null : VodkaOutputDir(vodkaContinued);
-            if (vodkaContinuedFolder != null && File.Exists(Path.Combine(vodkaContinuedFolder, "vodka.exe")))
+            if (vodkaContinuedFolder != null && File.Exists(Path.Combine(vodkaContinuedFolder, "vodka-continued.exe")))
                 list.Add(new JfTarget(BuiltInRunners.VodkaContinued, vodkaContinuedFolder, Path.Combine(vodkaContinuedFolder, "mods"), false));
 
         var community = CnfCommunityFolder;

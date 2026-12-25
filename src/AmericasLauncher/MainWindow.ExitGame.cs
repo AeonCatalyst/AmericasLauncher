@@ -37,7 +37,7 @@ public partial class MainWindow
         if (rdnaFolder != null && File.Exists(Path.Combine(rdnaFolder, "vodka.exe")))
             list.Add(new ExitGameTarget(BuiltInRunners.VodkaRdna, Path.Combine(rdnaFolder, "mods")));
             var continuedFolder = RuntimeVodkaContinuedProfile() is { } continued ? VodkaOutputDir(continued) : null;
-            if (continuedFolder != null && File.Exists(Path.Combine(continuedFolder, "vodka.exe")))
+            if (continuedFolder != null && File.Exists(Path.Combine(continuedFolder, "vodka-continued.exe")))
                 list.Add(new ExitGameTarget(BuiltInRunners.VodkaContinued, Path.Combine(continuedFolder, "mods")));
 
         var community = CnfCommunityFolder;

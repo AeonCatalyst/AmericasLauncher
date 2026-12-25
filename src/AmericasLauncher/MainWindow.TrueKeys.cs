@@ -187,7 +187,7 @@ public partial class MainWindow
     {
         foreach (var profile in new[] { RuntimeVodkaProfile(), RuntimeVodkaContinuedProfile() })
         {
-            if (profile is not null && VodkaOutputDir(profile) is { } dir && File.Exists(Path.Combine(dir, "vodka.exe")))
+            if (profile is not null && VodkaOutputDir(profile) is { } dir && File.Exists(Path.Combine(dir, profile.Definition.Id == RunnerIds.VodkaContinued ? "vodka-continued.exe" : "vodka.exe")))
                 return Path.Combine(dir, "bindings.ini");
         }
         return null;
