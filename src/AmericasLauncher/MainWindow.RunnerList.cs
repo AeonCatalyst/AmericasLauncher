@@ -326,6 +326,8 @@ public partial class MainWindow
     private void ApplyPageRunnerUi()
     {
         if (PageRunnerOpenButton == null || UninstallButton == null) return;
+        // Before any early return below: the Tequila rows must not stay visible from a previous Tequila selection.
+        if (SelectedProfile?.Definition.Id != RunnerIds.Tequila) HideTequilaCardRows();
         UninstallButton.Visibility = Visibility.Collapsed;
         // Profiles with shared install controls return early, so clear MiniXS controls before choosing the new layout.
         if (!IsMiniXs(SelectedProfile))

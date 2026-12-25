@@ -304,6 +304,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (SelectedProfile is not { } profile) return;
+        if (profile.Definition.Id == RunnerIds.VodkaContinued) { CustomReleaseLatest_Click(sender, e); return; }
         if (profile.Definition.Id == RunnerIds.Vodka) await InstallVodkaReleaseAsync(profile);
         else if (profile.UsesSourceChannels) await RunVodkaSourceAsync(profile, VodkaSource.Stable, null);
     }
@@ -313,6 +314,7 @@ public partial class MainWindow
     {
         VodkaSourceMenu.IsOpen = false;
         if (SelectedProfile is not { } profile) return;
+        if (profile.Definition.Id == RunnerIds.VodkaContinued) { CustomReleasePick_Click(sender, e); return; }
         if (profile.Definition.Id == RunnerIds.Vodka)
         {
             await PickVodkaReleaseAsync(profile);
