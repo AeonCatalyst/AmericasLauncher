@@ -35,6 +35,12 @@ public partial class LaunchGameCard : Button
         var appearance = AppearanceFor(runner);
         TitleText.Text = appearance.ShortTitle ?? runner.Title;
         DescriptionText.Text = appearance.Description;
+        // Tequila is temporarily unavailable: the card stays visible but cannot be clicked.
+        if (runner.Definition.Id == RunnerIds.Tequila)
+        {
+            IsEnabled = false;
+            DescriptionText.Text = "Fixed soon";
+        }
         AutomationProperties.SetName(this, runner.Title);
         NewBadge.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(nameof(RunnerCard.IsNew))
         {
