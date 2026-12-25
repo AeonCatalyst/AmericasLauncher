@@ -43,7 +43,7 @@ public partial class MainWindow
     };
 
     private List<string> WorldSmithInstalledRunners() =>
-        new[] { RunnerIds.Darner, "victory", RunnerIds.Bogdy, RunnerIds.Vodka, RunnerIds.VodkaRdna, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.Tequila }
+        new[] { RunnerIds.Darner, "victory", RunnerIds.Bogdy, RunnerIds.Vodka, RunnerIds.VodkaRdna, RunnerIds.VodkaContinued, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.Tequila }
             .Where(k => _config.WorldSmithInstalled.ContainsKey(k)).ToList();
 
     private void RefreshWorldSmithPanel()
@@ -184,16 +184,18 @@ public partial class MainWindow
         var bogdyBox = RunnerBox(BuiltInRunners.Bogdy);
         var vodkaBox = RunnerBox(BuiltInRunners.Vodka);
         var vodkaRdnaBox = RunnerBox(BuiltInRunners.VodkaRdna);
+        var vodkaContinuedBox = RunnerBox(BuiltInRunners.VodkaContinued);
+        var tequilaBox = RunnerBox(BuiltInRunners.Tequila);
         var communityBox = RunnerBox(BuiltInRunners.CnfCommunity);
         var lmbBox = RunnerBox(BuiltInRunners.Lmb);
         var amdBox = RunnerBox(BuiltInRunners.CnfAmd);
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("World Smith Trainer VI", 460, 510);
+        var win = NewDialog("World Smith Trainer VI", 460, 580);
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && bogdyBox.IsChecked != true && vodkaBox.IsChecked != true && vodkaRdnaBox.IsChecked != true && communityBox.IsChecked != true && lmbBox.IsChecked != true && amdBox.IsChecked != true)
+            if (darnerBox.IsChecked != true && bogdyBox.IsChecked != true && vodkaBox.IsChecked != true && vodkaRdnaBox.IsChecked != true && vodkaContinuedBox.IsChecked != true && tequilaBox.IsChecked != true && communityBox.IsChecked != true && lmbBox.IsChecked != true && amdBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one runner.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -208,9 +210,11 @@ public partial class MainWindow
             bogdyBox,
             vodkaBox,
             vodkaRdnaBox,
+            vodkaContinuedBox,
             communityBox,
             lmbBox,
-            amdBox
+            amdBox,
+            tequilaBox
         }, ok, cancel);
         win.ShowDialog();
         if (!picked) return null;
@@ -220,6 +224,8 @@ public partial class MainWindow
         if (bogdyBox.IsChecked == true) chosen.Add(RunnerIds.Bogdy);
         if (vodkaBox.IsChecked == true) chosen.Add(RunnerIds.Vodka);
         if (vodkaRdnaBox.IsChecked == true) chosen.Add(RunnerIds.VodkaRdna);
+        if (vodkaContinuedBox.IsChecked == true) chosen.Add(RunnerIds.VodkaContinued);
+        if (tequilaBox.IsChecked == true) chosen.Add(RunnerIds.Tequila);
         if (communityBox.IsChecked == true) chosen.Add(RunnerIds.CnfCommunity);
         if (lmbBox.IsChecked == true) chosen.Add(RunnerIds.Lmb);
         if (amdBox.IsChecked == true) chosen.Add(RunnerIds.CnfAmd);

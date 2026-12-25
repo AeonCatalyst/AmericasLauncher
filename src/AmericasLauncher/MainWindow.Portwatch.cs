@@ -125,6 +125,8 @@ public partial class MainWindow
                 folder = null;
             AddProfile(vodka, "vodka", folder);
         }
+        if (RuntimeVodkaContinuedProfile() is { } continued)
+            AddProfile(continued, "vodka-continued", RunnerService.VodkaModsFor(continued));
         Add("darner", BuiltInRunners.Darner.Title, DarnerExe, Path.Combine(VictoryHome(), "mods"));
         string shared = Path.Combine(VictoryBasedHome(), "mods");
         Add("revictory", BuiltInRunners.ReVictory.Title, ReVIctoryExe, shared);
