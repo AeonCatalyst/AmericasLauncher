@@ -360,16 +360,16 @@ static void CheckConsoleSelection()
 {
     var state = new RunnerSelectionState();
     var foxHound = Profile("foxhound");
-    var darner = Profile("darner");
-    var registry = new RunnerRegistry([foxHound, darner]);
+    var revictory = Profile("revictory");
+    var registry = new RunnerRegistry([foxHound, revictory]);
     var foxCard = registry.FindCard(foxHound.Id)!;
-    var darnerCard = registry.FindCard(darner.Id)!;
-    state.RestoreOtherRunner([foxCard, darnerCard], foxHound.Id);
+    var revictoryCard = registry.FindCard(revictory.Id)!;
+    state.RestoreOtherRunner([foxCard, revictoryCard], foxHound.Id);
     state.ShowOtherRunners();
     Check(state.Current?.Profile == foxHound && state.Current.RunnerId == foxHound.Id && state.Current.EmbeddedLogKey == null,
         "An external console must leave the selected profile intact.");
-    state.SelectOtherRunner(darnerCard);
-    Check(state.Current?.EmbeddedLogKey == darner.Id, "The next profile did not recover its embedded console.");
+    state.SelectOtherRunner(revictoryCard);
+    Check(state.Current?.EmbeddedLogKey == revictory.Id, "The next profile did not recover its embedded console.");
     state.ShowLaunchGameCard(registry.LmbCard);
     Check(state.Current?.EmbeddedLogKey == "lmb", "LMB has a console without a profile.");
     state.ShowLaunchGameCard(registry.CnfCard(CnfRunner.Amd));
@@ -378,17 +378,17 @@ static void CheckConsoleSelection()
 
 static void CheckNavigation()
 {
-    var darner = RunnerCard.ForProfile(Profile("darner"));
+    var revictory = RunnerCard.ForProfile(Profile("revictory"));
     var custom = RunnerCard.ForProfile(Profile("custom1"));
     var state = new RunnerSelectionState();
     var seen = new List<string?>();
     state.CurrentChanged += () => seen.Add(state.Current?.RunnerId);
 
-    state.RestoreOtherRunner([custom, darner], "DARNER");
-    Check(state.Current == null && state.OtherRunnersCard == darner, "Startup activated a hidden card.");
+    state.RestoreOtherRunner([custom, revictory], "REVICTORY");
+    Check(state.Current == null && state.OtherRunnersCard == revictory, "Startup activated a hidden card.");
     state.ShowOtherRunners();
     state.ShowOtherRunners();   // Re-entering the same page must not notify observers twice.
-    state.RestoreOtherRunner([darner, custom], "darner");
+    state.RestoreOtherRunner([revictory, custom], "revictory");
     state.SelectOtherRunner(custom);
 
     state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("vodka-rdna")));
@@ -398,14 +398,14 @@ static void CheckNavigation()
     Check(buildOwner?.RunnerId == "vodka-rdna", "Changing cards changed the captured operation owner.");
     Check(state.OtherRunnersCard == custom, "Launch Game replaced the Other Runners selection.");
 
-    state.RestoreOtherRunner([darner], "custom1");
+    state.RestoreOtherRunner([revictory], "custom1");
     Check(state.Current?.RunnerId == "victory-bogdy", "Rebuilding Other Runners replaced the visible card.");
     state.ShowOtherRunners();
-    Check(state.Current == darner, "Removed custom runner was restored.");
+    Check(state.Current == revictory, "Removed custom runner was restored.");
     state.LeaveRunnerPages();
     state.LeaveRunnerPages();
     Check(!state.TryResumeLaunchGame(false), "A regular profile overrode the default Launch Game card.");
-    Check(seen.SequenceEqual(["darner", "custom1", "vodka-rdna", "vodka", "victory-bogdy", "darner", null]),
+    Check(seen.SequenceEqual(["revictory", "custom1", "vodka-rdna", "vodka", "victory-bogdy", "revictory", null]),
         "Unexpected transitions: " + string.Join(", ", seen));
 }
 
@@ -467,7 +467,7 @@ static void CheckInvalidSelection()
     state.ShowLaunchGameCard(lmb);
     foreach (var id in new[] { "", " ", ReservedRunnerIds.AddCustomItem, "cnf:community", "cnf-community", "lmb", "vodka" })
         Reject(() => state.SelectOtherRunner(RunnerCard.ForProfile(Profile(id))));
-    Reject(() => state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("darner"))));
+    Reject(() => state.ShowLaunchGameCard(RunnerCard.ForProfile(Profile("revictory"))));
     Reject(() => RunnerCard.ForProfile(Profile("cnf-original")));
     Reject(() => RunnerCard.ForCnf((CnfRunner)999));
     Check(state.Current == lmb && state.OtherRunnersCard == null, "Rejected card changed the selection.");
