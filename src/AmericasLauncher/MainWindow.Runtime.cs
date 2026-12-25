@@ -29,6 +29,7 @@ public partial class MainWindow
         new(BuiltInRunners.CnfGimzzy, () => CnfGimzzyFolder, @"bin\launch.ps1", "bin"),
         new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
         new(BuiltInRunners.VodkaRdna, () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
+        new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe", ""),
         new(BuiltInRunners.Bogdy, () => RuntimeBogdyProfile() is { } profile ? VodkaOutputDir(profile) : null, "victory-amd.exe", ""),
         new(BuiltInRunners.MiniXs, () => MiniXsService.Dir, "MiniXS.exe", ""),
         // LMB: its bin folder is the runtime folder (larp.exe is in bin).
@@ -358,6 +359,10 @@ public partial class MainWindow
 
     /// <summary>Vodka-RDNA: its own source supplies its runtime script and build output.</summary>
     private RunnerProfile? RuntimeVodkaRdnaProfile() =>
+    
+        /// <summary>Vodka Continued: its build output and runtime files beside its exe.</summary>
+        private RunnerProfile? RuntimeVodkaContinuedProfile() =>
+            _runnerRegistry.FindProfile(RunnerIds.VodkaContinued);
         _runnerRegistry.FindProfile(RunnerIds.VodkaRdna);
 
     /// <summary>Use the runner's own profile to resolve and verify runtimes beside its executable.</summary>

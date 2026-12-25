@@ -37,6 +37,9 @@ public partial class MainWindow
         var rdnaFolder = rdna == null ? null : VodkaOutputDir(rdna);
         if (rdnaFolder != null && File.Exists(Path.Combine(rdnaFolder, "vodka.exe")))
             list.Add(new SkipInputsTarget(BuiltInRunners.VodkaRdna, Path.Combine(rdnaFolder, "mods")));
+            var continuedFolder = RuntimeVodkaContinuedProfile() is { } continued ? VodkaOutputDir(continued) : null;
+            if (continuedFolder != null && File.Exists(Path.Combine(continuedFolder, "vodka.exe")))
+                list.Add(new SkipInputsTarget(BuiltInRunners.VodkaContinued, Path.Combine(continuedFolder, "mods")));
 
         var community = CnfCommunityFolder;
         if (File.Exists(Path.Combine(community, "bin", "larp.exe")))

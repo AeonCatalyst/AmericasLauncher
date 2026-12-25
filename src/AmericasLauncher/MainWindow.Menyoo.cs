@@ -30,6 +30,7 @@ public partial class MainWindow
     [
         new(BuiltInRunners.Vodka, () => RuntimeVodkaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
         new(BuiltInRunners.VodkaRdna, () => RuntimeVodkaRdnaProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
+        new(BuiltInRunners.VodkaContinued, () => RuntimeVodkaContinuedProfile() is { } profile ? VodkaOutputDir(profile) : null, "vodka.exe"),
         new(BuiltInRunners.Kovak, () => RuntimeKovakProfile() is { } profile ? VodkaOutputDir(profile) : null, "kovak.exe"),
         new(BuiltInRunners.Bogdy, () => BogdyPackage.Root, "victory-amd.exe"),
         new(BuiltInRunners.CnfCommunity, () => CnfCommunityFolder is { Length: > 0 } f ? Path.Combine(f, "bin") : null, "larp.exe"),

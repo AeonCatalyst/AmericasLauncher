@@ -36,6 +36,7 @@ public partial class MainWindow
         RunnerIds.CnfAmd => CnfAmdModsPath,
         RunnerIds.Vodka => RunnerService.VodkaModsFor(RuntimeVodkaProfile()),
         RunnerIds.VodkaRdna => RunnerService.VodkaModsFor(RuntimeVodkaRdnaProfile()),
+        RunnerIds.VodkaContinued => RunnerService.VodkaModsFor(RuntimeVodkaContinuedProfile()),
         RunnerIds.Bogdy => Path.Combine(BogdyPackage.Root, "mods"),
         RunnerIds.Tequila => TequilaService.ModsDir,
         _ => Path.Combine(VictoryBasedHome(), "mods")

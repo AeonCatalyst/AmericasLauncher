@@ -25,6 +25,7 @@ public partial class MainWindow
     private static readonly BuiltInRunner[] AutoSaveRunners =
     [
         BuiltInRunners.Darner, BuiltInRunners.Vodka, BuiltInRunners.VodkaRdna,
+        BuiltInRunners.VodkaContinued,
         BuiltInRunners.CnfOriginal, BuiltInRunners.CnfCommunity, BuiltInRunners.CnfAmd,
         BuiltInRunners.CnfGimzzy, BuiltInRunners.Bogdy, BuiltInRunners.Lmb
     ];

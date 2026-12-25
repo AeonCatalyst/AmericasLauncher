@@ -19,6 +19,7 @@ public partial class MainWindow
     [
         new(BuiltInRunners.Vodka, RunnerService.VodkaModsDirectory),
         new(BuiltInRunners.VodkaRdna, Path.Combine(RunnerService.VodkaRdnaRoot, "mods")),
+        new(BuiltInRunners.VodkaContinued, Path.Combine(RunnerService.VodkaContinuedRoot, "mods")),
         new(BuiltInRunners.CnfCommunity, CnfCommunityModsPath),
         new(BuiltInRunners.Lmb, LmbModsPath),
         new(BuiltInRunners.Darner, Path.Combine(VictoryHome(), "mods")),

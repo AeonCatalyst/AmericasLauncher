@@ -24,6 +24,7 @@ public partial class MainWindow
     private static readonly BuiltInRunner[] LeonidaRunners =
     [
         BuiltInRunners.Vodka, BuiltInRunners.VodkaRdna, BuiltInRunners.Bogdy,
+        BuiltInRunners.VodkaContinued,
         BuiltInRunners.CnfCommunity, BuiltInRunners.Lmb, BuiltInRunners.CnfAmd
     ];
 
