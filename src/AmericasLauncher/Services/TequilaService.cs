@@ -12,13 +12,13 @@ using System.Threading.Tasks;
 namespace AmericasLauncher.Services;
 
 /// <summary>
-/// Tequila (github.com/neon-agi/tequila): the portable release zip is unpacked into %LocalAppData%\tequila.
+/// Tequila (github.com/recompdev/tequila): the portable release zip is unpacked into %LocalAppData%\tequila.
 /// Its root holds launch.exe; the runner's own files live in runner\ (bin, cache, data, logs).
 /// The game folder is written to runner\game_dir.txt, and launch.exe reads it at each start.
 /// </summary>
 public static class TequilaService
 {
-    public const string Repo = "neon-agi/tequila";
+    public const string Repo = "recompdev/tequila";
 
     // The handler answers from GitHub's release pages when the API's request limit is used up.
     private static readonly HttpClient Http = new(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(15) };

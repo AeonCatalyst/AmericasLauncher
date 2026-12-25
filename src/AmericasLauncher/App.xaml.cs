@@ -56,23 +56,36 @@ public partial class App : Application
 
     private readonly List<DateTime> _recentErrors = new();
 
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int MessageBoxW(IntPtr owner, string text, string caption, uint type);
+
     private static void ReportCrash(Exception? ex, bool closing = true)
     {
         var text = ex?.ToString() ?? "Unknown error";
+        // Append, so the first error of a crash loop is kept next to the last one.
         try
         {
             var dir = Services.Paths.Root;
             Directory.CreateDirectory(dir);
-            File.WriteAllText(Path.Combine(dir, "crash.log"), DateTime.Now + Environment.NewLine + text);
+            File.AppendAllText(Path.Combine(dir, "crash.log"),
+                DateTime.Now + Environment.NewLine + text + Environment.NewLine + new string('-', 60) + Environment.NewLine);
         }
         catch { /* logging must never crash the app */ }
 
-        if (closing)
-            Services.LocBox.Show(text, "Americas Launcher crashed", MessageBoxButton.OK, MessageBoxImage.Error);
-        else
-            Services.LocBox.Show(
-                Services.Localizer.T("Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log.")
-                + "\n\n" + text,
-                "Americas Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
+        var message = closing
+            ? text
+            : Services.Localizer.T("Something went wrong. The launcher stays open; restart it if it does not behave as expected. The details are also in crash.log.")
+              + "\n\n" + text;
+        var caption = closing ? "Americas Launcher crashed" : "Americas Launcher";
+        try
+        {
+            Services.LocBox.Show(message, caption, MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        catch
+        {
+            // The WPF message box can fail while its own text is measured (font lookup). Use the native one instead.
+            try { MessageBoxW(IntPtr.Zero, message, caption, 0x10); }
+            catch { /* nothing else to show */ }
+        }
     }
 }
