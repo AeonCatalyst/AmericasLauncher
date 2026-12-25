@@ -236,7 +236,7 @@ public partial class MainWindow
 
         window.Content = new ScrollViewer
         {
-            MaxHeight = 720,
+            MaxHeight = 800,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             Content = new StackPanel
             {
