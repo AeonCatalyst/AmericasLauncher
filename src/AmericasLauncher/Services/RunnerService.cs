@@ -1294,8 +1294,13 @@ public sealed class RunnerService
             await File.WriteAllLinesAsync(buildScript, lines, new System.Text.UTF8Encoding(false), ct);
 
             var duplicateSymbols = false;
+            var blockedByPolicy = false;
             void BuildLog(string line)
             {
+                // Windows Smart App Control / Device Guard blocks the unsigned build-script exes (os error 4551).
+                if (line.Contains("4551", StringComparison.Ordinal) || line.Contains("Application Control policy", StringComparison.OrdinalIgnoreCase)
+                    || line.Contains("Uygulama Denetimi", StringComparison.Ordinal))
+                    blockedByPolicy = true;
                 if (isBogdyBuild && BogdyBuild.OutputDirectory(line) is { } output)
                     bogdyOutput = output;
                 if (line.Contains("LNK2005", StringComparison.Ordinal) || line.Contains("LNK1169", StringComparison.Ordinal))
@@ -1317,6 +1322,11 @@ public sealed class RunnerService
             if (code != 0)
             {
                 log($"[!!] Command failed with exit code {code}.");
+                if (blockedByPolicy)
+                    log("[!!] Windows blocked the files this build creates (error 4551, Smart App Control or Device Guard). " +
+                        "The launcher cannot sign them. Options: turn Smart App Control off in Windows Security > App & browser control " +
+                        "(Windows only lets you turn it off, not back on without reinstalling), or wait for a signed release. " +
+                        "Then run Install / Update again.");
                 if (code == 1181 || !DependencyService.HasWindowsSdk())
                     log("[!!] LNK1181 means the linker cannot find a system library. Install \"Windows 11 SDK\" (or Windows 10 SDK) " +
                         "with the Visual Studio Installer (Modify on Build Tools), then run Install / Update (or Build) again.");
