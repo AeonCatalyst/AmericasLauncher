@@ -98,6 +98,13 @@ try
                 throw new Exception("Link not followed: " + real);
             RunnerPackage.Install(Zip((runner, "through link")), real, runner, _ => false);
             Expect(runner, "through link");
+            // The launcher's own folder moved to another drive and linked back (issue #1122): it works where it leads.
+            var data = Path.Combine(link, "AmericasLauncher");
+            if (!RunnerPackage.RealFolder(data).Equals(Path.Combine(RunnerPackage.ResolveLinks(target), "AmericasLauncher"),
+                    StringComparison.OrdinalIgnoreCase))
+                throw new Exception("Linked launcher folder not followed: " + RunnerPackage.RealFolder(data));
+            var plain = Path.Combine(root.FullName, "not linked");
+            if (RunnerPackage.RealFolder(plain) != plain) throw new Exception("A folder without links changed");
         }
         finally { Directory.Delete(link); }
     }

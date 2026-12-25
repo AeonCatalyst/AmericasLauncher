@@ -42,6 +42,21 @@ internal static class RunnerPackage
         return current;
     }
 
+    /// <summary>
+    /// The launcher's own folder. A player can move it to another drive and leave a junction or symlink in its place
+    /// (mklink /J). That is their setup, so the launcher works in the folder the link leads to, and the checks that
+    /// refuse links (updating a source, installing, removing a build) see the real folder. Links inside it stay refused.
+    /// </summary>
+    internal static string RealFolder(string path)
+    {
+        try { return ResolveLinks(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // A link that cannot be followed is refused later by the same checks as before.
+            return path;
+        }
+    }
+
     // Use the same spelling for wrapper detection, player-file protection and extraction.
     private static string EntryName(ZipArchiveEntry entry)
     {
