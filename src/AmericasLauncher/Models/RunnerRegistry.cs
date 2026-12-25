@@ -273,7 +273,7 @@ internal sealed class RunnerRegistry
         });
         AddDefault(new RunnerProfile
         {
-            Id = RunnerIds.Tequila, Author = "  by neon-agi", IsNew = true, GitUrl = "https://github.com/recompdev/tequila",
+            Id = RunnerIds.Tequila, Author = "  by recompdev", IsNew = true, GitUrl = "https://github.com/recompdev/tequila",
             Notes = "Runs launch.exe from %LocalAppData%\\tequila. Install downloads a Tequila release; Play starts the Game Folder from Settings in Series S or Series X mode."
         });
         AddDefault(new RunnerProfile
