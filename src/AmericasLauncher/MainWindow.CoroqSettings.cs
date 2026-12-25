@@ -176,7 +176,7 @@ public partial class MainWindow
             {
                 var selected = id == activeCategory && string.IsNullOrWhiteSpace(searchText);
                 btn.Background = selected ? ThemeBrushes.Get("Surface.Card") : Brushes.Transparent;
-                btn.BorderBrush = selected ? ThemeBrushes.Get("Accent.Primary") : Brushes.Transparent;
+                btn.BorderBrush = selected ? ThemeBrushes.Get("Accent.Blue") : Brushes.Transparent;
                 btn.Foreground = ThemeBrushes.Get(selected ? "Text.Heading" : "Text.Body");
             }
         }
@@ -234,9 +234,9 @@ public partial class MainWindow
                         foreach (var b in segButtons)
                         {
                             var active = string.Equals(b.Content as string, val, StringComparison.OrdinalIgnoreCase);
-                            b.Background = active ? ThemeBrushes.Get("Accent.Primary") : ThemeBrushes.Get("Surface.Card");
+                            b.Background = active ? ThemeBrushes.Get("Accent.Blue") : ThemeBrushes.Get("Surface.Card");
                             b.Foreground = active ? Brushes.White : ThemeBrushes.Get("Text.Body");
-                            b.BorderBrush = active ? ThemeBrushes.Get("Accent.Primary") : ThemeBrushes.Get("Border.Divider");
+                            b.BorderBrush = active ? ThemeBrushes.Get("Accent.Blue") : ThemeBrushes.Get("Border.Divider");
                         }
                     }
                     foreach (var opt in item.Options)
