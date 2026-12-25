@@ -43,15 +43,30 @@ public partial class MainWindow
     /// <summary>While VarIable is installed for Vodka, Vodka's own Weather fix is turned off (and locked in Game Settings).</summary>
     private void SyncVodkaWeatherFix()
     {
-        var vodka = RuntimeVodkaProfile();
-        if (vodka == null || !IsVarIableIn(RunnerService.VodkaModsDirectory)) return;
         var toggle = VodkaToggles.First(t => t.Key == "LARP_WEATHER_FIX");
-        var env = _launchStore.Get(vodka.Id)?.Env ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (IsVodkaToggleOn(toggle, env, EnvPrefix(vodka))) SetVodkaToggle(vodka, toggle, false);
+        foreach (var vodka in VarIableVodkaProfiles())
+        {
+            if (!IsVarIableIn(VarIableVodkaModsDir(vodka))) continue;
+            var env = _launchStore.Get(vodka.Id)?.Env ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (IsVodkaToggleOn(toggle, env, EnvPrefix(vodka))) SetVodkaToggle(vodka, toggle, false);
+        }
     }
 
-    /// <summary>True when VarIable is installed for Vodka, so the Weather fix checkbox must be locked.</summary>
-    private static bool VarIableLocksVodkaWeatherFix() => IsVarIableIn(RunnerService.VodkaModsDirectory);
+    /// <summary>Vodka and Vodka Continued, whichever is installed.</summary>
+    private IEnumerable<RunnerProfile> VarIableVodkaProfiles()
+    {
+        if (RuntimeVodkaProfile() is { } vodka) yield return vodka;
+        if (RuntimeVodkaContinuedProfile() is { } continued) yield return continued;
+    }
+
+    private static string VarIableVodkaModsDir(RunnerProfile profile) =>
+        profile.Definition.Id == RunnerIds.VodkaContinued
+            ? RunnerService.VodkaModsFor(profile)
+            : RunnerService.VodkaModsDirectory;
+
+    /// <summary>True when VarIable is installed for Vodka or Vodka Continued, so the Weather fix checkbox must be locked.</summary>
+    private bool VarIableLocksVodkaWeatherFix() =>
+        VarIableVodkaProfiles().Any(p => IsVarIableIn(VarIableVodkaModsDir(p)));
 
     private void VarIableGitHub_Click(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo(VarIablePage) { UseShellExecute = true });
