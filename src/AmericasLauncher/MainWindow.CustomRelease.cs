@@ -175,12 +175,15 @@ public partial class MainWindow
         SetBusy(true);
         try
         {
+            var isFirstInstall = !_runners.IsInstalled(profile);
             var ok = await _runners.InstallReleaseAsync(profile, release, DownloadHttp, log, vodkaLease: vodkaLease);
             _configService.Save(_config);
             if (ok)
             {
                 log("Done. You can launch the game now.");
                 SyncCardInstallState(profile, installed: true);
+                // A first Vodka Continued install opens Use Pre-Settings, like the first Vodka install.
+                if (isFirstInstall) OfferFirstInstallPresets(profile);
             }
             else
             {

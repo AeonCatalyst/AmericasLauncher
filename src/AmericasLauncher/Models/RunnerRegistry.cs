@@ -47,7 +47,7 @@ internal sealed class RunnerRegistry
             launchOptions: LaunchOptionFormat.Larp, existingInstallation: new(Executable, "vodka.exe")),
         new(RunnerIds.VodkaContinued, RunnerPage.LaunchGame, [GitHubRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
-            capabilities: VodkaFamilyCapabilities | ShaderReplacement | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
+            capabilities: VodkaFamilyCapabilities | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
             launchOptions: LaunchOptionFormat.Larp, existingInstallation: new(Executable, "vodka-continued.exe")),
         CnfEntry(CnfRunner.Community, RunnerPage.LaunchGame),
         CnfEntry(CnfRunner.Amd, RunnerPage.LaunchGame),
