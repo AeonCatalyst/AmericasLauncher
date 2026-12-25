@@ -47,6 +47,9 @@ public partial class MainWindow
 
         if (File.Exists(BogdyPackage.ExePath))
             list.Add(new SkipInputsTarget(BuiltInRunners.Bogdy, Path.Combine(BogdyPackage.Root, "mods")));
+
+        if (File.Exists(Path.Combine(TequilaService.BinDir, "tequila.exe")))
+            list.Add(new SkipInputsTarget(BuiltInRunners.Tequila, TequilaService.ModsDir));
         return list;
     }
 
@@ -127,7 +130,7 @@ public partial class MainWindow
         var targets = SkipInputsTargets();
         if (targets.Count == 0)
         {
-            LocBox.Show("No supported runner is installed yet. Install Vodka, Vodka-RDNA, Larpcity, Larp More Better or VIctory - Bogdy first.", SkipInputsCaption,
+            LocBox.Show("No supported runner is installed yet. Install Vodka, Vodka-RDNA, Larpcity, Larp More Better, VIctory - Bogdy or Tequila first.", SkipInputsCaption,
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }

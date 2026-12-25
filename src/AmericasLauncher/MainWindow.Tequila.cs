@@ -417,6 +417,9 @@ public partial class MainWindow
         TequilaBreakA.Visibility = Visibility.Collapsed;
         TequilaToolRow.Visibility = Visibility.Collapsed;
         TequilaBreakB.Visibility = Visibility.Collapsed;
+        TequilaGameSettingsButton.Visibility = Visibility.Collapsed;
+        TequilaRuntimeButton.Visibility = Visibility.Collapsed;
+        TequilaUninstallButton.Visibility = Visibility.Collapsed;
     }
 
     /// <summary>
