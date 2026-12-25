@@ -147,10 +147,29 @@ public partial class MainWindow
             AddVodkaBudgetFields(stack, vodkaProfile);
         }
 
+        // Vodka Continued lists the settings from Window mode on in two columns; the other runners keep one column.
+        var twoColumns = settingsKey == RunnerIds.VodkaContinued;
+        var settingsGrid = new Grid();
+        var settingsSlot = 0;
+        if (twoColumns) stack.Children.Add(settingsGrid);
+        void AddSetting(UIElement element, bool full = false)
+        {
+            if (!twoColumns) { stack.Children.Add(element); return; }
+            if (full && settingsSlot % 2 == 1) settingsSlot++;
+            var row = settingsSlot / 2;
+            while (settingsGrid.RowDefinitions.Count <= row)
+                settingsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(element, row);
+            if (full) { Grid.SetColumn(element, 0); Grid.SetColumnSpan(element, 2); settingsSlot += 2; }
+            else { Grid.SetColumn(element, settingsSlot % 2); settingsSlot++; }
+            settingsGrid.Children.Add(element);
+        }
+
         // The resolution sits right after Window mode.
         void AddResolution()
         {
-            stack.Children.Add(Txt("Resolution", 13, "Text.Body"));
+            var resolutionCell = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+            resolutionCell.Children.Add(Txt("Resolution", 13, "Text.Body"));
             var resolution = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10) };
             foreach (var (tag, label) in VodkaResolutions) resolution.Items.Add(new ComboBoxItem { Content = label, Tag = tag });
             var savedResolution = _config.Resolution.GetValueOrDefault(settingsKey, "default");
@@ -165,7 +184,8 @@ public partial class MainWindow
                 _configService.Save(_config);
                 log($"Resolution: {(value == "default" ? "the game's saved setting" : value)}. It applies from the next launch.");
             };
-            stack.Children.Add(resolution);
+            resolutionCell.Children.Add(resolution);
+            AddSetting(resolutionCell);
         }
 
         // Vodka writes the same annotated settings.ini as the other larp-based runners ("; Values: ..." above each key):
@@ -182,12 +202,12 @@ public partial class MainWindow
             foreach (var row in annotated.OrderBy(r => r.Section == "picture" ? 0 : 1))
             {
                 if (row.Section != "picture" && heading == null)
-                    stack.Children.Add(Txt("Other settings", 13, "Text.Heading"));
+                    AddSetting(Txt("Other settings", 13, "Text.Heading"), true);
                 if (row.Section != "picture" && heading != row.Section)
                 {
                     heading = row.Section;
                     if (row.Section == "untested")
-                        stack.Children.Add(Txt("Untested: read by the title, their effect here is not known", 12, "Text.Secondary"));
+                        AddSetting(Txt("Untested: read by the title, their effect here is not known", 12, "Text.Secondary"), true);
                 }
                 var setting = row.Setting!;
                 var (section, key, stored) = (row.Section, row.Key, row.Value);
@@ -205,7 +225,8 @@ public partial class MainWindow
                         return false;
                     }
                 }
-                stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
+                var cell = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+                cell.Children.Add(Txt(setting.Label, 13, "Text.Body"));
                 if (setting.FreeForm)
                 {
                     // A value of the user's own, such as a folder: typed, then applied.
@@ -221,7 +242,8 @@ public partial class MainWindow
                     };
                     line.Children.Add(apply);
                     line.Children.Add(field);
-                    stack.Children.Add(line);
+                    cell.Children.Add(line);
+                    AddSetting(cell);
                     continue;
                 }
                 var box = new ComboBox { Style = (Style)FindResource("ModernComboBox"), Margin = new Thickness(0, 4, 0, 10), ToolTip = setting.Hint };
@@ -234,7 +256,8 @@ public partial class MainWindow
                     if (!ready || box.SelectedItem is not ComboBoxItem { Tag: string value } || value == stored) return;
                     if (!Save(value)) box.SelectedItem = Item(stored);
                 };
-                stack.Children.Add(box);
+                cell.Children.Add(box);
+                AddSetting(cell);
                 if (key == "display_mode") AddResolution();
             }
         }
@@ -251,12 +274,14 @@ public partial class MainWindow
                 try { WriteWithVodkaLease(profile, path, Confirmed, () => WriteGameValue(path, setting.Key, value)); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log($"Game settings: {ex.Message}"); }
             };
-            stack.Children.Add(Txt(setting.Label, 13, "Text.Body"));
-            stack.Children.Add(box);
+            var cell = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+            cell.Children.Add(Txt(setting.Label, 13, "Text.Body"));
+            cell.Children.Add(box);
+            AddSetting(cell);
             if (setting.Key == "display_mode") AddResolution();
         }
 
-        var win = NewDialog("Game Settings", 560, 620);
+        var win = NewDialog("Game Settings", twoColumns ? 940 : 560, 620);
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"),
             Padding = new Thickness(18, 8, 18, 8), IsDefault = true, IsCancel = true };
         close.Click += (_, _) => win.Close();
