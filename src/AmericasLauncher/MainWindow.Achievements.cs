@@ -29,7 +29,7 @@ public partial class MainWindow
 
     private static string AchievementsRunnerName(string key) => BuiltInRunners.TitleFor(key);
 
-    private static string AchievementsModsFolder(string key) => key switch
+    private string AchievementsModsFolder(string key) => key switch
     {
         RunnerIds.Vodka => RunnerService.VodkaModsDirectory,
         RunnerIds.VodkaContinued => RunnerService.VodkaModsFor(RuntimeVodkaContinuedProfile()),
