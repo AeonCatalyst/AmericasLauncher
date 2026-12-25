@@ -183,8 +183,15 @@ public partial class MainWindow
     /// VODKA's bindings.ini beside the vodka.exe that Launch Game starts: the installed release (also when its folder was
     /// moved), the player's own copy or the source build. Null when VODKA is not installed.
     /// </summary>
-    private string? VodkaBindingsPath() =>
-        RuntimeVodkaProfile() is { } vodka && VodkaOutputDir(vodka) is { } dir ? Path.Combine(dir, "bindings.ini") : null;
+    private string? VodkaBindingsPath()
+    {
+        foreach (var profile in new[] { RuntimeVodkaProfile(), RuntimeVodkaContinuedProfile() })
+        {
+            if (profile is not null && VodkaOutputDir(profile) is { } dir && File.Exists(Path.Combine(dir, "vodka.exe")))
+                return Path.Combine(dir, "bindings.ini");
+        }
+        return null;
+    }
 
     /// <summary>
     /// Puts "Enabled = 0  # truekeys; before: ..." at the top of VODKA's bindings.ini on install, which switches VODKA's

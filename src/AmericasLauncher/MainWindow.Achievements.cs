@@ -32,6 +32,7 @@ public partial class MainWindow
     private static string AchievementsModsFolder(string key) => key switch
     {
         RunnerIds.Vodka => RunnerService.VodkaModsDirectory,
+        RunnerIds.VodkaContinued => RunnerService.VodkaModsFor(RuntimeVodkaContinuedProfile()),
         RunnerIds.CnfCommunity => CnfCommunityModsPath,
         RunnerIds.Lmb => LmbModsPath,
         RunnerIds.CnfAmd => CnfAmdModsPath,
@@ -39,7 +40,7 @@ public partial class MainWindow
     };
 
     private List<string> AchievementsInstalledRunners() =>
-        new[] { RunnerIds.Vodka, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.MiniXs }
+        new[] { RunnerIds.Vodka, RunnerIds.VodkaContinued, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.MiniXs }
             .Where(k => _config.AchievementsInstalled.ContainsKey(k)).ToList();
 
     private void RefreshAchievementsPanel()
@@ -169,17 +170,18 @@ public partial class MainWindow
             Foreground = ThemeBrushes.Get("Text.Primary")
         };
         var vodkaBox = RunnerBox(BuiltInRunners.Vodka);
+        var vodkaContinuedBox = RunnerBox(BuiltInRunners.VodkaContinued);
         var communityBox = RunnerBox(BuiltInRunners.CnfCommunity);
         var lmbBox = RunnerBox(BuiltInRunners.Lmb);
         var amdBox = RunnerBox(BuiltInRunners.CnfAmd);
         var miniXsBox = RunnerBox(BuiltInRunners.MiniXs);
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("SumoNoir Achievements", 460, 370);
+        var win = NewDialog("SumoNoir Achievements", 460, 410);
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (vodkaBox.IsChecked != true && communityBox.IsChecked != true && lmbBox.IsChecked != true && amdBox.IsChecked != true && miniXsBox.IsChecked != true)
+            if (vodkaBox.IsChecked != true && vodkaContinuedBox.IsChecked != true && communityBox.IsChecked != true && lmbBox.IsChecked != true && amdBox.IsChecked != true && miniXsBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one runner.", "SumoNoir Achievements", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -191,6 +193,7 @@ public partial class MainWindow
         {
             Txt("Install Achievements.dll into:", 14, "Text.Heading"),
             vodkaBox,
+            vodkaContinuedBox,
             communityBox,
             lmbBox,
             amdBox,
@@ -201,6 +204,7 @@ public partial class MainWindow
 
         var chosen = new List<string>();
         if (vodkaBox.IsChecked == true) chosen.Add(RunnerIds.Vodka);
+        if (vodkaContinuedBox.IsChecked == true) chosen.Add(RunnerIds.VodkaContinued);
         if (communityBox.IsChecked == true) chosen.Add(RunnerIds.CnfCommunity);
         if (lmbBox.IsChecked == true) chosen.Add(RunnerIds.Lmb);
         if (amdBox.IsChecked == true) chosen.Add(RunnerIds.CnfAmd);
