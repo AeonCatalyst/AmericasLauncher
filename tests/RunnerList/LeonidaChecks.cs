@@ -16,6 +16,7 @@ internal static class LeonidaChecks
             ("Vodka", "Vodka.json", RunnerIds.Vodka),
             ("Vodka-RDNA", "Vodka_RDNA.json", RunnerIds.VodkaRdna),
             ("VIctory - Bogdy", "VIctory___Bogdy.json", RunnerIds.Bogdy),
+            ("Vodka Continued", "runner-vodka-continued.json", RunnerIds.VodkaContinued),
             ("Larpcity (Community)", "Larpcity__Community_.json", RunnerIds.CnfCommunity),
             ("Larp More Better", "Larp_More_Better.json", RunnerIds.Lmb),
             ("Larp-AMD", "Larp_AMD.json", RunnerIds.CnfAmd)
@@ -24,7 +25,7 @@ internal static class LeonidaChecks
         var titles = previous.Select(entry => BuiltInRunners.TitleFor(entry.Id));
         var compatibility = MainWindow.LeonidaCompatibility;
         if (compatibility != "Works with: " + string.Join(", ", titles))
-            throw new Exception("The Leonida card should list the six supported runners.");
+            throw new Exception("The Leonida card should list the seven supported runners.");
 
         var game = Directory.CreateDirectory(Path.Combine(root, "game")).FullName;
         var backup = Path.Combine(game, "original.ini");

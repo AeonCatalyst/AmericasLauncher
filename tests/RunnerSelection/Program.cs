@@ -137,7 +137,7 @@ static void CheckRegistry()
     Check(choices.Take(4).All(card => card.Cnf != null && card.Profile == null),
         "An edited CNF row opened a generic profile setup.");
     var steam = edited.SteamCards([]).ToDictionary(card => card.RunnerId);
-    Check(steam.Count == choices.Length + 2 && steam.ContainsKey("foxhound") && steam.ContainsKey("revictory")
+    Check(steam.Count == choices.Length + 3 && steam.ContainsKey("tequila") && steam.ContainsKey("foxhound") && steam.ContainsKey("revictory")
         && choices.All(card => steam.ContainsKey(card.RunnerId)), "Steam and Home disagree on available runners.");
     Check(!steam.ContainsKey(custom.Id) && edited.SteamCards(["CUSTOM2"]).Count(card => card.Profile == custom) == 1,
         "Steam should only offer custom slots added to Other Runners.");
