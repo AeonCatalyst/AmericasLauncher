@@ -359,11 +359,11 @@ public partial class MainWindow
 
     /// <summary>Vodka-RDNA: its own source supplies its runtime script and build output.</summary>
     private RunnerProfile? RuntimeVodkaRdnaProfile() =>
-    
-        /// <summary>Vodka Continued: its build output and runtime files beside its exe.</summary>
-        private RunnerProfile? RuntimeVodkaContinuedProfile() =>
-            _runnerRegistry.FindProfile(RunnerIds.VodkaContinued);
         _runnerRegistry.FindProfile(RunnerIds.VodkaRdna);
+
+    /// <summary>Vodka Continued: its build output and runtime files beside its exe.</summary>
+    private RunnerProfile? RuntimeVodkaContinuedProfile() =>
+        _runnerRegistry.FindProfile(RunnerIds.VodkaContinued);
 
     /// <summary>Use the runner's own profile to resolve and verify runtimes beside its executable.</summary>
     private static bool UsesDirectRuntime(string id) => RunnerRegistry.FindBuiltInDefinition(id)?.Supports(RunnerCapability.DirectRuntime) == true;
