@@ -120,6 +120,31 @@ public partial class MainWindow
         safeguards.Unchecked += (_, _) => ApplyLock();
         ApplyLock();
 
+        // Detected hardware, as GameSetup shows it, and the budget for the chosen RAM/VRAM tiers.
+        var hw = HardwareDetect.Current;
+        var hardwareText = new TextBlock
+        {
+            FontSize = 11, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Right,
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+            MaxWidth = 560, Margin = new Thickness(0, 14, 0, 0),
+            Foreground = ThemeBrushes.Get("Text.Muted"),
+        };
+        string ChosenValue(string id) => byId[id].Choices[combos[id].SelectedIndex].Value;
+        void RefreshHardware()
+        {
+            var budget = TequilaPlan.Derive(TequilaPlan.CapsFrom(hw), ChosenValue("ram_tier"), ChosenValue("vram_tier"));
+            static string Mb(long v) => v == 0 ? "auto" : $"{v} MB";
+            var lines = new List<string> { hw.SummaryLine, hw.CpuLine, hw.AdviceLine };
+            if (hw.WarningLine != null) lines.Add(hw.WarningLine);
+            lines.Add($"Budget for RAM {ChosenValue("ram_tier")} / VRAM {ChosenValue("vram_tier")}: card {Mb(budget.CardBudgetMb)}, "
+                + $"stream {Mb(budget.StreamBudgetMb)}, RAM {Mb(budget.RamBudgetMb)}, kept mips {Mb(budget.KeptMipsMb)}, "
+                + $"max {budget.MaxResolution}, upscaler {budget.UpscalerMode}, console {budget.Console}");
+            hardwareText.Text = string.Join("\n", lines);
+        }
+        combos["ram_tier"].SelectionChanged += (_, _) => RefreshHardware();
+        combos["vram_tier"].SelectionChanged += (_, _) => RefreshHardware();
+        RefreshHardware();
+
         var status = new TextBlock
         {
             TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 12, 0, 0),
@@ -166,6 +191,14 @@ public partial class MainWindow
         };
         close.Click += (_, _) => window.Close();
 
+        // Buttons bottom-left, hardware information bottom-right.
+        var buttonRow = new Grid();
+        buttonRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        buttonRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        buttonRow.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Children = { save, close } });
+        Grid.SetColumn(hardwareText, 1);
+        buttonRow.Children.Add(hardwareText);
+
         window.Content = new ScrollViewer
         {
             MaxHeight = 720,
@@ -176,7 +209,7 @@ public partial class MainWindow
                 Children =
                 {
                     top, columns, safeguards, status,
-                    new StackPanel { Orientation = Orientation.Horizontal, Children = { save, close } },
+                    buttonRow,
                 },
             },
         };
