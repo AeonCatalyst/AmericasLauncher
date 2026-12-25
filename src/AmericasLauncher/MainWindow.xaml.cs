@@ -768,6 +768,25 @@ public partial class MainWindow : Window
             !string.IsNullOrWhiteSpace(path) && full.Equals(Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Why darner.exe cannot be saved in this folder, or null when it can. A drive root or an unwritable folder is refused.</summary>
+    private static string? DarnerFolderProblem(string folder)
+    {
+        var full = Path.GetFullPath(folder).TrimEnd('\\', '/');
+        if (full.Length == 0 || Path.GetPathRoot(Path.GetFullPath(folder)) is { } root && string.Equals(root.TrimEnd('\\', '/'), full, StringComparison.OrdinalIgnoreCase))
+            return "darner.exe cannot be saved in the top folder of a drive. Choose the folder that contains game_scarlett_master.exe (for example C:\\Games\\GTA VI\\game).";
+        try
+        {
+            var probe = Path.Combine(folder, $".darner-write-test-{Guid.NewGuid():N}.tmp");
+            using (File.Create(probe)) { }
+            File.Delete(probe);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return "The launcher cannot write to this folder, so darner.exe cannot be saved there. Choose another folder (for example, the game folder in your own user area, not Program Files or a drive root).\n\n" + ex.Message;
+        }
+    }
+
     /// <summary>Downloads darner.exe into a folder the user picks. No tag = the newest release; else that release's file.</summary>
     private async Task DarnerInstallAsync(string? releaseTag, string? downloadUrl)
     {
@@ -793,6 +812,15 @@ public partial class MainWindow : Window
             };
             if (dlg.ShowDialog(this) != true || string.IsNullOrWhiteSpace(dlg.FolderName)) return;
             folder = dlg.FolderName;
+        }
+
+        // A drive root (C:\) or a folder the launcher cannot write to (Program Files, a protected folder) fails
+        // only after the download starts, with "Access to the path ... is denied". Refuse it before anything is downloaded.
+        var folderProblem = DarnerFolderProblem(folder);
+        if (folderProblem != null)
+        {
+            LocBox.Show(folderProblem, BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
         }
 
         var target = Path.Combine(folder, "darner.exe");
