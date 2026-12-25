@@ -39,7 +39,9 @@ public partial class MainWindow
         if (CustomReleaseButton == null) return;
         var profile = SelectedProfile;
         var installed = HasReleaseMenu(profile) ? RunnerService.ReadRelease(profile) : null;
-        var show = HasReleaseMenu(profile) && profile.Definition.Offers(InstallationKind.GitHubRelease)
+        // Vodka Continued: the dock's Install / Update button already opens the release menu, so no second button.
+        var show = HasReleaseMenu(profile) && profile.Definition.Id != RunnerIds.VodkaContinued
+            && profile.Definition.Offers(InstallationKind.GitHubRelease)
             && RunnerService.LinkedExe(profile) == null && !IsMissingCustomUrl(profile) && (CustomHasReleases(profile) || installed != null);
         CustomReleaseButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show) return;
