@@ -254,7 +254,7 @@ static void CheckRunnerLists()
     var other = registry.OtherRunnerCards(["custom3", "custom", "CUSTOM3", "vodka", "missing"]).ToList();
     Check(launch.Select(card => card.RunnerId).SequenceEqual(
         ["vodka", "vodka-rdna", "vodka-continued", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila"]),
-        "Launch Game includes a hidden runner or lost its default order.");
+        "Launch Game includes a hidden runner or lost its default order. Got: " + string.Join(", ", launch.Select(card => card.RunnerId)));
     Check(other.Select(card => card.RunnerId).SequenceEqual(
         ["sandbar", "hand-edited", "darner", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
         "Other Runners lost a profile, included an unused slot or changed the order of the added slots.");
