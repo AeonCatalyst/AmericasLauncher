@@ -1051,14 +1051,33 @@ public partial class MainWindow : Window
         {
             DarnerLog("Preloading shaders first (DARNER_PRELOAD=1). This can take a while.");
         }
+        var source = _runnerLogs.Get(RunnerIds.Darner);
+        void SetDarnerPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
+        string? lastShown = null;
         try
         {
+            void Line(string line)
+            {
+                DarnerLog(line);
+                diagnosis.Watch(line);
+                lastShown = null;
+                SetDarnerPrompt("");
+            }
+            void Partial(string text)
+            {
+                var plain = TerminalText.StripControlSequences(text).Trim();
+                if (plain.Length == 0 || plain == lastShown) return;
+                lastShown = plain;
+                SetDarnerPrompt(plain);
+                Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(RunnerIds.Darner));
+            }
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), line => { DarnerLog(line); diagnosis.Watch(line); },
+                exe, "", Path.GetDirectoryName(exe), Line,
                 send => { _darnerSend = send; },
                 cts.Token,
                 // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.
-                preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null);
+                preload ? new Dictionary<string, string?> { ["DARNER_PRELOAD"] = "1", ["VICTORY_PRELOAD"] = "1" } : null,
+                partial: Partial);
             DarnerLog($"darner.exe exited with code {code}.");
             ShowRunProblem(diagnosis.Finish(code), DarnerLog);
         }
@@ -1076,6 +1095,7 @@ public partial class MainWindow : Window
             _darnerCts = null;
             cts.Dispose();
             _darnerRunning = false;
+            SetDarnerPrompt("");
             UpdateDarnerState();
             DiscordRpcService.ClearBuild();
             if (PlayTimeStop(RunnerIds.Darner) is { } played) DarnerLog(played);
