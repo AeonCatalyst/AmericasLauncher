@@ -226,9 +226,12 @@ public sealed class RunnerService
     // ---- Installed from a GitHub release (Vodka and Custom Runners) ----------------------------------------------------------
 
     /// <summary>Vodka has its own data folder. Each custom slot has a separate directory under releases.</summary>
-    public static string ReleaseDir(RunnerProfile profile) => profile.Definition.Id == RunnerIds.Vodka
-        ? VodkaReleaseDir
-        : Path.Combine(EffectiveRunnersRoot, "releases", profile.Id);
+    public static string ReleaseDir(RunnerProfile profile) => profile.Definition.Id switch
+    {
+        RunnerIds.Vodka => VodkaReleaseDir,
+        RunnerIds.VodkaContinued => VodkaContinuedRoot,
+        _ => Path.Combine(EffectiveRunnersRoot, "releases", profile.Id),
+    };
 
     /// <summary>Where Vodka's runner folder was moved to (Move runner folder). Empty: the default folder below.</summary>
     public static string VodkaInstallDir { get; set; } = "";

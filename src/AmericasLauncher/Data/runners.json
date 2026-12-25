@@ -282,31 +282,9 @@
     "id": "vodka-continued",
     "name": "Vodka Continued",
     "gitUrl": "https://git.gtahub.st/ClemEsBot1/vodka-continued",
-    "dependencies": [
-      {
-        "name": "Git",
-        "wingetId": "Git.Git",
-        "check": "command:git"
-      },
-      {
-        "name": "Visual Studio Build Tools (C++)",
-        "wingetId": "Microsoft.VisualStudio.2022.BuildTools",
-        "check": "vsbuildtools",
-        "wingetOverride": "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
-      },
-      {
-        "name": "Rust (rustup)",
-        "wingetId": "Rustlang.Rustup",
-        "check": "command:rustup"
-      }
-    ],
-    "buildCommands": [
-      "set \"RUSTFLAGS=-C target-cpu=x86-64-v3\"",
-      "cargo build --release --locked -p larp"
-    ],
-    "exe": "target\\release\\vodka.exe",
+    "exe": "vodka-continued.exe",
     "launchArgs": "run \"{gameExe}\" --execute",
-    "notes": "Vodka Continued: the continuation of Vodka 1.0.2 from the last version of the original project. Files live in %LOCALAPPDATA%\\vodka-continued.",
+    "notes": "Vodka Continued: the continuation of Vodka 1.0.2 from the last version of the original project. It installs the Windows zip from the releases page into %LOCALAPPDATA%\\vodka-continued.",
     "recommended": {
       "both": {
         "summary": "Start environment for Vodka Continued",
@@ -333,27 +311,27 @@
           },
           {
             "name": "LARP_MFG_UNLOCKER",
-            "value": "{sourceDir}\\target\\release\\mfg\\MFGUnlocker.dll",
+            "value": "{sourceDir}\\mfg\\MFGUnlocker.dll",
             "desc": "Built-in MFG-Unlocker for DLSS Frame Generation (RTX 20/30/40)."
           },
           {
             "name": "LARP_DLSS_PATH",
-            "value": "{sourceDir}\\target\\release\\dlss",
+            "value": "{sourceDir}\\dlss",
             "desc": "NVIDIA DLSS files from the Runtime download."
           },
           {
             "name": "LARP_STREAMLINE_DIR",
-            "value": "{sourceDir}\\target\\release\\streamline",
+            "value": "{sourceDir}\\streamline",
             "desc": "NVIDIA Streamline files from the Runtime download."
           },
           {
             "name": "LARP_FSR_PATH",
-            "value": "{sourceDir}\\target\\release\\fsr",
+            "value": "{sourceDir}\\fsr",
             "desc": "AMD FidelityFX files from the Runtime download."
           },
           {
             "name": "LARP_XESS_PATH",
-            "value": "{sourceDir}\\target\\release\\xess",
+            "value": "{sourceDir}\\xess",
             "desc": "Intel XeSS files from the Runtime download."
           }
         ]
