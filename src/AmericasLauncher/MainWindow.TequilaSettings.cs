@@ -165,27 +165,63 @@ public partial class MainWindow
                 LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            status.Text = "Requested Admin UAC for NVIDIA 2 GB shader heap profile (nv-profile --mb 2048).";
-            var psi = new System.Diagnostics.ProcessStartInfo(tequilaExe, "nv-profile --mb 2048 --exe \"game_scarlett_master.exe\"")
-            {
-                UseShellExecute = true,
-                Verb = "runas",
-            };
+            status.Text = "Waiting for administrator permission...";
+            const string exeName = "game_scarlett_master.exe";
+            int? exitCode;
             try
             {
-                using var proc = System.Diagnostics.Process.Start(psi);
+                // Hidden window: tequila.exe is a console tool, and a visible one closes before its output can be read.
+                var elevated = new System.Diagnostics.ProcessStartInfo(tequilaExe, $"nv-profile --mb 2048 --exe \"{exeName}\"")
+                {
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden,
+                };
+                using var proc = System.Diagnostics.Process.Start(elevated);
                 if (proc == null) throw new InvalidOperationException("tequila.exe could not be started.");
                 await Task.Run(() => proc.WaitForExit(30000));
-                if (proc.ExitCode != 0)
-                {
-                    status.Text = "The NVIDIA shader heap command failed (exit code " + proc.ExitCode + ").";
-                    LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                exitCode = proc.HasExited ? proc.ExitCode : null;
             }
             catch (System.ComponentModel.Win32Exception)
             {
                 status.Text = "UAC elevation was cancelled or failed.";
                 LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            // Read the value back without administrator rights, so a silent failure is visible.
+            int? heapMb = null;
+            try
+            {
+                var check = new System.Diagnostics.ProcessStartInfo(tequilaExe, $"nv-profile --exe \"{exeName}\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                };
+                using var proc = System.Diagnostics.Process.Start(check);
+                if (proc != null)
+                {
+                    var stdout = proc.StandardOutput.ReadToEndAsync();
+                    var stderr = proc.StandardError.ReadToEndAsync();
+                    var finished = await Task.Run(() => proc.WaitForExit(15000));
+                    if (!finished) { try { proc.Kill(true); } catch (InvalidOperationException) { } }
+                    var text = await stdout + "\n" + await stderr;
+                    var m = System.Text.RegularExpressions.Regex.Match(text, @"shader heap (\d+) MiB");
+                    if (finished && m.Success) heapMb = int.Parse(m.Groups[1].Value);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception) { }
+
+            if (heapMb >= 2048)
+            {
+                status.Text = $"The NVIDIA shader heap is set to {heapMb} MB. Start the game again for it to apply.";
+            }
+            else
+            {
+                status.Text = $"The shader heap was not set (exit code {exitCode?.ToString() ?? "unknown"}, heap {(heapMb is int h ? h + " MB" : "unknown")}). Accept the administrator prompt and try again.";
+                LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         };
         var window = new Window

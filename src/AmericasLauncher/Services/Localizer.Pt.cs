@@ -2474,7 +2474,8 @@ Update now ||| Atualizar agora
 VIctory - Bogdy ||| VIctory - Bogdy
 Version: - ||| Versão: -
 ViceX ||| ViceX
-ViceX is a mod pack from the DracoZs/ViceX project that adds its own mods to the game. Install copies its mods folder into the runner you choose: Vodka, Vodka-RDNA, Larpcity, Larp More Better or Darner. Check for updates compares your copy with the newest vX.Y.Z release, and the trash button removes only the files the launcher copied. Key: ||| ViceX é um pacote de mods do projeto DracoZs/ViceX que adiciona seus próprios mods ao jogo. Instalar copia a pasta de mods para o runner escolhido: Vodka, Vodka-RDNA, Larpcity, Larp More Better ou Darner. Verificar atualizações compara sua cópia com a versão vX.Y.Z mais recente, e o botão de lixeira remove apenas os arquivos que o launcher copiou. Tecla:
+ViceX is a free story mode trainer for GTA VI: 438 options in 12 languages, no telemetry. Press ||| ViceX é um trainer gratuito do modo história de GTA VI: 438 opções em 12 idiomas, sem telemetria. Pressione
+in the game to open the menu. ||| no jogo para abrir o menu.
 Vise Mod ||| Vise Mod
 Vise Mod is the script extender that the trainer menu, Luau scripts and many mods run on. Open the trainer menu in the game with ||| Vise Mod é o extensor de scripts sobre o qual rodam o menu de trainer, os scripts Luau e muitos mods. Abra o menu de trainer no jogo com
 Vodka ||| vodka

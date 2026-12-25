@@ -381,6 +381,36 @@ public partial class MainWindow
         window.ShowDialog();
     }
 
+    /// <summary>Deletes everything in the Tequila folder except the data folder, after a confirmation.</summary>
+    private void TequilaUninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (LocBox.Show("Uninstall Tequila? Every file in the Tequila folder is deleted except the data folder.",
+                "Uninstall Tequila", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+        var root = TequilaService.Dir;
+        var failed = new List<string>();
+        if (Directory.Exists(root))
+        {
+            foreach (var entry in Directory.EnumerateFileSystemEntries(root))
+            {
+                if (string.Equals(Path.GetFileName(entry), "data", StringComparison.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    if (Directory.Exists(entry)) Directory.Delete(entry, recursive: true);
+                    else File.Delete(entry);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    failed.Add(Path.GetFileName(entry));
+                }
+            }
+        }
+        UpdatePageRunnerUi();
+        if (failed.Count > 0)
+            LocBox.Show("Some files could not be deleted (is Tequila running?): " + string.Join(", ", failed),
+                "Uninstall Tequila", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
     /// <summary>Hides the Tequila rows for other runners.</summary>
     private void HideTequilaCardRows()
     {
@@ -412,6 +442,7 @@ public partial class MainWindow
         TequilaToolRow.Visibility = Visibility.Visible;
         TequilaGameSettingsButton.Visibility = Visibility.Visible;
         TequilaRuntimeButton.Visibility = Visibility.Visible;
+        TequilaUninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         TequilaBreakB.Visibility = Visibility.Visible;
 
         VersionText.Visibility = Visibility.Visible;
