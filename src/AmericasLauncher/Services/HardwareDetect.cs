@@ -138,6 +138,8 @@ public static class HardwareDetect
 
     // ------------------------------------------------------------ pure rules
 
+    private static bool InRange(uint value, uint low, uint high) => value >= low && value <= high;
+
     public static GpuInfo ClassifyGpu(uint vendorId, uint deviceId, string name, long dedicatedMb, long wddmMb,
         long sharedMb, bool isUma, bool coherent, bool dxr11, bool enhancedBarriers)
     {
@@ -148,43 +150,43 @@ public static class HardwareDetect
         {
             case 0x10DE:
                 family = GpuFamily.Nvidia;
-                if ((deviceId is >= 0x1E00 and <= 0x1FFF) or (deviceId is >= 0x2180 and <= 0x21FF)
+                if ((InRange(deviceId, 0x1E00, 0x1FFF)) || (InRange(deviceId, 0x2180, 0x21FF))
                     || upper.Contains("RTX 20") || upper.Contains("GTX 16"))
                     arch = "NVIDIA Turing (RTX 20)";
-                else if ((deviceId is >= 0x2200 and <= 0x25FF) || upper.Contains("RTX 30"))
+                else if ((InRange(deviceId, 0x2200, 0x25FF)) || upper.Contains("RTX 30"))
                     arch = "NVIDIA Ampere (RTX 30)";
-                else if ((deviceId is >= 0x2680 and <= 0x28FF) || upper.Contains("RTX 40"))
+                else if ((InRange(deviceId, 0x2680, 0x28FF)) || upper.Contains("RTX 40"))
                     arch = "NVIDIA Ada (RTX 40)";
-                else if ((deviceId is >= 0x2B00 and <= 0x2FFF) || upper.Contains("RTX 50"))
+                else if ((InRange(deviceId, 0x2B00, 0x2FFF)) || upper.Contains("RTX 50"))
                     arch = "NVIDIA Blackwell (RTX 50)";
                 else
                     arch = "NVIDIA";
                 break;
             case 0x1002:
                 family = GpuFamily.Amd;
-                if (deviceId is >= 0x7310 and <= 0x737F)
+                if (InRange(deviceId, 0x7310, 0x737F))
                     arch = "AMD RDNA 1";
-                else if ((deviceId is >= 0x73A0 and <= 0x73FF) || (deviceId is >= 0x7420 and <= 0x743F) || deviceId == 0x1681)
+                else if ((InRange(deviceId, 0x73A0, 0x73FF)) || (InRange(deviceId, 0x7420, 0x743F)) || deviceId == 0x1681)
                     arch = "AMD RDNA 2";
-                else if ((deviceId is >= 0x7440 and <= 0x749F) || deviceId == 0x15BF || deviceId == 0x1900)
+                else if ((InRange(deviceId, 0x7440, 0x749F)) || deviceId == 0x15BF || deviceId == 0x1900)
                     arch = "AMD RDNA 3";
                 else if (deviceId is 0x1586 or 0x150E or 0x1114 || upper.Contains("8060S") || upper.Contains("8050S")
                          || upper.Contains("8040S") || upper.Contains("890M") || upper.Contains("880M") || upper.Contains("860M"))
                     arch = "AMD RDNA 3.5";
-                else if ((deviceId is >= 0x7500 and <= 0x75FF) || upper.Contains("RX 90"))
+                else if ((InRange(deviceId, 0x7500, 0x75FF)) || upper.Contains("RX 90"))
                     arch = "AMD RDNA 4 (RX 9000)";
                 else
                     arch = "AMD";
                 break;
             case 0x8086:
                 family = GpuFamily.Intel;
-                if (deviceId is >= 0x5690 and <= 0x56CF)
+                if (InRange(deviceId, 0x5690, 0x56CF))
                     arch = "Intel Arc Alchemist";
-                else if (deviceId is >= 0xE200 and <= 0xE2FF)
+                else if (InRange(deviceId, 0xE200, 0xE2FF))
                     arch = "Intel Arc Battlemage";
-                else if (deviceId is >= 0x64A0 and <= 0x64BF)
+                else if (InRange(deviceId, 0x64A0, 0x64BF))
                     arch = "Intel Arc Lunar Lake";
-                else if (deviceId is >= 0x7D40 and <= 0x7DFF)
+                else if (InRange(deviceId, 0x7D40, 0x7DFF))
                     arch = "Intel Arc Core Ultra";
                 else
                     arch = "Intel";
