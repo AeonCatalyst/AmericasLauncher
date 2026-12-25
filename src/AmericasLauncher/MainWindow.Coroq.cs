@@ -35,7 +35,7 @@ public partial class MainWindow
         Install: ShowCoroqInstallMenu,
         CheckForUpdatesAsync: CheckCoroqAsync,
         Play: CoroqPlay_Click,
-        OpenSettings: _ => ShowGameSettings(),
+        OpenSettings: _ => CoroqGameSettings_Click(this, new RoutedEventArgs()),
         Stop: CoroqStop_Click,
         ReleasesUrl: CoroqService.ReleasesPage)
     {

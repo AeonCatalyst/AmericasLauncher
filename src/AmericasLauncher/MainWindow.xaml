@@ -1385,6 +1385,11 @@
                                                             Content="Game Settings" Visibility="Collapsed"
                                                             ToolTip="The game's F10 menu: picture, upscaling, latency, ray tracing and the rest."
                                                             Click="BogdyGameSettings_Click"/>
+                                                    <!-- Coroq only: its Game Settings dialog (MainWindow.CoroqSettings.cs) -->
+                                                    <Button x:Name="CoroqGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;"
+                                                            Content="Game Settings" Visibility="Collapsed"
+                                                            ToolTip="Coroq's Game Settings: quick settings, graphics, display, controls, sound, overlay and system."
+                                                            Click="CoroqGameSettings_Click"/>
                                                 </WrapPanel>
                                             </Border>
 <!-- Darner: its own actions, on its card (MainWindow.RunnerList.cs). Same buttons and handlers as before. -->
