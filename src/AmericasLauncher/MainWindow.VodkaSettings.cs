@@ -150,6 +150,11 @@ public partial class MainWindow
         // Vodka Continued lists the settings from Window mode on in two columns; the other runners keep one column.
         var twoColumns = settingsKey == RunnerIds.VodkaContinued;
         var settingsGrid = new Grid();
+        if (twoColumns)
+        {
+            settingsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            settingsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        }
         var settingsSlot = 0;
         if (twoColumns) stack.Children.Add(settingsGrid);
         void AddSetting(UIElement element, bool full = false)
