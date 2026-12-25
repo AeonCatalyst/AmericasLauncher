@@ -106,6 +106,9 @@ static async Task CheckShaderInstallationAsync(DirectoryInfo root)
 {
     // Exercise both Build paths with an existing exe and no Cargo commands or SDK downloads.
     RunnerService.CustomRunnersRoot = root.FullName;
+    // A successful source build deactivates the installed release. Its marker
+    // lives outside the source tree, even when CustomRunnersRoot is set.
+    RunnerService.VodkaInstallDir = root.CreateSubdirectory("vodka-release").FullName;
     Environment.SetEnvironmentVariable("AMERICAS_AGILITY", "0");
     Environment.SetEnvironmentVariable("DXC", "unused");
     var runner = new RunnerService();

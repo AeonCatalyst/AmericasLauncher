@@ -17,6 +17,10 @@ try
     Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", "NUL");
     Environment.SetEnvironmentVariable("GIT_CONFIG_NOSYSTEM", "1");
     Environment.SetEnvironmentVariable("HOME", root.FullName);
+    // Git tag discovery creates temporary bare clones. Keep their read-only
+    // objects under the test root so DeleteDirectorySafe can clean them up.
+    Environment.SetEnvironmentVariable("TEMP", root.FullName);
+    Environment.SetEnvironmentVariable("TMP", root.FullName);
     var origin = root.CreateSubdirectory("source").FullName;
     void Git(params string[] words)
     {
