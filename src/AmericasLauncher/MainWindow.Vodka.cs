@@ -898,7 +898,7 @@ public partial class MainWindow
             // the reason is shown, instead of a click that seems to do nothing.
             var hasSource = IsBogdy(profile)
                 ? dir != null
-                : File.Exists(Path.Combine(RunnerService.RunDir(profile), "scripts", "get-runtimes.ps1"));
+                : File.Exists(Path.Combine(RuntimeScriptRoot(profile), "scripts", "get-runtimes.ps1"));
             downloadAll.IsEnabled = !busy && hasSource;
             shaderReplace.IsEnabled = !busy && _launchCts == null && (!isRdna || hasSource);
             if (!hasSource)
@@ -1037,6 +1037,18 @@ public partial class MainWindow
         finally { _runtimeDownloads--; }
     }
 
+    /// <summary>
+    /// The folder whose scripts/get-runtimes.ps1 is used. A release install may not ship the script, so the
+    /// source checkout is used when it has one.
+    /// </summary>
+    private static string RuntimeScriptRoot(RunnerProfile profile)
+    {
+        var run = RunnerService.RunDir(profile);
+        if (File.Exists(Path.Combine(run, "scripts", "get-runtimes.ps1"))) return run;
+        var source = RunnerService.SourceDir(profile);
+        return File.Exists(Path.Combine(source, "scripts", "get-runtimes.ps1")) ? source : run;
+    }
+
     private async Task<bool> RunVodkaRuntimeDownloadAsync(RunnerProfile profile, string[] keys, Action<string> log, string? destination)
     {
         if (IsBogdy(profile))
@@ -1072,7 +1084,7 @@ public partial class MainWindow
             return nrOk && await RunVodkaRuntimeDownloadAsync(profile, rest, log, destination);
         }
 
-        var source = RunnerService.RunDir(profile);
+        var source = RuntimeScriptRoot(profile);
         // The oldest RDNA release builds its own pack. A newer runtime script would install a different one.
         if (profile.Definition.Id == RunnerIds.VodkaRdna && keys is ["Shaders"])
         {
