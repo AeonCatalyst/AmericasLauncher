@@ -817,6 +817,7 @@ public sealed class RunnerService
         var before = HasSource(p) ? await GetHeadAsync(dir, ct, full: true) : "";
         if (HasSource(p))
         {
+            if (!await SyncOriginAsync(p, dir, log, ct)) return false;
             if (await ProcessRunner.RunAsync("git", "fetch --tags --force --prune origin", dir, log, ct) != 0)
             {
                 log("[!!] git fetch failed.");
@@ -860,6 +861,22 @@ public sealed class RunnerService
     public static bool HasSource(RunnerProfile profile) =>
         profile.Definition.DefaultInstallationMethod != InstallationKind.BogdyPackage
         && Directory.Exists(Path.Combine(SourceDir(profile), ".git"));
+
+    /// <summary>
+    /// A built-in runner's checkout may still point at an old origin (for example GitHub, after the
+    /// runner moved). Point origin at the runner's current GitUrl before fetching from it.
+    /// </summary>
+    private static async Task<bool> SyncOriginAsync(RunnerProfile p, string dir, Action<string> log, CancellationToken ct)
+    {
+        var url = (p.GitUrl ?? "").Trim();
+        if (url.Length == 0) return true;
+        var origin = (await ProcessRunner.RunAndCaptureAsync("git", "remote get-url --all origin", dir, ct)).Trim();
+        if (string.Equals(origin, url, StringComparison.OrdinalIgnoreCase)) return true;
+        log("=== Pointing the source at the current download address ===");
+        if (await ProcessRunner.RunAsync("git", $"remote set-url origin \"{url}\"", dir, log, ct) == 0) return true;
+        log("[!!] Could not change the source address.");
+        return false;
+    }
 
     // Removing a custom slot deliberately keeps its checkout. Never assume it belongs to the
     // next repository assigned to that slot. Ask Git locally and keep remote URLs out of logs.
@@ -1079,6 +1096,7 @@ public sealed class RunnerService
         {
             before = await GetHeadAsync(dir, ct, full: true);
             log(reviewStep ? "=== Updating source (download only, nothing is built) ===" : "=== Updating source ===");
+            if (!await SyncOriginAsync(p, dir, log, ct)) return false;
             // Do not overwrite local work when the new revision changes the same files.
             if (await ProcessRunner.RunAsync("git", "fetch --prune origin", dir, log, ct) != 0)
             {
