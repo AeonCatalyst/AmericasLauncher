@@ -2666,5 +2666,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| Работает с: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: не найдено установленных раннеров для обновления.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Так как Vodka больше не работает на сборках, ваши моды удалены. Скачайте моды заново на странице Mods.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| Сразу в игру, ничего не нажимая
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| Пропускает два нажатия, которых игра ждёт перед стартом: стартовый экран ACCOUNT PICKER / PLAYER и сообщение «Controller Disconnected», которое было бы после него. Игра сразу переходит от компиляции шейдеров к загрузке вашего последнего сохранения.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| Никакой ввод не отправляется и не подделывается: мод запускает код самой игры, к которому приводит нажатие. Клавиатура, мышь или контроллер затем работают как обычно.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Работает с: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Мод меняет код самой игры в памяти, поэтому раннер не важен. Установка спрашивает, какой раннер его получит, и копирует larp_skip_player_inputs.dll в его папку mods. Только версия игры 1.0.2.1: на любой другой версии мод ничего не меняет.
+Open log ||| Открыть журнал
+Remove Skip Player Inputs ||| Удалить Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| В какой раннер добавить Skip Player Inputs?
+Close the game first, then install Skip Player Inputs. ||| Сначала закройте игру, затем установите Skip Player Inputs.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| У этого выпуска Skip Player Inputs нет списка SHA-256, поэтому загрузку нельзя проверить. Всё равно установить?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0} установлен в {1}. Следующий запуск сразу ведёт в игру.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| Мод пишет журнал при первом запуске игры с ним. Запустите игру один раз, затем нажмите здесь снова.
+Could not open the log: {0} ||| Не удалось открыть журнал: {0}
+Close the game first, then remove Skip Player Inputs. ||| Сначала закройте игру, затем удалите Skip Player Inputs.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Удалить Skip Player Inputs? Его DLL удаляется из каждого раннера, где она есть. При следующем запуске стартовый экран вернётся.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| Не найден выпуск Skip Player Inputs с larp_skip_player_inputs.dll.
 """;
 }

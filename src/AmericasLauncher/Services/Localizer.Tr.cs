@@ -2656,5 +2656,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| Şununla çalışır: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: güncellenecek kurulu bir çalıştırıcı bulunamadı.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Vodka artık build temelli çalışmadığı için modlarınız silinmiştir. Modları Mods sayfasından tekrar indirin.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| Doğrudan oyuna, hiçbir şeye basmadan
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| Oyunun başlamadan önce beklediği iki basışı atlar: ACCOUNT PICKER / PLAYER başlangıç ekranını ve ardından gelecek "Controller Disconnected" mesajını. Oyun, shader derlemesinden doğrudan son kaydınızın yüklenmesine geçer.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| Hiçbir giriş gönderilmez veya taklit edilmez: mod, bir basışın yol açtığı oyunun kendi kodunu çalıştırır. Klavye, fare veya kumanda sonrasında her zamanki gibi çalışır.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Uyumlu: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Oyunun kendi kodunu bellekte değiştirir, bu yüzden runner fark etmez. Kur, hangisinin alacağını sorar ve larp_skip_player_inputs.dll dosyasını onun mods klasörüne kopyalar. Yalnızca oyun sürümü 1.0.2.1: başka herhangi bir sürümde mod hiçbir şeyi değiştirmez.
+Open log ||| Günlüğü aç
+Remove Skip Player Inputs ||| Skip Player Inputs'u kaldır
+Add Skip Player Inputs to which runner? ||| Skip Player Inputs hangi runner'a eklensin?
+Close the game first, then install Skip Player Inputs. ||| Önce oyunu kapatın, ardından Skip Player Inputs'u kurun.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Bu Skip Player Inputs sürümünde SHA-256 listesi yok, bu yüzden indirme doğrulanamıyor. Yine de kurulsun mu?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0}, {1} içine kuruldu. Bir sonraki başlatma doğrudan oyuna gider.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| Mod günlüğünü, oyun onunla ilk kez başladığında yazar. Oyunu bir kez başlatın, sonra buraya tekrar basın.
+Could not open the log: {0} ||| Günlük açılamadı: {0}
+Close the game first, then remove Skip Player Inputs. ||| Önce oyunu kapatın, ardından Skip Player Inputs'u kaldırın.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Skip Player Inputs kaldırılsın mı? DLL'i, ona sahip her runner'dan silinir. Bir sonraki başlatmada başlangıç ekranı geri gelir.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| larp_skip_player_inputs.dll içeren bir Skip Player Inputs sürümü bulunamadı.
 """;
 }

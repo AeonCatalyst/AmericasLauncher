@@ -2649,5 +2649,21 @@ Works with: Vodka, Vodka-RDNA, Project-Kovak, VIctory - Bogdy, Larpcity (Communi
 Works with: {0} ||| Funciona amb: {0}
 Leonida Exchange: no installed runner was found to update. ||| Leonida Exchange: no s’ha trobat cap runner instal·lat per actualitzar.
 Vodka no longer runs from builds, so your mods have been deleted. Download the mods again from the Mods page. ||| Com que Vodka ja no funciona amb compilacions, els teus mods s'han suprimit. Torna a descarregar els mods des de la pàgina de Mods.
+# ---- Mods page: Skip Player Inputs
+Straight into the game, nothing pressed ||| Directament al joc, sense prémer res
+Skips the two presses the game waits for before it starts: the ACCOUNT PICKER / PLAYER start screen, and the "Controller Disconnected" message that would follow it. The game goes straight from the shader compile to loading your most recent save. ||| Se salta les dues pulsacions que el joc espera abans de començar: la pantalla d'inici ACCOUNT PICKER / PLAYER i el missatge «Controller Disconnected» que vindria després. El joc passa directament de la compilació dels shaders a carregar la teva partida més recent.
+No input is sent or made up: the mod runs the game's own code that a press leads to. Any keyboard, mouse or controller works as usual afterwards. ||| No s'envia ni se simula cap entrada: el mod executa el codi del mateix joc al qual porta una pulsació. El teclat, el ratolí o el comandament funcionen després com sempre.
+Works with: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Funciona amb: Vodka, Vodka-RDNA, Larpcity (Community), Larp More Better, VIctory - Bogdy. Canvia el codi del mateix joc a la memòria, així que l'executor no importa. Instal·la pregunta quin el rep i copia larp_skip_player_inputs.dll a la seva carpeta mods. Només la versió 1.0.2.1 del joc: en qualsevol altra versió el mod no canvia res.
+Open log ||| Obre el registre
+Remove Skip Player Inputs ||| Elimina Skip Player Inputs
+Add Skip Player Inputs to which runner? ||| A quin executor vols afegir Skip Player Inputs?
+Close the game first, then install Skip Player Inputs. ||| Tanca primer el joc i després instal·la Skip Player Inputs.
+This Skip Player Inputs release has no SHA-256 list, so its download cannot be checked. Install it anyway? ||| Aquesta versió de Skip Player Inputs no té llista SHA-256, així que la baixada no es pot comprovar. Vols instal·lar-la igualment?
+Skip Player Inputs {0} is installed in {1}. The next start goes straight into the game. ||| Skip Player Inputs {0} està instal·lat a {1}. El proper inici va directament al joc.
+The mod writes its log the first time the game starts with it. Start the game once, then press this again. ||| El mod escriu el registre la primera vegada que el joc s'inicia amb ell. Inicia el joc una vegada i torna a prémer aquí.
+Could not open the log: {0} ||| No s'ha pogut obrir el registre: {0}
+Close the game first, then remove Skip Player Inputs. ||| Tanca primer el joc i després elimina Skip Player Inputs.
+Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Vols eliminar Skip Player Inputs? La seva DLL s'esborra de cada executor que la tingui. La pantalla d'inici torna al proper inici.
+No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| No s'ha trobat cap versió de Skip Player Inputs amb larp_skip_player_inputs.dll.
 """;
 }
