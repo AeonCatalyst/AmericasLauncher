@@ -112,7 +112,7 @@ static void CheckRegistry()
     var registry = new RunnerRegistry([darner, custom, userProfile]);
     Check(registry.FindProfile("DARNER") == darner && registry.FindProfile("unknown") == null, "Incorrect ID lookup.");
     Check(registry.DedicatedProfiles.Select(profile => profile.Id)
-        .SequenceEqual(["darner", "foxhound", "revictory", "minixs"]),
+        .SequenceEqual(["tequila", "darner", "foxhound", "revictory", "minixs"]),
         "Dedicated cards are missing or out of order.");
     foreach (var profile in registry.DedicatedProfiles)
         Check(profile.Definition.Offers(InstallationKind.DedicatedRelease) && registry.FindProfile(profile.Definition.Id) == profile, "Two instances of " + profile.Id);

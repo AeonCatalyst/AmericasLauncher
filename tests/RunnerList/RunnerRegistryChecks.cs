@@ -38,7 +38,7 @@ internal static class RunnerRegistryChecks
         // The sidebar and the individual cards use the same runner IDs on both pages.
         var launchBadges = registry.LaunchGameCards.Where(card => card.IsNew).Select(card => card.NewTagKey);
         var otherBadges = registry.OtherRunnerCards([]).Where(card => card.IsNew).Select(card => card.NewTagKey);
-        CheckIds("Launch Game badges", ["runner:vodka", "runner:vodka-rdna"], launchBadges);
+        CheckIds("Launch Game badges", ["runner:tequila", "runner:vodka", "runner:vodka-continued", "runner:vodka-rdna"], launchBadges);
         CheckIds("Other Runners badges", ["runner:minixs", "runner:cnf-gimzzy"], otherBadges);
 
         foreach (var runner in Enum.GetValues<CnfRunner>())
