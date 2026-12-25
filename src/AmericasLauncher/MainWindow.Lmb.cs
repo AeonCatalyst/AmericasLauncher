@@ -16,6 +16,11 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
+    /// <summary>LMB's runtime list: Vodka's list without the NVIDIA DLSS and DLSS INT8 rows, which LMB does not use.</summary>
+    // A property, not a field: the static order of partial files is not fixed, so VodkaRuntimes may not be set yet.
+    private static VodkaRuntime[] LmbRuntimes =>
+        VodkaRuntimes.Where(r => r.Key is not ("DLSS" or "DLSSINT8")).ToArray();
+
     private LmbPanel? _lmbPanel;
 
     private void SelectLmbRunner()
@@ -271,7 +276,7 @@ public partial class MainWindow
             downloadAll.IsEnabled = !busy;
             heap.IsEnabled = !busy;
             rows.Children.Clear();
-            foreach (var runtime in VodkaRuntimes)
+            foreach (var runtime in LmbRuntimes)
             {
                 var installed = runtime.Key switch
                 {
@@ -305,7 +310,7 @@ public partial class MainWindow
             }
         }
 
-        downloadAll.Click += async (_, _) => await RunAsync(VodkaRuntimes.Select(r => r.Key).Where(k => k != DlssNeuralRendering.Key).ToArray());
+        downloadAll.Click += async (_, _) => await RunAsync(LmbRuntimes.Select(r => r.Key).Where(k => k != DlssNeuralRendering.Key).ToArray());
         heap.Click += async (_, _) => await HeapAsync();
         ultimate.Click += (_, _) =>
         {
