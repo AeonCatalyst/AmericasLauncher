@@ -59,6 +59,8 @@ internal sealed class RunnerRegistry
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
         new(RunnerIds.Tequila, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false)),
+        new(RunnerIds.Coroq, RunnerPage.LaunchGame, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
 
         new(RunnerIds.Sandbar, RunnerPage.OtherRunners, [GitSource],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
@@ -270,6 +272,11 @@ internal sealed class RunnerRegistry
         {
             Id = RunnerIds.ReVictory, Author = "  by ReTerryDavis",
             Notes = "Install downloads victory.exe into your Game Folder (set in Settings). Launch Game starts it; Stop Game ends it."
+        });
+        AddDefault(new RunnerProfile
+        {
+            Id = RunnerIds.Coroq, Author = "  by InternalEXE", IsNew = true, GitUrl = "https://git.gtahub.st/InternalEXE/coroq",
+            Notes = "Installs Coroq-windows-x64.zip into %LOCALAPPDATA%\\coroq. Launch Game starts native\\coroq-engine.exe directly with your Game Executable from Settings."
         });
         AddDefault(new RunnerProfile
         {

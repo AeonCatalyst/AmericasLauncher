@@ -60,6 +60,7 @@ public partial class MainWindow
         {
             RunnerIds.Darner => _darnerSend,
             RunnerIds.ReVictory => _reviSend,
+            RunnerIds.Coroq => _coroqSend,
             // Configure locks the CNF card. During play the user can browse other cards.
             _ when SessionCnf(key) is { } cnf => cnf == (_cnfPlaying ?? CnfActive) ? _cnfSend : null,
             _ => _launchProfile?.Id == key ? _sendLogInput : null

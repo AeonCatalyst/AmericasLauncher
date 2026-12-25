@@ -104,6 +104,7 @@ public partial class MainWindow
         if (key == RunnerIds.ReVictory) return _config.ReVIctoryFolder;
         if (key == RunnerIds.Lmb) return LmbService.Root;
         if (key == RunnerIds.Tequila) return TequilaService.Dir;
+        if (key == RunnerIds.Coroq) return CoroqService.Dir;
         if (SessionCnf(key) is { } cnf) return CnfFolderFor(cnf);
         return SessionProfile(key) is { } profile ? RunnerService.RunDir(profile) : "";
     }
@@ -192,6 +193,7 @@ public partial class MainWindow
             : key == RunnerIds.ReVictory ? _config.ReVIctoryTag
             : key == RunnerIds.Lmb ? LmbService.InstalledVersion()
             : key == RunnerIds.Tequila ? TequilaService.LoadState().Tag
+            : key == RunnerIds.Coroq ? CoroqService.LoadState().Tag
             : SessionCnf(key) switch
             {
                 CnfRunner.Original => _config.CnfTag,
@@ -339,6 +341,7 @@ public partial class MainWindow
         else if (key == RunnerIds.Darner) DarnerStop_Click(sender, e);
         else if (key == RunnerIds.ReVictory) ReVIctoryStop_Click(sender, e);
         else if (key == RunnerIds.Tequila) TequilaStop();
+        else if (key == RunnerIds.Coroq) CoroqStop();
         else if (SessionCnf(key) != null) CnfStop_Click(sender, e);
         else StopGame();
     }

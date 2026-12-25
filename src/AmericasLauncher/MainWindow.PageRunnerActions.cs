@@ -54,6 +54,7 @@ public partial class MainWindow
             [RunnerIds.ReVictory] = window => window.ReVictoryActions(),
             [RunnerIds.MiniXs] = window => window.MiniXsActions(),
             [RunnerIds.Tequila] = window => window.TequilaActions(),
+            [RunnerIds.Coroq] = window => window.CoroqActions(),
         };
 
     internal static IEnumerable<string> DedicatedReleaseIds => DedicatedReleaseFactories.Keys;
