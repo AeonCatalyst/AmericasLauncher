@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -153,6 +154,40 @@ public partial class MainWindow
         };
         var save = new Button { Content = "Save", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 6, 18, 7), Margin = new Thickness(0, 14, 10, 0), IsDefault = true };
         var close = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 6, 18, 7), Margin = new Thickness(0, 14, 0, 0), IsCancel = true };
+        var heap = new Button { Content = "Set NVIDIA 2 GB Heap", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 6, 18, 7), Margin = new Thickness(0, 14, 10, 0) };
+        heap.Click += async (_, _) =>
+        {
+            // Same as GameSetup.exe: tequila.exe nv-profile with administrator permission (UAC).
+            var tequilaExe = Path.Combine(TequilaService.BinDir, "tequila.exe");
+            if (!File.Exists(tequilaExe))
+            {
+                status.Text = "tequila.exe not found at " + tequilaExe;
+                LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            status.Text = "Requested Admin UAC for NVIDIA 2 GB shader heap profile (nv-profile --mb 2048).";
+            var psi = new System.Diagnostics.ProcessStartInfo(tequilaExe, "nv-profile --mb 2048 --exe \"game_scarlett_master.exe\"")
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+            };
+            try
+            {
+                using var proc = System.Diagnostics.Process.Start(psi);
+                if (proc == null) throw new InvalidOperationException("tequila.exe could not be started.");
+                await Task.Run(() => proc.WaitForExit(30000));
+                if (proc.ExitCode != 0)
+                {
+                    status.Text = "The NVIDIA shader heap command failed (exit code " + proc.ExitCode + ").";
+                    LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                status.Text = "UAC elevation was cancelled or failed.";
+                LocBox.Show(status.Text, "NVIDIA shader heap", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        };
         var window = new Window
         {
             Title = "Tequila game settings",
@@ -195,7 +230,7 @@ public partial class MainWindow
         var buttonRow = new Grid();
         buttonRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         buttonRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        buttonRow.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Children = { save, close } });
+        buttonRow.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Children = { save, heap, close } });
         Grid.SetColumn(hardwareText, 1);
         buttonRow.Children.Add(hardwareText);
 
