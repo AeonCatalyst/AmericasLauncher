@@ -4777,6 +4777,13 @@
                                                 <TextBlock Text="Play in Steam starts" Style="{StaticResource SettingsRowTitle}" VerticalAlignment="Center"/>
                                             </DockPanel>
                                         </Border>
+                                        <!-- Steam starts the runner's exe itself, so the Steam overlay and game recording reach the game (#972) -->
+                                        <Border x:Name="SteamDirectRow" ClipToBounds="True" Visibility="Collapsed">
+                                            <ToggleButton x:Name="SteamDirectToggle" Style="{StaticResource SettingsSwitchRow}"
+                                                          Content="Steam starts the runner itself (Steam overlay and recording): OFF" IsChecked="False"
+                                                          ToolTip="Steam starts the runner's exe with the same arguments as Play, like Add a Non-Steam Game. The Steam overlay and game recording then work. The launcher does not open, so its environment variables, save protection and Before you launch steps are skipped. Click Add your runner to steam again after changing launch options."
+                                                          Checked="SteamDirect_Changed" Unchecked="SteamDirect_Changed" Padding="20,14"/>
+                                        </Border>
                                         <Border x:Name="SteamConsoleRow" Style="{StaticResource SettingsSection}" Visibility="Collapsed">
                                             <DockPanel>
                                                 <ComboBox x:Name="SteamConsoleBox" Style="{StaticResource ModernComboBox}" DockPanel.Dock="Right" Width="260" VerticalAlignment="Center"

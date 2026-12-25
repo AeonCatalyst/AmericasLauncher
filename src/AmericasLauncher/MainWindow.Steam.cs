@@ -17,6 +17,11 @@ namespace AmericasLauncher;
 //     Steam starts the game. Its name is "<game name> - (<runner>)", as the Desktop shortcut's; its icon and library art (cover, wide capsule,
 //     hero) are made from the game's own xbs_logo / xbs_splash images. Each runner gets its own shortcut, and the
 //     launcher-only one is kept.
+//   - a runner, with "Steam starts the runner itself" on (#972): the shortcut is the runner's own exe (vodka.exe ...)
+//     with the command line Play would pass, as Add a Non-Steam Game makes it. Steam then starts the game process
+//     itself, so its overlay and game recording reach it. The launcher is not involved in that start: environment
+//     variables, the save guard and Before you launch are skipped, and the message after adding names the variables
+//     left out. Only runners Play starts through LaunchService offer it (not CNF, LMB, Bogdy or dedicated pages).
 public partial class MainWindow
 {
     private const string SteamLauncherName = "Americas Launcher";
@@ -64,7 +69,28 @@ public partial class MainWindow
 
         var choice = SteamRunnerBox.SelectedItem as SteamRunnerChoice;
         string name, options, icon = "";
-        if (choice?.Card is not { } card)
+        var notes = new List<string>();
+        if (_config.SteamDirect && DirectProfile(choice?.Card) is { } direct)
+        {
+            if (DirectShortcutProblem(direct) is { } problem)
+            {
+                LocBox.Show(problem, "Add to Steam", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var console = direct.Supports(RunnerCapability.ConsolePicker) ? (_config.SteamConsole == "s" ? "s" : "x") : "off";
+            var plan = LaunchService.PlanDirectStart(direct, _config.GameFolder, Path.GetFullPath(_config.GameExe),
+                _launchStore.Get(direct.Id), console, SelectedGpu, _config.UseRecommended, ResolutionFor(direct));
+            exe = plan.Exe;
+            dir = plan.WorkDir;
+            name = $"{ShortcutGameName()} - ({choice!.Card!.Title}, direct)";
+            options = plan.Args;
+            icon = ShortcutIcon(_runnerLogs.WriterFor(direct.Id)) ?? "";
+            _runnerLogs.WriterFor(direct.Id)($"Steam: the shortcut starts \"{exe}\" {options}");
+            if (plan.LostEnv.Count > 0)
+                notes.Add("Steam starts the runner without the launcher, so these environment variables are not set: "
+                    + string.Join(", ", plan.LostEnv) + ".");
+        }
+        else if (choice?.Card is not { } card)
         {
             // The launcher alone, as before: no launch options; the runner is picked or started inside it.
             name = SteamShortcutName();
@@ -85,6 +111,7 @@ public partial class MainWindow
         if (result.Updated > 0) lines.Add($"Updated \"{name}\" in {result.Updated} Steam account(s).");
         if (result.Added == 0 && result.Updated == 0 && result.Errors.Count == 0) lines.Add("No Steam account folder was found.");
         lines.AddRange(result.Errors);
+        if (result.Added > 0 || result.Updated > 0) lines.AddRange(notes);
         if (choice is { Id.Length: > 0 } && result.ConfigDirs.Count > 0)
         {
             var art = WriteSteamArt(result.AppId, result.ConfigDirs, _runnerLogs.WriterFor(choice.Id));
@@ -127,6 +154,31 @@ public partial class MainWindow
         return made == configDirs.Count ? null : "The library art could not be written for every account (see the log).";
     }
 
+    /// <summary>The runner a direct shortcut can start: one Play starts through LaunchService. Null for the others.</summary>
+    private RunnerProfile? DirectProfile(RunnerCard? card) =>
+        card?.Profile is { } profile && card.Cnf == null && !card.IsLmb && !IsBogdy(profile) && DedicatedActionsFor(profile) == null
+            ? profile : null;
+
+    /// <summary>Why a direct shortcut cannot be made now (runner not installed, no game set), or null.</summary>
+    private string? DirectShortcutProblem(RunnerProfile profile)
+    {
+        if (!RunnerInstalled(profile) || !File.Exists(RunnerService.ExePath(profile)))
+            return $"{profile.DisplayName} is not installed. Install it in the launcher first.";
+        if (GamePathProblem() is { } problem) return problem;
+        return null;
+    }
+
+    private void SteamDirect_Changed(object sender, RoutedEventArgs e)
+    {
+        if (SteamDirectToggle == null) return;
+        SteamUpdateLabels();
+        if (_steamFilling || _config is null) return;
+        var direct = SteamDirectToggle.IsChecked == true;
+        if (_config.SteamDirect == direct) return;
+        _config.SteamDirect = direct;
+        _configService.Save(_config);
+    }
+
     // ---- Play in Steam starts ------------------------------------------------------------------------------------
 
     // At startup only resolve the saved ID. Opening the picker later checks
@@ -158,6 +210,7 @@ public partial class MainWindow
             SteamTrayToggle.IsChecked = _config.SteamTray;
             SteamExitOnCloseToggle.IsChecked = _config.SteamExitOnClose;
             SteamCloseOnStartToggle.IsChecked = _config.SteamCloseOnStart;
+            SteamDirectToggle.IsChecked = _config.SteamDirect;
         }
         finally { _steamFilling = false; }
         SteamUpdateRunnerRows();
@@ -207,11 +260,16 @@ public partial class MainWindow
 
     private void SteamUpdateRunnerRows()
     {
-        if (SteamConsoleRow == null || SteamTrayRow == null || SteamExitOnCloseRow == null || SteamCloseOnStartRow == null) return;
+        if (SteamConsoleRow == null || SteamTrayRow == null || SteamExitOnCloseRow == null || SteamCloseOnStartRow == null
+            || SteamDirectRow == null) return;
         var card = (SteamRunnerBox?.SelectedItem as SteamRunnerChoice)?.Card;
-        var options = card == null ? null : SteamLauncherOptions(card);
+        var canDirect = DirectProfile(card) != null;
+        // A direct shortcut does not start the launcher, so its tray and close switches do not apply.
+        var direct = canDirect && SteamDirectToggle?.IsChecked == true;
+        var options = card == null || direct ? null : SteamLauncherOptions(card);
+        SteamDirectRow.Visibility = canDirect ? Visibility.Visible : Visibility.Collapsed;
         SteamConsoleRow.Visibility = card?.AcceptsConsoleArgument == true ? Visibility.Visible : Visibility.Collapsed;
-        SteamTrayRow.Visibility = card != null ? Visibility.Visible : Visibility.Collapsed;
+        SteamTrayRow.Visibility = card != null && !direct ? Visibility.Visible : Visibility.Collapsed;
         SteamCloseOnStartRow.Visibility = options?.CanCloseOnStart == true ? Visibility.Visible : Visibility.Collapsed;
         SteamExitOnCloseRow.Visibility = options?.CanCloseOnExit == true ? Visibility.Visible : Visibility.Collapsed;
         if (SteamExitOnCloseToggle != null)
@@ -223,6 +281,10 @@ public partial class MainWindow
     {
         if (SteamShowGameNameToggle == null) return;
         SteamShowGameNameToggle.Content = SteamShowGameNameToggle.IsChecked == true ? "Show game name in Steam: ON" : "Show game name in Steam: OFF";
+        if (SteamDirectToggle != null)
+            SteamDirectToggle.Content = SteamDirectToggle.IsChecked == true
+                ? "Steam starts the runner itself (Steam overlay and recording): ON"
+                : "Steam starts the runner itself (Steam overlay and recording): OFF";
         if (SteamTrayToggle != null)
             SteamTrayToggle.Content = SteamTrayToggle.IsChecked == true ? "Start the launcher in the tray: ON" : "Start the launcher in the tray: OFF";
         if (SteamCloseOnStartToggle != null)
