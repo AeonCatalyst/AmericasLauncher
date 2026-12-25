@@ -276,8 +276,8 @@ static void CheckRunnerLists()
     Check(registry.FindCard("kovak") is { Page: RunnerPage.LaunchGame, Profile: not null }, "A legacy shortcut lost its detail panel.");
     Check(registry.OtherRunnerCards([]).All(card => !card.IsCustom), "Removed slots stayed in the list.");
     var minimal = new RunnerRegistry([]);
-    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb"]),
-        "A missing profile caused an extra check or hid a standalone card.");
+    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb", "tequila"]),
+        "A missing profile caused an extra check or hid a standalone card. Got: " + string.Join(", ", minimal.LaunchGameCards.Select(card => card.RunnerId)));
     Check(minimal.DefaultLaunchGameCard == minimal.LaunchGameCards.First(),
         "Launch Game chose a missing profile instead of its first available card.");
 
