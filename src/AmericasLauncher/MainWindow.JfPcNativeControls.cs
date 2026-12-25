@@ -46,6 +46,9 @@ public partial class MainWindow
 
         if (File.Exists(BogdyPackage.ExePath))
             list.Add(new JfTarget(BuiltInRunners.Bogdy, BogdyPackage.Root, Path.Combine(BogdyPackage.Root, "mods"), true));
+
+        if (TequilaService.IsInstalled)
+            list.Add(new JfTarget(BuiltInRunners.Tequila, TequilaService.RunnerDir, TequilaService.ModsDir, false));
         return list;
     }
 

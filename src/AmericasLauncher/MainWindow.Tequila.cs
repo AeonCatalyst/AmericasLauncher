@@ -270,6 +270,12 @@ public partial class MainWindow
         foreach (var (key, _) in TequilaService.Runtimes)
         {
             var files = vodka?.Files.Where(f => f.Component == key).ToList() ?? new List<RuntimeCheck.RuntimeFile>();
+            if (key == "MFG")
+            {
+                // The MFG-Unlocker counts as installed when its DLL is in runner\mods.
+                found[key] = File.Exists(TequilaService.MfgDll);
+                continue;
+            }
             found[key] = files.Any(f => File.Exists(Path.Combine(TequilaService.BinDir, f.Path)))
                 || files.Select(f => Path.GetDirectoryName(Path.Combine(TequilaService.BinDir, f.Path))).Distinct()
                     .Any(dir => dir != null && Directory.Exists(dir) && Directory.EnumerateFiles(dir).Any());
@@ -288,6 +294,21 @@ public partial class MainWindow
         }
         Directory.CreateDirectory(TequilaService.BinDir);
         await DownloadVodkaRuntimesAsync(profile, keys, msg => Dispatcher.BeginInvoke(() => show(msg)), TequilaService.BinDir, RunnerIds.Tequila);
+
+        // The MFG-Unlocker DLL goes into runner\mods (no sub-folder), where the check looks for it.
+        if (keys.Contains("MFG"))
+        {
+            var dll = Path.Combine(TequilaService.BinDir, "mfg", "MFGUnlocker.dll");
+            if (File.Exists(dll))
+            {
+                Directory.CreateDirectory(TequilaService.ModsDir);
+                File.Copy(dll, TequilaService.MfgDll, true);
+            }
+            else
+            {
+                show("MFG-Unlocker was not found after the download: " + dll);
+            }
+        }
     }
 
     /// <summary>Runtime: one row per component with its status and an Install button when it is missing.</summary>

@@ -37,11 +37,12 @@ public partial class MainWindow
         RunnerIds.Vodka => RunnerService.VodkaModsFor(RuntimeVodkaProfile()),
         RunnerIds.VodkaRdna => RunnerService.VodkaModsFor(RuntimeVodkaRdnaProfile()),
         RunnerIds.Bogdy => Path.Combine(BogdyPackage.Root, "mods"),
+        RunnerIds.Tequila => TequilaService.ModsDir,
         _ => Path.Combine(VictoryBasedHome(), "mods")
     };
 
     private List<string> WorldSmithInstalledRunners() =>
-        new[] { RunnerIds.Darner, "victory", RunnerIds.Bogdy, RunnerIds.Vodka, RunnerIds.VodkaRdna, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd }
+        new[] { RunnerIds.Darner, "victory", RunnerIds.Bogdy, RunnerIds.Vodka, RunnerIds.VodkaRdna, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.Tequila }
             .Where(k => _config.WorldSmithInstalled.ContainsKey(k)).ToList();
 
     private void RefreshWorldSmithPanel()

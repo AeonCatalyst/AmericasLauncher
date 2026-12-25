@@ -32,6 +32,9 @@ public static class TequilaService
 
     public static string RunnerDir => Path.Combine(Dir, "runner");
     public static string BinDir => Path.Combine(RunnerDir, "bin");
+    /// <summary>Tequila's mods folder. The Universal MFG-Unlocker DLL lives here, directly, with no sub-folder.</summary>
+    public static string ModsDir => Path.Combine(RunnerDir, "mods");
+    public static string MfgDll => Path.Combine(ModsDir, "MFGUnlocker.dll");
     public static string LauncherExe => Path.Combine(Dir, "launch.exe");
     public static string GameDirFile => Path.Combine(RunnerDir, "game_dir.txt");
     private static string StatePath => Path.Combine(Dir, "tequila.json");

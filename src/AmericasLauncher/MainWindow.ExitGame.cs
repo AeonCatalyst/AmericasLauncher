@@ -46,6 +46,9 @@ public partial class MainWindow
 
         if (File.Exists(BogdyPackage.ExePath))
             list.Add(new ExitGameTarget(BuiltInRunners.Bogdy, Path.Combine(BogdyPackage.Root, "mods")));
+
+        if (TequilaService.IsInstalled)
+            list.Add(new ExitGameTarget(BuiltInRunners.Tequila, TequilaService.ModsDir));
         return list;
     }
 

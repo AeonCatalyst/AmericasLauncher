@@ -30,6 +30,7 @@ public partial class MainWindow
         RunnerIds.CnfAmd => CnfAmdModsPath,
         RunnerIds.CnfGimzzy => CnfGimzzyModsPath,
         RunnerIds.MiniXs => Path.Combine(MiniXsService.Dir, "mods"),
+        RunnerIds.Tequila => TequilaService.ModsDir,
         _ => null,
     };
 

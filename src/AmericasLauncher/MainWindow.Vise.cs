@@ -43,6 +43,7 @@ public partial class MainWindow
             new(BuiltInRunners.Darner, ViseJoin(_config.DarnerFolder, "darner.exe")),
             new(BuiltInRunners.ReVictory, ViseJoin(_config.ReVIctoryFolder, "victory.exe")),
             new(BuiltInRunners.Bogdy, BogdyPackage.ExePath),
+            new(BuiltInRunners.Tequila, ViseJoin(TequilaService.BinDir, "tequila.exe")),
         ];
     }
 

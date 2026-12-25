@@ -85,6 +85,7 @@ public partial class MainWindow
             DataFolderSource(BuiltInRunners.CnfCommunity, Path.Combine(CnfCommunityFolder, "data")),
             DataFolderSource(BuiltInRunners.CnfAmd, Path.Combine(CnfAmdFolder, "data")),
             DataFolderSource(BuiltInRunners.CnfGimzzy, Path.Combine(GimzzyDataRoot, "data")),
+            DataFolderSource(BuiltInRunners.Tequila, Path.Combine(TequilaService.RunnerDir, "data")),
         ];
     }
 
