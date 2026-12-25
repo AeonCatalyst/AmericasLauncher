@@ -11,6 +11,7 @@ internal static class BuiltInRunners
 
     public static readonly BuiltInRunner Vodka = Register(RunnerIds.Vodka, "Vodka");
     public static readonly BuiltInRunner VodkaRdna = Register(RunnerIds.VodkaRdna, "Vodka-RDNA");
+    public static readonly BuiltInRunner VodkaContinued = Register(RunnerIds.VodkaContinued, "Vodka Continued");
     public static readonly BuiltInRunner Bogdy = Register(RunnerIds.Bogdy, "VIctory - Bogdy");
     public static readonly BuiltInRunner Lmb = Register(RunnerIds.Lmb, "Larp More Better");
     public static readonly BuiltInRunner Kovak = Register(RunnerIds.Kovak, "Project-Kovak");

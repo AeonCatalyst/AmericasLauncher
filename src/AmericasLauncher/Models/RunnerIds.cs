@@ -11,6 +11,7 @@ internal static class RunnerIds
     public const string Custom3 = "custom3";
     public const string Vodka = "vodka";
     public const string VodkaRdna = "vodka-rdna";
+    public const string VodkaContinued = "vodka-continued";
     public const string Kovak = "kovak";
     public const string Bogdy = "victory-bogdy";
     public const string Darner = "darner";

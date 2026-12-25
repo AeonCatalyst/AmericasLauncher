@@ -70,7 +70,10 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
-    public static string SourceDir(RunnerProfile p) => Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
+    /// <summary>Vodka Continued lives in %LOCALAPPDATA%\vodka-continued: its build, data, cache and runtime files.</summary>
+    public static string SourceDir(RunnerProfile p) => p.Id == RunnerIds.VodkaContinued
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka-continued")
+        : Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
 
     /// <summary>
     /// Copies the player already had: runner id to its exe. They are only run. Building, updating and deleting stay
