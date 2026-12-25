@@ -18,12 +18,12 @@ static RunnerProfile Profile(string id) => new() { Id = id };
 
 static void CheckCards()
 {
-    foreach (var id in new[] { "darner", "revictory", "foxhound", "minixs", "custom1", "sandbar" })
+    foreach (var id in new[] { "revictory", "foxhound", "minixs", "custom1", "sandbar" })
     {
         var card = RunnerCard.ForProfile(Profile(id));
         Check(card.Page == RunnerPage.OtherRunners && card.RunnerId == id, id);
     }
-    foreach (var id in new[] { "vodka", "vodka-rdna", "victory-bogdy", "kovak" })
+    foreach (var id in new[] { "vodka", "vodka-rdna", "victory-bogdy", "kovak", "darner" })
     {
         var profile = Profile(id);
         var card = RunnerCard.ForProfile(profile);
@@ -253,10 +253,10 @@ static void CheckRunnerLists()
     // A stale or duplicated ID in the added slots must not enqueue another check.
     var other = registry.OtherRunnerCards(["custom3", "custom", "CUSTOM3", "vodka", "missing"]).ToList();
     Check(launch.Select(card => card.RunnerId).SequenceEqual(
-        ["vodka", "vodka-rdna", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila", "coroq"]),
+        ["vodka", "vodka-rdna", "cnf-community", "cnf-amd", "victory-bogdy", "lmb", "tequila", "coroq", "darner"]),
         "Launch Game includes a hidden runner or lost its default order. Got: " + string.Join(", ", launch.Select(card => card.RunnerId)));
     Check(other.Select(card => card.RunnerId).SequenceEqual(
-        ["sandbar", "hand-edited", "darner", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
+        ["sandbar", "hand-edited", "foxhound", "revictory", "minixs", "cnf-original", "cnf-gimzzy", "custom3", "custom"]),
         "Other Runners lost a profile, included an unused slot or changed the order of the added slots.");
 
     // A shortcut must open the panel in the same list that checks this variant for updates.
@@ -276,7 +276,7 @@ static void CheckRunnerLists()
     Check(registry.FindCard("kovak") is { Page: RunnerPage.LaunchGame, Profile: not null }, "A legacy shortcut lost its detail panel.");
     Check(registry.OtherRunnerCards([]).All(card => !card.IsCustom), "Removed slots stayed in the list.");
     var minimal = new RunnerRegistry([]);
-    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb", "tequila", "coroq"]),
+    Check(minimal.LaunchGameCards.Select(card => card.RunnerId).SequenceEqual(["cnf-community", "cnf-amd", "lmb", "tequila", "coroq", "darner"]),
         "A missing profile caused an extra check or hid a standalone card. Got: " + string.Join(", ", minimal.LaunchGameCards.Select(card => card.RunnerId)));
     Check(minimal.DefaultLaunchGameCard == minimal.LaunchGameCards.First(),
         "Launch Game chose a missing profile instead of its first available card.");
