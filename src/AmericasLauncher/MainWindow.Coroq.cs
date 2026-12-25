@@ -181,6 +181,8 @@ public partial class MainWindow
 
     private async Task CoroqInstallAsync(bool stable, string? pickedTag)
     {
+        bool first = CoroqService.LoadState().Tag == null;
+        bool installed = false;
         _coroqBusy = true;
         _coroqStatus = "Preparing Coroq installation...";
         UpdatePageRunnerUi();
@@ -204,6 +206,7 @@ public partial class MainWindow
             CoroqLog($"Installed {chosen.Tag} ({(stable ? "Install Stable" : "Select Version")}) in {CoroqService.Dir}.");
             SyncPageRunnerStates();
             RefreshLocationBars();
+            installed = true;
         }
         catch (Exception ex)
         {
@@ -215,6 +218,8 @@ public partial class MainWindow
             _coroqBusy = false;
             UpdatePageRunnerUi();
         }
+        if (installed && first)
+            CoroqGameSettings_Click(this, new RoutedEventArgs());
     }
 
     private string? ResolveCoroqGameExe()
