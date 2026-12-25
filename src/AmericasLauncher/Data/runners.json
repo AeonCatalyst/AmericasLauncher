@@ -317,6 +317,11 @@
             "desc": "Load the .dll and .asi mods (LARP_NO_MODS=1 turns them off)."
           },
           {
+            "name": "LARP_MODS_DIR",
+            "value": "{sourceDir}\\mods",
+            "desc": "The Mods page folder, inside %LOCALAPPDATA%\\vodka-continued."
+          },
+          {
             "name": "LARP_DATA_DIR",
             "value": "{sourceDir}\\data",
             "desc": "Save and settings data, inside %LOCALAPPDATA%\\vodka-continued."

@@ -23,6 +23,7 @@ public partial class MainWindow
     {
         RunnerIds.Vodka => RunnerService.VodkaModsDirectory,
         RunnerIds.VodkaRdna => Path.Combine(RunnerService.VodkaRdnaRoot, "mods"),
+        RunnerIds.VodkaContinued => Path.Combine(RunnerService.VodkaContinuedRoot, "mods"),
         RunnerIds.Kovak => Path.Combine(RunnerService.KovakRoot, "mods"),
         RunnerIds.Bogdy => Path.Combine(BogdyPackage.Root, "mods"),
         RunnerIds.CnfCommunity => CnfCommunityModsPath,

@@ -27,6 +27,7 @@ public partial class MainWindow
         var profile = id == RunnerIds.Kovak ? RuntimeKovakProfile() : RuntimeVodkaRdnaProfile();
         if (profile != null) return VodkaDataHome(profile) ?? Path.Combine(RunnerService.VodkaRootFor(profile), "data");
         return Path.Combine(id == RunnerIds.Kovak ? RunnerService.KovakRoot : RunnerService.VodkaRdnaRoot, "data");
+        // (Vodka Continued is handled by its own profile above.)
     }
 
     // Keep Vodka's original XAML text in Tag so switching back from RDNA restores the correct warning.

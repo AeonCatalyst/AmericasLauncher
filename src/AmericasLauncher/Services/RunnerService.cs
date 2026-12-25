@@ -37,7 +37,7 @@ public sealed class RunnerService
         if (id == RunnerIds.Vodka) return VodkaRootDirectory;
         if (id == RunnerIds.VodkaRdna) return VodkaRdnaRoot;
         if (id == RunnerIds.Kovak) return KovakRoot;
-        if (id == RunnerIds.VodkaContinued) return SourceDir(profile);   // %LOCALAPPDATA%\vodka-continued
+        if (id == RunnerIds.VodkaContinued) return VodkaContinuedRoot;
         return null;
     }
 
@@ -71,9 +71,11 @@ public sealed class RunnerService
     public static string EffectiveRunnersRoot =>
         !string.IsNullOrWhiteSpace(CustomRunnersRoot) ? CustomRunnersRoot : Paths.Root;
 
+    public static string VodkaContinuedRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka-continued");
+
     /// <summary>Vodka Continued lives in %LOCALAPPDATA%\vodka-continued: its build, data, cache and runtime files.</summary>
     public static string SourceDir(RunnerProfile p) => p.Id == RunnerIds.VodkaContinued
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vodka-continued")
+        ? VodkaContinuedRoot
         : Path.Combine(EffectiveRunnersRoot, "sources", p.Id);
 
     /// <summary>

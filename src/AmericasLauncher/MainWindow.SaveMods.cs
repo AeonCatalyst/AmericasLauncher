@@ -361,7 +361,7 @@ public partial class MainWindow
         if (data == null)
         {
             // RDNA always gets its own default, even in a non-portable installation.
-            if (profile.Id == RunnerIds.VodkaRdna || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
+            if (profile.Id is RunnerIds.VodkaRdna or RunnerIds.VodkaContinued || Paths.IsPortable || !string.IsNullOrWhiteSpace(RunnerService.VodkaRoot)) return normal;
             if (Environment.GetEnvironmentVariable("LARP_DATA_DIR") is { Length: > 0 } inherited)
                 return VodkaOptionPath(profile, inherited, expand: false);
         }
