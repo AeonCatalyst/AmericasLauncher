@@ -318,12 +318,12 @@
           },
           {
             "name": "LARP_DATA_DIR",
-            "value": "{sourceDir}\\target\\release\\data",
+            "value": "{sourceDir}\\data",
             "desc": "Save and settings data, inside %LOCALAPPDATA%\\vodka-continued."
           },
           {
             "name": "LARP_CACHE_DIR",
-            "value": "{sourceDir}\\target\\release\\cache",
+            "value": "{sourceDir}\\cache",
             "desc": "Shader and driver caches, inside %LOCALAPPDATA%\\vodka-continued."
           },
           {

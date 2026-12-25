@@ -37,6 +37,7 @@ public sealed class RunnerService
         if (id == RunnerIds.Vodka) return VodkaRootDirectory;
         if (id == RunnerIds.VodkaRdna) return VodkaRdnaRoot;
         if (id == RunnerIds.Kovak) return KovakRoot;
+        if (id == RunnerIds.VodkaContinued) return SourceDir(profile);   // %LOCALAPPDATA%\vodka-continued
         return null;
     }
 
