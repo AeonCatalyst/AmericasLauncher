@@ -1412,6 +1412,7 @@
                                                             <Button x:Name="DarnerPreloadButton" Style="{StaticResource DockButton}" Tag="&#xE945;" Content="Preload shaders"
                                                             ToolTip="Preloads the shaders once, for this start only, then launches the game." Click="DarnerPreload_Click"/>
                                                             <Button x:Name="DarnerGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="DarnerGameSettings_Click"/>
+                                                            <Button x:Name="DarnerRuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Runtime" ToolTip="Download the DLSS, FSR and SDL3 files Darner can use." Click="DarnerRuntime_Click"/>
                                                         </StackPanel>
                                                     </Border>
 </WrapPanel>

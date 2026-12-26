@@ -2683,5 +2683,12 @@ Could not open the log: {0} ||| Impossibile aprire il log: {0}
 Close the game first, then remove Skip Player Inputs. ||| Chiudi prima il gioco, poi rimuovi Skip Player Inputs.
 Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Rimuovere Skip Player Inputs? La sua DLL viene eliminata da ogni runner che la ha. La schermata iniziale torna al prossimo avvio.
 No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| Nessuna versione di Skip Player Inputs con larp_skip_player_inputs.dll trovata.
+Get DLSS Runtime ||| Scarica runtime DLSS
+Get FSR Runtime ||| Scarica runtime FSR
+Get SDL3 (Controller Support) ||| Scarica SDL3 (supporto controller)
+Downloading SDL3... ||| Download di SDL3...
+SDL3.dll is in the Darner folder. ||| SDL3.dll è nella cartella di Darner.
+SDL3 download failed. See the log. ||| Download di SDL3 non riuscito. Vedi il registro.
+Download the DLSS, FSR and SDL3 files Darner can use. ||| Scarica i file DLSS, FSR e SDL3 che Darner può usare.
 """;
 }

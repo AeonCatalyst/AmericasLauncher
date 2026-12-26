@@ -2666,5 +2666,12 @@ Could not open the log: {0} ||| 無法開啟記錄：{0}
 Close the game first, then remove Skip Player Inputs. ||| 請先關閉遊戲，再移除 Skip Player Inputs。
 Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| 移除 Skip Player Inputs？它的 DLL 會從每個裝有它的執行器中刪除。下次啟動時開始畫面會恢復。
 No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| 找不到包含 larp_skip_player_inputs.dll 的 Skip Player Inputs 版本。
+Get DLSS Runtime ||| 取得 DLSS 執行階段
+Get FSR Runtime ||| 取得 FSR 執行階段
+Get SDL3 (Controller Support) ||| 取得 SDL3（控制器支援）
+Downloading SDL3... ||| 正在下載 SDL3...
+SDL3.dll is in the Darner folder. ||| SDL3.dll 已在 Darner 資料夾中。
+SDL3 download failed. See the log. ||| SDL3 下載失敗。請查看記錄。
+Download the DLSS, FSR and SDL3 files Darner can use. ||| 下載 Darner 可使用的 DLSS、FSR 和 SDL3 檔案。
 """;
 }

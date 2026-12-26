@@ -2667,5 +2667,12 @@ Could not open the log: {0} ||| เปิดบันทึกไม่ได้
 Close the game first, then remove Skip Player Inputs. ||| ปิดเกมก่อน แล้วค่อยลบ Skip Player Inputs
 Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| ลบ Skip Player Inputs ไหม? DLL จะถูกลบออกจากทุก Runner ที่มี หน้าจอเริ่มจะกลับมาในการเริ่มครั้งถัดไป
 No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| ไม่พบรีลีสของ Skip Player Inputs ที่มี larp_skip_player_inputs.dll
+Get DLSS Runtime ||| ดาวน์โหลดรันไทม์ DLSS
+Get FSR Runtime ||| ดาวน์โหลดรันไทม์ FSR
+Get SDL3 (Controller Support) ||| ดาวน์โหลด SDL3 (รองรับคอนโทรลเลอร์)
+Downloading SDL3... ||| กำลังดาวน์โหลด SDL3...
+SDL3.dll is in the Darner folder. ||| SDL3.dll อยู่ในโฟลเดอร์ Darner แล้ว
+SDL3 download failed. See the log. ||| ดาวน์โหลด SDL3 ไม่สำเร็จ ดูบันทึก
+Download the DLSS, FSR and SDL3 files Darner can use. ||| ดาวน์โหลดไฟล์ DLSS, FSR และ SDL3 ที่ Darner ใช้ได้
 """;
 }

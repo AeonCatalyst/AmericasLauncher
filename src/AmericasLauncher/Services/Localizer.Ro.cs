@@ -2665,5 +2665,12 @@ Could not open the log: {0} ||| Jurnalul nu a putut fi deschis: {0}
 Close the game first, then remove Skip Player Inputs. ||| Închideți mai întâi jocul, apoi eliminați Skip Player Inputs.
 Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start. ||| Eliminați Skip Player Inputs? DLL-ul său este șters din fiecare runner care îl are. Ecranul de start revine la următoarea pornire.
 No Skip Player Inputs release with larp_skip_player_inputs.dll was found. ||| Nu s-a găsit nicio versiune Skip Player Inputs cu larp_skip_player_inputs.dll.
+Get DLSS Runtime ||| Obține runtime DLSS
+Get FSR Runtime ||| Obține runtime FSR
+Get SDL3 (Controller Support) ||| Obține SDL3 (suport pentru controllere)
+Downloading SDL3... ||| Se descarcă SDL3...
+SDL3.dll is in the Darner folder. ||| SDL3.dll se află în folderul Darner.
+SDL3 download failed. See the log. ||| Descărcarea SDL3 a eșuat. Vezi jurnalul.
+Download the DLSS, FSR and SDL3 files Darner can use. ||| Descarcă fișierele DLSS, FSR și SDL3 pe care Darner le poate folosi.
 """;
 }

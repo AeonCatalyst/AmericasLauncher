@@ -598,6 +598,7 @@ public partial class MainWindow : Window
         DarnerFramegenButton.IsEnabled = !_darnerBusy && !_darnerRunning && installed;
         DarnerStopButton.IsEnabled = _darnerRunning;
         DarnerPreloadButton.IsEnabled = !_darnerBusy && !_darnerRunning && installed;
+        DarnerRuntimeButton.IsEnabled = !_darnerBusy && !_darnerRunning && installed;
         DarnerUninstallButton.Visibility = installed && OwnsRunnerExecutable(DarnerExe, _config.LauncherInstalledDarnerExe)
             ? Visibility.Visible : Visibility.Collapsed;
         DarnerUninstallButton.IsEnabled = !_darnerBusy && !_darnerRunning;
@@ -825,6 +826,7 @@ public partial class MainWindow : Window
 
         var target = Path.Combine(folder, "darner.exe");
         var previous = (_config.DarnerFolder, _config.DarnerTag, _config.LauncherInstalledDarnerExe);
+        var firstInstall = !DarnerInstalled;
         string? failure = null;
         _darnerBusy = true;
         UpdateDarnerState();
@@ -883,6 +885,8 @@ public partial class MainWindow : Window
             UpdateDarnerState();
             if (failure != null) DarnerStatusText.Text = failure;
         }
+        // The first download opens Runtime, so the DLSS, FSR and controller files can be fetched right away.
+        if (failure == null && firstInstall) ShowDarnerRuntimeDialog();
     }
 
     /// <summary>Gear > Check manually added exe: uses a darner.exe the user put in place, as if it had been downloaded.
