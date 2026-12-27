@@ -2685,5 +2685,16 @@ SDL3 download failed. See the log. ||| SDL3 indirilemedi. Günlüğe bakın.
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Darner'ın kullanabileceği DLSS, FSR ve SDL3 dosyalarını indirin.
 Graphics card ||| Ekran kartı
 Move Runner folder to another location ||| Runner klasörünü başka bir konuma taşı
+Check updates for all mods ||| Tüm modlar için güncellemeleri denetle
+Update all mods ||| Tüm modları güncelle
+Another mod is being installed or checked. Wait for it to finish. ||| Başka bir mod kuruluyor veya denetleniyor. Bitmesini bekleyin.
+Close the game first, then update the mods. ||| Önce oyunu kapatın, ardından modları güncelleyin.
+Checking {0}... ||| {0} denetleniyor...
+Updating {0}... ||| {0} güncelleniyor...
+Updates available: ||| Güncelleme var:
+Updated: ||| Güncellendi:
+Could not check or update: ||| Denetlenemedi veya güncellenemedi:
+All installed mods are up to date. ||| Yüklü tüm modlar güncel.
+Music in the game's radio ||| Oyunun radyosunda müzik
 """;
 }

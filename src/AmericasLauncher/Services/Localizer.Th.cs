@@ -2679,5 +2679,16 @@ SDL3 download failed. See the log. ||| ดาวน์โหลด SDL3 ไม�
 Download the DLSS, FSR and SDL3 files Darner can use. ||| ดาวน์โหลดไฟล์ DLSS, FSR และ SDL3 ที่ Darner ใช้ได้
 Graphics card ||| การ์ดจอ
 Move Runner folder to another location ||| ย้ายโฟลเดอร์ runner ไปที่อื่น
+Check updates for all mods ||| ตรวจหาอัปเดตของม็อดทั้งหมด
+Update all mods ||| อัปเดตม็อดทั้งหมด
+Another mod is being installed or checked. Wait for it to finish. ||| กำลังติดตั้งหรือตรวจสอบม็อดอื่นอยู่ โปรดรอให้เสร็จ
+Close the game first, then update the mods. ||| ปิดเกมก่อน แล้วจึงอัปเดตม็อด
+Checking {0}... ||| กำลังตรวจสอบ {0}...
+Updating {0}... ||| กำลังอัปเดต {0}...
+Updates available: ||| มีอัปเดต:
+Updated: ||| อัปเดตแล้ว:
+Could not check or update: ||| ตรวจสอบหรืออัปเดตไม่สำเร็จ:
+All installed mods are up to date. ||| ม็อดที่ติดตั้งทั้งหมดเป็นเวอร์ชันล่าสุด
+Music in the game's radio ||| เพลงในวิทยุของเกม
 """;
 }

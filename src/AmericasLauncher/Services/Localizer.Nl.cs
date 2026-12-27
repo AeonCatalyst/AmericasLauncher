@@ -2678,5 +2678,16 @@ SDL3 download failed. See the log. ||| Downloaden van SDL3 mislukt. Zie het logb
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Download de DLSS-, FSR- en SDL3-bestanden die Darner kan gebruiken.
 Graphics card ||| Videokaart
 Move Runner folder to another location ||| Runnermap naar een andere locatie verplaatsen
+Check updates for all mods ||| Alle mods op updates controleren
+Update all mods ||| Alle mods bijwerken
+Another mod is being installed or checked. Wait for it to finish. ||| Er wordt al een andere mod geïnstalleerd of gecontroleerd. Wacht tot dit klaar is.
+Close the game first, then update the mods. ||| Sluit eerst het spel en werk dan de mods bij.
+Checking {0}... ||| {0} controleren...
+Updating {0}... ||| {0} bijwerken...
+Updates available: ||| Updates beschikbaar:
+Updated: ||| Bijgewerkt:
+Could not check or update: ||| Controleren of bijwerken mislukt:
+All installed mods are up to date. ||| Alle geïnstalleerde mods zijn bijgewerkt.
+Music in the game's radio ||| Muziek op de radio in het spel
 """;
 }

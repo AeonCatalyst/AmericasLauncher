@@ -2765,5 +2765,16 @@ SDL3 download failed. See the log. ||| Не вдалося завантажит�
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Завантажує файли DLSS, FSR і SDL3, які може використовувати Darner.
 Graphics card ||| Відеокарта
 Move Runner folder to another location ||| Перемістити теку раннера в інше місце
+Check updates for all mods ||| Перевірити оновлення всіх модів
+Update all mods ||| Оновити всі моди
+Another mod is being installed or checked. Wait for it to finish. ||| Встановлюється або перевіряється інший мод. Дочекайтеся завершення.
+Close the game first, then update the mods. ||| Спочатку закрийте гру, потім оновіть моди.
+Checking {0}... ||| Перевірка {0}...
+Updating {0}... ||| Оновлення {0}...
+Updates available: ||| Доступні оновлення:
+Updated: ||| Оновлено:
+Could not check or update: ||| Не вдалося перевірити або оновити:
+All installed mods are up to date. ||| Усі встановлені моди оновлені.
+Music in the game's radio ||| Музика в ігровому радіо
 """;
 }

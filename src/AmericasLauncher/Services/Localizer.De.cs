@@ -2678,5 +2678,16 @@ SDL3 download failed. See the log. ||| SDL3-Download fehlgeschlagen. Siehe Proto
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Lädt die DLSS-, FSR- und SDL3-Dateien, die Darner nutzen kann.
 Graphics card ||| Grafikkarte
 Move Runner folder to another location ||| Runner-Ordner an einen anderen Ort verschieben
+Check updates for all mods ||| Alle Mods auf Updates prüfen
+Update all mods ||| Alle Mods aktualisieren
+Another mod is being installed or checked. Wait for it to finish. ||| Ein anderer Mod wird installiert oder geprüft. Warte, bis er fertig ist.
+Close the game first, then update the mods. ||| Schließe zuerst das Spiel und aktualisiere dann die Mods.
+Checking {0}... ||| {0} wird geprüft...
+Updating {0}... ||| {0} wird aktualisiert...
+Updates available: ||| Updates verfügbar:
+Updated: ||| Aktualisiert:
+Could not check or update: ||| Prüfen oder Aktualisieren fehlgeschlagen:
+All installed mods are up to date. ||| Alle installierten Mods sind aktuell.
+Music in the game's radio ||| Musik im Spielradio
 """;
 }

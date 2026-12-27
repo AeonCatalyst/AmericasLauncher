@@ -2677,5 +2677,16 @@ SDL3 download failed. See the log. ||| Descărcarea SDL3 a eșuat. Vezi jurnalul
 Download the DLSS, FSR and SDL3 files Darner can use. ||| Descarcă fișierele DLSS, FSR și SDL3 pe care Darner le poate folosi.
 Graphics card ||| Placă grafică
 Move Runner folder to another location ||| Mută folderul runnerului în altă locație
+Check updates for all mods ||| Caută actualizări pentru toate modurile
+Update all mods ||| Actualizează toate modurile
+Another mod is being installed or checked. Wait for it to finish. ||| Alt mod este instalat sau verificat. Așteaptă să termine.
+Close the game first, then update the mods. ||| Închide întâi jocul, apoi actualizează modurile.
+Checking {0}... ||| Se verifică {0}...
+Updating {0}... ||| Se actualizează {0}...
+Updates available: ||| Actualizări disponibile:
+Updated: ||| Actualizate:
+Could not check or update: ||| Nu s-a putut verifica sau actualiza:
+All installed mods are up to date. ||| Toate modurile instalate sunt la zi.
+Music in the game's radio ||| Muzică în radioul jocului
 """;
 }

@@ -2678,5 +2678,16 @@ SDL3 download failed. See the log. ||| SDL3 下載失敗。請查看記錄。
 Download the DLSS, FSR and SDL3 files Darner can use. ||| 下載 Darner 可使用的 DLSS、FSR 和 SDL3 檔案。
 Graphics card ||| 顯示卡
 Move Runner folder to another location ||| 將執行器資料夾移至其他位置
+Check updates for all mods ||| 檢查所有模組的更新
+Update all mods ||| 更新所有模組
+Another mod is being installed or checked. Wait for it to finish. ||| 正在安裝或檢查另一個模組，請等待完成。
+Close the game first, then update the mods. ||| 請先關閉遊戲，再更新模組。
+Checking {0}... ||| 正在檢查 {0}...
+Updating {0}... ||| 正在更新 {0}...
+Updates available: ||| 有可用更新：
+Updated: ||| 已更新：
+Could not check or update: ||| 無法檢查或更新：
+All installed mods are up to date. ||| 所有已安裝的模組都是最新版本。
+Music in the game's radio ||| 遊戲電台中的音樂
 """;
 }
