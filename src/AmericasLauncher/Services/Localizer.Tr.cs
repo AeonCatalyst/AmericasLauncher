@@ -81,7 +81,7 @@ Up to date ||| Güncel
 New update available ||| Yeni güncelleme var
 Could not check for updates ||| Güncellemeler kontrol edilemedi
 Best with Both ||| En iyisi: İkisi de
-Best with AMD ||| En iyisi: AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| İki üretici için tek runner. Üstte bir AMD | NVIDIA düğmesi var: ekran kartınızı bulur ve doğru sürümü açar.
 Best with Nvidia ||| En iyisi: Nvidia
 Best with Unknown ||| En iyisi: Bilinmiyor
 Custom GitHub Repository ||| Özel GitHub deposu

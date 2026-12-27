@@ -64,7 +64,7 @@ Up to date ||| Актуальна версія
 New update available ||| Доступне нове оновлення
 Could not check for updates ||| Не вдалося перевірити оновлення
 Best with Both ||| Найкраще з обома
-Best with AMD ||| Найкраще з AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| Один раннер для обох виробників. Угорі є кнопка AMD | NVIDIA: вона визначає вашу відеокарту й відкриває потрібну версію.
 Best with Nvidia ||| Найкраще з Nvidia
 Best with Unknown ||| Невідомо, з чим найкраще
 Custom GitHub Repository ||| Власний репозиторій GitHub

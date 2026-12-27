@@ -81,7 +81,7 @@ Up to date ||| 已是最新
 New update available ||| 有新的更新可用
 Could not check for updates ||| 无法检查更新
 Best with Both ||| 最佳搭配：两者
-Best with AMD ||| 最佳搭配：AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| 一个 Runner 同时支持两家厂商。顶部有 AMD | NVIDIA 按钮：它会检测你的显卡并打开对应的版本。
 Best with Nvidia ||| 最佳搭配：Nvidia
 Best with Unknown ||| 最佳搭配：未知
 Custom GitHub Repository ||| 自定义 GitHub 仓库

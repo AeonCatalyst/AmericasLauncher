@@ -64,7 +64,7 @@ Up to date ||| محدَّث
 New update available ||| يتوفر تحديث جديد
 Could not check for updates ||| تعذّر البحث عن تحديثات
 Best with Both ||| الأفضل مع الاثنين
-Best with AMD ||| الأفضل مع AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| مشغّل واحد لكلا المصنّعين. يوجد في الأعلى زر AMD | NVIDIA: يتعرف على بطاقتك ويفتح الإصدار المناسب.
 Best with Nvidia ||| الأفضل مع Nvidia
 Best with Unknown ||| الأفضل مع: غير معروف
 Custom GitHub Repository ||| مستودع GitHub مخصص

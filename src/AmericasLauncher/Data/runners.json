@@ -145,7 +145,7 @@
     ],
     "exe": "target\\release\\victory.exe",
     "launchArgs": "run \"{gameExe}\" --execute",
-    "notes": "Best with AMD"
+    "notes": "One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition."
   },
   {
     "id": "vodka",

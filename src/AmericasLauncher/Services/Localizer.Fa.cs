@@ -84,7 +84,7 @@ Up to date ||| به‌روز است
 New update available ||| به‌روزرسانی جدید در دسترس است
 Could not check for updates ||| بررسی به‌روزرسانی‌ها ممکن نشد
 Best with Both ||| مناسب برای هر دو
-Best with AMD ||| مناسب‌تر برای AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| یک رانر برای هر دو سازنده. بالای آن دکمه AMD | NVIDIA وجود دارد: کارت شما را پیدا می‌کند و نسخه مناسب را باز می‌کند.
 Best with Nvidia ||| مناسب‌تر برای Nvidia
 Best with Unknown ||| سازگاری نامشخص
 Custom GitHub Repository ||| مخزن دلخواه GitHub

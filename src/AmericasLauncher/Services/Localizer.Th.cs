@@ -81,7 +81,7 @@ Up to date ||| เป็นเวอร์ชันล่าสุด
 New update available ||| มีอัปเดตใหม่
 Could not check for updates ||| ไม่สามารถตรวจสอบอัปเดตได้
 Best with Both ||| เหมาะกับทั้งสองค่าย
-Best with AMD ||| เหมาะกับ AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| Runner เดียวสำหรับทั้งสองค่าย มีปุ่ม AMD | NVIDIA อยู่ด้านบน: จะตรวจหาการ์ดของคุณและเปิดรุ่นที่ถูกต้อง
 Best with Nvidia ||| เหมาะกับ NVIDIA
 Best with Unknown ||| ไม่ทราบการ์ดจอที่เหมาะสม
 Custom GitHub Repository ||| คลังซอร์สโค้ด GitHub แบบกำหนดเอง

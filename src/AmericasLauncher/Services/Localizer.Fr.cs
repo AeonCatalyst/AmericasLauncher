@@ -83,7 +83,7 @@ Up to date ||| À jour
 New update available ||| Mise à jour disponible
 Could not check for updates ||| Impossible de rechercher les mises à jour
 Best with Both ||| Idéal avec les deux
-Best with AMD ||| Idéal avec AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| Un seul runner pour les deux fabricants. Il a un bouton AMD | NVIDIA en haut : il détecte votre carte et ouvre la bonne édition.
 Best with Nvidia ||| Idéal avec Nvidia
 Best with Unknown ||| Idéal avec inconnu
 Custom GitHub Repository ||| Dépôt GitHub personnalisé

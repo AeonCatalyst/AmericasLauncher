@@ -62,7 +62,7 @@ Up to date ||| La zi
 New update available ||| Este disponibilă o actualizare nouă
 Could not check for updates ||| Nu s-au putut verifica actualizările
 Best with Both ||| Cel mai bun cu ambele
-Best with AMD ||| Cel mai bun cu AMD
+One runner for both makers. It has an AMD | NVIDIA button at the top: it finds your card and opens the right edition. ||| Un singur runner pentru ambii producători. Are sus un buton AMD | NVIDIA: îți găsește placa și deschide ediția potrivită.
 Best with Nvidia ||| Cel mai bun cu Nvidia
 Best with Unknown ||| Cel mai bun cu necunoscut
 Custom GitHub Repository ||| Depozit GitHub personalizat
