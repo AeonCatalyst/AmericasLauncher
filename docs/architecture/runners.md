@@ -11,6 +11,7 @@ state. Paths below start at [src/AmericasLauncher](../../src/AmericasLauncher/).
 | Which ID goes in settings or a shortcut? | [RunnerIds](../../src/AmericasLauncher/Models/RunnerIds.cs) defines stable built-in IDs and reserved tokens. |
 | Which name should a player see? | [BuiltInRunners](../../src/AmericasLauncher/Models/BuiltInRunners.cs) supplies titles. Use `card.Title` or `profile.DisplayName` to include custom names. |
 | What can a runner do? | [RunnerDefinition](../../src/AmericasLauncher/Models/RunnerDefinition.cs) describes installation methods, capabilities, launch options and how to connect an existing copy. |
+| Which picture does a card show? | [RunnerLogos](../../src/AmericasLauncher/Services/RunnerLogos.cs) finds the build on portwatch-vi.xyz by its repository, else by its title. A build without a picture there keeps its cut of the cover art. A new runner needs no extra step, unless PortWatch lists it under another repository and name: then add it to `PortwatchNames`. |
 | Where does a card appear? | [RunnerRegistry](../../src/AmericasLauncher/Models/RunnerRegistry.cs) indexes profiles and cards and produces the lists for each entry point. |
 | What can change at runtime? | [RunnerProfile](../../src/AmericasLauncher/Models/RunnerProfile.cs) carries configuration and health. [RunnerCard](../../src/AmericasLauncher/Models/RunnerCard.cs) exposes list state such as favourites. CNF and LMB cards have no profile. |
 
