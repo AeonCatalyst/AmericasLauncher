@@ -57,6 +57,8 @@ Check(PortwatchCatalog.Parse(file, default) is { SnapshotOnly: true, Mods.Count:
 Check(PortwatchCatalog.Parse(default, live).Mods.Count == 4, "Live-only feed.");
 Reject(() => PortwatchCatalog.Parse(default, default), "Outage appeared as an empty catalog.");
 
+RunnerLogoChecks.Run();
+
 byte[] script = "-- offline test fixture"u8.ToArray();
 var hash = Convert.ToHexString(SHA256.HashData(script));
 var release = $$"""
