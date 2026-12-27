@@ -137,7 +137,7 @@
   {
     "id": "victory-bogdy",
     "name": "VIctory - Bogdy",
-    "gitUrl": "https://git.victorybogdy.com/victory-bogdy/victory-bogdy.git",
+    "gitUrl": "https://victorybogdy.xyz/git/victory-bogdy/victory-bogdy",
     "branch": "main",
     "dependencies": [],
     "buildCommands": [
