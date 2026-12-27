@@ -803,7 +803,13 @@
                                                 </TextBlock>
                                             </Grid>
                                             <Grid Width="44" Height="44" Visibility="{x:Static local:CoverPortraits.ArtVisibility}">
-                                                <Border CornerRadius="10" FlowDirection="LeftToRight" Background="{Binding Converter={x:Static local:CoverPortraits.Converter}}">
+                                                <Border CornerRadius="10" FlowDirection="LeftToRight">
+                                                    <Border.Background>
+                                                        <MultiBinding Converter="{x:Static local:CoverPortraits.Converter}">
+                                                            <Binding/>
+                                                            <Binding Path="Logo"/>
+                                                        </MultiBinding>
+                                                    </Border.Background>
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Style.Triggers>
