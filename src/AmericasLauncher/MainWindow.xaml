@@ -4981,7 +4981,8 @@
                                                 </StackPanel>
                                                 <Slider x:Name="UiScaleSlider" Grid.Column="2" Minimum="50" Maximum="100" Value="100"
                                                         TickFrequency="5" IsSnapToTickEnabled="True" FlowDirection="LeftToRight"
-                                                        VerticalAlignment="Center" ToolTip="Interface size" ValueChanged="UiScale_Changed"/>
+                                                        VerticalAlignment="Center" ToolTip="Interface size" ValueChanged="UiScale_Changed"
+                                                        PreviewMouseLeftButtonUp="UiScale_MouseReleased" LostMouseCapture="UiScale_CaptureLost"/>
                                             </Grid>
                                         </Border>
                                     <ToggleButton x:Name="StartMaximizedToggle" Style="{StaticResource SettingsSwitchRow}" Tag="&#xE922;"
