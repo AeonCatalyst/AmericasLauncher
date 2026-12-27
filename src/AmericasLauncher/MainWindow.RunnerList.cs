@@ -201,7 +201,11 @@ public partial class MainWindow
         profile.SetCustomName(null);
         _config.AddedCustomRunners.RemoveAll(x => SameId(x, id));
         _config.FavoriteRunnerIds.RemoveAll(x => SameId(x, id));
-        if (_runnerRegistry.FindCard(id) is { } card) card.IsFavorite = false;
+        if (_runnerRegistry.FindCard(id) is { } card)
+        {
+            card.IsFavorite = false;
+            card.Logo = null;
+        }
         profile.HealthState = RunnerHealthState.NotInstalled;
         if (SameId(_config.OneClickRunnerId, id))
         {

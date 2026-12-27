@@ -330,6 +330,7 @@ public partial class MainWindow : Window
             _customReleases.Invalidate(id);
             custom.GitUrl = url;
             custom.HealthState = RunnerHealthState.NotInstalled;
+            _ = RunnerLogos.LoadAsync(_runnerRegistry.Cards.Where(card => card.Profile == custom));
         }
 
         if (status != null)
