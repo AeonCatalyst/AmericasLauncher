@@ -183,6 +183,7 @@ public sealed class AppConfig
     public string VodkaRoot { get; set; } = "";
     public string VodkaInstallDir { get; set; } = "";
     public string VodkaContinuedDir { get; set; } = "";
+    public string LmbDir { get; set; } = "";
     public string CustomRunnerGitUrl { get; set; } = "";
     public string OneClickCnfConsole { get; set; } = "";
     public string CnfCommunityPlatform { get; set; } = "Windows-Nvidia";

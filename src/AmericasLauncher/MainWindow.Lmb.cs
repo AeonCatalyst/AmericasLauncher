@@ -98,6 +98,7 @@ public partial class MainWindow
         if (_lmbPanel != null) return;
         var log = _runnerLogs.Get(RunnerIds.Lmb);
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, ApiHttp, LmbPickVersion, log);
+        panel.MoveFolderRequested = MoveLmbFolder;
         panel.StateChanged += RefreshLmbCard;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;
         panel.ShortcutRequested += LmbShortcut_Requested;

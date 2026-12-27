@@ -38,6 +38,7 @@ internal sealed partial class RunnerStorageService
         RunnerService.VodkaRoot = _config.VodkaRoot;
         RunnerService.VodkaInstallDir = _config.VodkaInstallDir;
         RunnerService.VodkaContinuedDir = _config.VodkaContinuedDir;
+        LmbService.MovedDir = _config.LmbDir;
         RunnerService.BogdyNvidia = _config.RunnerGpu.GetValueOrDefault(RunnerIds.Bogdy) == "nvidia";
     }
 

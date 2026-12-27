@@ -38,7 +38,8 @@ public partial class MainWindow
             return new Spot(id, CnfDisplayName(runner), folder, state, null, null, []);
 
         var more = new List<(string, Action)>();
-        if (installed) more.Add(("Move folder…", () =>
+        var moveLabel = runner == CnfRunner.Community ? "Move Runner folder to another location" : "Move folder…";
+        if (installed) more.Add((moveLabel, () =>
         {
             if (TryOpenCnfCard(runner)) CnfMoveFolder_Click(this, new RoutedEventArgs());
         }));
@@ -194,6 +195,7 @@ public partial class MainWindow
             LocBox.Show("Could not move CNF-Larp: " + error, "CNF", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
+        if (runner == CnfRunner.Community) RelocateLaunchOptions(id, source.Path, result.Destination, null);
         SaveCnfFolderChange(runner);
         if (result.Warnings.Count > 0)
         {

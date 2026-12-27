@@ -26,7 +26,11 @@ public static class LmbService
     private static readonly Regex ZipName = new(@"^(?:LarpMoreBetter-|larp-more-better-v)(\d+\.\d+\.\d+)(?:-[A-Za-z]+)?\.zip$", RegexOptions.CultureInvariant);
     private static readonly Regex DropinName = new(@"^LarpMoreBetter-(\d+\.\d+\.\d+)-dropin-from-(\d+\.\d+\.\d+)\.zip$", RegexOptions.CultureInvariant);
 
-    public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
+    /// <summary>Where the LMB folder was moved to (Manage > Move Runner folder). Empty: the default folder.</summary>
+    public static string MovedDir { get; set; } = "";
+
+    public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
+    public static string Root => string.IsNullOrWhiteSpace(MovedDir) ? DefaultRoot : MovedDir;
     public static string BinDir => Path.Combine(Root, "bin");
 
     /// <summary>LMB's mods folder. The Universal MFG-Unlocker's DLL goes here, not into bin.</summary>
