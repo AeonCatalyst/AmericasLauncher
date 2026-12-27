@@ -1147,11 +1147,24 @@
                                         <!-- VIctory - Bogdy only: which graphics card's package it installs and plays -->
                                         <StackPanel x:Name="BogdyGpuPanel" Visibility="Collapsed" Margin="0,8,0,0">
                                             <TextBlock Text="Graphics card" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Text.BodyMuted}" Margin="0,0,0,6"/>
-                                            <ComboBox x:Name="BogdyGpuBox" Style="{StaticResource ModernComboBox}" Width="200" HorizontalAlignment="Left"
-                                                      AutomationProperties.Name="Graphics card" SelectionChanged="BogdyGpu_Changed">
-                                                <ComboBoxItem Content="AMD"/>
-                                                <ComboBoxItem Content="Nvidia"/>
-                                            </ComboBox>
+                                            <Grid Width="200" Height="44" HorizontalAlignment="Left" FlowDirection="LeftToRight">
+                                                <Border CornerRadius="22" Background="{DynamicResource Surface.Input}" BorderBrush="{DynamicResource Border.Input}" BorderThickness="1"/>
+                                                <Border CornerRadius="18" Width="96" Height="36" Margin="3,0,0,0" HorizontalAlignment="Left" Background="{DynamicResource Accent.Red}" IsHitTestVisible="False">
+                                                    <Border.RenderTransform>
+                                                        <TranslateTransform x:Name="BogdyGpuThumbOffset" X="0"/>
+                                                    </Border.RenderTransform>
+                                                </Border>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button x:Name="BogdyAmdButton" Grid.Column="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
+                                                            Content="AMD" FontWeight="SemiBold" Cursor="Hand" Click="BogdyGpu_Click"/>
+                                                    <Button x:Name="BogdyNvidiaButton" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text.OnAccent}"
+                                                            Content="NVIDIA" FontWeight="SemiBold" Cursor="Hand" Click="BogdyGpu_Click"/>
+                                                </Grid>
+                                            </Grid>
                                         </StackPanel>
                                         <!-- Vodka only: the console and resolution it starts with -->
                                         <Grid x:Name="VodkaConsolePanel" Visibility="Collapsed" Margin="0,8,0,0">

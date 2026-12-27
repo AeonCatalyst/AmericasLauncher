@@ -142,32 +142,29 @@ public partial class MainWindow
             ". Your saves, settings, data and mods are kept.";
     }
 
-    private bool _showingBogdyGpu;
-
-    /// <summary>Shows the AMD/Nvidia box on the Bogdy card.</summary>
+    /// <summary>Shows the AMD | NVIDIA switch on the Bogdy card.</summary>
     private void ApplyBogdyGpu(RunnerProfile? profile)
     {
         BogdyGpuPanel.Visibility = IsBogdy(profile) ? Visibility.Visible : Visibility.Collapsed;
         if (!IsBogdy(profile)) return;
-        _showingBogdyGpu = true;
-        BogdyGpuBox.SelectedIndex = RunnerService.BogdyNvidia ? 1 : 0;
-        _showingBogdyGpu = false;
+        var nvidia = RunnerService.BogdyNvidia;
+        BogdyAmdButton.SetResourceReference(ForegroundProperty, nvidia ? "Text.Secondary" : "Text.OnAccent");
+        BogdyNvidiaButton.SetResourceReference(ForegroundProperty, nvidia ? "Text.OnAccent" : "Text.Secondary");
+        BogdyGpuThumbOffset.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(nvidia ? 98 : 0, TimeSpan.FromMilliseconds(180)));
     }
 
-    private void BogdyGpu_Changed(object sender, SelectionChangedEventArgs e)
+    private void BogdyGpu_Click(object sender, RoutedEventArgs e)
     {
-        if (_showingBogdyGpu || SelectedProfile is not { } profile || !IsBogdy(profile)) return;
-        var nvidia = BogdyGpuBox.SelectedIndex == 1;
+        if (SelectedProfile is not { } profile || !IsBogdy(profile)) return;
+        var nvidia = sender == BogdyNvidiaButton;
         if (nvidia == RunnerService.BogdyNvidia) return;
-        if (_bogdyBusy || _launchCts != null || RunnerOperationInProgress)
-        {
-            ApplyBogdyGpu(profile);
-            return;
-        }
+        if (_bogdyBusy || _launchCts != null || RunnerOperationInProgress) return;
         RunnerService.BogdyNvidia = nvidia;
         _config.RunnerGpu[RunnerIds.Bogdy] = nvidia ? "nvidia" : "amd";
         _configService.Save(_config);
         profile.HealthState = RunnerHealthState.NotInstalled;   // the other install's state does not apply
+        ApplyBogdyGpu(profile);
         UpdateRunnerView();
     }
 

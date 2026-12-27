@@ -39,7 +39,10 @@ internal sealed partial class RunnerStorageService
         RunnerService.VodkaInstallDir = _config.VodkaInstallDir;
         RunnerService.VodkaContinuedDir = _config.VodkaContinuedDir;
         LmbService.MovedDir = _config.LmbDir;
-        RunnerService.BogdyNvidia = _config.RunnerGpu.GetValueOrDefault(RunnerIds.Bogdy) == "nvidia";
+        // The player's own choice wins; without one the detected graphics card decides (0x10DE is NVIDIA).
+        RunnerService.BogdyNvidia = _config.RunnerGpu.TryGetValue(RunnerIds.Bogdy, out var bogdyGpu)
+            ? bogdyGpu == "nvidia"
+            : HardwareDetect.Current.Gpu.VendorId == 0x10DE;
     }
 
     internal void SetRunnersRoot(string folder) => RunnerService.CustomRunnersRoot = _config.CustomRunnersDir = folder;
