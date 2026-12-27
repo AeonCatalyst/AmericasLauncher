@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Windows;
+using System.Windows.Controls;
 
 namespace AmericasLauncher;
 
@@ -13,6 +14,28 @@ public partial class MainWindow
         ModsFoldersPanel.Visibility = ModsFoldersTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ModsServersPanel.Visibility = ModsServersTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (ModsServersTab.IsChecked == true && ReferenceEquals(sender, ModsServersTab)) _ = OpenServersPageAsync();
+        if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
+    }
+
+    /// <summary>Shows one group of mods, or all of them. The mod shown on the right is always one in the list.</summary>
+    private void ModGroup_Checked(object sender, RoutedEventArgs e)
+    {
+        if (ModGroupMultiplayer == null) return;   // still loading
+        (RadioButton Tab, StackPanel Group)[] groups =
+        [
+            (ModGroupTrainersTab, ModGroupTrainers), (ModGroupPhoneTab, ModGroupPhone),
+            (ModGroupExtensionTab, ModGroupExtension), (ModGroupMultiplayerTab, ModGroupMultiplayer),
+        ];
+        var all = ReferenceEquals(sender, ModGroupAllTab);
+        foreach (var (tab, group) in groups)
+            group.Visibility = all || ReferenceEquals(sender, tab) ? Visibility.Visible : Visibility.Collapsed;
+        ModsListScroll.ScrollToTop();
+        foreach (var (tab, group) in groups)
+        {
+            if (!ReferenceEquals(sender, tab)) continue;
+            var picks = group.Children.OfType<WrapPanel>().SelectMany(panel => panel.Children.OfType<RadioButton>()).ToList();
+            if (picks.Count > 0 && !picks.Any(pick => pick.IsChecked == true)) picks[0].IsChecked = true;
+        }
         if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
     }
 

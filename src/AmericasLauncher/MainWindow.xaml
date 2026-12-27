@@ -3015,9 +3015,22 @@
                                     <ColumnDefinition Width="14"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <!-- Groups: Trainers, Multiplayer, Game Extension and Fix. Two mods side by side in each group (280 each: 272 plus its 8 px gap) -->
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <!-- One group at a time, or all of them (MainWindow.ModsTabs.cs) -->
+                                <WrapPanel Margin="0,0,0,10">
+                                    <RadioButton x:Name="ModGroupAllTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="All" IsChecked="True" Checked="ModGroup_Checked"/>
+                                    <RadioButton x:Name="ModGroupTrainersTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Trainers" Checked="ModGroup_Checked"/>
+                                    <RadioButton x:Name="ModGroupPhoneTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Phone Apps" Checked="ModGroup_Checked"/>
+                                    <RadioButton x:Name="ModGroupExtensionTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Game Extension" Checked="ModGroup_Checked"/>
+                                    <RadioButton x:Name="ModGroupMultiplayerTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Multiplayer" Checked="ModGroup_Checked"/>
+                                </WrapPanel>
+                                <ScrollViewer x:Name="ModsListScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <!-- Groups: Trainers, Phone Apps, Game Extension and Multiplayer. Two mods side by side in each group (280 each: 272 plus its 8 px gap) -->
                                     <StackPanel>
+                                    <StackPanel x:Name="ModGroupTrainers" Margin="0,0,0,14">
                                     <TextBlock Text="Trainers" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,0,0,6"/>
                                     <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickWorldSmith" GroupName="ModPicks" Style="{StaticResource ModPickCard}" IsChecked="True" Checked="ModPick_Checked">
@@ -3066,7 +3079,9 @@
                                         </DockPanel>
                                     </RadioButton>
                                     </WrapPanel>
-                                    <TextBlock Text="Phone Apps" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="ModGroupPhone" Margin="0,0,0,14">
+                                    <TextBlock Text="Phone Apps" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,0,0,6"/>
                                     <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickLeonida" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
@@ -3099,7 +3114,9 @@
                                         </DockPanel>
                                     </RadioButton>
                                     </WrapPanel>
-                                    <TextBlock Text="Game Extension" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="ModGroupExtension" Margin="0,0,0,14">
+                                    <TextBlock Text="Game Extension" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,0,0,6"/>
                                     <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickModmee" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
@@ -3195,7 +3212,9 @@
                                         </DockPanel>
                                     </RadioButton>
                                     </WrapPanel>
-                                    <TextBlock Text="Multiplayer" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,14,0,6"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="ModGroupMultiplayer" Margin="0,0,0,14">
+                                    <TextBlock Text="Multiplayer" FontSize="{StaticResource Type.Small}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}" Margin="2,0,0,6"/>
                                     <WrapPanel ItemWidth="280">
                                     <RadioButton x:Name="ModPickSixm" GroupName="ModPicks" Style="{StaticResource ModPickCard}" Checked="ModPick_Checked">
                                         <DockPanel>
@@ -3223,8 +3242,9 @@
                                     </RadioButton>
                                     </WrapPanel>
                                     </StackPanel>
+                                    </StackPanel>
                                 </ScrollViewer>
-                                <Border Grid.Column="2" Style="{StaticResource FolderListCard}">
+                                <Border Grid.Column="2" Grid.RowSpan="2" Style="{StaticResource FolderListCard}">
                                     <DockPanel>
                                         <!-- One notice for every mod -->
                                         <StackPanel DockPanel.Dock="Bottom" Margin="24,0,24,18">

@@ -196,6 +196,7 @@ public partial class MainWindow
     {
         ModsNavButton.IsChecked = true;
         ModsInstallerTab.IsChecked = true;
+        ModGroupAllTab.IsChecked = true;   // VI:MP may be hidden by another group
         ModPickVimp.IsChecked = true;
         ModPickVimp.BringIntoView();
     }
