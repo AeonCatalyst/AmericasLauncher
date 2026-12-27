@@ -303,6 +303,20 @@ internal static partial class StorageChecks
         await Refused(MoveBlockReason.NestedDestination, () => f.MoveAsync(RunnerIds.CnfCommunity, cnf, Path.Combine(cnf, "nested"), progress),
             "nested move refused");
         Check(f.Config.CnfCommunityFolder == "", "failed CNF move does not change configuration");
+        // A new location that cannot be saved must leave the original whole and no half-used copy behind.
+        var kept = f.At("kept");
+        Directory.CreateDirectory(kept);
+        File.WriteAllText(Path.Combine(kept, "save.dat"), "save");
+        var refused = false;
+        try
+        {
+            FolderTransfer.CopyThenRemove(kept, f.At("kept-copy"), new Progress<(long, long)>(), 4,
+                commit: () => throw new IOException("not saved"));
+        }
+        catch (IOException) { refused = true; }
+        Check(refused && File.ReadAllText(Path.Combine(kept, "save.dat")) == "save" && !Directory.Exists(f.At("kept-copy")),
+            "a failed move keeps the original and removes the copy");
+
         var result = await f.MoveAsync(RunnerIds.CnfCommunity, cnf, f.At("new-parent"), progress);
         Check(result.Destination == moved && result.Warnings.Count == 0 && f.Config.CnfCommunityFolder == moved,
             "CNF publishes a complete move without a separate selection");

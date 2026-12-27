@@ -5,7 +5,8 @@ namespace AmericasLauncher.Services;
 
 internal static partial class RunnerStorageExecutor
 {
-    internal static async Task<MoveResult> MoveAsync(MovePlan plan, FileSystemInfo[] entries, IProgress<(long Done, long Total)> progress)
+    internal static async Task<MoveResult> MoveAsync(MovePlan plan, FileSystemInfo[] entries, IProgress<(long Done, long Total)> progress,
+        Action? commit = null)
     {
         var source = plan.Source.Path;
         var target = plan.Destination;
@@ -17,7 +18,11 @@ internal static partial class RunnerStorageExecutor
             case MoveLayout.TransferFolder:
                 try
                 {
-                    await Task.Run(() => MoveFolder(source, target, progress, FolderTransfer.Measure(source)));
+                    // Larpcity is always copied first, so the original stays whole until everything has arrived.
+                    if (plan.RunnerId == RunnerIds.CnfCommunity)
+                        await Task.Run(() => FolderTransfer.CopyThenRemove(source, target, progress, FolderTransfer.Measure(source),
+                            commit: commit));
+                    else await Task.Run(() => MoveFolder(source, target, progress, FolderTransfer.Measure(source)));
                 }
                 catch (FolderTransfer.LeftoverException ex)
                 {

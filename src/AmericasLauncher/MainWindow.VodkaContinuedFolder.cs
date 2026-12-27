@@ -47,7 +47,10 @@ public partial class MainWindow
             await Task.Yield();
             try
             {
-                await Task.Run(() => FolderTransfer.Move(source, target, progress, FolderTransfer.Measure(source), allowEmpty: true));
+                // Always a copy, also on the same drive: the original is deleted only after everything has arrived
+                // and the new location is saved.
+                await Task.Run(() => FolderTransfer.CopyThenRemove(source, target, progress, FolderTransfer.Measure(source),
+                    allowEmpty: true, commit: () => Dispatcher.Invoke(() => use(source, target))));
             }
             catch (FolderTransfer.LeftoverException ex) { leftover = ex.Message; }   // the new folder is complete
             finally
@@ -63,11 +66,11 @@ public partial class MainWindow
             var work = MoveAsync();
             win.ShowDialog();
             await work;
-            use(source, target);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or AggregateException)
+        catch (Exception ex)
         {
-            LocBox.Show("Could not move the " + title + " folder: " + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+            LocBox.Show("Could not move the " + title + " folder. Nothing was changed; your files are still in " + source + ".\n\n" + ex.Message,
+                title, MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
         finally
@@ -84,16 +87,20 @@ public partial class MainWindow
     private void UseVodkaContinuedFolder(string source, string target)
     {
         var standard = target.Equals(RunnerService.DefaultVodkaContinuedRoot, StringComparison.OrdinalIgnoreCase);
+        var previous = _config.VodkaContinuedDir;
         _config.VodkaContinuedDir = RunnerService.VodkaContinuedDir = standard ? "" : target;
+        try { _configService.SaveOrThrow(_config); }
+        catch
+        {
+            _config.VodkaContinuedDir = RunnerService.VodkaContinuedDir = previous;
+            throw;
+        }
         RelocateLaunchOptions(RunnerIds.VodkaContinued, source, target, @"%LOCALAPPDATA%\vodka-continued");
-        _configService.SaveOrThrow(_config);
     }
 
     private void UseLmbFolder(string source, string target)
     {
         var standard = target.Equals(LmbService.DefaultRoot, StringComparison.OrdinalIgnoreCase);
-        _config.LmbDir = LmbService.MovedDir = standard ? "" : target;
-        RelocateLaunchOptions(RunnerIds.Lmb, source, target, @"%LOCALAPPDATA%\larp-more-better");
         // LMB's own settings file can name folders too, with either slash or a doubled backslash.
         var toml = Path.Combine(target, "lmb.toml");
         if (File.Exists(toml))
@@ -102,7 +109,15 @@ public partial class MainWindow
             var moved = FolderRelocation.RewriteAll(text, source, target);
             if (moved != text) File.WriteAllText(toml, moved);
         }
-        _configService.SaveOrThrow(_config);
+        var previous = _config.LmbDir;
+        _config.LmbDir = LmbService.MovedDir = standard ? "" : target;
+        try { _configService.SaveOrThrow(_config); }
+        catch
+        {
+            _config.LmbDir = LmbService.MovedDir = previous;
+            throw;
+        }
+        RelocateLaunchOptions(RunnerIds.Lmb, source, target, @"%LOCALAPPDATA%\larp-more-better");
         _lmbPanel?.Refresh();
     }
 

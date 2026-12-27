@@ -23,7 +23,7 @@ internal sealed partial class RunnerStorageService
     }
 
     internal async Task<MoveResult> MoveAsync(MovePlan confirmed, IProgress<(long Done, long Total)>? progress = null,
-        PersistMovedLocation? persistLocation = null)
+        PersistMovedLocation? persistLocation = null, Action? commit = null)
     {
         var (plan, entries) = PrepareMove(confirmed.RunnerId, confirmed.Source.Path, confirmed.Selection);
         if (plan != confirmed)
@@ -36,7 +36,7 @@ internal sealed partial class RunnerStorageService
         if (plan.Layout == MoveLayout.Release) RunnerStoragePolicy.CheckPendingRelease(plan);
         mutation?.VerifyTarget(plan.Source.Path);
         mutation?.VerifyTarget(plan.Destination);
-        var result = await RunnerStorageExecutor.MoveAsync(plan, entries, progress ?? new Progress<(long, long)>());
+        var result = await RunnerStorageExecutor.MoveAsync(plan, entries, progress ?? new Progress<(long, long)>(), commit);
         var launchOptionsChanged = ApplyMovedLocation(plan);
         persistLocation?.Invoke(launchOptionsChanged);
         return result;
