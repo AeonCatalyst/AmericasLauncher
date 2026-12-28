@@ -2990,11 +2990,11 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="8,8,14,4" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel x:Name="ModsHeader" Grid.Row="0" Margin="0,0,18,0">
                             <DockPanel>
@@ -3036,7 +3036,7 @@
                                     <RadioButton x:Name="ModGroupExtensionTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Game Extension" Checked="ModGroup_Checked"/>
                                     <RadioButton x:Name="ModGroupMultiplayerTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Multiplayer" Checked="ModGroup_Checked"/>
                                 </WrapPanel>
-                                <ScrollViewer x:Name="ModsListScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer x:Name="ModsListScroll" Grid.Row="1" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                                     <!-- Groups: Trainers, Phone Apps, Game Extension and Multiplayer. Two mods side by side in each group (280 each: 272 plus its 8 px gap) -->
                                     <StackPanel>
                                     <StackPanel x:Name="ModGroupTrainers" Margin="0,0,0,14">
@@ -3289,7 +3289,7 @@
                                                 </DockPanel>
                                             </Border>
                                         </StackPanel>
-                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                                             <Grid>
                                         <Border x:Name="ModDetailWorldSmith" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
                                             <StackPanel>
@@ -3975,7 +3975,7 @@
                                 </Border>
                             </Grid>
                             <!-- FOLDERS: where each runner loads mods from, one card per runner -->
-                            <ScrollViewer x:Name="ModsFoldersPanel" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+                            <ScrollViewer x:Name="ModsFoldersPanel" PanningMode="VerticalOnly" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                                 <Border Style="{StaticResource FolderListCard}" VerticalAlignment="Top">
                                 <StackPanel>
                                 <Border Style="{StaticResource FolderListRow}">
@@ -4208,7 +4208,7 @@
                                                 <TextBlock Grid.Column="2" Text="Server version" Style="{StaticResource SettingsGroupLabel}"/>
                                             </Grid>
                                         </Border>
-                                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                        <ScrollViewer Grid.Row="1" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                                             <ItemsControl x:Name="ServersList">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
