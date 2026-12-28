@@ -186,6 +186,8 @@ public partial class MainWindow
         // Only cache and data move. Mods and other files stay in the old folder.
         var moved = VodkaFolderMigration.MovePlayerData(legacy, RunnerService.VodkaReleaseDir, lease);
         log($"Moved {moved} item(s) (cache, data) from {legacy} to {RunnerService.VodkaReleaseDir}.");
+        if (Directory.Exists(Path.Combine(legacy, "cache")))
+            log($"Kept the old cache in {legacy}: {RunnerService.VodkaReleaseDir} already has one.");
         if (!string.IsNullOrWhiteSpace(chosen))
         {
             RunnerService.VodkaRoot = "";

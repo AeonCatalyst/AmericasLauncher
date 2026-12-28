@@ -109,19 +109,36 @@ internal static class VodkaSwapChecks
         var legacy = Path.Combine(temp, "legacy");
         var migrated = Path.Combine(temp, "migrated");
         FileAt(legacy, "data/save", "legacy save");
-        FileAt(legacy, "cache/item", "legacy cache");
-        var cache = FileAt(migrated, "cache/existing", "existing");
+        var blocker = FileAt(legacy, "cache", "not a folder");
         using (var lease = store.BeginPrivateMutation())
         {
-            Reject(() => VodkaFolderMigration.MovePlayerData(legacy, migrated, lease), "migration collision stops before moving data");
+            Reject(() => VodkaFolderMigration.MovePlayerData(legacy, migrated, lease), "migration failure stops before moving data");
             Check(File.Exists(Path.Combine(legacy, "data", "save"))
                 && VodkaFolderMigration.EffectiveDataRoot(Path.Combine(legacy, "data"), Path.Combine(migrated, "data")) == Path.Combine(legacy, "data"),
                 "migration retains source and effective legacy root on failure");
-            File.Delete(cache);
-            Directory.Delete(Path.GetDirectoryName(cache)!);
+            File.Delete(blocker);
+            FileAt(legacy, "cache/item", "legacy cache");
             Check(VodkaFolderMigration.MovePlayerData(legacy, migrated, lease) == 2
                 && VodkaFolderMigration.MovePlayerData(legacy, migrated, lease) == 0, "migration can retry and verify completion");
             Check(File.ReadAllText(Path.Combine(migrated, "data", "save")) == "legacy save", "legacy hash retained");
+        }
+
+        // Playing an older build before the first release install already fills the cache in the new folder.
+        var playedLegacy = Path.Combine(temp, "played-legacy");
+        var playedRoot = Path.Combine(temp, "played-vodka");
+        FileAt(playedLegacy, "data/save", "legacy save");
+        var oldCache = FileAt(playedLegacy, "cache/item", "old cache");
+        var newCache = FileAt(playedRoot, "cache/item", "new cache");
+        using (var lease = store.BeginPrivateMutation())
+        {
+            var movedSave = Path.Combine(playedRoot, "data", "save");
+            Check(VodkaFolderMigration.MovePlayerData(playedLegacy, playedRoot, lease) == 1
+                && File.ReadAllText(movedSave) == "legacy save", "a second cache does not hold back the saves");
+            Check(File.ReadAllText(oldCache) == "old cache" && File.ReadAllText(newCache) == "new cache", "both caches are kept");
+            var otherSave = FileAt(playedLegacy, "data/save", "other save");
+            Reject(() => VodkaFolderMigration.MovePlayerData(playedLegacy, playedRoot, lease), "saves in both folders stop the migration");
+            Check(File.ReadAllText(otherSave) == "other save" && File.ReadAllText(movedSave) == "legacy save",
+                "both progressions survive an automatic migration refusal");
         }
 
         var manualLegacy = Path.Combine(temp, "manual-legacy");
