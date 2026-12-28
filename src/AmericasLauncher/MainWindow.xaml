@@ -445,7 +445,7 @@
                      layout on tall windows, while a short sidebar can be scrolled instead.
                      Padding lives inside the ScrollViewer so focus rings (Margin="-2") are never clipped by
                      ScrollContentPresenter and the scrollbar stays outside the tiles. -->
-                <ScrollViewer x:Name="SidebarScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="SidebarScrollViewer" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Border Padding="10,16"
                             MinHeight="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}, Path=ViewportHeight}">
                     <Grid x:Name="SidebarContent">
@@ -734,7 +734,7 @@
                     <controls:RunnerUpdates x:Name="LaunchGameUpdates" Grid.Row="1" Button.Click="CheckLaunchGameUpdates_Click"/>
 
                     <!-- Runner library -->
-                    <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="OtherRunnersLibrary" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ListBox x:Name="OtherRunnersBox"
                                  Style="{StaticResource RunnerListStyle}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -978,7 +978,7 @@
                     </ScrollViewer>
 
                     <!-- The registry supplies the same ordered cards for this list and Check for all updates. -->
-                    <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer x:Name="LaunchGameLibrary" Visibility="Collapsed" Grid.Column="0" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="LaunchGameCardList"/>
                     </ScrollViewer>
 
@@ -990,7 +990,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Let long translations and the first-launch notice scroll without taking the log with them. -->
-                        <ScrollViewer x:Name="LaunchSummary" Style="{StaticResource OverlayScroller}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer x:Name="LaunchSummary" Style="{StaticResource OverlayScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -1888,7 +1888,7 @@
                      primary action, then a header row over three borderless cards, then a quiet footer line. -->
                 <!-- Home is one screen: the banner and play time take the height that is left, so nothing has to be scrolled to.
                      The scroller only matters when the window is smaller than the minimum heights. -->
-                <ScrollViewer x:Name="HomeView" Visibility="Visible" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto"
+                <ScrollViewer x:Name="HomeView" Visibility="Visible" PanningMode="VerticalOnly" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto"
                               Margin="8,8,14,4" Padding="0,0,18,0">
                     <Grid Height="{Binding ViewportHeight, ElementName=HomeView}" MinHeight="460">
                         <Grid.ColumnDefinitions>
@@ -2057,7 +2057,7 @@
                                     <Button x:Name="MeasurePerformanceButton" Content="Measure performance"
                                             Style="{StaticResource SecondaryButton}" DockPanel.Dock="Bottom" HorizontalAlignment="Left"
                                             Margin="0,12,0,0" Padding="16,8" Click="MeasurePerformance_Click"/>
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                         <StackPanel>
                                             <TextBlock x:Name="PlayTimeEmptyText" Margin="0,10,0,0" TextWrapping="Wrap"
                                                        FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.BodyMuted}"
@@ -2465,7 +2465,7 @@
                         </Grid>
                         <!-- Reading pane: the selected release -->
                         <Border Grid.Column="2" Background="{DynamicResource Surface.Card}" CornerRadius="14" ClipToBounds="True">
-                            <ScrollViewer x:Name="ReleaseReader" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer x:Name="ReleaseReader" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel x:Name="ReleaseReaderContent" Margin="44,40,44,40" MaxWidth="840" HorizontalAlignment="Stretch"/>
                             </ScrollViewer>
                         </Border>
@@ -2473,11 +2473,12 @@
                 </Grid>
 
                 <!-- VIEW 2: PORT STATUS (the top 10 of "The race" on portwatch-vi.xyz) -->
-                <Grid x:Name="PortStatusView" Visibility="Collapsed" Margin="0,0,24,0">
+                <ScrollViewer x:Name="PortStatusView" Visibility="Collapsed" Margin="0,0,24,0" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
+                    <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,20">
@@ -2553,7 +2554,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <!-- Size the header to the list viewport so a vertical scrollbar never offsets the columns. -->
                             <Border Width="{Binding ActualWidth, ElementName=PortRaceList}" HorizontalAlignment="Left" Padding="20,14,14,12">
@@ -2649,15 +2650,16 @@
                             </ScrollViewer>
                         </Grid>
                     </Border>
-                </Grid>
+                    </Grid>
+                </ScrollViewer>
 
                 <!-- VIEW: SAVE (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="SaveView" Visibility="Collapsed" Margin="8,8,14,4" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <!-- Three tabs instead of one long page: the backups, the saves to install, the folders -->
                     <Grid Margin="0,0,0,4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <StackPanel Margin="0,0,18,0">
                             <TextBlock Text="Save" Style="{StaticResource PageTitle}"/>
@@ -2682,7 +2684,7 @@
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     <DockPanel Margin="4,2,4,10">
                                         <Border DockPanel.Dock="Right" Style="{StaticResource CountPill}" VerticalAlignment="Center">
@@ -2732,7 +2734,7 @@
                                     </Border>
                                 </Grid>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource FolderListCard}" Padding="20,18">
+                            <Border Grid.Column="2" Style="{StaticResource FolderListCard}" Padding="20,18" VerticalAlignment="Top">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Bottom" Text="All Victory-based runners support this page." Style="{StaticResource PanelNote}" Margin="0,12,0,0"/>
                                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -2771,7 +2773,7 @@
                         <Grid x:Name="SaveBackupView" Grid.Row="1" Margin="0,0,18,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <StackPanel x:Name="SaveBackupPanel"/>
                             <Grid Grid.Row="1" Margin="0,14,0,0">
@@ -2971,7 +2973,7 @@
                 </ScrollViewer>
 
 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->
-                <ScrollViewer x:Name="RuntimeView" Visibility="Collapsed" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer x:Name="RuntimeView" Visibility="Collapsed" Style="{StaticResource PageScroller}" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,0,16">
                         <Grid Margin="0,0,0,24">
                             <Grid.ColumnDefinitions>
@@ -2988,11 +2990,11 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="8,8,14,4" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="ModsView" Visibility="Collapsed" Margin="8,8,14,4" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <StackPanel x:Name="ModsHeader" Grid.Row="0" Margin="0,0,18,0">
                             <DockPanel>
@@ -4266,7 +4268,7 @@
                         <RadioButton x:Name="SettingsSteamRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE768;" Content="Steam" Checked="SettingsRail_Checked"/>
                         <RadioButton x:Name="SettingsGeneralRail" GroupName="SettingsRail" Style="{StaticResource RailItem}" Tag="&#xE713;" Content="General" Checked="SettingsRail_Checked"/>
                     </StackPanel>
-                    <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
+                    <ScrollViewer x:Name="SettingsScroller" Grid.Column="2" PanningMode="VerticalOnly" Style="{StaticResource PageScroller}" VerticalScrollBarVisibility="Auto" Padding="0,0,18,0">
                     <Grid Margin="0,0,0,16" MaxWidth="980" HorizontalAlignment="Stretch">
                         <StackPanel>
                             <StackPanel x:Name="SettingsUpdatesPanel">
